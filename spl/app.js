@@ -66,13 +66,16 @@
   const minLabel = (m, add) => add ? `${m}+${add}'` : `${m}'`;
   // FAS's own match console (admin.html) runs a game on the real clock; when it has a game, it wins over the replay
   const evSort = (a, b) => (a[0] - b[0]) || (a[1] - b[1]) || ((a[2] || 0) - (b[2] || 0));
+  // a running match clock with seconds (Hafiz, 29 Nov): 00:00 at kick-off, 45:00 at the start of the second half; it keeps
+  // running through added time (46:12), as a stadium clock does
+  const mmss = sec => { sec = Math.max(0, Math.floor(sec)); return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`; };
   function consoleOf(i) {
     const A = STORE.live[i]; if (!A || !A.phase) return null;
     // a console game left running (not finished more than four hours after kick-off) is a forgotten test: ignore it
     if (['1H', 'HT', '2H'].includes(A.phase) && A.t0 && Date.now() - A.t0 > 4 * 36e5) return null;
     const now = Date.now(), m = SPL.matches[i], started = A.phase !== 'pre', ft = A.phase === 'FT';
     let clock = 'Pre-match', n = 0;
-    if (A.phase === '1H' || A.phase === '2H') { n = A.base + Math.floor(Math.max(0, now - A.t0) / 60000) + 1; const cap = A.phase === '1H' ? 45 : 90; clock = n > cap ? `${cap}+${n - cap}'` : `${n}'`; }
+    if (A.phase === '1H' || A.phase === '2H') { n = A.base + Math.floor(Math.max(0, now - A.t0) / 60000) + 1; clock = mmss(A.base * 60 + Math.max(0, now - A.t0) / 1000); }
     else if (A.phase === 'HT') { clock = 'HT'; n = 45; } else if (ft) { clock = 'FT'; n = 90; }
     const fired = A.ev.slice().sort(evSort), score = [0, 0];
     fired.forEach(e => { if (e[3] === 'G') score[e[4] === m[2] ? 0 : 1]++; });
@@ -97,19 +100,26 @@
   // a goal's scorer: an own goal (e[7] 'og') names a player from the other side (e[8]) and is credited to e[4]
   const gname = e => sname(e[8] || e[4], e[5]) + (e[7] === 'og' ? ' (og)' : '');
   const evText = (i, e) => { const m = SPL.matches[i]; if (e[3] === 'HT') return 'Half time'; if (e[3] === 'FT') return 'Full time'; const t = short(e[4]); if (e[3] === 'G') return `Goal · ${gname(e)} (${t})`; if (e[3] === 'D') return `No goal · VAR: ${gname(e)} (${t}), ${e[9] || 'ruled out'}`; if (e[3] === 'Y') return `Yellow card · ${sname(e[4], e[5])} (${t})`; if (e[3] === 'R') return `Red card · ${sname(e[4], e[5])} (${t})`; return `Sub · ${sname(e[4], e[5])} on for ${sname(e[4], e[6])} (${t})`; };
-  const played = () => SPL.matches.map((m, i) => { const L = liveOf(i); return L && L.ft ? [m[0], m[1], m[2], m[3], L.score, m[5], m[6], 'Full time'] : m; }).filter(m => m[4]);
+  // results stored after the table's snapshot (from MW7 on); the 1 Nov replay leaves them out so its table and form are 1 Nov's
+  const LATER = 24, stored = (m, i) => S.sim && i >= LATER ? null : m[4];
+  const played = () => SPL.matches.map((m, i) => { const L = liveOf(i); return L && L.ft ? [m[0], m[1], m[2], m[3], L.score, m[5], m[6], 'Full time'] : stored(m, i) ? m : null; }).filter(Boolean);
   const form = k => played().filter(m => m[2] === k || m[3] === k).slice(-5).map(m => {
     const h = m[2] === k, gf = h ? m[4][0] : m[4][1], ga = h ? m[4][1] : m[4][0];
     return FORM[gf > ga ? 'W' : gf < ga ? 'L' : 'D'];
   });
   const dots = (cols, px = 7) => cols.map(c => `<span class="dot" style="width:${px}px;height:${px}px;background:${c}"></span>`).join('');
-  const mrow = (m, i) => { const L = liveOf(i), on = L && L.started, sc = on ? L.score : m[4]; return { id: i, home: m[2], away: m[3], hname: short(m[2]), aname: short(m[3]), sc: sc ? `${sc[0]}–${sc[1]}` : 'VS', status: on ? (L.ft ? 'Full time' : 'Live · ' + L.clock) : m[4] ? 'Full time' : (m[7] || 'TBC'), live: on && !L.ft, L, venue: m[5], when: fmtDate(m[1]), date: m[1], mw: m[0] }; };
+  const mrow = (m, i) => { const L = liveOf(i), on = L && L.started, sc = on ? L.score : stored(m, i); return { id: i, home: m[2], away: m[3], hname: short(m[2]), aname: short(m[3]), sc: sc ? `${sc[0]}–${sc[1]}` : 'VS', status: on ? (L.ft ? 'Full time' : 'Live · ' + L.clock) : sc ? 'Full time' : (m[7] || 'TBC'), live: on && !L.ft, L, venue: m[5], when: fmtDate(m[1]), date: m[1], mw: m[0] }; };
   const rows = () => SPL.matches.map(mrow);
-  const playingNow = k => LIVE_IDS.some(i => { const L = liveOf(i), m = SPL.matches[i]; return L && L.started && !L.ft && (m[2] === k || m[3] === k); });
-  const anyLive = () => LIVE_IDS.some(i => { const L = liveOf(i); return L && L.started && !L.ft; });
+  // every game in play: the replay's, and any the console is running
+  const inPlay = () => (S.sim ? LIVE_IDS : SPL.matches.map((m, i) => i)).filter(i => { const L = liveOf(i); return L && L.started && !L.ft; });
+  const playingNow = k => inPlay().some(i => { const m = SPL.matches[i]; return m[2] === k || m[3] === k; });
+  const anyLive = () => inPlay().length > 0;
+  // what the table adds to the stored snapshot: MW6's Sunday (replay or final), later stored results, console games as they stand
+  const onTop = () => SPL.matches.map((m, i) => { if (i < 22 || (S.sim && !LIVE_IDS.includes(i))) return null; const L = liveOf(i); if (L && L.started) return [i, L.score]; const sc = stored(m, i); return i >= LATER && sc ? [i, sc] : null; }).filter(Boolean);
+  const lastMw = () => Math.max(6, ...played().map(m => m[0]));
   function table() {
     const t = SPL.table.map(r => r.slice()), base = SPL.table.map(r => r[0]);
-    LIVE_IDS.forEach(i => { const L = liveOf(i); if (!L || !L.started) return; const m = SPL.matches[i]; const H = t.find(r => r[0] === m[2]), A = t.find(r => r[0] === m[3]); [[H, L.score[0], L.score[1]], [A, L.score[1], L.score[0]]].forEach(([r, f, g]) => { r[1]++; r[5] += f; r[6] += g; if (f > g) r[2]++; else if (f === g) r[3]++; else r[4]++; }); });
+    onTop().forEach(([i, sc]) => { const m = SPL.matches[i]; const H = t.find(r => r[0] === m[2]), A = t.find(r => r[0] === m[3]); [[H, sc[0], sc[1]], [A, sc[1], sc[0]]].forEach(([r, f, g]) => { r[1]++; r[5] += f; r[6] += g; if (f > g) r[2]++; else if (f === g) r[3]++; else r[4]++; }); });
     const pts = r => r[2] * 3 + r[3];
     t.sort((x, y) => pts(y) - pts(x) || (y[5] - y[6]) - (x[5] - x[6]) || y[5] - x[5] || base.indexOf(x[0]) - base.indexOf(y[0]));
     return t.map((r, i) => ({ pos: i + 1, code: r[0], name: short(r[0]), p: r[1], w: r[2], d: r[3], l: r[4], gf: r[5], ga: r[6], gd: (r[5] - r[6] > 0 ? '+' : '') + (r[5] - r[6]), pts: pts(r), form: form(r[0]), live: playingNow(r[0]), move: base.indexOf(r[0]) - i }));
@@ -426,7 +436,7 @@
         <span class="lbl wk-v">${E(r.venue)}${r.live ? ' · <span style="color:#FF6B71">' + E(r.status) + '</span>' : ''}</span></button>`).join('')).join('')}</div>`; };
   function home() {
     const all = rows(), demo = !!S.sim, tonight = all.filter(r => r.date === (demo ? '2026-11-01' : TODAY)), weekend = demo ? [] : all.filter(r => r.mw === curMw() && r.date !== TODAY && r.sc === 'VS'), liveN = tonight.filter(r => r.live).length;
-    const latest = all.filter(r => r.sc !== 'VS').slice(-6).reverse();
+    const latest = all.filter(r => r.sc !== 'VS' && !r.live).slice(-6).reverse(); // finished games only: one in play is on the card above
     const head = `<div style="display:flex;align-items:center">
       <span class="spl-h" role="img" aria-label="Singapore Premier League" style="width:118px;height:44px;margin-left:-6px;flex:none"></span>
       <span class="aia" role="img" aria-label="AIA, title sponsor" style="width:28px;height:30px;margin-left:8px;flex:none"></span><span style="flex:1"></span>
@@ -448,7 +458,7 @@
         heroCard(tonight[0], 'Champions on three straight league wins; the Tigers are unbeaten in three.')
       : tonight.map(r => heroCard(r, (storyFor(r.id, 'Preview') || {}).dek ? E(storyFor(r.id, 'Preview').dek) : 'The first of four this weekend. On Sunday the Sailors host leaders Geylang at Jalan Besar.')).join('') + weekendCard(weekend)) + `<button class="rowlink" data-go="awards" style="display:flex;flex-direction:column;gap:8px;text-align:left;color:var(--ink)"><span style="display:flex;justify-content:space-between;align-items:baseline"><span class="d" style="font-size:20px">${PMONTH.month} awards</span><span class="lbl">Vote now →</span></span>${awardsGraphic()}</button>` +
       `<div style="display:flex;flex-direction:column;gap:10px">
-        <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="d" style="font-size:20px">Latest results</span><button class="rowlink" data-go="matches" style="color:var(--muted);font:600 12px 'Inter',sans-serif;width:auto">Matchweek 6 →</button></div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="d" style="font-size:20px">Latest results</span><button class="rowlink" data-mw="${latest.length ? latest[0].mw : 6}" data-go="matches" style="color:var(--muted);font:600 12px 'Inter',sans-serif;width:auto">Matchweek ${latest.length ? latest[0].mw : 6} →</button></div>
         <div class="scroll" style="display:flex;gap:10px;overflow-x:auto;margin:0 -20px;padding:0 20px">${latest.map(m => `<button class="card" data-match="${m.id}" style="flex:none;width:150px;padding:14px;display:flex;flex-direction:column;gap:10px;cursor:pointer;color:var(--ink);text-align:left"><span class="lbl">${m.when}</span><div style="display:flex;align-items:center;justify-content:space-between">${crest(m.home, 26)}<span class="d mono" style="font-size:26px">${m.sc}</span>${crest(m.away, 26)}</div><span style="font-size:11px;color:var(--muted)">${m.venue}</span></button>`).join('')}</div>
       </div>
       <div class="card" style="padding:16px 16px 6px 16px;display:flex;flex-direction:column">
@@ -642,7 +652,7 @@
     const events = (m[6] || []).map(g => { const h = g[2] === m[2]; return `<div style="display:grid;grid-template-columns:1fr 44px 1fr;align-items:center;padding:10px 0;border-bottom:1px solid var(--line2)"><span style="font-size:13px;text-align:right;padding-right:8px;font-weight:${h ? 600 : 400}">${h ? g[0] : ''}</span><span class="d mono" style="font-size:13px;text-align:center;color:var(--muted)">${g[1]}'</span><span style="font-size:13px;padding-left:8px;font-weight:${h ? 400 : 600}">${h ? '' : g[0]}</span></div>`; });
     const squad = k => SPL.squads[k].map(p => `<div style="display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--line2);font-size:11px"><span class="mono" style="color:var(--muted);width:18px">${p[0]}</span><span style="flex:1">${p[1]}</span><span style="color:var(--muted)">${p[2]}</span></div>`).join('');
     let body = '';
-    if (S.mtab === 'overview') body = (m[4] ? hlCard(S.match) : '') + crowdCard(S.match) + mcNews(S.match) + `<div class="card" style="padding:6px 16px">${events.length ? events.join('') : `<div style="padding:14px 0;font-size:13px;color:var(--muted)">${m[4] ? 'No goals.' : 'Kick-off ' + kt(m) + '. Live events appear here.'}</div>`}</div><div class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:8px"><span class="lbl">Officials &amp; broadcast</span><span style="font-size:13px;color:#DCDAF0">Live on meWATCH · Highlights on club channels after full time</span></div>` + (m[4] ? '' : gettingThere(m[5]));
+    if (S.mtab === 'overview') body = (m[4] ? hlCard(S.match) : '') + crowdCard(S.match) + mcNews(S.match) + `<div class="card" style="padding:6px 16px">${events.length ? events.join('') : `<div style="padding:14px 0;font-size:13px;color:var(--muted)">${m[4] ? (m[4][0] + m[4][1] ? 'Scorers to follow: spl.sg has the score only.' : 'No goals.') : 'Kick-off ' + kt(m) + '. Live events appear here.'}</div>`}</div><div class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:8px"><span class="lbl">Officials &amp; broadcast</span><span style="font-size:13px;color:#DCDAF0">Live on meWATCH · Highlights on club channels after full time</span></div>` + (m[4] ? '' : gettingThere(m[5]));
     else if (S.mtab === 'potm' && !m[4]) body = potmTab(S.match, null);
     else if (S.mtab === 'form') body = formTab(m, r);
     else body = `<div style="font-size:12px;color:var(--muted)">${m[4] ? 'Starting XIs from this match arrive with the match feed. Registered squads for now.' : 'Starting XIs load here when FAS posts the team sheets, about an hour before kick-off. Registered squads for now.'}</div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px"><div class="card" style="padding:12px"><span class="d" style="font-size:14px">${r.hname}</span>${squad(m[2])}</div><div class="card" style="padding:12px"><span class="d" style="font-size:14px">${r.aname}</span>${squad(m[3])}</div></div>`;
@@ -671,7 +681,7 @@
     </section>`;
   }
   // Season: Matches and Table under one tab (Hafiz, 4 Nov: MLS-style bar)
-  const liveLine = () => anyLive() ? '<span class="lbl" style="color:#FF6B71"><span class="dot pulse" style="background:#E8363D;margin-right:6px"></span>Live table · as it stands</span>' : S.sim && S.sim.T >= 0 ? '<span class="lbl">After Matchweek 6</span>' : (S.sim ? '<span class="lbl">Before the replayed games</span>' : '<span class="lbl">After Matchweek 6 · spl.sg</span>');
+  const liveLine = () => anyLive() ? '<span class="lbl" style="color:#FF6B71"><span class="dot pulse" style="background:#E8363D;margin-right:6px"></span>Live table · as it stands</span>' : S.sim && S.sim.T >= 0 ? '<span class="lbl">After Matchweek 6</span>' : (S.sim ? '<span class="lbl">Before the replayed games</span>' : `<span class="lbl">After Matchweek ${lastMw()} · spl.sg</span>`);
   const seasonHead = on => `<div style="display:flex;flex-direction:column;gap:2px"><span class="d" style="font-size:26px;line-height:1">Season</span>${on === 'table' ? liveLine() : '<span class="lbl">AIA Singapore Premier League · 2026/27</span>'}</div>
       <div class="tabs">${[['matches', 'Matches'], ['table', 'Table']].map(([k, l]) => `<button class="stab ${on === k ? 'on' : ''}" data-go="${k}">${l}</button>`).join('')}</div>`;
   // Short / Full / Form (Premier League app reference), as underlined tabs
@@ -736,7 +746,7 @@
   const trophyKind = t => /S\.League|Singapore Premier League/i.test(t) ? 'spl' : /^Singapore Cup/i.test(t) ? 'cup' : /Community Shield|Charity Shield/i.test(t) ? 'shield' : 'plain';
   const trophyIcon = t => `<svg class="trophy" viewBox="0 0 32 33" fill="none" stroke="#C9A227" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${t} trophy">${TROPHY[trophyKind(t)]}</svg>`;
   function club() {
-    const k = S.club, c = C[k], tr = SPL.table.find(r => r[0] === k), H = SPL.honours[k] || { about: '', former: [], honours: [], history: [], players: [] };
+    const k = S.club, c = C[k], tr = (r => [r.code, r.p, r.w, r.d, r.l, r.gf, r.ga])(table().find(r => r.code === k)), H = SPL.honours[k] || { about: '', former: [], honours: [], history: [], players: [] };
     const fx = rows().filter(r => r.home === k || r.away === k), next = fx.filter(r => r.sc === 'VS').sort((a, b) => a.date.localeCompare(b.date)).slice(0, 1);
     const following = !!P.follows[k];
     let body;

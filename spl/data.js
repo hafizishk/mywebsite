@@ -36,12 +36,14 @@ var SPL = {
     [6,'2026-10-31','HGU','YLS',[0,2],'Bishan Stadium',[['Hisatoshi Nishido','5','YLS'],['Hisatoshi Nishido','73','YLS']]],
     [6,'2026-11-01','BKF','LCS',null,'Bishan Stadium',[],'Tonight 7.30PM'],
     [6,'2026-11-01','TAM','GEY',null,'Our Tampines Hub',[],'Tonight 7.30PM'],
-    [7,'2026-11-20','JUR','BKF',null,'Jurong East Stadium',[],'Fri 7.30PM'],
-    [7,'2026-11-21','YLS','TPU',null,'Jalan Besar Stadium',[],'Sat 7.30PM'],
-    [7,'2026-11-22','HGU','TAM',null,'Bishan Stadium',[],'Sun 7.30PM'],
-    [7,'2026-11-22','LCS','GEY',null,'Jalan Besar Stadium',[],'Sun 7.30PM'],
-    [8,'2026-11-27','GEY','TPU',null,'Our Tampines Hub',[],'Fri 7.30PM'],
-    [8,'2026-11-28','BKF','HGU',null,'Bishan Stadium',[],'Sat 7.30PM'],
+    // Matchweek 7 and 8's results from spl.sg/results (29 Nov, 1.45pm); spl.sg shows no scorers, so none are listed.
+    // The stored table stays as it was before MW6's Sunday; the app and admin add these on top (data/notes.md).
+    [7,'2026-11-20','JUR','BKF',[3,2],'Jurong East Stadium',[]],
+    [7,'2026-11-21','YLS','TPU',[2,4],'Jalan Besar Stadium',[]],
+    [7,'2026-11-22','HGU','TAM',[0,5],'Bishan Stadium',[]],
+    [7,'2026-11-22','LCS','GEY',[5,0],'Jalan Besar Stadium',[]],
+    [8,'2026-11-27','GEY','TPU',[5,0],'Our Tampines Hub',[]],
+    [8,'2026-11-28','BKF','HGU',[0,0],'Bishan Stadium',[]],
     [8,'2026-11-29','TAM','JUR',null,'Our Tampines Hub',[],'Sun 7.30PM'],
     [8,'2026-11-29','YLS','LCS',null,'Jalan Besar Stadium',[],'Sun 7.30PM'],
     // Matchweeks 10–23 from spl.sg/fixtures (9 Nov); Matchweek 9 there is the postponed Sailors v Tampines, kept above as MW2

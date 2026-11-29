@@ -546,7 +546,7 @@ button:disabled{cursor:default}
 .mc-mid{display:flex;flex-direction:column;align-items:center;gap:9px;min-width:0}
 .mc-pill{display:inline-flex;flex-direction:column;align-items:center;gap:1px;padding:7px 12px;border-radius:12px;background:rgba(0,0,0,.26);font:700 13px 'Inter',sans-serif;white-space:nowrap;line-height:1.2}
 .mc-pill small{font-size:10px;font-weight:600;color:var(--muted)}.mc-pill b{font:800 26px/1.05 'Inter',sans-serif;font-variant-numeric:tabular-nums}
-.mc-pill.live{flex-direction:row;gap:6px;color:#FF8A8F}.mc-pill.live .dot{background:#E8363D}
+.mc-pill.live{flex-direction:row;gap:4px;padding-left:9px;padding-right:9px;color:#FF8A8F}.mc-pill.live [data-clock]{font-variant-numeric:tabular-nums}.mc-pill.live .dot{background:#E8363D}
 .mc-ven{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--muted);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .mc-evs{display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr);column-gap:10px;row-gap:8px;align-items:center}
 .mc-ev{font-size:13.5px;color:var(--ink);text-align:left;width:auto!important;justify-self:start}.mc-ev.r{justify-self:end;text-align:right}.mc-ev span{color:var(--muted)}
@@ -563,6 +563,7 @@ button:disabled{cursor:default}
   .mc-row{grid-template-columns:52px 34px minmax(0,1fr) 34px 52px}
   .mc-sc{font-size:48px}
   .mc-pill{padding:6px 8px;font-size:12px}
+  .mc-pill.live{gap:3px;padding-left:6px;padding-right:6px}
   /* the season table: --tcw a number column, --trg the gap (the header row follows the rows), --tsq and --tfp the Form
      view's squares and points tracks; Full's own sizes are in app.js (tableScreen) */
   #app{--tcw:27px;--trg:5px;--tsq:72px;--tfp:48px}

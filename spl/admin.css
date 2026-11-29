@@ -437,3 +437,9 @@ body.adm:not([data-look=light]) .frm-box{background:#14163C}
 [data-look=light] .luc{background:#15142A;color:#fff}[data-look=light] .luc.sub{background:transparent;color:#15142A;border-color:#15142A}[data-look=light] .luc.sub.warn{color:#8A6A00}[data-look=light] .luc.bad{color:#C2262D}
 .lu-foot{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 @media (max-width:900px){.lu-cols{grid-template-columns:1fr}}
+
+/* side by side, full consoles (Hafiz, 29 Nov): one framed console per game */
+.mcgrid.full{gap:14px}.mcgrid.full.n3,.mcgrid.full.n4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mcfull{width:100%;height:calc(100vh - 210px);min-height:560px;border:1px solid var(--cardb);border-radius:22px;background:transparent}
+.main.bare{padding:10px;gap:12px}
+.main.bare>.ph,.main.bare>.panel.demo,.main.bare>.panel.lr~.tabs,.main.bare>.tabs,.main.bare .phone-cap,.main.bare .phone{display:none}

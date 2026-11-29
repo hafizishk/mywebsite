@@ -15,7 +15,7 @@
   const dayName = iso => new Date(iso + 'T12:00:00').toLocaleDateString('en-SG', { weekday: 'long' });
   // the table as the admin's day sees it: the stored table plus Matchweek 6's Sunday games (kept unplayed in the data for the app's live replay; spl.sg, 1 Nov)
   const SUNDAY6 = { 22: [0, 4], 23: [0, 0] };
-  const tableNow = () => { const t = SPL.table.map(r => r.slice()); Object.entries(SUNDAY6).forEach(([i, sc]) => { const m = SPL.matches[+i]; [[m[2], sc[0], sc[1]], [m[3], sc[1], sc[0]]].forEach(([k, f, a]) => { const r = t.find(x => x[0] === k); if (!r) return; r[1]++; if (f > a) { r[2]++; r[7] += 3; } else if (f === a) { r[3]++; r[7] += 1; } else r[4]++; r[5] += f; r[6] += a; }); }); return t.sort((x, y) => y[7] - x[7] || (y[5] - y[6]) - (x[5] - x[6]) || y[5] - x[5]); };
+  const tableNow = () => { const t = SPL.table.map(r => r.slice()); Object.entries(SUNDAY6).concat(SPL.matches.map((m, i) => i >= 24 && m[4] ? [i, m[4]] : null).filter(Boolean)).forEach(([i, sc]) => { const m = SPL.matches[+i]; [[m[2], sc[0], sc[1]], [m[3], sc[1], sc[0]]].forEach(([k, f, a]) => { const r = t.find(x => x[0] === k); if (!r) return; r[1]++; if (f > a) { r[2]++; r[7] += 3; } else if (f === a) { r[3]++; r[7] += 1; } else r[4]++; r[5] += f; r[6] += a; }); }); return t.sort((x, y) => y[7] - x[7] || (y[5] - y[6]) - (x[5] - x[6]) || y[5] - x[5]); };
   // console games outside this round (a test, or a game left running): listed so they can be finished or reset
   const LEFT = 4 * 36e5;
   const stale = i => { const L = D.live[i]; return !!(L && ['1H', 'HT', '2H'].includes(L.phase) && L.t0 && Date.now() - L.t0 > LEFT); };
@@ -49,7 +49,8 @@
     const L = D.live[i]; if (!L || L.phase === 'pre') return { label: 'Pre-match', n: 0, phase: 'pre' };
     if (L.phase === 'HT') return { label: 'HT', n: 45, phase: 'HT' }; if (L.phase === 'FT') return { label: 'FT', n: 90, phase: 'FT' };
     const n = L.base + Math.floor(Math.max(0, Date.now() - L.t0) / 60000) + 1, cap = L.phase === '1H' ? 45 : 90;
-    return { label: n > cap ? `${cap}+${n - cap}'` : `${n}'`, n, cap, phase: L.phase };
+    const sec = Math.floor(L.base * 60 + Math.max(0, Date.now() - L.t0) / 1000); // seconds, as the app shows them (29 Nov)
+    return { label: `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`, n, cap, phase: L.phase };
   }
   const scoreOf = i => { const m = SPL.matches[i], s = [0, 0]; ((D.live[i] || {}).ev || []).forEach(e => { if (e[3] === 'G') s[e[4] === m[2] ? 0 : 1]++; }); return s; };
   const pname = (k, n) => (SPL.squads[k].find(p => p[0] === n) || [n, '#' + n])[1];
@@ -257,6 +258,8 @@
         <div class="panel"><h2>Recent changes<button class="lnk" data-page="activity">Activity</button></h2>${recent.length ? recent.map(e => `<div class="aent sm"><span class="av">${initials(e.who)}</span><div class="abody"><div class="ahead"><b>${whoName(e.who)}</b><span class="note">${E(dayOf(e.at) === 'Today' ? tm(e.at) : hm(e.at))}</span></div><ul class="chg">${e.lines.slice(0, 2).map(l => `<li class="${l[1]}">${l[0]}</li>`).join('')}${e.lines.length > 2 ? `<li class="more">and ${e.lines.length - 2} more</li>` : ''}</ul></div></div>`).join('') : '<p class="note">No changes saved yet.</p>'}</div></div>`;
   }
   // the page's name is in the top bar; under it, what the page does and its main action
+  // ?bare: one game's full console with nothing around it, for the side-by-side view's panels (Hafiz, 29 Nov)
+  const BARE = new URLSearchParams(location.search).has('bare');
   const head = (t, sub, actions) => `<div class="ph"><p>${sub || ''}</p>${actions || ''}</div>`;
 
   const label = e => e[3] === 'D' ? `<s style="opacity:.6">Goal · ${E(pname(e[8] || e[4], e[5]))}</s> <span class="live">No goal · VAR, ${E(e[9] || 'ruled out')}</span>` : e[3] === 'G' ? `Goal · <b>${E(pname(e[8] || e[4], e[5]))}</b>${e[7] === 'pen' ? ' (pen)' : e[7] === 'og' ? ' (own goal)' : ''}${e[6] ? ` <span class="note">assist ${E(pname(e[4], e[6]))}</span>` : ''}` : e[3] === 'Y' ? `Yellow card · ${E(pname(e[4], e[5]))}` : e[3] === 'R' ? `Red card · ${E(pname(e[4], e[5]))}` : e[3] === 'S' ? `Sub · ${E(pname(e[4], e[5]))} on, ${E(pname(e[4], e[6]))} off` : e[3] === 'HT' ? 'Half time' : 'Full time';
@@ -502,9 +505,9 @@
   }
   function multiday() {
     const games = A.multi.filter(i => SPL.matches[i]);
-    return head('Matchday console', 'Games side by side: each panel is its own console. Tap Goal, a card or Sub on a team to enter it.', '<button class="btn2 sm" data-multi="0">One game</button>') + `
+    return head('Matchday console', 'Games side by side: each panel is the full console for its game, and scrolls on its own.', '<button class="btn2 sm" data-multi="0">One game</button>') + `
       <div class="mcpick tabs"><span class="lbl">Games</span>${ROUND.map(j => { const mm = SPL.matches[j], on = games.includes(j); return `<button class="stab ${on ? 'on' : ''}" data-mpick="${j}" ${!on && games.length >= 4 ? 'disabled' : ''}>${mm[1] === TODAY ? 'Today' : dayName(mm[1]).slice(0, 3)} · ${short(mm[2])} v ${short(mm[3])}</button>`; }).join('')}</div>
-      <div class="mcgrid n${games.length}">${games.map(miniConsole).join('')}</div>
+      <div class="mcgrid full n${games.length}">${games.map(j => `<iframe class="mcfull" src="admin.html?game=${j}&bare=1" title="Console: ${E(short(SPL.matches[j][2]))} v ${E(short(SPL.matches[j][3]))}"></iframe>`).join('')}</div>
       <p class="note">Each game keeps its own clock and alerts. Open the app in another window to watch them land.</p>`;
   }
   // the demo game (Hafiz, 10 Nov): play any fixture now or at a set time (the FAS meeting), whatever its real date.
@@ -1035,6 +1038,7 @@
     const nv = k => `<button class="nv ${A.page === k ? 'on' : ''}" data-page="${k}">${icon(k)}<span>${PAGES[k][0]}</span>${k === 'matchday' ? `<b class="${liveNow ? 'live' : ''}">${liveNow ? 'LIVE' : TONIGHT.length ? 'TODAY' : ''}</b>` : k === 'news' && D.news.some(n => n.status === 'draft') ? `<b class="n">${D.news.filter(n => n.status === 'draft').length} draft</b>` : ''}</button>` +
       (k === 'matchday' ? ROUND.map(i => { const m = SPL.matches[i], ph = (D.live[i] || {}).phase; return `<button class="nv sub ${A.page === 'matchday' && A.live === i ? 'on' : ''}" data-console="${i}"><span><em class="dd">${dayName(m[1]).slice(0, 3)}</em>${short(m[2])} v ${short(m[3])}</span>${['1H', '2H', 'HT'].includes(ph) ? '<i class="ldot"></i>' : ''}</button>`; }).join('') : '');
     const stamp = `Matchweek ${SPL.matches[ROUND[0]][0]}${TONIGHT.length ? ` · ${TONIGHT.length === 1 ? 'one game' : TONIGHT.length + ' games'} today` : ` · from ${dayName(SPL.matches[ROUND[0]][1])} ${new Date(SPL.matches[ROUND[0]][1] + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`}`;
+    if (BARE) { root.innerHTML = `<main class="main bare">${PAGES.matchday[1]()}</main>${A.flash ? `<div class="flash">${E(A.flash)}</div>` : ''}`; document.scrollingElement.scrollTop = keep; return; }
     root.innerHTML = `<div class="glow" aria-hidden="true"><span></span><span></span><span></span></div>
       <aside class="side g"><div class="brand"><span class="spl-h" role="img" aria-label="Singapore Premier League"></span><small>Admin</small></div>
       <nav>${GROUPS.map(([t, ks]) => `<div class="sec">${t}</div>${ks.map(nv).join('')}`).join('')}</nav>
@@ -1448,14 +1452,14 @@
     if (e.key === SPLSTORE.KEY) { const nd = SPLSTORE.read(), j = JSON.stringify(nd); if (j === lastDoc) return; lastDoc = j; D = nd; if (A.page !== 'matchday' && calm()) render(); return; }
     if (e.key === SPLSTORE.EVK && ['analytics', 'overview'].includes(A.page) && !evT) evT = setTimeout(() => { evT = 0; if (calm()) render(); }, 8000); });
   setInterval(() => { if (CL.on && !A.authed) return; Object.keys(D.live).map(Number).forEach(i => { const L = D.live[i], c = clockOf(i); if (!L || L.phase !== '2H' || c.n < POTM_FROM || L.potmOpen || stale(i)) return;
-    const m = SPL.matches[i]; save(d2 => { const X = d2.live[i]; X.potmOpen = true; if (!X.potm || !X.potm.length) X.potm = SPLSTORE.potmSuggest(i, X.ev, POTM_FROM);
+    if (BARE && i !== A.live) return; const m = SPL.matches[i]; save(d2 => { const X = d2.live[i]; if (!X || X.potmOpen) return; X.potmOpen = true; if (!X.potm || !X.potm.length) X.potm = SPLSTORE.potmSuggest(i, X.ev, POTM_FROM);
       livePush(d2, i, `Fans' Player of the Match 🗳️ ${short(m[2])} v ${short(m[3])}`, 'Voting is open until the final whistle. Pick one of four.'); }, "Fans' Player of the Match is open in the app."); }); }, 5000);
   setInterval(() => { document.querySelectorAll('[data-aclock]').forEach(el => { const c = clockOf(+el.dataset.aclock); if (el.textContent !== c.label) el.textContent = c.label; });
     // the event form's minute follows the clock until the official types in it (it was filled once per redraw, so it fell behind)
     document.querySelectorAll('[data-evauto]').forEach(el => { if (el.dataset.typed || el === document.activeElement) return; const c = clockOf(+el.dataset.evauto); if (c.phase !== '1H' && c.phase !== '2H') return;
       const v = c.n > c.cap ? `${c.cap}+${c.n - c.cap}` : String(c.n); if (el.value !== v) el.value = v; }); }, 1000);
   root.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.evauto !== undefined) e.target.dataset.typed = '1'; });
-  const q = new URLSearchParams(location.search); if (q.get('multi')) { A.page = 'matchday'; A.multi = q.get('multi').split(',').map(Number); A.live = A.multi[0]; } if (q.get('page') && PAGES[q.get('page')]) A.page = q.get('page');
+  const q = new URLSearchParams(location.search); if (q.get('game') && SPL.matches[+q.get('game')]) { A.page = 'matchday'; A.live = +q.get('game'); A.multi = null; } else if (q.get('multi')) { A.page = 'matchday'; A.multi = q.get('multi').split(',').map(Number); A.live = A.multi[0]; } if (q.get('page') && PAGES[q.get('page')]) A.page = q.get('page');
    if (!CL.on) loadAudit().then(render);
   if (CL.on) {
     CL.checkAdmin().then(ok => { A.checking = false; A.authed = ok; if (ok) { CL.pullEvents().then(() => { if (A.page === 'analytics' || A.page === 'overview') render(); }); loadAudit().then(render); } D = SPLSTORE.read(); render(); });
