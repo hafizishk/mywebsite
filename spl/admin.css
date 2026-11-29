@@ -443,3 +443,4 @@ body.adm:not([data-look=light]) .frm-box{background:#14163C}
 .mcfull{width:100%;height:calc(100vh - 210px);min-height:560px;border:1px solid var(--cardb);border-radius:22px;background:transparent}
 .main.bare{padding:10px;gap:12px}
 .main.bare>.ph,.main.bare>.panel.demo,.main.bare>.panel.lr~.tabs,.main.bare>.tabs,.main.bare .phone-cap,.main.bare .phone{display:none}
+#adm.bare{display:block;padding:0;min-height:0}
