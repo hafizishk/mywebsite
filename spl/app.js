@@ -66,8 +66,8 @@
   const minLabel = (m, add) => add ? `${m}+${add}'` : `${m}'`;
   // FAS's own match console (admin.html) runs a game on the real clock; when it has a game, it wins over the replay
   const evSort = (a, b) => (a[0] - b[0]) || (a[1] - b[1]) || ((a[2] || 0) - (b[2] || 0));
-  // a running match clock with seconds (Hafiz, 29 Nov): 00:00 at kick-off, 45:00 at the start of the second half; it keeps
-  // running through added time (46:12), as a stadium clock does
+  // a running match clock with seconds (Hafiz, 29 Nov): 00:00 at kick-off, 45:00 at the start of the second half; it
+  // stops there in added time, which shows in minutes: 45+2′, 90+3′ (Hafiz, 30 Nov, option C)
   const mmss = sec => { sec = Math.max(0, Math.floor(sec)); return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`; };
   function consoleOf(i) {
     const A = STORE.live[i]; if (!A || !A.phase) return null;
@@ -75,7 +75,7 @@
     if (['1H', 'HT', '2H'].includes(A.phase) && A.t0 && Date.now() - A.t0 > 4 * 36e5) return null;
     const now = Date.now(), m = SPL.matches[i], started = A.phase !== 'pre', ft = A.phase === 'FT';
     let clock = 'Pre-match', n = 0;
-    if (A.phase === '1H' || A.phase === '2H') { n = A.base + Math.floor(Math.max(0, now - A.t0) / 60000) + 1; clock = mmss(A.base * 60 + Math.max(0, now - A.t0) / 1000); }
+    if (A.phase === '1H' || A.phase === '2H') { n = A.base + Math.floor(Math.max(0, now - A.t0) / 60000) + 1; const cap = A.phase === '1H' ? 45 : 90; clock = n > cap ? `${cap}+${n - cap}′` : mmss(A.base * 60 + Math.max(0, now - A.t0) / 1000); }
     else if (A.phase === 'HT') { clock = 'HT'; n = 45; } else if (ft) { clock = 'FT'; n = 90; }
     const fired = A.ev.slice().sort(evSort), score = [0, 0];
     fired.forEach(e => { if (e[3] === 'G') score[e[4] === m[2] ? 0 : 1]++; });
@@ -706,11 +706,15 @@
     if (S.ttab !== 'players' && S.ttab !== 'clubstats') S.ttab = 'players';
     if (S.ttab === 'players') {
       // the stored lists stand before MW6's Sunday games; add those games' goals and assists as they stand
+      // the stored lists are spl.sg's (30 Nov, after Matchweek 8); games from SPL.statsFrom on add their console goals. The 1 Nov replay uses
+      // the lists from before MW6's Sunday and adds the replay's goals.
+      const ADD = S.sim ? LIVE_IDS : SPL.matches.map((m, i) => i).filter(i => i >= SPL.statsFrom);
       const P2 = (arr, kind) => { const o = arr.map(x => [x[0], x[1], x[2]]);
-        LIVE_IDS.forEach(i => { const L = liveOf(i); if (!L) return; L.fired.forEach(e => { if (e[3] !== 'G' || e[7] === 'og') return; const n = kind === 'a' ? (e[6] ? sname(e[4], e[6]) : '') : sname(e[4], e[5]); if (!n) return;
+        ADD.forEach(i => { const L = liveOf(i); if (!L) return; L.fired.forEach(e => { if (e[3] !== 'G' || e[7] === 'og') return; const n = kind === 'a' ? (e[6] ? sname(e[4], e[6]) : '') : sname(e[4], e[5]); if (!n) return;
           const x = o.find(y => y[0] === n); if (x) x[2]++; else o.push([n, e[4], 1]); }); });
         return o.sort((a, b) => b[2] - a[2]).map(x => ({ name: x[0], club: x[1], v: x[2], player: true })); };
-      body = leader('goals', 'Goals', P2(SPL.scorers, 'g'), '', 'spl.sg player stats, after Matchweek 6.') + leader('assists', 'Assists', P2(SPL.assists, 'a'), '', 'spl.sg player stats, after Matchweek 6.') +
+      const src = S.sim ? 'spl.sg player stats, after Matchweek 6.' : 'spl.sg player stats, 30 Nov.';
+      body = leader('goals', 'Goals', P2(S.sim ? SPL.scorers6 : SPL.scorers, 'g'), '', src) + leader('assists', 'Assists', P2(S.sim ? SPL.assists6 : SPL.assists, 'a'), '', src) +
         `<div class="card" style="padding:14px 16px;display:flex;align-items:center;gap:14px"><span aria-hidden="true" style="width:34px;height:36px;flex:none;border:1px dashed rgba(255,255,255,.3)"></span><span style="flex:1;display:flex;flex-direction:column;gap:2px" data-slot="stats"><span class="lbl">Stats partner</span><span style="font-size:13px;color:#DCDAF0">${STORE.sponsors.stats.partner ? 'Player stats presented by ' + sp('stats') : 'A section sponsor sits here: one partner per section, sold by FAS. [PARTNER]'}</span></span></div>
         <div class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:6px"><span class="lbl">With the match feed</span><span style="font-size:13px;line-height:1.5;color:#DCDAF0">Clean sheets by goalkeeper, minutes, cards, shots, duels won, distance covered and sprints get the same leader cards once FAS's data provider is connected.</span></div>`;
     } else {

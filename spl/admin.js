@@ -50,7 +50,7 @@
     if (L.phase === 'HT') return { label: 'HT', n: 45, phase: 'HT' }; if (L.phase === 'FT') return { label: 'FT', n: 90, phase: 'FT' };
     const n = L.base + Math.floor(Math.max(0, Date.now() - L.t0) / 60000) + 1, cap = L.phase === '1H' ? 45 : 90;
     const sec = Math.floor(L.base * 60 + Math.max(0, Date.now() - L.t0) / 1000); // seconds, as the app shows them (29 Nov)
-    return { label: `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`, n, cap, phase: L.phase };
+    return { label: n > cap ? `${cap}+${n - cap}′` : `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`, n, cap, phase: L.phase }; // added time in minutes (30 Nov, option C)
   }
   const scoreOf = i => { const m = SPL.matches[i], s = [0, 0]; ((D.live[i] || {}).ev || []).forEach(e => { if (e[3] === 'G') s[e[4] === m[2] ? 0 : 1]++; }); return s; };
   const pname = (k, n) => (SPL.squads[k].find(p => p[0] === n) || [n, '#' + n])[1];

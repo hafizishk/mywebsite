@@ -38,13 +38,14 @@ var SPLNEWS = (function () {
     R.forEach(r => [[r.h, r.s[0], r.s[1]], [r.a, r.s[1], r.s[0]]].forEach(([k, f, a]) => { const x = t[k]; if (!x) return; x.p++; x.gf += f; x.ga += a; if (f > a) { x.w++; x.pts += 3; } else if (f === a) { x.d++; x.pts++; } else x.l++; }));
     return Object.values(t).sort((x, y) => y.pts - x.pts || (y.gf - y.ga) - (x.gf - x.ga) || y.gf - x.gf).map((x, j) => Object.assign(x, { pos: j + 1 }));
   }
-  // goals per player: the stored list (after MW6's Saturday), topped up with Sunday's and the console's
+  // goals per player: spl.sg's list (30 Nov), topped up with later console games
   function scorers(D, R) {
     const o = SPL.scorers.map(x => ({ name: x[0], club: x[1], g: x[2] }));
     const add = (name, club) => { const x = o.find(y => y.name === name); if (x) x.g++; };
     // MW6's Sunday goals, unless that game was loaded in the console (its goals are counted from there)
-    const R0 = R || results(D); Object.keys(SUNDAY_GOALS).forEach(i => { if (R0.some(r => r.i === +i && r.console)) return; SUNDAY_GOALS[i].forEach(g => add(g[0], g[2])); });
-    R0.filter(r => r.console).forEach(r => (r.ev || []).forEach(e => { if (e[3] === 'G' && e[7] !== 'og') { const n = pname(e[4], e[5]), x = o.find(y => y.name === n); if (x) x.g++; else o.push({ name: n, club: e[4], g: 1, partial: true }); } }));
+    // the stored list is spl.sg's of 30 Nov (SPL.statsFrom): only console games from then on add to it
+    const R0 = R || results(D);
+    R0.filter(r => r.console && r.i >= SPL.statsFrom).forEach(r => (r.ev || []).forEach(e => { if (e[3] === 'G' && e[7] !== 'og') { const n = pname(e[4], e[5]), x = o.find(y => y.name === n); if (x) x.g++; else o.push({ name: n, club: e[4], g: 1, partial: true }); } }));
     return o.sort((a, b) => b.g - a.g);
   }
   // a club's current run, newest first
