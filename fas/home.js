@@ -7,6 +7,7 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var root = document.documentElement, q = new URLSearchParams(location.search);
+  var fv = (function () { var v = q.get('font'); try { v = v || localStorage.getItem('fas-font'); } catch (e) {} return /^[nabc]$/.test(v || '') ? v : 'n'; })(); root.dataset.font = fv;
   var bv = 'b';   // the match band: option B, chosen 3 December
   var PG = document.body.dataset.page || '', ART = !!PG, inner = function () { if (PG === 'article') article(); if (PG === 'tickets') tickets(); if (PG === 'lions') teamPage(); if (PG === 'sfl1') compPage(); if (PG === 'referees') refPage(); if (PG === 'documents') docsPage(); };
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -581,7 +582,8 @@
 
   // ---- the mock's own controls ----------------------------------------------------------------------------------
   function mockbar() {
-    $('#mockbar').innerHTML = '<span class="l">Mock</span>' + [['', 'Home', 'home.html'], ['article', 'Article', 'article.html'], ['tickets', 'Tickets', 'tickets.html'], ['lions', 'Team', 'lions.html'], ['sfl1', 'Competition', 'sfl1.html'], ['referees', 'Referees', 'referees.html'], ['documents', 'Documents', 'documents.html']].map(function (p) { return p[0] === PG ? '<b class="nm">' + p[1] + '</b>' : '<a class="nm" href="' + p[2] + '">' + p[1] + '</a>'; }).join('') + '<span class="sep"></span><span class="nm">See the page as a supporter</span><span class="sep"></span><button class="si" id="siBtn" aria-pressed="' + acct.in + '"><span class="sw"></span>Signed in</button>';
+    $('#mockbar').innerHTML = '<span class="l">Mock</span>' + [['', 'Home', 'home.html'], ['article', 'Article', 'article.html'], ['tickets', 'Tickets', 'tickets.html'], ['lions', 'Team', 'lions.html'], ['sfl1', 'Competition', 'sfl1.html'], ['referees', 'Referees', 'referees.html'], ['documents', 'Documents', 'documents.html']].map(function (p) { return p[0] === PG ? '<b class="nm">' + p[1] + '</b>' : '<a class="nm" href="' + p[2] + '">' + p[1] + '</a>'; }).join('') + '<span class="sep"></span><span class="nm">Font</span>' + [['n', 'Now'], ['a', 'A'], ['b', 'B'], ['c', 'C']].map(function (v) { return '<button class="ob' + (fv === v[0] ? ' on' : '') + '" data-fv="' + v[0] + '">' + v[1] + '</button>'; }).join('') + '<span class="sep"></span><span class="nm">See the page as a supporter</span><span class="sep"></span><button class="si" id="siBtn" aria-pressed="' + acct.in + '"><span class="sw"></span>Signed in</button>';
+    $$('[data-fv]').forEach(function (b) { b.addEventListener('click', function () { fv = b.dataset.fv; root.dataset.font = fv; try { localStorage.setItem('fas-font', fv); } catch (e) {} mockbar(); }); });
     $('#siBtn').addEventListener('click', function () {
       acct.in = !acct.in; if (acct.in && !acct.teams.length) acct.teams = ['lionesses', 'lions'];
       acct.step = 1; save(); refresh(); if (openId === 'sheetAcct') acctView();
