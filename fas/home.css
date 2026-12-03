@@ -1372,34 +1372,25 @@ body[data-page=apply] #pg h1{font-size:clamp(32px,3.6vw,52px)}.ap{margin-top:36p
 .clubf{margin:34px 0 0}.clubf button{display:inline-flex;align-items:center;gap:8px}.clubf img{width:20px;height:20px;object-fit:contain}
 .gm li:has(>.o){grid-template-columns:minmax(0,1fr) 74px minmax(0,1fr) 26px}.gm li:has(>.o) .h{padding-left:38px}
 
-/* ---- the Lions' squad as interactive cards, three ways (sq=a|b|c) ---- */
+/* ---- the squad as interactive cards: hover or tap for the pose, caps, goals and debut ---- */
 .plc h3{margin:30px 0 14px;padding-bottom:10px;font:800 15px/1 var(--head);color:var(--muted);border-bottom:2px solid var(--navy)}
 .plc ul{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;list-style:none;padding:0;margin:0}
-.plc .card{position:relative;display:block;width:100%;padding:0;text-align:left;color:#fff;cursor:pointer;perspective:900px;-webkit-tap-highlight-color:transparent}
-.plc .f,.plc .bk{position:relative;display:block;aspect-ratio:4/5;overflow:hidden;border-radius:12px;background:#DCE3F2}
+.plc .card{position:relative;display:block;width:100%;padding:0;text-align:left;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.plc .f{position:relative;display:block;aspect-ratio:4/5;overflow:hidden;border-radius:12px;background:#DCE3F2}
 .plc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .35s,transform .6s cubic-bezier(.2,.7,.2,1)}
 .plc .alt{opacity:0}
-.plc .tx{position:absolute;inset:auto 0 0 0;padding:56px 14px 13px;background:linear-gradient(transparent,rgba(6,7,46,.88));transition:padding .3s}
+.plc .tx{position:absolute;inset:auto 0 0 0;padding:56px 14px 13px;background:linear-gradient(transparent,rgba(6,7,46,.9) 62%)}
 .plc .tx b{display:block;font:800 18px/1.15 var(--head);letter-spacing:-.015em}.plc .tx small{display:block;margin-top:2px;font-size:14px;line-height:1.3;color:rgba(255,255,255,.78)}
 .plc .tx i{display:block;margin-bottom:5px;font:800 28px/1 var(--head);font-style:normal}
-.plc .none{cursor:default}.plc .none .f{background:var(--navy)}.plc .none .cr{inset:22% 31% auto;width:38%;height:auto;opacity:.45}
-.plc-a .card:hover img,.plc-a .card.on img{transform:scale(1.05)}.plc-a .card:hover .alt,.plc-a .card.on .alt{opacity:1}
-.plc-a .card:hover .tx,.plc-a .card.on .tx{padding-bottom:20px}.plc-a .card:focus-visible .f,.plc-b .card:focus-visible .f{outline:3px solid var(--navy-2);outline-offset:3px}
-.plc-b .in{position:relative;display:block;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,.7,.2,1)}
-.plc-b .card.on .in{transform:rotateY(180deg)}.plc-b .f,.plc-b .bk{backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.plc-b .bk{position:absolute;inset:0;transform:rotateY(180deg);background:var(--navy)}.plc-b .bk img{opacity:.16;filter:grayscale(1)}
-.plc-b .bk .n{position:absolute;top:10px;right:14px;font:800 64px/1 var(--head);letter-spacing:-.04em;color:rgba(255,255,255,.9)}
-.plc-b .bk .tx{background:none;padding:14px}.plc-b dl{margin:10px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
-.plc-b dt{font-size:12.5px;color:rgba(255,255,255,.65)}.plc-b dd{margin:0;font:700 14.5px/1.2 var(--text)}
-.plc-b .card:not(.on):hover .in{transform:rotateY(12deg)}
-.plc-c .card{cursor:default}.plc-c .f{transition:transform .25s ease-out;transform-style:preserve-3d;will-change:transform;box-shadow:0 10px 30px -14px rgba(6,7,46,.5)}
-.plc-c .sheen{position:absolute;inset:0;background:radial-gradient(circle at var(--sx,50%) var(--sy,0%),rgba(255,255,255,.42),transparent 46%);opacity:0;transition:opacity .25s;mix-blend-mode:soft-light}
-.plc-c .card:hover .sheen{opacity:1}.plc-c .away .alt{opacity:1}
-.plc-c .kits{display:flex;gap:4px;margin-top:10px;padding:3px;background:var(--paper);border-radius:999px}
-.plc-c .kits button{flex:1;padding:8px 0;border-radius:999px;font:700 13.5px/1 var(--text);color:var(--ink);cursor:pointer}.plc-c .kits .on{background:var(--navy);color:#fff}
+.plc .st{display:grid;grid-template-columns:auto auto 1fr;gap:0 16px;max-height:0;opacity:0;overflow:hidden;transition:max-height .35s cubic-bezier(.2,.7,.2,1),opacity .25s,margin .35s}
+.plc .st span{font:700 15px/1.2 var(--text);white-space:nowrap}.plc .st em{display:block;margin-bottom:2px;font:400 12px/1.2 var(--text);font-style:normal;color:rgba(255,255,255,.66)}
+.plc .card:hover .st,.plc .card.on .st,.plc .card:focus-visible .st{max-height:60px;opacity:1;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.22)}
+.plc .card:hover img:not(.cr),.plc .card.on img:not(.cr){transform:scale(1.05)}.plc .card:hover .alt,.plc .card.on .alt{opacity:1}
+.plc .card:focus-visible .f{outline:3px solid var(--navy-2);outline-offset:3px}
+.plc .none .f{background:var(--navy)}.plc .none .cr{inset:20% 31% auto;width:38%;height:auto;opacity:.45}
 @media (max-width:1100px){.plc ul{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:640px){.plc ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.plc .tx b{font-size:15.5px}.plc .tx i{font-size:22px}}
-@media (prefers-reduced-motion:reduce){.plc img,.plc-b .in,.plc-c .f{transition:none}}
+@media (max-width:640px){.plc ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.plc .tx{padding:44px 11px 11px}.plc .tx b{font-size:15.5px}.plc .tx i{font-size:22px}.plc .st{gap:0 10px}.plc .st span{font-size:13.5px}}
+@media (prefers-reduced-motion:reduce){.plc img,.plc .st{transition:none}}
 
 /* ---- phone: the first layout (the open story on top, the others as strips under it), now with the laptop's motion turned
    upright: a tapped strip grows upward into the open story while the old one settles down into a strip. ---- */

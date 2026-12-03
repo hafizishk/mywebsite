@@ -570,26 +570,15 @@
     return '<div class="cm cm-a">' + h3 + '<div class="g n' + Math.min(heads.length, 4) + '">' + heads.map(function (h, i) { return '<div class="pn"><h4>' + esc(h) + '<small>' + cols[i].length + '</small></h4><ul>' + li(cols[i]) + '</ul></div>'; }).join('') + '</div></div>';
   }
 
-  // the squad as interactive cards, three ways (sq=a|b|c): a = the pose changes, b = the card flips, c = the card tilts and swaps kits
-  var sqv = q.get('sq') || localStorage.getItem('fas-sq') || 'a';
+  // the squad as interactive cards (Hafiz chose A, 3 Dec): on hover or tap the photo changes to the player's own pose
+  // and the card shows caps, goals and debut. Those three come from the admin's Squads module; unset ones show in brackets.
   function squadPics(S) {
-    var pos = { Goalkeepers: 'Goalkeeper', Defenders: 'Defender', Midfielders: 'Midfielder', Forwards: 'Forward' };
-    return '<div class="plc plc-' + sqv + '">' + S.g.map(function (g) { return '<h3>' + esc(g[0]) + '</h3><ul>' + g[1].map(function (p) {
-      var name = '<span class="tx">' + (p.num ? '<i>' + esc(p.num) + '</i>' : '') + '<b>' + esc(p.name) + '</b><small>' + esc(p.club) + '</small></span>';
-      if (!p.photo) return '<li><div class="card none"><span class="f"><img class="cr" src="assets/fas-crest.png" alt="">' + name + '</span></div></li>';
-      var front = '<img src="' + esc(p.photo) + '" alt="" loading="lazy">', im = function (u, c) { return u ? '<img' + (c ? ' class="' + c + '"' : '') + ' src="' + esc(u) + '" alt="" loading="lazy">' : ''; };
-      if (sqv === 'b') return '<li><button class="card" aria-label="' + esc(p.name) + ', turn the card"><span class="in"><span class="f">' + front + name + '</span><span class="bk">' + im(p.pose || p.photo) + '<span class="n">' + esc(p.num) + '</span><span class="tx"><b>' + esc(p.name) + '</b><dl><div><dt>Position</dt><dd>' + pos[g[0]] + '</dd></div><div><dt>Club</dt><dd>' + esc(p.club) + '</dd></div><div><dt>Caps</dt><dd>[CAPS]</dd></div><div><dt>Goals</dt><dd>[GOALS]</dd></div></dl></span></span></span></button></li>';
-      if (sqv === 'c') return '<li><div class="card tilt"><span class="f">' + front + im(p.away, 'alt') + '<span class="sheen"></span>' + name + '</span>' + (p.away ? '<span class="kits"><button class="on" data-kit="0">Home</button><button data-kit="1">Away</button></span>' : '') + '</div></li>';
-      return '<li><button class="card" aria-label="' + esc(p.name) + '"><span class="f">' + front + im(p.pose, 'alt') + name + '</span></button></li>'; }).join('') + '</ul>'; }).join('') + '</div>';
+    return '<div class="plc">' + S.g.map(function (g) { return '<h3>' + esc(g[0]) + '</h3><ul>' + g[1].map(function (p) {
+      var st = '<span class="st"><span><em>Caps</em>' + esc(p.caps || '[CAPS]') + '</span><span><em>Goals</em>' + esc(p.goals || '[GOALS]') + '</span><span><em>Debut</em>' + esc(p.debut || '[DEBUT]') + '</span></span>';
+      var name = '<span class="tx">' + (p.num ? '<i>' + esc(p.num) + '</i>' : '') + '<b>' + esc(p.name) + '</b><small>' + esc(p.club) + '</small>' + st + '</span>';
+      return '<li><button class="card' + (p.photo ? '' : ' none') + '" aria-label="' + esc(p.name) + '"><span class="f">' + (p.photo ? '<img src="' + esc(p.photo) + '" alt="" loading="lazy">' + (p.pose ? '<img class="alt" src="' + esc(p.pose) + '" alt="" loading="lazy">' : '') : '<img class="cr" src="assets/fas-crest.png" alt="">') + name + '</span></button></li>'; }).join('') + '</ul>'; }).join('') + '</div>';
   }
-  function squadLive(el) {
-    $$('.plc button.card', el).forEach(function (b) { b.addEventListener('click', function () { b.classList.toggle('on'); }); });
-    $$('.plc [data-kit]', el).forEach(function (b) { b.addEventListener('click', function () { var c = b.closest('.card'); c.classList.toggle('away', b.dataset.kit === '1'); $$('[data-kit]', c).forEach(function (x) { x.classList.toggle('on', x === b); }); }); });
-    if (reduce) return;
-    $$('.plc .tilt', el).forEach(function (c) { var f = $('.f', c);
-      c.addEventListener('pointermove', function (e) { if (e.pointerType === 'touch') return; var r = f.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; f.style.transform = 'rotateY(' + ((x - .5) * 16).toFixed(2) + 'deg) rotateX(' + ((.5 - y) * 14).toFixed(2) + 'deg) scale(1.03)'; f.style.setProperty('--sx', (x * 100).toFixed(1) + '%'); f.style.setProperty('--sy', (y * 100).toFixed(1) + '%'); });
-      c.addEventListener('pointerleave', function () { f.style.transform = ''; }); });
-  }
+  function squadLive(el) { $$('.plc .card', el).forEach(function (b) { b.addEventListener('click', function () { b.classList.toggle('on'); }); }); }
   function teamPage(k) {
     var W = k === 'lionesses', el = $('#pg'), T = TOP.teams[W ? 1 : 0], S = { asof: TOP.squadAsof(k), g: TOP.squadView(k) }, site = W ? 'https://fas.org.sg/team/womens-national-team/' : 'https://fas.org.sg/team/mens-national-team/';
     var comp = function (c) { return c.replace(/Asian Football Confederation \(AFC\) Asian Cup Saudi Arabia 2027™ Qualifier/, 'AFC Asian Cup 2027 qualifier').replace(/International 'A' Friendly/, 'International ‘A’ friendly').replace(/Women's 'A' International/, 'International ‘A’ friendly').replace(/'/g, '’').replace(/™/g, ''); };
@@ -799,7 +788,7 @@
   // ---- the mock's own controls ----------------------------------------------------------------------------------
   function opt(l, k, v) { return '<span class="sep"></span><span class="nm">' + l + '</span>' + ['a', 'b', 'c'].map(function (x) { return '<button class="ob' + (x === v ? ' on' : '') + '" data-k="' + k + '" data-v="' + x + '">' + x.toUpperCase() + '</button>'; }).join(''); }
   function mockbar() {
-    $('#mockbar').innerHTML = '<span class="l">Mock</span>' + [['', 'Home', 'home.html'], ['article', 'Article', 'article.html'], ['tickets', 'Tickets', 'tickets.html'], ['news', 'News', 'news.html'], ['lions', 'Team', 'lions.html'], ['shop', 'Shop', 'shop.html'], ['sfl1', 'Competition', 'sfl1.html'], ['referees', 'Referees', 'referees.html'], ['coaching', 'Coaching', 'coaching.html'], ['apply', 'Course form', 'apply.html'], ['documents', 'Documents', 'documents.html'], ['admin', 'Admin', 'admin.html']].map(function (p) { return p[0] === PG ? '<b class="nm">' + p[1] + '</b>' : '<a class="nm" href="' + p[2] + '">' + p[1] + '</a>'; }).join('') + (PG === 'lions' ? opt('Squad', 'sq', sqv) : '') + (PG === 'lions' || PG === 'lionesses' ? opt('Results', 'res', rsv) : PG === 'course' ? opt('Modules', 'mod', cmv) : '') + '<span class="sep"></span><span class="nm">See the page as a supporter</span><span class="sep"></span><button class="si" id="siBtn" aria-pressed="' + acct.in + '"><span class="sw"></span>Signed in</button>';
+    $('#mockbar').innerHTML = '<span class="l">Mock</span>' + [['', 'Home', 'home.html'], ['article', 'Article', 'article.html'], ['tickets', 'Tickets', 'tickets.html'], ['news', 'News', 'news.html'], ['lions', 'Team', 'lions.html'], ['shop', 'Shop', 'shop.html'], ['sfl1', 'Competition', 'sfl1.html'], ['referees', 'Referees', 'referees.html'], ['coaching', 'Coaching', 'coaching.html'], ['apply', 'Course form', 'apply.html'], ['documents', 'Documents', 'documents.html'], ['admin', 'Admin', 'admin.html']].map(function (p) { return p[0] === PG ? '<b class="nm">' + p[1] + '</b>' : '<a class="nm" href="' + p[2] + '">' + p[1] + '</a>'; }).join('') + (PG === 'lions' || PG === 'lionesses' ? opt('Results', 'res', rsv) : PG === 'course' ? opt('Modules', 'mod', cmv) : '') + '<span class="sep"></span><span class="nm">See the page as a supporter</span><span class="sep"></span><button class="si" id="siBtn" aria-pressed="' + acct.in + '"><span class="sw"></span>Signed in</button>';
     $$('#mockbar .ob').forEach(function (b) { b.addEventListener('click', function () { localStorage.setItem('fas-' + b.dataset.k, b.dataset.v); var u = new URL(location.href); u.searchParams.set(b.dataset.k, b.dataset.v); location.href = u; }); });
     $('#siBtn').addEventListener('click', function () {
       acct.in = !acct.in; if (acct.in && !acct.teams.length) acct.teams = ['lionesses', 'lions'];

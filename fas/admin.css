@@ -76,7 +76,8 @@ button.st:hover{border-color:var(--sky)}
 .sqt .sx{width:150px;text-align:right;white-space:nowrap}.sqt .sx span{margin-right:10px;color:var(--muted);font-size:13.5px}.sqt .sx .sw{vertical-align:middle}
 .swrow{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--soft)}.swrow span{flex:1}.swrow small{display:block;color:var(--muted);font-size:13.5px}
 .ff{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.fl span{display:block;margin-bottom:4px;color:var(--muted);font-size:13.5px}.fl .in{width:100%}
-.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 10px}.slot{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.ff.f3{grid-template-columns:1fr 1fr 1.6fr}
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,150px));gap:10px;margin:8px 0 10px}.slot{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 .slot .pv{display:block;width:100%;aspect-ratio:4/5;border-radius:10px;overflow:hidden;background:var(--soft2);border:1px dashed var(--soft2)}.slot .pv img{width:100%;height:100%;object-fit:cover;display:block}
 .slot b{margin-top:4px;font-size:14px}.slot small{color:var(--muted);font-size:12.5px;line-height:1.3;min-height:32px}.slot label{cursor:pointer}
 .lk{border:0;background:none;padding:2px 0;color:var(--muted);font-size:13.5px;text-decoration:underline;cursor:pointer}

@@ -245,7 +245,7 @@ TOP.squadList = function (k) {
   if (st[k]) return st[k];
   var S = TOP.squads[k], out = []; if (!S) return out;
   S.g.forEach(function (g) { g[1].forEach(function (p) { var x = k === 'lions' && TOP.playerPics[p[0]], f = x ? 'assets/players/' + x[0] : '';
-    out.push({ id: p[0].toLowerCase().replace(/[^a-z]+/g, '-'), name: p[0], club: p[1], pos: g[0], num: x ? String(x[1]) : '', photo: x ? f + '.jpg' : '', pose: x ? f + '-pose.jpg' : '', away: x ? f + '-away.jpg' : '', show: 1 }); }); });
+    out.push({ id: p[0].toLowerCase().replace(/[^a-z]+/g, '-'), name: p[0], club: p[1], pos: g[0], num: x ? String(x[1]) : '', photo: x ? f + '.jpg' : '', pose: x ? f + '-pose.jpg' : '', caps: '', goals: '', debut: '', show: 1 }); }); });
   return out;
 };
 TOP.squadView = function (k) { var L = TOP.squadList(k).filter(function (p) { return p.show; }); return ['Goalkeepers', 'Defenders', 'Midfielders', 'Forwards'].map(function (g) { return [g, L.filter(function (p) { return p.pos === g; })]; }).filter(function (g) { return g[1].length; }); };
