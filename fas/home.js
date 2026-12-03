@@ -567,6 +567,13 @@
     return '<div class="cm cm-a">' + h3 + '<div class="g n' + Math.min(heads.length, 4) + '">' + heads.map(function (h, i) { return '<div class="pn"><h4>' + esc(h) + '<small>' + cols[i].length + '</small></h4><ul>' + li(cols[i]) + '</ul></div>'; }).join('') + '</div></div>';
   }
 
+  // the squad with the studio portraits, three ways (sq=a|b|c)
+  var sqv = q.get('sq') || localStorage.getItem('fas-sq') || 'a';
+  function squadPics(S) {
+    var P = TOP.playerPics || {};
+    return '<div class="sp sp-' + sqv + '">' + S.g.map(function (g) { return '<h3>' + esc(g[0]) + '</h3><ul>' + g[1].map(function (p) { var x = P[p[0]];
+      return '<li><span class="ph' + (x ? '' : ' none') + '">' + (x ? '<img src="assets/players/' + x[0] + (sqv === 'c' ? '-full' : '') + '.jpg" alt="" loading="lazy">' : '<img src="assets/fas-crest.png" alt="">') + '</span><span class="tx">' + (x ? '<i>' + x[1] + '</i>' : '') + '<b>' + esc(p[0]) + '</b><small>' + esc(p[1]) + '</small></span></li>'; }).join('') + '</ul>'; }).join('') + '</div>';
+  }
   function teamPage(k) {
     var W = k === 'lionesses', el = $('#pg'), T = TOP.teams[W ? 1 : 0], S = TOP.squads[k], site = W ? 'https://fas.org.sg/team/womens-national-team/' : 'https://fas.org.sg/team/mens-national-team/';
     var comp = function (c) { return c.replace(/Asian Football Confederation \(AFC\) Asian Cup Saudi Arabia 2027™ Qualifier/, 'AFC Asian Cup 2027 qualifier').replace(/International 'A' Friendly/, 'International ‘A’ friendly').replace(/Women's 'A' International/, 'International ‘A’ friendly').replace(/'/g, '’').replace(/™/g, ''); };
@@ -582,7 +589,7 @@
       '<figure class="pg-lead"><img src="assets/' + (W ? 'img/lionesses-team.jpg' : T.img) + '" alt="" style="object-position:' + (W ? '50% 35%' : T.pos) + '"></figure><dl class="pg-facts">' + facts + '</dl>' +
       '<section id="fixtures"><h2>Fixtures</h2>' + fx + '</section>' +
       '<section id="results"><h2>Results</h2>' + resList(R) + '<p class="pg-note">2025 and 2026, as fas.org.sg lists them. <a class="tlink" href="' + site + '#results" target="_blank" rel="noopener">Earlier years</a></p></section>' +
-      '<section id="squad"><h2>Squad</h2><p class="pg-note top">As listed on ' + esc(S.asof) + '.</p><div class="sq">' + S.g.map(function (g) { return '<div><h3>' + esc(g[0]) + '</h3><ul>' + g[1].map(function (p) { return '<li><b>' + esc(p[0]) + '</b><span>' + esc(p[1]) + '</span></li>'; }).join('') + '</ul></div>'; }).join('') + '</div></section>' +
+      '<section id="squad"><h2>Squad</h2><p class="pg-note top">As listed on ' + esc(S.asof) + '.</p>' + (W ? '<div class="sq">' + S.g.map(function (g) { return '<div><h3>' + esc(g[0]) + '</h3><ul>' + g[1].map(function (p) { return '<li><b>' + esc(p[0]) + '</b><span>' + esc(p[1]) + '</span></li>'; }).join('') + '</ul></div>'; }).join('') + '</div>' : squadPics(S)) + '</section>' +
       (news.length ? '<section id="news"><h2>News</h2><div class="rel">' + news.map(function (s) { return '<a class="tile" href="' + esc(s.h) + '" target="_blank" rel="noopener">' + img(s.img, s.pos) + '<span class="tx"><b>' + esc(s.t) + '</b><span class="meta">' + dshort(s.date) + (s.min ? ' · ' + s.min + ' min read' : '') + '</span></span></a>'; }).join('') + '</div></section>' : '') + '</div>';
     alertBtn(el, 'You will get an email when the next ' + T.t + ' match is announced.'); jump(el);
   }
@@ -776,7 +783,7 @@
   // ---- the mock's own controls ----------------------------------------------------------------------------------
   function opt(l, k, v) { return '<span class="sep"></span><span class="nm">' + l + '</span>' + ['a', 'b', 'c'].map(function (x) { return '<button class="ob' + (x === v ? ' on' : '') + '" data-k="' + k + '" data-v="' + x + '">' + x.toUpperCase() + '</button>'; }).join(''); }
   function mockbar() {
-    $('#mockbar').innerHTML = '<span class="l">Mock</span>' + [['', 'Home', 'home.html'], ['article', 'Article', 'article.html'], ['tickets', 'Tickets', 'tickets.html'], ['news', 'News', 'news.html'], ['lions', 'Team', 'lions.html'], ['shop', 'Shop', 'shop.html'], ['sfl1', 'Competition', 'sfl1.html'], ['referees', 'Referees', 'referees.html'], ['coaching', 'Coaching', 'coaching.html'], ['apply', 'Course form', 'apply.html'], ['documents', 'Documents', 'documents.html'], ['admin', 'Admin', 'admin.html']].map(function (p) { return p[0] === PG ? '<b class="nm">' + p[1] + '</b>' : '<a class="nm" href="' + p[2] + '">' + p[1] + '</a>'; }).join('') + (PG === 'lions' || PG === 'lionesses' ? opt('Results', 'res', rsv) : PG === 'course' ? opt('Modules', 'mod', cmv) : '') + '<span class="sep"></span><span class="nm">See the page as a supporter</span><span class="sep"></span><button class="si" id="siBtn" aria-pressed="' + acct.in + '"><span class="sw"></span>Signed in</button>';
+    $('#mockbar').innerHTML = '<span class="l">Mock</span>' + [['', 'Home', 'home.html'], ['article', 'Article', 'article.html'], ['tickets', 'Tickets', 'tickets.html'], ['news', 'News', 'news.html'], ['lions', 'Team', 'lions.html'], ['shop', 'Shop', 'shop.html'], ['sfl1', 'Competition', 'sfl1.html'], ['referees', 'Referees', 'referees.html'], ['coaching', 'Coaching', 'coaching.html'], ['apply', 'Course form', 'apply.html'], ['documents', 'Documents', 'documents.html'], ['admin', 'Admin', 'admin.html']].map(function (p) { return p[0] === PG ? '<b class="nm">' + p[1] + '</b>' : '<a class="nm" href="' + p[2] + '">' + p[1] + '</a>'; }).join('') + (PG === 'lions' ? opt('Squad', 'sq', sqv) : '') + (PG === 'lions' || PG === 'lionesses' ? opt('Results', 'res', rsv) : PG === 'course' ? opt('Modules', 'mod', cmv) : '') + '<span class="sep"></span><span class="nm">See the page as a supporter</span><span class="sep"></span><button class="si" id="siBtn" aria-pressed="' + acct.in + '"><span class="sw"></span>Signed in</button>';
     $$('#mockbar .ob').forEach(function (b) { b.addEventListener('click', function () { localStorage.setItem('fas-' + b.dataset.k, b.dataset.v); var u = new URL(location.href); u.searchParams.set(b.dataset.k, b.dataset.v); location.href = u; }); });
     $('#siBtn').addEventListener('click', function () {
       acct.in = !acct.in; if (acct.in && !acct.teams.length) acct.teams = ['lionesses', 'lions'];

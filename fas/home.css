@@ -1371,3 +1371,21 @@ body[data-page=apply] #pg h1{font-size:clamp(32px,3.6vw,52px)}.ap{margin-top:36p
 /* league page: pick a club, as fas.org.sg's own results page does */
 .clubf{margin:34px 0 0}.clubf button{display:inline-flex;align-items:center;gap:8px}.clubf img{width:20px;height:20px;object-fit:contain}
 .gm li:has(>.o){grid-template-columns:minmax(0,1fr) 74px minmax(0,1fr) 26px}.gm li:has(>.o) .h{padding-left:38px}
+
+/* ---- the Lions' squad with studio portraits, three ways (sq=a|b|c) ---- */
+.sp h3{margin:30px 0 14px;padding-bottom:10px;font:800 15px/1 var(--head);color:var(--muted);border-bottom:2px solid var(--navy)}
+.sp ul{display:grid;gap:18px 14px;list-style:none;padding:0;margin:0}
+.sp .ph{display:block;overflow:hidden;background:#DCE3F2}.sp .ph img{display:block;width:100%;height:100%;object-fit:cover}
+.sp .ph.none{display:grid;place-items:center}.sp .ph.none img{width:38%;height:auto;object-fit:contain;opacity:.28;filter:grayscale(1)}
+.sp .tx{display:block}.sp b{display:block;font:700 17px/1.2 var(--text)}.sp small{display:block;font-size:14.5px;line-height:1.3;color:var(--muted)}
+.sp i{font:800 15px/1 var(--head);font-style:normal;color:var(--red)}
+.sp-a ul{grid-template-columns:repeat(6,minmax(0,1fr))}.sp-a .ph{aspect-ratio:4/5;border-radius:8px}.sp-a .tx{padding-top:10px}.sp-a i{display:block;margin-bottom:4px}
+.sp-b ul{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 32px}.sp-b li{display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--line)}
+.sp-b .ph{width:60px;height:60px;border-radius:50%;flex:none}.sp-b .ph img{object-position:50% 8%;transform:scale(1.9);transform-origin:50% 12%}.sp-b .ph.none img{transform:none;width:50%}
+.sp-b .tx{position:relative;flex:1;padding-right:34px}.sp-b i{position:absolute;right:0;top:50%;transform:translateY(-50%);font-size:18px;color:var(--muted)}
+.sp-c ul{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.sp-c li{position:relative;overflow:hidden;border-radius:10px}
+.sp-c .ph{aspect-ratio:3/4}.sp-c .tx{position:absolute;inset:auto 0 0 0;padding:60px 16px 14px;background:linear-gradient(transparent,rgba(6,7,46,.86));color:#fff}
+.sp-c b{font:800 19px/1.15 var(--head);letter-spacing:-.015em}.sp-c small{color:rgba(255,255,255,.78)}.sp-c i{display:block;margin-bottom:6px;font-size:30px;color:#fff}
+.sp-c .ph.none{background:var(--navy)}.sp-c .ph.none img{filter:none;opacity:.5}
+@media (max-width:1100px){.sp-a ul{grid-template-columns:repeat(4,minmax(0,1fr))}.sp-b ul{grid-template-columns:repeat(2,minmax(0,1fr))}.sp-c ul{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){.sp-a ul,.sp-c ul{grid-template-columns:repeat(2,minmax(0,1fr))}.sp-b ul{grid-template-columns:minmax(0,1fr)}}
