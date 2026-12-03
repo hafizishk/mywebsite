@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A0C4A">
+<title>FAS documents page</title>
+<meta name="description" content="The new FAS homepage, built one section at a time: the header with the supporter account, the hero and the match strip so far.">
+<link rel="icon" href="assets/fas-crest.png">
+<script>if(location.hash==="#all")document.documentElement.dataset.all="1";addEventListener("hashchange",function(){location.reload()});</script>
+<link rel="stylesheet" href="home.css?v=8ea288e">
+</head>
+<body data-page="documents">
+
+<!-- The mock's own toolbar: the signed-in state. Not part of the design. -->
+<div class="mockbar" id="mockbar" aria-label="Mock controls"></div>
+
+<!-- ============ Header: white bar, the crest in its notch, the account ============ -->
+<header class="top" id="top">
+  <div class="bar">
+    <button class="ib menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <div class="soc" id="soc"></div>
+    <div class="bar-r">
+      <div class="dd" id="aboutDd">
+        <button class="tl" id="aboutBtn" aria-expanded="false" aria-haspopup="true">About <svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="pop" id="aboutPop"></div>
+      </div>
+      <button class="tl" id="signupBtn">Sign up</button>
+      <button class="tl acct" id="acctBtn" aria-expanded="false"><span class="av" id="av"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="3.4"/><path d="M5.5 19.2c1.2-3 3.6-4.4 6.5-4.4s5.3 1.4 6.5 4.4"/><circle cx="12" cy="12" r="10"/></svg></span><span class="acct-l">My account</span></button>
+    </div>
+  </div>
+  <div class="notch">
+    <a class="brand" href="#top" aria-label="Football Association of Singapore, home"><img src="assets/fas-crest.png" alt="" width="52" height="52"><span>Football Association<br>of Singapore</span></a>
+    <button class="sw-btn" id="swBtn" aria-label="FAS sites" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+  </div>
+</header>
+
+<!-- ============ Sheets that drop from the white bar: the sites, the account, the menu ============ -->
+<div class="scrim" id="scrim"></div>
+<section class="sheet" id="sheetSites" aria-label="FAS sites" hidden>
+  <div class="sheet-in sites" id="sitesIn"></div>
+  <button class="closetab" data-close><span>Close <svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></span></button>
+</section>
+<section class="sheet" id="sheetAcct" aria-label="Your FAS account" hidden>
+  <div class="sheet-in acct-in" id="acctIn"></div>
+  <button class="closetab" data-close><span>Close <svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></span></button>
+</section>
+<section class="sheet" id="sheetMenu" aria-label="Menu" hidden>
+  <div class="sheet-in menu-in" id="menuIn"></div>
+  <button class="closetab" data-close><span>Close <svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></span></button>
+</section>
+
+<main>
+<section class="hero slim" id="hero"><div class="timer" aria-hidden="true"><i id="timerRun"></i></div>
+  <nav class="main" aria-label="Main">
+    <ul class="mainnav" id="mainnav"></ul>
+    <div class="acts">
+      <a class="ib glass" href="https://fas.org.sg/?s=" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></a>
+      <a class="pill glass" id="shopLink" href="#">Shop <svg viewBox="0 0 24 24"><path d="M6 8h12l-1 11H7L6 8z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></svg></a>
+      <a class="pill red" id="ticketsLink" href="#">Tickets <svg viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4V8z"/><path d="M14 6v12" stroke-dasharray="2 2.6"/></svg></a>
+    </div>
+  </nav>
+</section>
+<div class="tk" id="pg"></div>
+<section class="join" id="join"></section>
+<section class="docs" id="docs" hidden></section>
+<section class="partners" id="partners" aria-label="Partners"></section>
+<footer class="foot" id="foot"></footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="home-data.js?v=8ea288e"></script>
+<script src="home.js?v=8ea288e"></script>
+</body>
+</html>

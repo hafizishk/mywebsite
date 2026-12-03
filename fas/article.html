@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A0C4A">
+<title>FAS article page</title>
+<meta name="description" content="The new FAS homepage, built one section at a time: the header with the supporter account, the hero and the match strip so far.">
+<link rel="icon" href="assets/fas-crest.png">
+<script>if(location.hash==="#all")document.documentElement.dataset.all="1";addEventListener("hashchange",function(){location.reload()});</script>
+<link rel="stylesheet" href="home.css?v=8ea288e">
+</head>
+<body data-page="article">
+
+<!-- The mock's own toolbar: the signed-in state. Not part of the design. -->
+<div class="mockbar" id="mockbar" aria-label="Mock controls"></div>
+
+<!-- ============ Header: white bar, the crest in its notch, the account ============ -->
+<header class="top" id="top">
+  <div class="bar">
+    <button class="ib menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <div class="soc" id="soc"></div>
+    <div class="bar-r">
+      <div class="dd" id="aboutDd">
+        <button class="tl" id="aboutBtn" aria-expanded="false" aria-haspopup="true">About <svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="pop" id="aboutPop"></div>
+      </div>
+      <button class="tl" id="signupBtn">Sign up</button>
+      <button class="tl acct" id="acctBtn" aria-expanded="false"><span class="av" id="av"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="3.4"/><path d="M5.5 19.2c1.2-3 3.6-4.4 6.5-4.4s5.3 1.4 6.5 4.4"/><circle cx="12" cy="12" r="10"/></svg></span><span class="acct-l">My account</span></button>
+    </div>
+  </div>
+  <div class="notch">
+    <a class="brand" href="#top" aria-label="Football Association of Singapore, home"><img src="assets/fas-crest.png" alt="" width="52" height="52"><span>Football Association<br>of Singapore</span></a>
+    <button class="sw-btn" id="swBtn" aria-label="FAS sites" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+  </div>
+  <i id="readbar"></i>
+</header>
+
+<!-- ============ Sheets that drop from the white bar: the sites, the account, the menu ============ -->
+<div class="scrim" id="scrim"></div>
+<section class="sheet" id="sheetSites" aria-label="FAS sites" hidden>
+  <div class="sheet-in sites" id="sitesIn"></div>
+  <button class="closetab" data-close><span>Close <svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></span></button>
+</section>
+<section class="sheet" id="sheetAcct" aria-label="Your FAS account" hidden>
+  <div class="sheet-in acct-in" id="acctIn"></div>
+  <button class="closetab" data-close><span>Close <svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></span></button>
+</section>
+<section class="sheet" id="sheetMenu" aria-label="Menu" hidden>
+  <div class="sheet-in menu-in" id="menuIn"></div>
+  <button class="closetab" data-close><span>Close <svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></span></button>
+</section>
+
+<main>
+<section class="hero slim" id="hero"><div class="timer" aria-hidden="true"><i id="timerRun"></i></div>
+  <nav class="main" aria-label="Main">
+    <ul class="mainnav" id="mainnav"></ul>
+    <div class="acts">
+      <a class="ib glass" href="https://fas.org.sg/?s=" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></a>
+      <a class="pill glass" id="shopLink" href="#">Shop <svg viewBox="0 0 24 24"><path d="M6 8h12l-1 11H7L6 8z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></svg></a>
+      <a class="pill red" id="ticketsLink" href="#">Tickets <svg viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4V8z"/><path d="M14 6v12" stroke-dasharray="2 2.6"/></svg></a>
+    </div>
+  </nav>
+</section>
+<article class="art">
+  <p class="crumb"><a href="home.html" data-home>Home</a> / <a href="https://fas.org.sg/news/" target="_blank" rel="noopener">News</a> / <a href="https://fas.org.sg/news/national-team-lions/" target="_blank" rel="noopener">Lions</a></p>
+  <h1>Lions take valuable lessons from Paraguay test despite defeat</h1>
+  <p class="stand">The Lions began their Mizuho Blue Challenge – The Kallang Football Series Singapore campaign with a 4–1 defeat to Paraguay at the National Stadium on Friday, 13 November 2026.</p>
+  <div class="ameta"><span>14 November 2026</span><span>3 min read</span><div class="share"><span>Share</span><button id="copyLink" aria-label="Copy link"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/></svg></button><a href="https://www.facebook.com/sharer/sharer.php?u=https://fas.org.sg/lions-take-valuable-lessons-from-paraguay-test-despite-defeat/" target="_blank" rel="noopener" aria-label="Share on Facebook">f</a><a href="https://twitter.com/intent/tweet?url=https://fas.org.sg/lions-take-valuable-lessons-from-paraguay-test-despite-defeat/" target="_blank" rel="noopener" aria-label="Share on X">𝕏</a></div></div>
+  <div class="score">
+    <div class="s-t h"><b>Singapore</b><img src="assets/flags/SGP.png" alt=""><small>Song Uiyoung 30’</small></div>
+    <div class="s-n"><b>1–4</b><small>Full time</small></div>
+    <div class="s-t a"><span class="code">PAR</span><b>Paraguay</b><small>Caballero 7’, 52’ · Magalhaes, half-time · Enciso 81’</small></div>
+    <p>Mizuho Blue Challenge – The Kallang Football Series · Friday 13 November 2026 · National Stadium</p>
+  </div>
+  <figure class="lead"><img src="assets/art/a1.jpg" alt="" fetchpriority="high"><figcaption>Photo: Football Association of Singapore</figcaption></figure>
+  <div class="abody"><div class="prose">
+<p>Paraguay started the brighter of the two sides and needed just seven minutes to open the scoring.</p>
+<p>Fullback Alexandro Maidana seized upon a loose ball on the left flank and whipped in an inch-perfect cross for Gustavo Caballero to head home unmarked.</p>
+<p>Singapore responded well after falling behind, maintaining their composure and looking for opportunities to get back into the game.</p>
+<p>Their efforts were rewarded in the 30th minute. Defender Safuwan Baharudin stepped out from the back into midfield to apply pressure and win possession in the Paraguayan half. After working the ball down the left flank, Kyoga Nakamura delivered an inviting cross into the box, which Song Uiyoung met with an emphatic diving header to send the home crowd into raptures.</p>
+<figure><img src="assets/art/a2.jpg" alt="" loading="lazy"></figure>
+<p>Having restored parity, momentum swung in favour of the Lions, with Farhan Zulkifli posing a constant threat down the left flank as he looked to take on his defender at every opportunity.</p>
+<p>The Lions had a golden opportunity to take the lead in the 35th minute. A long ball into the channel was chased down by Ryhan Stewart, who burst past Eduardo Delmas before finding Ilhan Fandi in the box. After swivelling smartly away from his marker to go one-on-one with the goalkeeper, Ilhan scuffed his left-footed effort, allowing Orlando Gill to gather comfortably.</p>
+<figure><img src="assets/art/a3.jpg" alt="" loading="lazy"></figure>
+<p>However, just as a promising first half looked set to draw to a close, the Lions conceded again on the stroke of half-time. Quick interplay between Robert Morales, Delmas and Mauricio Magalhaes ended with the latter firing a snap shot that Izwan Mahbud managed to get a hand to but could not keep out.</p>
+<p>Head Coach Gavin Lee felt that his side had competed well during periods of the first half, but acknowledged that failing to make the most of their momentum proved costly.</p>
+<blockquote><p>At this level, every small mistake can hurt you, and they did that today.</p><cite>Gavin Lee, Head Coach</cite></blockquote>
+<p>“We managed the game very well between the two goals and there was a period where we had the momentum. We should have punished them a little bit more, but we didn’t. At this level, every small mistake can hurt you, and they did that today,” he said.</p>
+<figure><img src="assets/art/a4.jpg" alt="" loading="lazy"></figure>
+<p>The Lions looked to respond after the break, but were pegged back just seven minutes into the second half.</p>
+<p>Maidana delivered another enticing cross from the left, with Caballero on hand to head home his second of the match following a defensive mix-up between Izwan and Hariss Harun.</p>
+<p>As the contest wore on, Lee introduced fresh legs in an effort to inject energy into his side, bringing on Glenn Kweh, Hami Syahin, Shawal Anuar and Haziq Kamarudin, who made his senior international debut.</p>
+<figure><img src="assets/art/a5.jpg" alt="" loading="lazy"></figure>
+<p>However, the visitors extended their advantage when Ipswich Town forward Julio Enciso found the net in the 81st minute to complete a 4–1 victory for Paraguay.</p>
+<p>Reflecting on the demands of facing opposition competing at the highest level, Lee said the match had provided an important learning experience for his players, particularly in dealing with the tempo of the game and sustaining their intensity over 90 minutes.</p>
+<p>“We knew the tempo would be very high and that the challenge would be to maintain that for 90 minutes. In the second half, that showed, but these are the kind of experiences we need. The next time we come up against another strong opposition like this, we will be a little bit better for it,” he added.</p>
+<p>Despite the result, Lee was encouraged by the team’s willingness to stick to their approach and continue competing, while highlighting the need for greater composure and consistency, particularly when fatigue sets in.</p>
+<p>“Regardless of who we play, we try to defend high and defend as a team. In possession, there were moments where we were a lot more courageous, and that’s something we need to keep working on.</p>
+<p>“Even when we are fatigued, we have to trust the process. So this is an important lesson we’ll take away as we look ahead to the next game.”</p>
+  <p class="tags"><a href="https://fas.org.sg/news/national-team-lions/" target="_blank" rel="noopener">Lions</a><a href="#" data-new="Tournament hub: Mizuho Blue Challenge">Mizuho Blue Challenge</a><a href="https://fas.org.sg/team/mens-national-team/" target="_blank" rel="noopener">Men’s National Team</a></p>
+  </div><aside class="aside" id="artSide"></aside></div>
+</article>
+<section class="sec paper"><div class="wrap"><div class="sh"><h2>More news</h2><a class="more" href="https://fas.org.sg/news/" target="_blank" rel="noopener">All news</a></div><div class="rel" id="artMore"></div></div></section>
+<section class="join" id="join"></section>
+<section class="docs" id="docs" hidden></section>
+<section class="partners" id="partners" aria-label="Partners"></section>
+<footer class="foot" id="foot"></footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="home-data.js?v=8ea288e"></script>
+<script src="home.js?v=8ea288e"></script>
+</body>
+</html>

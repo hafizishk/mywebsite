@@ -1,0 +1,602 @@
+/* FAS — the homepage so far (header, supporter account, hero, match strip): the behaviour. One file, no framework.
+   Reads TOP (top-data.js). The account is a working mock: nothing typed is sent anywhere; choices stay in this browser only.
+   ?at=2026-12-02T12:00 pins the clock, for screenshots. */
+(function () {
+  'use strict';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var root = document.documentElement, q = new URLSearchParams(location.search);
+  var bv = (function () { var v = q.get('band'); try { v = v || localStorage.getItem('fas-band'); } catch (e) {} return /^[abc]$/.test(v || '') ? v : 'a'; })();
+  var PG = document.body.dataset.page || '', ART = !!PG, inner = function () { if (PG === 'article') article(); if (PG === 'tickets') tickets(); if (PG === 'lions') teamPage(); if (PG === 'sfl1') compPage(); if (PG === 'referees') refPage(); if (PG === 'documents') docsPage(); };
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var phone = matchMedia('(max-width: 860px)');
+
+  // ---- the clock (Singapore time; an old snapshot runs from the day it was taken) -------------------------------
+  var SGT = 'Asia/Singapore', asOf = new Date(TOP.asOf), t0 = Date.now();
+  var pin = q.get('at') ? new Date(q.get('at') + (q.get('at').length <= 16 ? ':00+08:00' : '')) : null;
+  var stale = !pin && (Date.now() - asOf.getTime()) > 14 * 864e5;
+  function now() { return pin ? new Date(pin.getTime() + Date.now() - t0) : stale ? new Date(asOf.getTime() + Date.now() - t0) : new Date(); }
+  function at(d, t) { return new Date(d + 'T' + (t || '12:00') + ':00+08:00'); }
+  function parts(d) { var p = {}; new Intl.DateTimeFormat('en-GB', { timeZone: SGT, weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: false }).formatToParts(d).forEach(function (x) { p[x.type] = x.value; }); return p; }
+  function day(d) { var p = parts(d); return p.weekday + ' ' + p.day + ' ' + p.month; }
+  function time(d) { var p = parts(d), h = +p.hour, ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12; return h + (p.minute === '00' ? '' : '.' + p.minute) + ap; }
+  function key(d) { var p = parts(d); return new Date(p.day + ' ' + p.month + ' ' + p.year + ' 00:00 UTC'); }
+  function daysTo(d) { return Math.round((key(d) - key(now())) / 864e5); }
+  function rel(d) { var n = daysTo(d); return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n > 1 && n <= 14 ? 'In ' + n + ' days' : ''; }
+
+  // ---- icons ----------------------------------------------------------------------------------------------------
+  var I = {
+    arrow: '<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+    ext: '<svg viewBox="0 0 24 24"><path d="M9 7h8v8M17 7 7 17"/></svg>',
+    chev: '<svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>',
+    bell: '<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16zM10 20a2 2 0 0 0 4 0"/></svg>',
+    ticket: '<svg viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4V8z"/><path d="M14 6v12" stroke-dasharray="2 2.6"/></svg>',
+    news: '<svg viewBox="0 0 24 24"><path d="M5 5h11v14H7a2 2 0 0 1-2-2V5zM16 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5"/></svg>',
+    tick: '<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+    home: '<svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1v-8z"/></svg>',
+    user: '<svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="3.4"/><path d="M5.5 19.2c1.2-3 3.6-4.4 6.5-4.4s5.3 1.4 6.5 4.4"/><circle cx="12" cy="12" r="10"/></svg>'
+  };
+  var SOC = {
+    Facebook: '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-1.6 19.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.2c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.4v7A10 10 0 0 0 12 2z"/></svg>',
+    X: '<svg viewBox="0 0 24 24"><path d="M17.5 3h3l-6.8 7.8L21.7 21h-6.2l-4.9-6.4L5 21H2l7.3-8.3L1.6 3H8l4.4 5.8L17.5 3zm-1.1 16.2h1.7L7 4.7H5.2l11.2 14.5z"/></svg>',
+    Instagram: '<svg viewBox="0 0 24 24"><path d="M12 7.3a4.7 4.7 0 1 0 0 9.4 4.7 4.7 0 0 0 0-9.4zm0 7.7a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm5.3-7.9a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 0 1 2.2 0zM12 3.8c2.7 0 3 0 4 .1 1 0 1.5.2 1.9.3.5.2.8.4 1.2.8.4.4.6.7.8 1.2.1.4.3.9.3 1.9.1 1 .1 1.3.1 4s0 3-.1 4c0 1-.2 1.5-.3 1.9-.2.5-.4.8-.8 1.2-.4.4-.7.6-1.2.8-.4.1-.9.3-1.9.3-1 .1-1.3.1-4 .1s-3 0-4-.1c-1 0-1.5-.2-1.9-.3-.5-.2-.8-.4-1.2-.8-.4-.4-.6-.7-.8-1.2-.1-.4-.3-.9-.3-1.9-.1-1-.1-1.3-.1-4s0-3 .1-4c0-1 .2-1.5.3-1.9.2-.5.4-.8.8-1.2.4-.4.7-.6 1.2-.8.4-.1.9-.3 1.9-.3 1-.1 1.3-.1 4-.1M12 2c-2.7 0-3.1 0-4.1.1-1.1 0-1.8.2-2.4.5-.7.2-1.2.6-1.8 1.1-.5.6-.9 1.1-1.1 1.8-.3.6-.5 1.3-.5 2.4C2 8.9 2 9.3 2 12s0 3.1.1 4.1c0 1.1.2 1.8.5 2.4.2.7.6 1.2 1.1 1.8.6.5 1.1.9 1.8 1.1.6.3 1.3.5 2.4.5 1 .1 1.4.1 4.1.1s3.1 0 4.1-.1c1.1 0 1.8-.2 2.4-.5.7-.2 1.2-.6 1.8-1.1.5-.6.9-1.1 1.1-1.8.3-.6.5-1.3.5-2.4.1-1 .1-1.4.1-4.1s0-3.1-.1-4.1c0-1.1-.2-1.8-.5-2.4-.2-.7-.6-1.2-1.1-1.8-.6-.5-1.1-.9-1.8-1.1-.6-.3-1.3-.5-2.4-.5C15.1 2 14.7 2 12 2z"/></svg>',
+    YouTube: '<svg viewBox="0 0 24 24"><path d="M23 12s0-3.4-.4-5c-.2-.9-.9-1.6-1.8-1.8C19.2 4.8 12 4.8 12 4.8s-7.2 0-8.8.4C2.3 5.4 1.6 6.1 1.4 7 1 8.6 1 12 1 12s0 3.4.4 5c.2.9.9 1.6 1.8 1.8 1.6.4 8.8.4 8.8.4s7.2 0 8.8-.4c.9-.2 1.6-.9 1.8-1.8.4-1.6.4-5 .4-5zM9.8 15.1V8.9l5.8 3.1-5.8 3.1z"/></svg>'
+  };
+
+  // ---- state ----------------------------------------------------------------------------------------------------
+  var cur = 0, DUR = 7000;
+  var acct = { in: false, initial: 'S', teams: [], alerts: { match: true, tickets: true, news: false }, step: 1 };
+  try { var saved = JSON.parse(localStorage.getItem('fas-acct') || 'null'); if (saved && typeof saved === 'object') { acct.in = !!saved.in; acct.initial = String(saved.initial || 'S').slice(0, 1); acct.teams = Array.isArray(saved.teams) ? saved.teams.map(String) : []; if (saved.alerts) ['match', 'tickets', 'news'].forEach(function (k) { acct.alerts[k] = !!saved.alerts[k]; }); } } catch (e) {}
+  function save() { try { localStorage.setItem('fas-acct', JSON.stringify({ in: acct.in, initial: acct.initial, teams: acct.teams, alerts: acct.alerts })); } catch (e) {} }
+
+  // ---- matches --------------------------------------------------------------------------------------------------
+  function ko(m) { return at(m.date, m.time); }
+  function state(m) { if (m.score) return 'ft'; var n = now(), k = ko(m); return n < k ? 'up' : n - k < 115 * 6e4 ? 'live' : 'wait'; }
+  function upcoming() { return TOP.matches.filter(function (m) { var s = state(m); return s === 'up' || s === 'live'; }).sort(function (a, b) { return ko(a) - ko(b); }); }
+  function results() { return TOP.matches.filter(function (m) { return m.score; }).sort(function (a, b) { return ko(a) - ko(b); }); }
+  function mine(m) { return acct.in && (acct.teams.indexOf(m.team) >= 0 || acct.teams.indexOf(m.h[0]) >= 0 || acct.teams.indexOf(m.a[0]) >= 0); }
+  function pic(t) { return t[2] ? '<img' + (t[2].indexOf('flags/') === 0 ? ' class="fl"' : '') + ' src="assets/' + t[2] + '" alt="">' : '<span class="code">' + esc(t[0]) + '</span>'; }
+  function tags(m) { var r = state(m) === 'live' ? '<span class="tag live">Live</span>' : rel(ko(m)) ? '<span class="tag">' + rel(ko(m)) + '</span>' : ''; return r + (mine(m) ? '<span class="tag you">Your team</span>' : ''); }
+
+  // a link: an address opens the live FAS page; none means a page the new site adds
+  function link(t, u, cls) { return u ? '<a' + (cls ? ' class="' + cls + '"' : '') + ' href="' + esc(u) + '"' + (/^http/.test(u) ? ' target="_blank" rel="noopener"' : '') + '>' + esc(t) + '</a>' : '<a' + (cls ? ' class="' + cls + '"' : '') + ' href="#" data-new="' + esc(t) + '">' + esc(t) + '<i class="new">New</i></a>'; }
+  function groupsHtml(gs) { return gs.map(function (g) { return '<div class="mgp"><span class="note">' + esc(g[0]) + '</span>' + g[1].map(function (l) { return link(l[0], l[1]); }).join('') + '</div>'; }).join(''); }
+  document.addEventListener('click', function (e) { var a = e.target.closest('[data-new]'); if (!a) return; e.preventDefault(); toast('New page, not built in this mock: ' + a.dataset.new); });
+
+  // ---- header ---------------------------------------------------------------------------------------------------
+  function header() {
+    $('#soc').innerHTML = TOP.social.map(function (s) { return '<a href="' + esc(s[1]) + '" target="_blank" rel="noopener" aria-label="' + esc(s[0]) + '">' + SOC[s[0]] + '</a>'; }).join('');
+    $('#aboutPop').innerHTML = groupsHtml(TOP.about.groups); $('#aboutPop').className = 'pop mega c' + TOP.about.groups.length;
+    $('#mainnav').innerHTML = TOP.nav.map(function (n) { return '<li><button aria-expanded="false" aria-haspopup="true">' + esc(n.t) + '</button><div class="pop mega c' + n.groups.length + '">' + groupsHtml(n.groups) + '</div></li>'; }).join('');
+    $('#shopLink').href = TOP.shop; $('#ticketsLink').href = 'tickets.html';
+    ['#shopLink'].forEach(function (s) { $(s).target = '_blank'; $(s).rel = 'noopener'; });
+
+    // small menus: hover or click, close on outside click or Esc
+    var hold;
+    function shut() { $$('.dd.open, .mainnav li.open').forEach(function (e) { e.classList.remove('open'); var b = $('button', e); if (b) b.setAttribute('aria-expanded', 'false'); }); }
+    function open(e) { clearTimeout(hold); shut(); e.classList.add('open'); var b = $('button', e); if (b) b.setAttribute('aria-expanded', 'true'); }
+    $$('.dd, .mainnav li').forEach(function (e) {
+      if (!$('.pop', e)) return;
+      e.addEventListener('mouseenter', function () { if (!phone.matches) open(e); });
+      e.addEventListener('mouseleave', function () { hold = setTimeout(shut, 160); });
+      $('button', e).addEventListener('click', function (ev) { ev.stopPropagation(); e.classList.contains('open') ? shut() : open(e); });
+    });
+    document.addEventListener('click', function (ev) { if (!ev.target.closest('.pop')) shut(); });
+    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { shut(); sheet(null); } });
+
+    $('#swBtn').addEventListener('click', function () { sheet(openId === 'sheetSites' ? null : 'sheetSites'); });
+    $('#acctBtn').addEventListener('click', function () { sheet(openId === 'sheetAcct' ? null : 'sheetAcct'); });
+    $('#signupBtn').addEventListener('click', function () { acct.step = 1; acct.email = ''; sheet('sheetAcct'); });
+    $('#menuBtn').addEventListener('click', function () { sheet(openId === 'sheetMenu' ? null : 'sheetMenu'); });
+    $('#scrim').addEventListener('click', function () { sheet(null); });
+    $$('[data-close]').forEach(function (b) { b.addEventListener('click', function () { sheet(null); }); });
+    signed();
+  }
+  function signed() {
+    $('.bar').classList.toggle('signed', acct.in);
+    $('#av').innerHTML = acct.in ? esc(acct.initial.toUpperCase()) : I.user;
+    $('#acctBtn').setAttribute('aria-label', acct.in ? 'My account, signed in' : 'My account');
+  }
+
+  // ---- sheets ---------------------------------------------------------------------------------------------------
+  var openId = null;
+  function sheet(id) {
+    if (openId === id) return;
+    if (openId) { var old = $('#' + openId); old.classList.remove('on'); (function (o) { setTimeout(function () { if (openId !== o.id) o.hidden = true; }, 520); })(old); }
+    openId = id;
+    $('#swBtn').setAttribute('aria-expanded', id === 'sheetSites');
+    $('#acctBtn').setAttribute('aria-expanded', id === 'sheetAcct');
+    $('#menuBtn').setAttribute('aria-expanded', id === 'sheetMenu');
+    $('#scrim').classList.toggle('on', !!id);
+    document.body.style.overflow = id ? 'hidden' : '';
+    if (id) {
+      if (id === 'sheetSites') sitesView(); if (id === 'sheetAcct') acctView(); if (id === 'sheetMenu') menuView();
+      var s = $('#' + id); s.hidden = false; void s.offsetHeight; s.classList.add('on');
+      hold(true);
+    } else hold(false);
+  }
+  function sitesView() {
+    $('#sitesIn').innerHTML = '<ul>' + TOP.sites.map(function (s) {
+      return '<li><a class="' + (s.here ? 'here' : '') + '" href="' + esc(s.h) + '"' + (s.here ? ' data-close-link' : ' target="_blank" rel="noopener"') + '>' + esc(s.t) + (s.here ? '' : I.ext) + '</a></li>';
+    }).join('') + '</ul><p>One platform: every FAS site from one menu, with one account.</p>';
+    var here = $('[data-close-link]', $('#sitesIn')); if (here) here.addEventListener('click', function (e) { e.preventDefault(); sheet(null); });
+  }
+  function teamChips() {
+    return '<div class="chips">' + TOP.follow.map(function (f) { var on = acct.teams.indexOf(f.id) >= 0; return '<button class="chip' + (on ? ' on' : '') + '" data-team="' + f.id + '" aria-pressed="' + on + '">' + (f.pic ? '<img src="assets/' + f.pic + '" alt="">' : '<i>' + I.tick + '</i>') + esc(f.t) + '</button>'; }).join('') + '</div>' +
+      '<div class="sub">Your club</div><div class="chips">' + TOP.clubs.map(function (c) { var on = acct.teams.indexOf(c[0]) >= 0; return '<button class="chip' + (on ? ' on' : '') + '" data-team="' + c[0] + '" aria-pressed="' + on + '"><img src="assets/crests/' + c[0] + '.png" alt="">' + esc(c[1]) + '</button>'; }).join('') + '</div>';
+  }
+  function alertTogs() {
+    return TOP.alerts.map(function (a) { return '<button class="tog" data-alert="' + a[0] + '" aria-pressed="' + !!acct.alerts[a[0]] + '"><span><b>' + esc(a[1]) + '</b><small>' + esc(a[2]) + '</small></span><span class="sw"></span></button>'; }).join('');
+  }
+  function listNames() {
+    var n = acct.teams.map(function (id) { var f = TOP.follow.filter(function (x) { return x.id === id; })[0]; if (f) return f.t; var c = TOP.clubs.filter(function (x) { return x[0] === id; })[0]; return c ? c[1] : null; }).filter(Boolean);
+    return n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] : n[0] || '';
+  }
+  function acctView() {
+    var box = $('#acctIn'), left, right;
+    var pitch = '<div><p class="eyebrow">Your FAS account</p><h2>Follow your teams. Never miss a match.</h2><ul class="bens">' +
+      '<li><i>' + I.bell + '</i><div><b>Match alerts and advisories</b><span>Kick-off times, changes and matchday information for the teams you follow.</span></div></li>' +
+      '<li><i>' + I.ticket + '</i><div><b>Ticket reminders</b><span>Know when sales open, and before they close.</span></div></li>' +
+      '<li><i>' + I.news + '</i><div><b>News that is yours</b><span>Stories about your teams first.</span></div></li></ul>' +
+      '<p class="later">Next phase: membership and loyalty, on the same account.</p></div>';
+    if (!acct.in && acct.step === 1) {
+      left = pitch;
+      right = '<form class="form" id="f1" novalidate><h3>Sign up</h3><p>One account for the FAS, the AIA Singapore Premier League and the Singapore Cup.</p>' +
+        '<div class="field"><input id="email" type="email" inputmode="email" autocomplete="off" placeholder="Your email" aria-label="Your email"><button class="btn navy sm" type="submit">Continue ' + I.arrow + '</button></div>' +
+        '<p class="alt">Already have an account? <button type="button" class="linkbtn" id="signin">Sign in</button></p>' +
+        '<p class="fine"><b>This is a mock.</b> Nothing you type is sent or saved. The live form will carry FAS’s consent wording under the Personal Data Protection Act.</p></form>';
+    } else if (!acct.in) {
+      left = pitch;
+      right = '<div class="form"><h3>Who do you follow?</h3><p>' + (acct.email ? 'Signing up as <b>' + esc(acct.email) + '</b>. ' : '') + 'Pick any. You can change this later.</p>' + teamChips() + '<div class="sub">Send me</div>' + alertTogs() +
+        '<div class="row"><button class="btn navy" id="finish">Finish ' + I.arrow + '</button><button class="linkbtn" id="back">Back</button></div></div>';
+    } else {
+      var m = upcoming().filter(mine)[0], k = m && ko(m);
+      left = '<div><p class="eyebrow">Your FAS account</p><h2>' + (acct.teams.length ? 'You follow ' + esc(listNames()) + '.' : 'Pick the teams you follow.') + '</h2>' +
+        (m ? '<div class="yours"><span class="lbl">Your next match' + (rel(k) ? ' · ' + rel(k) : '') + '</span><div class="vs">' + pic(m.h) + esc(m.h[1]) + ' <em>v</em> ' + pic(m.a) + esc(m.a[1]) + '</div><p>' + esc(m.label) + ' · ' + esc(m.comp) + '<br>' + day(k) + ', ' + time(k) + (m.venue ? ' · ' + esc(m.venue) : '') + '</p><div class="row">' +
+          (m.tickets ? '<a class="btn red sm" href="' + esc(m.tickets) + '" target="_blank" rel="noopener">Buy tickets' + (m.price ? ' · ' + esc(m.price.toLowerCase()) : '') + '</a>' : '') + '<a class="btn ghost sm" href="' + esc(m.url) + '" target="_blank" rel="noopener">Match details</a></div></div>'
+          : '<div class="yours"><span class="lbl">Your next match</span><p style="margin-top:10px">' + (acct.teams.length ? 'No match in the diary for your teams yet. We will tell you when there is.' : 'Follow a team and its next match shows here.') + '</p></div>') +
+        '<p class="later">Next phase: membership and loyalty, on the same account.</p></div>';
+      right = '<div class="form"><h3>Your teams</h3>' + teamChips() + '<div class="sub">Send me</div>' + alertTogs() + '<div class="row"><button class="linkbtn" id="out">Sign out</button></div><p class="fine"><b>This is a mock.</b> Your choices stay in this browser and go nowhere.</p></div>';
+    }
+    box.innerHTML = left + right;
+    var f1 = $('#f1'); if (f1) f1.addEventListener('submit', function (e) { e.preventDefault(); var v = $('#email').value.trim(); acct.email = v; acct.initial = (v.match(/[a-z]/i) || ['S'])[0]; acct.step = 2; acctView(); });
+    var sin = $('#signin'); if (sin) sin.addEventListener('click', function () { acct.in = true; if (!acct.teams.length) acct.teams = ['lionesses', 'lions']; save(); refresh(); acctView(); toast('Welcome back. You follow ' + listNames() + '.'); });
+    var fin = $('#finish'); if (fin) fin.addEventListener('click', function () { acct.in = true; save(); refresh(); acctView(); toast('You are in. Alerts are on for ' + (listNames() || 'no teams yet') + '.'); });
+    var back = $('#back'); if (back) back.addEventListener('click', function () { acct.step = 1; acctView(); });
+    var out = $('#out'); if (out) out.addEventListener('click', function () { acct.in = false; acct.step = 1; save(); refresh(); acctView(); toast('Signed out.'); });
+    $$('[data-team]', box).forEach(function (b) { b.addEventListener('click', function () { var id = b.dataset.team, i = acct.teams.indexOf(id); if (i >= 0) acct.teams.splice(i, 1); else acct.teams.push(id); if (acct.in) { save(); refresh(); } acctView(); }); });
+    $$('[data-alert]', box).forEach(function (b) { b.addEventListener('click', function () { var id = b.dataset.alert; acct.alerts[id] = !acct.alerts[id]; b.setAttribute('aria-pressed', acct.alerts[id]); if (acct.in) save(); }); });
+  }
+  function menuView() {
+    $('#menuIn').innerHTML = TOP.nav.concat([TOP.about]).map(function (n) {
+      return '<div class="mgrp"><button aria-expanded="false">' + esc(n.t) + I.chev + '</button><div class="mg">' + groupsHtml(n.groups) + '</div></div>';
+    }).join('') + '<div class="mrow"><a class="btn red sm" href="' + esc(TOP.tickets) + '" target="_blank" rel="noopener">Tickets</a><a class="btn line sm" href="' + esc(TOP.shop) + '" target="_blank" rel="noopener">Shop</a><button class="btn line sm" id="mAcct">' + (acct.in ? 'My account' : 'Sign up') + '</button></div>';
+    $$('.mgrp > button', $('#menuIn')).forEach(function (b) { b.addEventListener('click', function () { var g = b.parentNode; g.classList.toggle('open'); b.setAttribute('aria-expanded', g.classList.contains('open')); }); });
+    $('#mAcct').addEventListener('click', function () { sheet('sheetAcct'); });
+  }
+
+  // ---- the hero -------------------------------------------------------------------------------------------------
+  function ctas(s) { return '<div class="cta"><a class="btn ' + (/ticket/i.test(s.cta[0]) ? 'red' : 'sky') + '" href="' + esc(s.cta[1]) + '" target="_blank" rel="noopener">' + esc(s.cta[0]) + ' ' + I.arrow + '</a>' + (s.cta2 ? '<a class="btn ghost" href="' + esc(s.cta2[1]) + '" target="_blank" rel="noopener">' + esc(s.cta2[0]) + '</a>' : '') + '</div>'; }
+  function fxy(s) { var p = s.pos.split(' '); return '--fx:' + p[0] + ';--fy:' + p[1]; }
+  function panels(list) {
+    return '<div class="panels">' + list.map(function (s, i) {
+      return '<article class="panel" data-i="' + i + '" style="' + fxy(s) + '" tabindex="0" aria-label="' + esc(s.title) + '"><img src="assets/top/' + s.img + '" alt=""' + (i ? ' loading="lazy"' : ' fetchpriority="high"') + '><div class="shade"></div>' +
+        '<span class="pl"><b>' + esc(s.tab[0]) + '</b><span>' + esc(s.tab[1]) + '</span></span><div class="pc"><p class="kick">' + esc(s.kicker) + '</p><h2>' + esc(s.title) + '</h2>' + ctas(s) + '</div><i class="pp"></i></article>';
+    }).join('') + '</div>';
+  }
+  var count = 4;
+  function stage() {
+    var el = $('#stage');
+    count = TOP.stories.length;
+    el.innerHTML = panels(TOP.stories);
+    $$('.panel', el).forEach(function (p) {
+      p.addEventListener('click', function (e) { if (p.classList.contains('on') || e.target.closest('a')) return; go(+p.dataset.i); });
+      p.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target === p && !p.classList.contains('on')) { e.preventDefault(); go(+p.dataset.i); } });
+    });
+    measure();
+    if (cur >= count) cur = 0;
+    go(cur);
+  }
+  function measure() {
+    var p = $('.panels'); if (!p) return;
+    var n = $$('.panel', p).length;
+    if (phone.matches) p.style.setProperty('--ph', (p.clientHeight - (n - 1) * 62 + 2) + 'px');
+    else p.style.setProperty('--pw', Math.ceil(p.clientWidth * 6.2 / (6.2 + (n - 1) * 1.15) + 2) + 'px');
+  }
+  var tmr, started = 0, left = DUR, held = false;
+  function rerun(el) { if (!el) return; el.classList.remove('run'); void el.offsetWidth; el.classList.add('run'); }
+  function go(i) {
+    if (ART) return;
+    cur = (i + count) % count;
+    $$('#stage .panel').forEach(function (e) { var on = +e.dataset.i === cur; e.classList.toggle('on', on); e.setAttribute('aria-current', on); });
+    $$('#stage .panel.on .pp').forEach(rerun); rerun($('#timerRun'));
+    clearTimeout(tmr); left = DUR; started = Date.now();
+    if (!reduce && !held) tmr = setTimeout(function () { go(cur + 1); }, DUR);
+  }
+  function hold(on) {
+    if (on === held) return; held = on;
+    $('#hero').classList.toggle('paused', on);
+    if (on) { clearTimeout(tmr); left = Math.max(600, left - (Date.now() - started)); }
+    else if (!reduce) { started = Date.now(); tmr = setTimeout(function () { go(cur + 1); }, left); }
+  }
+
+  // ---- results and fixtures under the hero ----------------------------------------------------------------------
+  function card(m) {
+    var k = ko(m), s = state(m), mid, foot, go;
+    if (s === 'ft') { mid = '<div class="sc">' + m.score[0] + ' – ' + m.score[1] + '</div>'; go = '<a class="go" href="' + esc(m.url) + '" target="_blank" rel="noopener">' + (m.go || 'Match report') + '</a>'; }
+    else { mid = '<div class="sc t">' + (s === 'live' ? 'Live' : time(k)) + '<small>' + (rel(k) || day(k)) + '</small></div>'; go = m.tickets ? '<a class="go red" href="' + esc(m.tickets) + '" target="_blank" rel="noopener">Buy tickets' + (m.price ? ' · ' + esc(m.price.toLowerCase()) : '') + '</a>' : '<a class="go" href="' + esc(m.url) + '" target="_blank" rel="noopener">Match details</a>'; }
+    foot = day(k) + (m.venue ? ' · ' + esc(m.venue) : '');
+    return '<div class="mc"><div class="top2"><div class="who">' + esc(m.label) + (mine(m) ? '<span class="tag you">Your team</span>' : '') + '</div><div class="cp">' + esc(m.comp) + '</div></div>' +
+      '<div class="mid"><div class="side h">' + pic(m.h) + esc(m.h[0]) + '</div>' + mid + '<div class="side a">' + esc(m.a[0]) + pic(m.a) + '</div></div><div class="ft2">' + foot + '</div>' + go + '</div>';
+  }
+  var xv = 'b'; // signed off: next match with two lists, national teams only
+  function strip() {
+    var nat = function (m) { return m.team === 'lions' || m.team === 'lionesses'; }, AH = TOP.ahead;
+    var el = $('#strip'), R = results().filter(nat), U = upcoming().filter(nat), nm = function (t) { return '<span>' + esc(t[1]) + '</span>'; };
+    var sc = function (m) { return m.score[0] + '–' + m.score[1]; }, dm = function (m) { var p = parts(ko(m)); return p.day + ' ' + p.month; };
+    el.className = 'strip x' + xv;
+    if (xv === 'a') {
+      el.innerHTML = '<div class="sbar"><div class="sb-h"><b>National teams</b><a href="#" data-new="Fixtures and results for every national team">All fixtures</a></div><div class="sb-s">' + R.slice(-3).concat(U.slice(0, 7)).map(function (m) {
+        var k = ko(m), ft = !!m.score, hw = ft && m.score[0] > m.score[1], aw = ft && m.score[1] > m.score[0];
+        return '<a class="sm2" href="' + esc(m.tickets || m.url) + '" target="_blank" rel="noopener"><span class="c">' + esc(m.label) + ' · ' + (ft ? 'Full time, ' + dm(m) : day(k)) + (mine(m) ? ' · your team' : '') + '</span>' +
+          '<span class="r' + (aw ? ' lose' : '') + '">' + pic(m.h) + nm(m.h) + '</span>' + (ft ? '<b class="s' + (aw ? ' lose' : '') + '">' + m.score[0] + '</b>' : '<span class="t">' + time(k) + (m.tickets ? '<small>Tickets</small>' : '') + '</span>') +
+          '<span class="r' + (hw ? ' lose' : '') + '">' + pic(m.a) + nm(m.a) + '</span>' + (ft ? '<b class="s' + (hw ? ' lose' : '') + '">' + m.score[1] + '</b>' : '') + '</a>';
+      }).join('') + AH.map(function (x) { return '<span class="sm2 ah"><span class="c">' + x[2] + ' · ' + x[0] + '</span><span class="r">' + esc(x[1]) + '</span></span>'; }).join('') + '</div></div>';
+    } else if (xv === 'b') {
+      var n = U.filter(function (m) { return m.tickets; })[0] || U[0], k = n && ko(n);
+      var row = function (m) { var u = m.tickets || m.url; return '<a href="' + esc(u) + '"' + (/^http/.test(u) ? ' target="_blank" rel="noopener"' : '') + '><span class="d">' + dm(m) + '</span><span class="w">' + '<span class="vs2">' + pic(m.h) + esc(m.h[1]) + (m.score ? ' <b>' + sc(m) + '</b> ' : ' <em>v</em> ') + esc(m.a[1]) + pic(m.a) + '</span><small>' + esc(m.label) + (m.venue ? ' · ' + esc(m.venue) : '') + '</small></span><b>' + (m.score ? '' : time(ko(m))) + '</b></a>'; };
+      el.innerHTML = '<div class="wrap xbg">' + 
+        '<div class="xl"><h4>Results</h4>' + R.slice(-3).reverse().map(row).join('') + '</div><div class="xl"><h4>Coming up</h4>' + U.slice(0, 3).map(row).join('') + AH.map(function (x) { return '<a href="#" data-new="Tournament hub: ' + esc(x[1]) + '"><span class="d">' + x[0] + '</span><span class="w">' + esc(x[1]) + '<small>' + x[2] + ' · fixtures to follow</small></span><b></b></a>'; }).join('') + '<a class="all" href="#" data-new="Fixtures and results for every national team">All national team fixtures and results</a></div></div>';
+    } else if (xv === 'c') {
+      var L = R.slice(-3).concat(U.slice(0, 7)), days = [], by = {};
+      L.forEach(function (m) { if (!by[m.date]) { by[m.date] = []; days.push(m.date); } by[m.date].push(m); });
+      var first = U[0] && U[0].date;
+      el.innerHTML = '<div class="wrap"><div class="cal">' + days.map(function (d) {
+        var p = parts(at(d)), past = !!by[d][0].score;
+        return '<div class="cd2' + (d === first ? ' next' : '') + (past ? ' past' : '') + '"><b>' + p.day + '</b><span>' + p.weekday + ' · ' + p.month + (d === first ? ' · next' : '') + '</span>' + by[d].map(function (m) {
+          return '<a class="cl2" href="' + esc(m.tickets || m.url) + '" target="_blank" rel="noopener">' + esc(m.h[1]) + (m.score ? ' <em>' + sc(m) + '</em> ' : ' v ') + esc(m.a[1]) + '<small>' + esc(m.label) + (m.score ? '' : ' · ' + time(ko(m))) + (m.tickets ? ' · <i>Tickets ' + esc((m.price || '').toLowerCase()) + '</i>' : '') + '</small></a>';
+        }).join('') + '</div>';
+      }).join('') + AH.map(function (x) { var p = x[0].split(' '); return '<div class="cd2"><b>' + p[0] + '</b><span>' + p[1] + '</span><span class="cl2">' + esc(x[1]) + '<small>' + x[2] + ' · fixtures to follow</small></span></div>'; }).join('') + '</div></div>';
+    } else {
+      el.innerHTML = '<div class="strip-in"><div class="grp"><h3>Recent results</h3><div class="cards">' + R.slice(-2).map(card).join('') + '</div></div><div class="grp"><h3>Fixtures</h3><div class="cards">' + U.slice(0, 7).map(card).join('') + '</div></div></div>';
+    }
+  }
+
+
+  // ================= the rest of the homepage =================
+  function img(p, pos, eager) { return '<img src="assets/' + p + '" alt=""' + (pos ? ' style="object-position:' + pos + '"' : '') + (eager ? '' : ' loading="lazy"') + '>'; }
+  function dshort(s) { var p = parts(at(s)); return p.day + ' ' + p.month; }
+
+  // ---- news: photo tiles and a dated wire ------------------------------------------------------------------------
+  var ncat = 'all';
+  function news() {
+    var cats = ['all'].concat(acct.in && acct.teams.length ? ['you'] : []).concat(Object.keys(TOP.cats));
+    if (cats.indexOf(ncat) < 0) ncat = 'all';
+    $('#newsChips').innerHTML = cats.map(function (c) { return '<button class="chip2' + (c === ncat ? ' on' : '') + '" data-c="' + c + '" role="tab" aria-selected="' + (c === ncat) + '">' + (c === 'all' ? 'All' : c === 'you' ? 'Your teams' : esc(TOP.cats[c])) + '</button>'; }).join('');
+    var list = TOP.news.filter(function (s) { return ncat === 'all' || (ncat === 'you' ? acct.teams.indexOf(s.cat) >= 0 : s.cat === ncat); });
+    // on All, stories already in the hero and course notices come after the rest, so the page does not repeat itself
+    var first = ncat === 'all' ? list.filter(function (s) { return !s.hero && s.cat !== 'coach'; }) : list;
+    var L = first.concat(list.filter(function (s) { return first.indexOf(s) < 0; }));
+    var A = function (s, cls, inner) { return '<a class="' + cls + '" href="' + esc(s.h) + '" target="_blank" rel="noopener">' + inner + '</a>'; };
+    var slot = TOP.partners[1], out, g = $('#newsBody');
+    if (!L.length) { g.innerHTML = '<p class="none">No stories here yet.</p>'; }
+    else {
+      var tiles = L.slice(0, 4), rest = L.slice(4, 9);
+      g.innerHTML = '<div class="newsgrid"><div class="mosaic n' + tiles.length + '">' + tiles.map(function (s) {
+        return A(s, 'tile', img(s.img, s.pos) + '<span class="tx"><span class="cat">' + esc(TOP.cats[s.cat]) + '</span><b>' + esc(s.t) + '</b><span class="meta">' + dshort(s.date) + (s.min ? ' · ' + s.min + ' min read' : '') + '</span></span>');
+      }).join('') + '</div><aside class="wire"><h3>Newswire</h3>' + rest.map(function (s) {
+        return A(s, 'wi', '<span><small><b>' + dshort(s.date) + '</b> ' + esc(TOP.cats[s.cat]) + '</small>' + esc(s.t) + '</span>' + img(s.img, s.pos));
+      }).join('') + '<div class="slot"><small>Partner slot</small><img src="assets/partners/' + slot[1] + '" alt="' + esc(slot[0]) + '" loading="lazy"><span>A named place for one partner beside the news, sold by the season.</span></div></aside></div>';
+    }
+    $$('#newsChips .chip2').forEach(function (b) { b.addEventListener('click', function () { ncat = b.dataset.c; news(); }); });
+  }
+
+  // ---- the next home match, and how to get there -----------------------------------------------------------------
+  var mdTick;
+  function matchday() {
+    var m = upcoming().filter(function (x) { return x.tickets; })[0], M = TOP.matchday, el = $('#matchday');
+    clearInterval(mdTick);
+    if (!m) { el.hidden = true; return; }
+    var k = ko(m);
+    var mrt = '<p class="mrt">' + M.mrt.map(function (s) { return '<span><i style="background:' + s[2] + '">' + s[1] + '</i>' + esc(s[0]) + '</span>'; }).join('') + '</p>';
+    var side = function (t) { return '<span class="sd">' + pic(t) + '<b>' + esc(t[1]) + '</b></span>'; };
+    var nat = function (x) { return x.team === 'lions' || x.team === 'lionesses'; }, dm = function (x) { var p = parts(ko(x)); return p.day + ' ' + p.month; };
+    var lrow = function (x) { var u = x.tickets || x.url; return '<a href="' + esc(u) + '"' + (/^http/.test(u) ? ' target="_blank" rel="noopener"' : '') + '><span class="d">' + dm(x) + '</span><span class="w"><span class="vs3">' + pic(x.h) + esc(x.h[1]) + (x.score ? ' <b>' + x.score[0] + '–' + x.score[1] + '</b> ' : ' <em>v</em> ') + esc(x.a[1]) + pic(x.a) + '</span><small>' + esc(x.label) + (x.venue ? ' · ' + esc(x.venue) : '') + (x.score ? '' : ' · ' + time(ko(x))) + '</small></span></a>'; };
+    var RR = results().filter(nat).slice(-3).map(lrow), UU = upcoming().filter(nat).filter(function (x) { return x !== m; }).slice(0, 2).map(lrow).concat(TOP.ahead.map(function (x) { return '<a href="#" data-new="Tournament hub: ' + esc(x[1]) + '"><span class="d">' + x[0] + '</span><span class="w"><span class="vs3">' + esc(x[1]) + '</span><small>' + x[2] + ' · fixtures to follow</small></span></a>'; }));
+    var all = '<a class="all" href="#" data-new="Fixtures and results for every national team">All national team fixtures and results</a>';
+    var head = '<p class="eyebrow">Next home match' + (mine(m) ? ' · your team' : '') + ' · ' + esc(m.label) + ' · ' + esc(m.comp) + '</p><h2>' + side(m.h) + '<em>v</em>' + side(m.a) + '</h2><p class="md-w"><b>' + day(k) + ', ' + time(k) + '</b> · ' + esc(M.ground) + '</p><div class="cta"><a class="btn red" href="' + esc(m.tickets) + '" target="_blank" rel="noopener">Buy tickets ' + I.arrow + '</a><a class="btn ghost" href="#" data-new="Matchday guide">Matchday guide</a></div>';
+    var ck = '<div class="clock" id="mdClock" aria-label="Time to kick-off"></div>';
+    var facts = '<div class="mb-facts"><div><h3>Getting there</h3>' + mrt + '<span>' + esc(M.address) + '</span></div>' + M.facts.map(function (f) { return '<div><h3>' + esc(f[0]) + '</h3><span>' + (f[2] ? link(f[1], f[2]) : esc(f[1])) + '</span></div>'; }).join('') + '</div>';
+    var body = bv === 'b' ? '<div class="mb-top"><div>' + head + '</div>' + ck + '</div><div class="mb-line">' + RR.concat(UU).join('') + '</div><p class="mb-all">' + all + '</p>'
+      : bv === 'c' ? '<div class="mb-top"><div class="mb-list"><h3>Results</h3>' + RR.slice().reverse().join('') + '</div><div class="mb-mid">' + head + ck + '</div><div class="mb-list"><h3>Coming up</h3>' + UU.join('') + all + '</div></div>'
+      : '<div class="mb-top"><div>' + head + ck + '</div><div class="mb-list"><h3>Results and fixtures</h3>' + RR.concat(UU).join('') + all + '</div></div>';
+    el.className = 'matchday md-b bv-' + bv;
+    el.innerHTML = '<img class="mb-bg" src="assets/top/lionesses.jpg" alt="" loading="lazy"><div class="wrap mb">' + body + facts + '</div>';
+    var clock = function () { var ms = Math.max(0, k - now()), u = [['days', 864e5], ['hours', 36e5], ['min', 6e4], ['sec', 1e3]]; $('#mdClock').innerHTML = u.map(function (x) { var v = Math.floor(ms / x[1]); ms -= v * x[1]; return '<span><b>' + (v < 10 ? '0' : '') + v + '</b>' + x[0] + '</span>'; }).join(''); };
+    clock(); if (!reduce) mdTick = setInterval(clock, 1000);
+  }
+
+  // ---- our teams, the road to Riyadh, the squads -----------------------------------------------------------------
+  var sq = 'lions';
+  function teams() {
+    var you = function (t) { return acct.in && acct.teams.indexOf(t.id) >= 0 ? '<span class="tag you">Your team</span>' : ''; };
+    var row = $('#teamrow'); row.className = 'teamrow tv-c';
+    row.innerHTML = TOP.teams.map(function (t, i) {
+      return '<a class="tc' + (i < 2 ? ' big' : '') + '" href="' + esc(t.h) + '" target="_blank" rel="noopener">' + img(t.img, t.pos) + you(t) + '<span class="tx"><small>' + esc(t.s) + '</small><b>' + esc(t.t) + '</b>' + (i < 2 ? '<span>' + (t.coach ? 'Head coach ' + esc(t.coach) + ' · ' : '') + esc(t.line) + '</span>' : '') + '</span><i>' + I.arrow + '</i></a>';
+    }).join('');
+    var R = TOP.riyadh, w = R.results.filter(function (r) { var s = r[3].split('–'); return +s[0] > +s[1]; }).length;
+    $('#riyadh').innerHTML = '<div class="ri-l"><p class="eyebrow">Road to Riyadh</p><h3>The Lions are going to the AFC Asian Cup Saudi Arabia 2027.</h3><p>Unbeaten through qualifying: ' + w + ' wins and ' + (R.results.length - w) + ' draws. It is the first time Singapore has qualified on merit. The tournament is set for December 2027.</p><a class="btn sky sm" href="' + esc(R.h) + '" target="_blank" rel="noopener">Road to Riyadh ' + I.arrow + '</a></div>' +
+      '<ol class="ri-r">' + R.results.map(function (r) { var s = r[3].split('–'); return '<li class="' + (+s[0] > +s[1] ? 'w' : 'd') + '"><small>' + esc(r[0]) + '</small><b>' + esc(r[3]) + '</b><span>' + esc(r[1]) + ' <i>' + r[2] + '</i></span></li>'; }).join('') + '</ol>';
+    squad();
+  }
+  function squad() {
+    var S = TOP.squads[sq];
+    $('#squad').innerHTML = '<div class="sq-h"><h3>Squads</h3><div class="seg">' + [['lions', 'Lions'], ['lionesses', 'Lionesses']].map(function (x) { return '<button class="' + (x[0] === sq ? 'on' : '') + '" data-sq="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div><span>Squad list as of ' + esc(S.asof) + '</span><a class="more" href="#" data-new="Player profiles">Player profiles</a></div>' +
+      '<div class="sq-g">' + S.g.map(function (g) { return '<div><h4>' + esc(g[0]) + '</h4><ul>' + g[1].map(function (p) { return '<li><a href="#" data-new="Player profile: ' + esc(p[0]) + '"><b>' + esc(p[0]) + '</b><small>' + esc(p[1]) + '</small></a></li>'; }).join('') + '</ul></div>'; }).join('') + '</div>';
+    $$('#squad [data-sq]').forEach(function (b) { b.addEventListener('click', function () { sq = b.dataset.sq; squad(); }); });
+  }
+
+  // ---- competitions ----------------------------------------------------------------------------------------------
+  var cv = 'a', CV = { a: 'Table beside a directory', b: 'Match centre with tabs', c: 'Dark band: table, next matches, directory' }, ctab = 0;
+  try { cv = localStorage.getItem('fas-comps') || 'a'; } catch (e) {}
+  if (CV[q.get('comps')]) cv = q.get('comps');
+  if (!CV[cv]) cv = 'a';
+  function comps() {
+    var table = '<p class="eyebrow">AIA Singapore Premier League · after Matchweek 8</p><table class="tbl"><thead><tr><th></th><th>Club</th><th>P</th><th class="hm">W</th><th class="hm">D</th><th class="hm">L</th><th>GD</th><th>Pts</th></tr></thead><tbody>' +
+      TOP.table.map(function (r, i) { var you = acct.in && acct.teams.indexOf(r[0]) >= 0; return '<tr' + (you ? ' class="you"' : '') + '><td>' + (i + 1) + '</td><td class="cl"><img src="assets/crests/' + r[0] + '.png" alt="">' + esc(r[1]) + '</td><td>' + r[2] + '</td><td class="hm">' + r[3] + '</td><td class="hm">' + r[4] + '</td><td class="hm">' + r[5] + '</td><td>' + (r[6] > 0 ? '+' : '') + r[6] + '</td><td class="pts">' + r[7] + '</td></tr>'; }).join('') +
+      '</tbody></table><p class="src">Table from spl.sg. On the new platform it updates itself from the Genius Sports feed.</p>';
+    var dir = '<div class="dir">' + TOP.comps.map(function (g) { return '<div class="dg"><h3>' + esc(g[0]) + '</h3>' + g[1].map(function (c) { return '<a href="' + esc(c[2]) + '" target="_blank" rel="noopener"><b>' + esc(c[0]) + '</b>' + (c[1] ? '<small>' + esc(c[1]) + '</small>' : '') + I.arrow + '</a>'; }).join('') + '</div>'; }).join('') + '</div>';
+    var of = function (team) { return upcoming().filter(function (m) { return m.team === team; }); };
+    var rowFx = function (m) { var k = ko(m); return '<a class="fxr" href="' + esc(m.url) + '" target="_blank" rel="noopener"><span class="d"><b>' + day(k) + '</b>' + time(k) + '</span><span class="t h">' + esc(m.h[1]) + pic(m.h) + '</span><i>v</i><span class="t">' + pic(m.a) + esc(m.a[1]) + '</span><span class="v">' + esc(m.venue || 'Ground to follow') + '</span></a>'; };
+    var cardFx = function (m) { var k = ko(m); return '<a class="nm" href="' + esc(m.url) + '" target="_blank" rel="noopener"><small>' + esc(m.label) + '</small><span class="vs">' + pic(m.h) + '<i>:</i>' + pic(m.a) + '</span><b>' + esc(m.h[1]) + '<br>' + esc(m.a[1]) + '</b><span class="w">' + day(k) + ' · ' + time(k) + '<br>' + esc(m.comp) + (m.venue ? '<br>' + esc(m.venue) : '') + '</span><span class="ob">Match details</span></a>'; };
+    var el = $('#compBody'); el.className = 'cv-' + cv; $('#comps').className = 'sec' + (cv === 'c' ? ' cdark' : '');
+    if (cv === 'a') el.innerHTML = '<div class="compgrid"><div>' + table + '</div>' + dir + '</div>';
+    else if (cv === 'b') {
+      var tabs = ['AIA Singapore Premier League', 'Singapore Football League 1', 'All competitions'];
+      var pane = ctab === 0 ? '<div class="compgrid"><div>' + table + '</div><div><p class="eyebrow">Next fixtures · the league resumes 22 January</p>' + of('spl').map(rowFx).join('') + '<a class="more" style="margin-top:18px" href="https://spl.sg/fixtures/" target="_blank" rel="noopener">All SPL fixtures</a></div></div>'
+        : ctab === 1 ? '<p class="eyebrow">Next fixtures</p><div class="fxw">' + of('sfl').map(rowFx).join('') + '</div><a class="more" style="margin-top:18px" href="https://fas.org.sg/singapore-football-league-1-2026-27/#results" target="_blank" rel="noopener">SFL 1 fixtures, results and table</a>' : dir;
+      el.innerHTML = '<div class="tt" role="tablist">' + tabs.map(function (t, i) { return '<button role="tab" class="' + (i === ctab ? 'on' : '') + '" data-ct="' + i + '">' + esc(t) + '</button>'; }).join('') + '</div>' + pane;
+      $$('#compBody [data-ct]').forEach(function (b) { b.addEventListener('click', function () { ctab = +b.dataset.ct; comps(); }); });
+    } else el.innerHTML = '<div class="compgrid"><div>' + table + '</div><div><p class="eyebrow">Next matches</p><div class="nms">' + of('spl').slice(0, 2).concat(of('sfl').slice(0, 1)).map(cardFx).join('') + '</div></div></div>' + dir;
+  }
+
+  // ---- FAS TV ----------------------------------------------------------------------------------------------------
+  function watch() {
+    var V = TOP.videos, f = V[0], yt = 'https://www.youtube.com/watch?v=', playI = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+    $('#watch').innerHTML = '<a class="wf" href="' + yt + f[0] + '" target="_blank" rel="noopener"><img src="assets/yt/' + f[0] + '.jpg" alt="" loading="lazy"><span class="wf-t"><span class="play">' + playI + '</span><em>Watch video</em><b>' + esc(f[1]) + '</b><small>' + fmtLong(f[2]) + '</small></span></a>' +
+      '<div class="wl"><p class="eyebrow">More from FAS TV</p>' + V.slice(1, 6).map(function (v) { return '<a href="' + yt + v[0] + '" target="_blank" rel="noopener"><span class="th"><img src="assets/yt/' + v[0] + '.jpg" alt="" loading="lazy"><i>' + playI + '</i></span><span><b>' + esc(v[1]) + '</b><small>' + fmtLong(v[2]) + '</small></span></a>'; }).join('') + '<a class="btn ghost" href="https://www.youtube.com/c/FASTVSingapore/videos/" target="_blank" rel="noopener">Visit FAS TV</a></div>';
+  }
+  function fmtLong(s) { var p = parts(at(s)); return p.day + ' ' + new Intl.DateTimeFormat('en-GB', { timeZone: SGT, month: 'long' }).format(at(s)) + ' ' + p.year; }
+
+  // ---- get involved ----------------------------------------------------------------------------------------------
+  var GI = { play: '<circle cx="12" cy="12" r="9"/><path d="M12 7.6l4.2 3-1.6 4.9H9.4l-1.6-4.9z"/>', coach: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>', ref: '<circle cx="9" cy="14" r="5.5"/><path d="M13.5 10.5 21 8v4l-6 1.5M9 8.5V6h3"/>', vol: '<path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 8a4.3 4.3 0 0 1 7.5 2.5c0 5.400-7.5 10-7.5 10z"/>' };
+  var gv = 'b', gtab = 0; // signed off: four photo doors
+  function involve() {
+    var PH = ['home/youth.jpg', 'top/coaching.jpg', 'img/referee.jpg', 'img/referees-connect.jpg'];
+    var formIn = '<select id="fWho" aria-label="Who is playing"><option>Boys</option><option>Girls</option><option>Men</option><option>Women</option></select><select id="fAge" aria-label="Age"><option>Under 8</option><option>Under 12</option><option>Under 16</option><option>Under 21</option><option>Adult</option></select><button class="btn sky sm" type="submit">Find a place to play ' + I.arrow + '</button>';
+    var bar = '<form class="findbar" id="findF"><b>Find a club or academy</b>' + formIn + '</form>';
+    var utr = '<a class="utr" href="https://www.unleashtheroar.com.sg/" target="_blank" rel="noopener"><img src="assets/home/utr.jpg" alt="Unleash The Roar!" loading="lazy"><span><small>The national project to lift Singapore football, from school football academies to overseas scholarships.</small></span><span class="btn ghost sm">Visit Unleash The Roar! ' + I.ext + '</span></a>';
+    var cli = function (c) { var d = c.date && at(c.date), p = d && parts(d), n = d ? daysTo(d) : null; return '<li><a href="' + esc(c.h) + '" target="_blank" rel="noopener"><span class="cd">' + (d ? p.day + ' ' + p.month : 'To follow') + '</span><span class="ct"><b>' + esc(c.t) + '</b><span>' + esc(c.s) + '</span></span><span class="cs">' + esc(c.what) + (n !== null && n >= 0 ? ' in ' + n + ' days' : '') + '</span>' + I.arrow + '</a></li>'; };
+    var inv = $('#inv'); inv.className = 'inv gv-' + gv;
+    if (gv === 'a') {
+      inv.innerHTML = '<div class="find"><p class="eyebrow">Find football near you</p><h3>Find a club or academy</h3><p>Search FAS’s member clubs and accredited academies by area and age.</p><form id="findF">' + formIn + '</form></div>' +
+        TOP.involve.map(function (t) { return '<a class="it" href="' + esc(t[2]) + '" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24">' + GI[t[3]] + '</svg></i><b>' + esc(t[0]) + '</b><span>' + esc(t[1]) + '</span></a>'; }).join('') + utr;
+    } else if (gv === 'b') {
+      inv.innerHTML = '<div class="pd">' + TOP.involve.map(function (t, i) { return '<a class="pdt" href="' + esc(t[2]) + '" target="_blank" rel="noopener">' + img(PH[i], '50% 40%') + '<span class="tx"><b>' + esc(t[0]) + '</b><span>' + esc(t[1]) + '</span></span><i>' + I.arrow + '</i></a>'; }).join('') + '</div>' + bar + utr;
+    } else {
+      var t = TOP.involve[gtab], g = TOP.nav[3].groups[gtab], cs = gtab === 1 ? TOP.courses.slice(0, 3) : gtab === 2 ? TOP.courses.slice(3) : [];
+      inv.innerHTML = '<div class="tt" role="tablist">' + TOP.involve.map(function (x, i) { return '<button role="tab" class="' + (i === gtab ? 'on' : '') + '" data-gt="' + i + '">' + esc(x[0]) + '</button>'; }).join('') + '</div>' +
+        '<div class="gp' + (cs.length ? '' : ' two') + '"><span class="ph">' + img(PH[gtab], '50% 40%') + '</span><div class="gp-i"><h3>' + esc(t[0]) + '</h3><p>' + esc(t[1]) + '</p>' + (gtab === 0 ? bar : '') + '<ul class="gl">' + g[1].map(function (l) { return '<li>' + link(l[0], l[1]) + '</li>'; }).join('') + '</ul></div>' +
+        (cs.length ? '<div class="gp-c"><p class="eyebrow">Courses and dates</p><div class="courses one"><ul>' + cs.map(cli).join('') + '</ul></div></div>' : '') + '</div>' + utr;
+      $$('#inv [data-gt]').forEach(function (b) { b.addEventListener('click', function () { gtab = +b.dataset.gt; involve(); }); });
+    }
+    var ff = $('#findF'); if (ff) ff.addEventListener('submit', function (e) { e.preventDefault(); toast('New tool, not built in this mock: clubs and academies for ' + $('#fWho').value.toLowerCase() + ', ' + $('#fAge').value.toLowerCase() + '.'); });
+    $('#doors').innerHTML = TOP.doors.map(function (d) { return '<a class="door" href="' + esc(d[4]) + '" target="_blank" rel="noopener">' + img(d[2], d[3]) + '<span><b>' + esc(d[0]) + '</b><small>' + esc(d[1]) + '</small></span></a>'; }).join('');
+    $('#courses').hidden = gv === 'c';
+    $('#courses').innerHTML = '<div class="sq-h"><h3>Courses and dates</h3><a class="more" href="#" data-new="Courses and events calendar">Full calendar</a></div><ul>' + TOP.courses.map(cli).join('') + '</ul>';
+  }
+
+  // ---- shop, history, the app, sign-up, documents, partners, footer ------------------------------------------------
+  var sv = 'd'; // signed off: campaign banner with three kits
+  function shop() {
+    var P = TOP.products, u = esc(TOP.shop), A = '<a target="_blank" rel="noopener" href="' + u + '" class="', el = $('#shop');
+    var card = function (p) { return A + 'prod"><span class="ph">' + img('shop/' + p[0] + '.jpg', p[3]) + '</span><span class="pn"><b>' + esc(p[1]) + '</b><small>$' + p[2] + '</small></span><span class="bar2">Shop now' + I.arrow + '</span></a>'; };
+    var body;
+    if (sv === 'a') body = '<div class="prow">' + P.map(card).join('') + '</div>';
+    else if (sv === 'b') body = '<div class="sb">' + A + 'sb-f"><span class="tx"><small>The 26/27 home kit</small><b>' + esc(P[0][1]) + '</b><em>$' + P[0][2] + '</em><span class="btn navy">Shop now ' + I.arrow + '</span></span>' + img('shop/' + P[0][0] + '.jpg', '50% 15%') + '</a><div class="sb-g">' + P.slice(1, 5).map(card).join('') + '</div></div>';
+    else if (sv === 'd') body = '<div class="sd-b">' + img('home/lions-huddle.jpg', '50% 38%') + '</div><div class="sd-g">' + P.slice(0, 3).map(function (p) { return '<a class="sdc" target="_blank" rel="noopener" href="' + esc(TOP.shopKits) + '"><span class="ph">' + img('shop/' + p[0] + '.jpg', p[3]) + '</span><b>' + esc(p[1]) + '</b><small>' + (/^\d/.test(p[2]) ? '$' + p[2] + '.00' : esc(p[2])) + '</small></a>'; }).join('') + '</div>';
+    else body = '<div class="sc2">' + P.slice(0, 2).map(function (p) { return A + 'kt">' + img('shop/' + p[0] + '.jpg', '50% 12%') + '<span class="tx"><span><b>' + esc(p[1]) + '</b><small>$' + p[2] + '</small></span><i>' + I.arrow + '</i></span></a>'; }).join('') + '</div><div class="sc-r">' + P.slice(2).map(function (p) { return A + 'smi">' + img('shop/' + p[0] + '.jpg', p[3]) + '<span><b>' + esc(p[1]) + '</b><small>$' + p[2] + '</small></span></a>'; }).join('') + '</div>';
+    el.className = 'shop sv-' + sv;
+    el.innerHTML = '<div class="wrap"><div class="sh"><div><h2>Official shop</h2><p>The 26/27 kits and the Lions range, from FAS’s official store.</p></div><a class="more" href="' + esc(TOP.shopKits) + '" target="_blank" rel="noopener">Explore shop</a></div>' + body + '</div>';
+  }
+  var hv = 'a', HV = { a: 'Timeline', b: 'Honours in big numbers', c: 'One year at a time' }, hsel = TOP.history.length - 1;
+  try { hv = localStorage.getItem('fas-hist') || 'a'; } catch (e) {}
+  if (HV[q.get('hist')]) hv = q.get('hist');
+  if (!HV[hv]) hv = 'a';
+  function history() {
+    var H = TOP.history, el = $('#histBody');
+    $('#history').className = 'sec' + (hv === 'b' ? ' cdark' : hv === 'c' ? ' paper' : '');
+    if (hv === 'a') el.innerHTML = '<ol class="timeline">' + H.map(function (y) { return '<li><b>' + y[0] + '</b><span>' + esc(y[1]) + '</span></li>'; }).join('') + '</ol>';
+    else if (hv === 'b') el.innerHTML = '<div class="hn">' + [['1892', 'Founded', 'Among the oldest football associations in Asia.'], ['4', 'ASEAN titles', '1998 · 2004 · 2007 · 2012'], ['1984', 'Asian Cup hosts', 'Singapore stages the AFC Asian Cup.'], ['2027', 'Asian Cup', 'Reached on merit for the first time, unbeaten in qualifying.']].map(function (x) { return '<div><b>' + x[0] + '</b><small>' + x[1] + '</small><span>' + x[2] + '</span></div>'; }).join('') + '</div>';
+    else {
+      el.innerHTML = '<div class="hy-big"><b>' + H[hsel][0] + '</b><p>' + esc(H[hsel][1]) + '</p></div><div class="hy-row" role="tablist">' + H.map(function (y, i) { return '<button role="tab" class="' + (i === hsel ? 'on' : '') + '" data-hy="' + i + '">' + y[0] + '</button>'; }).join('') + '</div>';
+      $$('#histBody [data-hy]').forEach(function (b) { b.addEventListener('click', function () { hsel = +b.dataset.hy; history(); }); });
+    }
+  }
+  var av = 'a', AV = { a: 'Text beside three phones', b: 'Dark band, one phone and its features', c: 'Three feature cards' };
+  try { av = localStorage.getItem('fas-app') || 'a'; } catch (e) {}
+  if (AV[q.get('app')]) av = q.get('app');
+  if (!AV[av]) av = 'a';
+  function app() {
+    var el = $('#app'), eb = '<p class="eyebrow">Next phase · the app and the fan zone</p>', h = 'The league in your pocket';
+    var txt = 'The AIA Singapore Premier League app is in pilot. It shares one account and one matchday desk with this site, so a goal entered at the ground reaches the phone and the website together.';
+    var later = '<p class="later">Store dates: [APP STORE AND GOOGLE PLAY DATE]</p>', ph = function (s) { return '<span class="phone"><img src="assets/app/app-' + s + '.jpg" alt="" loading="lazy"></span>'; };
+    el.className = 'appsec av-' + av;
+    if (av === 'a') el.innerHTML = '<div class="wrap ap"><div class="ap-l">' + eb + '<h2>' + h + '</h2><p>' + txt + '</p><ul>' + TOP.app.map(function (a) { return '<li><i>' + I.tick + '</i><span><b>' + esc(a[0]) + '</b>' + esc(a[1]) + '</span></li>'; }).join('') + '</ul>' + later + '</div><div class="phones">' + ['matches', 'home', 'stats'].map(ph).join('') + '</div></div>';
+    else if (av === 'b') el.innerHTML = '<div class="wrap ab"><div class="ab-p">' + ph('home') + '</div><div class="ab-t">' + eb + '<h2>' + h + '</h2><p>' + txt + '</p><div class="ab-f">' + TOP.app.map(function (a) { return '<div><b>' + esc(a[0]) + '</b><span>' + esc(a[1]) + '</span></div>'; }).join('') + '</div>' + later + '</div></div>';
+    else el.innerHTML = '<div class="wrap"><div class="sh"><div><h2>' + h + '</h2><p>' + txt + '</p></div></div><div class="ac">' + [['matches', 'Fixtures and live scores', 'Every matchweek, with the score as it changes.'], ['home', 'Highlights and news', 'Goals, must-see moments and the stories of the round.'], ['stats', 'Stats and top scorers', 'Who leads the league, club by club.']].map(function (c) { return '<div class="acc"><b>' + c[1] + '</b><span>' + c[2] + '</span><span class="shot"><img src="assets/app/app-' + c[0] + '.jpg" alt="" loading="lazy"></span></div>'; }).join('') + '</div>' + later + '</div>';
+  }
+  var jv = 'a'; // signed off: dark band with the membership panel
+  function join() {
+    var m = upcoming().filter(function (x) { return x.tickets; })[0], k = m && ko(m), el = $('#join');
+    var h = acct.in ? 'You are on the list' : 'Never miss a match';
+    var p = acct.in ? 'Alerts are on for ' + esc(listNames() || 'no teams yet') + '.' : 'Match alerts, ticket reminders and news for the teams you follow.';
+    var form = function (dark) { return acct.in ? '<button class="btn ' + (dark ? 'sky' : 'navy') + '" data-acct>Manage your alerts</button>' : '<form class="field' + (dark ? ' dark' : '') + '" id="joinF"><input id="joinE" type="email" autocomplete="off" placeholder="Your email" aria-label="Your email"><button class="btn ' + (dark ? 'sky' : 'navy') + ' sm" type="submit">Sign up ' + I.arrow + '</button></form>'; };
+    el.className = 'join jv-' + jv;
+    if (jv === 'a') el.innerHTML = '<div class="wrap jn"><i class="bell">' + I.bell + '</i><h2>' + h + '</h2><p>' + p + '</p>' + form(true) +
+      (m ? '<div class="mem"><div class="mem-t"><span>Upcoming match · ' + esc(m.h[1]) + ' v ' + esc(m.a[1]) + ', ' + esc(m.venue) + '</span><span><b>' + day(k) + ', ' + time(k) + '</b></span></div><div class="mem-b"><div><p class="eyebrow">Next phase · membership</p><h3>Priority access to football</h3><p>Presale windows, member pricing and members’ events, on the same account. Nothing here is on sale yet: benefits and price are FAS’s to set.</p></div><a class="btn red" href="' + esc(m.tickets) + '" target="_blank" rel="noopener">Tickets for Saturday ' + I.arrow + '</a></div></div>' : '') + '</div>';
+    else if (jv === 'b') el.innerHTML = '<div class="wrap jb"><div><p class="eyebrow">Your FAS account</p><h2>' + h + '</h2><p>' + p + '</p>' + form(false) + '<p class="fine">Free to join. Membership and loyalty come next, on the same account.</p></div>' +
+      (m ? '<div class="yours"><span class="lbl">Upcoming match' + (rel(k) ? ' · ' + rel(k) : '') + '</span><div class="vs">' + pic(m.h) + esc(m.h[1]) + ' <em>v</em> ' + pic(m.a) + esc(m.a[1]) + '</div><p>' + esc(m.label) + ' · ' + esc(m.comp) + '<br>' + day(k) + ', ' + time(k) + ' · ' + esc(m.venue) + '</p><div class="row"><a class="btn red sm" href="' + esc(m.tickets) + '" target="_blank" rel="noopener">Buy tickets' + (m.price ? ' · ' + esc(m.price.toLowerCase()) : '') + '</a></div></div>' : '') + '</div>';
+    else el.innerHTML = '<div class="wrap jc"><div><h2>' + h + '</h2><p>' + p + '</p></div>' + form(true) + '</div>';
+    var f = $('#joinF'); if (f) f.addEventListener('submit', function (e) { e.preventDefault(); var v = $('#joinE').value.trim(); if (v) { acct.email = v; acct.initial = (v.match(/[a-z]/i) || ['S'])[0]; acct.step = 2; } else acct.step = 1; sheet('sheetAcct'); if (!v) setTimeout(function () { var i = $('#email'); if (i) i.focus(); }, 400); });
+    $$('#join [data-acct]').forEach(function (b) { b.addEventListener('click', function () { sheet('sheetAcct'); }); });
+  }
+  var fv = 'b'; // signed off: moving partner strip, full site map footer
+  function foot() {
+    var total = TOP.docs.reduce(function (a, d) { return a + d[1]; }, 0);
+    $('#docs').innerHTML = '<div class="wrap dc"><div><p class="eyebrow">Documents</p><h3>Rules, regulations and policies</h3><p>' + total + ' documents on fas.org.sg today, in one searchable library.</p><form class="field" id="docF"><input id="docQ" type="search" placeholder="Search documents" aria-label="Search documents"><button class="btn navy sm" type="submit">Search</button></form></div><ul>' +
+      TOP.docs.map(function (d) { return '<li><a href="https://fas.org.sg/resources/" target="_blank" rel="noopener"><span>' + esc(d[0]) + '</span><b>' + d[1] + '</b></a></li>'; }).join('') + '</ul></div>';
+    $('#docF').addEventListener('submit', function (e) { e.preventDefault(); toast('New tool, not built in this mock: document search' + ($('#docQ').value ? ' for “' + $('#docQ').value + '”' : '') + '.'); });
+    var logos = TOP.partners.map(function (p) { return '<span><img src="assets/partners/' + p[1] + '" alt="' + esc(p[0]) + '" loading="lazy"></span>'; }).join('');
+    $('#partners').innerHTML = '<h2>Partners of the Football Association of Singapore</h2><div class="tick"><div class="track">' + logos + logos.replace(/alt="[^"]*"/g, 'alt=""') + '</div></div>';
+    $('#foot').innerHTML = '<div class="wrap"><p class="safe"><b>Football should be safe for everyone.</b> ' + link('Safe Sport policy', 'https://fas.org.sg/about-fas/fas-safe-sport-policy/') + link('Report a concern', null) + link('Disciplinary matters', 'https://fas.org.sg/news/disciplinary-matters/') + link('Anti-doping', 'https://fas.org.sg/football-science/anti-doping-in-sport/') + '</p>' +
+      '<div class="fmain"><ul>' + TOP.foot.map(function (l) { return '<li>' + link(l[0], l[1]) + '</li>'; }).join('') + '</ul><div class="fr"><img src="assets/fas-crest.png" alt="" width="72" height="72"><div class="soc">' + TOP.social.map(function (s) { return '<a href="' + esc(s[1]) + '" target="_blank" rel="noopener" aria-label="' + esc(s[0]) + '">' + SOC[s[0]] + '</a>'; }).join('') + '</div></div></div>' +
+      '<div class="legal"><span>© 2026 Football Association of Singapore · Jalan Besar Stadium, 100 Tyrwhitt Road, Singapore 207542 · 6880 3199</span><span>' + link('Privacy', null) + link('Site map', null) + '</span></div>' +
+      '<p class="mocknote">A mock by Stackform Studios. Content is FAS’s own, taken from fas.org.sg, spl.sg and FAS TV on 2 December 2026. Links marked New are pages the new site adds. Text in [BRACKETS] is for FAS to confirm.</p></div>';
+  }
+  function footMore() {
+    var F = $('#foot'), g = function (s) { var e = $(s, F); return e ? e.outerHTML : ''; }, safe = g('.safe'), legal = g('.legal'), note = g('.mocknote'), soc = g('.soc');
+    $('#docs').hidden = fv !== 'a'; $('#partners').className = 'partners' + (fv === 'c' ? ' still' : '');
+    if (fv === 'b') F.innerHTML = '<div class="wrap">' + safe + '<div class="fmap">' + TOP.nav.concat([TOP.about]).map(function (n) { var all = []; n.groups.forEach(function (x) { all = all.concat(x[1]); }); return '<div><h4>' + esc(n.t) + '</h4>' + all.slice(0, 9).map(function (l) { return link(l[0], l[1]); }).join('') + '</div>'; }).join('') + '</div><div class="fbar"><img src="assets/fas-crest.png" alt="" width="64" height="64">' + soc + '</div>' + legal + note + '</div>';
+    if (fv === 'c') {
+      F.innerHTML = '<div class="wrap"><div class="fline"><img src="assets/fas-crest.png" alt="" width="56" height="56">' + TOP.foot.map(function (l) { return link(l[0], l[1]); }).join('') + soc + '</div>' + legal + note + '</div>';
+      $('#partners .track').innerHTML = TOP.partners.map(function (p) { return '<span><img src="assets/partners/' + p[1] + '" alt="' + esc(p[0]) + '" loading="lazy"></span>'; }).join('');
+    }
+  }
+  // ---- the article page --------------------------------------------------------------------------------------------
+  function article() {
+    var m = upcoming().filter(function (x) { return x.tickets; })[0], k = m && ko(m);
+    $('#artSide').innerHTML = (m ? '<h4>Next match</h4><a class="nm2" href="' + esc(m.tickets) + '" target="_blank" rel="noopener"><b>' + pic(m.h) + esc(m.h[1]) + ' <em>v</em> ' + esc(m.a[1]) + pic(m.a) + '</b><span>' + esc(m.label) + ' · ' + day(k) + ', ' + time(k) + '<br>' + esc(m.venue) + '</span><u>Buy tickets</u></a>' : '') +
+      '<h4>More on the Lions</h4>' + TOP.news.filter(function (s) { return s.cat === 'lions'; }).map(function (s) { return '<a class="wi" href="' + esc(s.h) + '" target="_blank" rel="noopener"><span><small><b>' + dshort(s.date) + '</b></small>' + esc(s.t) + '</span>' + img(s.img, s.pos) + '</a>'; }).join('') +
+      '<a class="wi" href="https://fas.org.sg/road-to-riyadh/" target="_blank" rel="noopener"><span><small><b>Road to Riyadh</b></small>The Lions are going to the AFC Asian Cup Saudi Arabia 2027</span></a>';
+    $('#artMore').innerHTML = TOP.news.filter(function (s) { return s.cat !== 'coach'; }).slice(0, 3).map(function (s) { return '<a class="tile" href="' + esc(s.h) + '" target="_blank" rel="noopener">' + img(s.img, s.pos) + '<span class="tx"><span class="cat">' + esc(TOP.cats[s.cat]) + '</span><b>' + esc(s.t) + '</b><span class="meta">' + dshort(s.date) + (s.min ? ' · ' + s.min + ' min read' : '') + '</span></span></a>'; }).join('');
+    var c = $('#copyLink'); if (c && !c.dataset.on) { c.dataset.on = 1; c.addEventListener('click', function () { var u = 'https://fas.org.sg/lions-take-valuable-lessons-from-paraguay-test-despite-defeat/'; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast('Link copied.'); }, function () { toast(u); }); });
+      addEventListener('scroll', function () { var h = document.documentElement.scrollHeight - innerHeight; $('#readbar').style.width = (h > 0 ? Math.min(100, scrollY / h * 100) : 0) + '%'; }, { passive: true }); }
+  }
+  document.addEventListener('click', function (e) { var a = e.target.closest('[data-home]'); if (!a) return; if (document.referrer && history.length > 1) { e.preventDefault(); history.back(); } });
+  // ---- the tickets page --------------------------------------------------------------------------------------------
+  function tickets() {
+    var m = upcoming().filter(function (x) { return x.tickets; })[0], M = TOP.matchday, k = m && ko(m), el = $('#tk');
+    var mrt = M.mrt.map(function (s) { return '<span><i style="background:' + s[2] + '">' + s[1] + '</i>' + esc(s[0]) + '</span>'; }).join('');
+    var later = TOP.ahead.map(function (x) { return '<li><span class="d">' + x[0] + '</span><span class="w"><b>' + esc(x[1]) + '</b><small>' + x[2] + ' · fixtures and tickets to follow</small></span><button class="btn line sm" data-alert>Tell me when tickets go on sale</button></li>'; }).join('');
+    el.innerHTML = '<div class="wrap"><p class="crumb"><a href="home.html">Home</a> / Tickets</p><h1>Tickets</h1>' +
+      (m ? '<section class="tk-on"><h2>On sale now</h2><div class="tk-m"><a class="tk-p" href="' + esc(m.tickets) + '" target="_blank" rel="noopener"><img src="assets/img/lionesses-bangladesh.jpg" alt="Women’s ‘A’ International: Singapore v Bangladesh, Saturday 5 December, 7.30pm, Jalan Besar Stadium"></a>' +
+        '<div class="tk-i"><p class="tk-c">' + esc(m.label) + ' · ' + esc(m.comp) + (rel(k) ? ' · ' + rel(k) : '') + '</p><h3>' + pic(m.h) + esc(m.h[1]) + ' <em>v</em> ' + esc(m.a[1]) + pic(m.a) + '</h3><p class="tk-w"><b>' + day(k) + ', ' + time(k) + '</b><br>' + esc(M.ground) + '</p>' +
+        '<dl class="tk-pr"><div><dt>Adult</dt><dd>$15</dd></div><div><dt>Concession</dt><dd>$7.50</dd></div></dl>' +
+        '<a class="btn red" href="' + esc(m.tickets) + '" target="_blank" rel="noopener">Buy tickets on Ticketek ' + I.ext + '</a>' +
+        '<p class="tk-n">Tickets are sold online only. There is no box office and no sales at the ground on matchday.</p></div></div></section>' +
+        '<section class="tk-go"><h2>Before you go</h2><div class="tk-f"><div><h3>Getting there</h3><p class="mrt">' + mrt + '</p><p>' + esc(M.ground) + '<br>' + esc(M.address) + '</p></div>' + M.facts.slice(1).map(function (f) { return '<div><h3>' + esc(f[0]) + '</h3><p>' + (f[2] ? link(f[1], f[2]) : esc(f[1])) + '</p></div>'; }).join('') + '<div><h3>The ground</h3><p>' + link(M.video[0], M.video[1]) + '</p></div></div></section>' : '') +
+      '<section class="tk-next"><h2>Coming up</h2><ul>' + later + '<li><span class="d">22 Jan</span><span class="w"><b>AIA Singapore Premier League restarts</b><small>League tickets are sold by the league</small></span><a class="btn line sm" href="https://spl.sg/" target="_blank" rel="noopener">Go to spl.sg ' + I.ext + '</a></li></ul></section>' +
+      '<section class="tk-help"><h2>Good to know</h2><dl><div><dt>Where do I buy?</dt><dd>On Ticketek, through the Buy tickets button on this page. FAS does not sell tickets anywhere else.</dd></div><div><dt>Can I buy at the stadium?</dt><dd>No. Sales are online only, including on matchday.</dd></div><div><dt>Who can buy a concession ticket?</dt><dd>[CONCESSION RULES: FAS TO CONFIRM]</dd></div><div><dt>Refunds, accessible seating and group bookings</dt><dd>[FAS TO CONFIRM]</dd></div></dl></section></div>';
+    $$('[data-alert]', el).forEach(function (b) { b.addEventListener('click', function () { if (acct.in) { toast('You will get an email when tickets go on sale.'); return; } acct.step = 1; acct.email = ''; sheet('sheetAcct'); }); });
+  }
+  // ---- inner pages: a national team, a competition, referees, documents ---------------------------------------------
+  var FL = { 'Singapore': 'SGP', 'Bangladesh': 'BAN', 'Brazil': 'BRA', 'Paraguay': 'PAR', 'Hong Kong, China': 'HKG', 'India': 'IND', 'Thailand': 'THA', 'Myanmar': 'MYA', 'Malaysia': 'MAS', 'Maldives': 'MDV', 'Nepal': 'NEP' };
+  function flag(n) { return FL[n] ? '<img src="assets/flags/' + FL[n] + '.png" alt="">' : ''; }
+  function pgHead(crumbs, h1, sub, tabs) {
+    return '<p class="crumb"><a href="home.html">Home</a> / ' + crumbs + '</p><h1>' + esc(h1) + '</h1>' + (sub ? '<p class="pg-sub">' + sub + '</p>' : '') +
+      (tabs ? '<nav class="subnav" aria-label="On this page">' + tabs.map(function (t) { return '<a href="#' + t.toLowerCase().replace(/[^a-z]+/g, '-') + '">' + t + '</a>'; }).join('') + '</nav>' : '');
+  }
+  function alertBtn(el, msg) { $$('[data-alert]', el).forEach(function (b) { b.addEventListener('click', function () { if (acct.in) { toast(msg); return; } acct.step = 1; acct.email = ''; sheet('sheetAcct'); }); }); }
+  function jump(el) { $$('.subnav a', el).forEach(function (a) { a.addEventListener('click', function (e) { var t = document.getElementById(a.getAttribute('href').slice(1)); if (!t) return; e.preventDefault(); scrollTo({ top: t.getBoundingClientRect().top + scrollY - 130, behavior: reduce ? 'auto' : 'smooth' }); }); }); }
+
+  function teamPage() {
+    var el = $('#pg'), T = TOP.teams[0], S = TOP.squads.lions;
+    var comp = function (c) { return c.replace(/Asian Football Confederation \(AFC\) Asian Cup Saudi Arabia 2027™ Qualifier/, 'AFC Asian Cup 2027 qualifier').replace(/International 'A' Friendly/, 'International ‘A’ friendly'); };
+    var R = results().filter(function (m) { return m.team === 'lions'; }).reverse().map(function (m) { var p = parts(ko(m)); return [p.day + ' ' + p.month + ' ' + p.year, m.h[1], m.score, m.a[1], m.comp, m.url]; })
+      .concat(TOP.lionsRes.map(function (r) { var d = r[0].match(/(\w+) (\d+), (\d+)/); return [(+d[2]) + ' ' + d[1] + ' ' + d[3], r[1], r[2], r[3], comp(r[4])]; }));
+    var row = function (r) { var inner = '<span class="d">' + r[0] + '</span><span class="vs2">' + flag(r[1]) + esc(r[1]) + ' <b>' + r[2][0] + '–' + r[2][1] + '</b> ' + esc(r[3]) + flag(r[3]) + '</span><span class="c">' + esc(r[4]) + '</span>'; return r[5] ? '<li><a href="' + esc(r[5]) + '"' + (/^http/.test(r[5]) ? ' target="_blank" rel="noopener"' : '') + '>' + inner + '</a></li>' : '<li><span>' + inner + '</span></li>'; };
+    var news = TOP.news.filter(function (s) { return s.cat === 'lions'; }).slice(0, 3);
+    el.innerHTML = '<div class="wrap">' + pgHead('National Teams / Lions', 'Lions', 'Men’s National Team', ['Fixtures', 'Results', 'Squad', 'News']) +
+      '<figure class="pg-lead"><img src="assets/' + T.img + '" alt="" style="object-position:' + T.pos + '"></figure>' +
+      '<dl class="pg-facts"><div><dt>Head coach</dt><dd>' + esc(T.coach) + '</dd></div><div><dt>Last match</dt><dd>Singapore 0–7 Brazil</dd></div><div><dt>Next tournament</dt><dd>AFC Asian Cup Saudi Arabia, December 2027</dd></div><div><dt>Kit</dt><dd><a href="' + esc(TOP.shopKits) + '" target="_blank" rel="noopener">26/27 home, by adidas</a></dd></div></dl>' +
+      '<section id="fixtures"><h2>Fixtures</h2><ul class="rows"><li><span><span class="d">Dec 2027</span><span class="vs2">AFC Asian Cup Saudi Arabia</span><span class="c">Fixtures to follow</span></span></li></ul><p class="pg-note">No other fixtures are published yet. <button class="tlink" data-alert>Tell me when a match is announced</button> · <a class="tlink" href="https://fas.org.sg/road-to-riyadh/" target="_blank" rel="noopener">Road to Riyadh</a></p></section>' +
+      '<section id="results"><h2>Results</h2><ul class="rows">' + R.map(row).join('') + '</ul><p class="pg-note">2025 and 2026, as fas.org.sg lists them. <a class="tlink" href="https://fas.org.sg/team/mens-national-team/#results" target="_blank" rel="noopener">Earlier years</a></p></section>' +
+      '<section id="squad"><h2>Squad</h2><p class="pg-note top">As listed on ' + esc(S.asof) + '.</p><div class="sq">' + S.g.map(function (g) { return '<div><h3>' + esc(g[0]) + '</h3><ul>' + g[1].map(function (p) { return '<li><b>' + esc(p[0]) + '</b><span>' + esc(p[1]) + '</span></li>'; }).join('') + '</ul></div>'; }).join('') + '</div></section>' +
+      '<section id="news"><h2>News</h2><div class="rel">' + news.map(function (s) { return '<a class="tile" href="' + esc(s.h) + '" target="_blank" rel="noopener">' + img(s.img, s.pos) + '<span class="tx"><b>' + esc(s.t) + '</b><span class="meta">' + dshort(s.date) + (s.min ? ' · ' + s.min + ' min read' : '') + '</span></span></a>'; }).join('') + '</div></section></div>';
+    alertBtn(el, 'You will get an email when the next Lions match is announced.'); jump(el);
+  }
+
+  function compPage() {
+    var el = $('#pg'), C = TOP.sfl, today = parts(now()), key2 = function (d) { return d; }, iso = (function () { var n = now(), p = parts(n), m = ('0' + (n.getUTCMonth() + 1)).slice(-2); return new Date(n.getTime() + 8 * 36e5).toISOString().slice(0, 10); })();
+    var crest = function (c) { return '<img src="assets/crests/sfl/' + c + '.png" alt="" loading="lazy">'; };
+    var fix = C.games.filter(function (g) { return !g.s && g.d >= iso; }).sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : (a.t < b.t ? -1 : 1); });
+    var res = C.games.filter(function (g) { return g.s || g.d < iso; }).sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
+    var tm = function (t) { var h = +t.slice(0, 2), m = t.slice(3); return (h % 12 || 12) + (m === '00' ? '' : '.' + m) + (h >= 12 ? 'pm' : 'am'); };
+    var group = function (L, open) { var days = [], by = {}; L.forEach(function (g) { if (!by[g.d]) { by[g.d] = []; days.push(g.d); } by[g.d].push(g); });
+      return days.map(function (d, i) { var p = parts(at(d)); return '<div class="gd"' + (i >= open ? ' hidden data-more' : '') + '><h3>' + p.weekday + ' ' + p.day + ' ' + p.month + (p.year !== today.year ? ' ' + p.year : '') + '</h3><ul class="gm">' + by[d].map(function (g) {
+        return '<li><span class="h">' + esc(C.clubs[g.h]) + crest(g.h) + '</span><b' + (g.s ? '' : ' class="t"') + '>' + (g.s ? g.s[0] + '–' + g.s[1] : g.d < iso ? '[RESULT NOT PUBLISHED]' : tm(g.t)) + '</b><span class="a">' + crest(g.a) + esc(C.clubs[g.a]) + '</span><span class="v">' + esc(g.v) + '</span></li>'; }).join('') + '</ul></div>'; }).join('') +
+        (days.length > open ? '<button class="btn line sm" data-all>Show all ' + L.length + '</button>' : ''); };
+    var reg = TOP.docList.filter(function (d) { return /Singapore Football League Regulations/.test(d[0]); })[0];
+    el.innerHTML = '<div class="wrap">' + pgHead('Competitions / Amateur', 'Singapore Football League 1', '2026/27 season. Eight clubs.', ['Table', 'Fixtures', 'Results', 'Rules']) +
+      '<section id="table"><h2>Table</h2><div class="tbl"><table><thead><tr><th></th><th class="l">Club</th><th>P</th><th>W</th><th>D</th><th>L</th><th>F</th><th>A</th><th>GD</th><th>Pts</th></tr></thead><tbody>' + C.table.map(function (r, i) { return '<tr><td>' + (i + 1) + '</td><td class="l">' + crest(r[0]) + esc(C.clubs[r[0]]) + '</td>' + r.slice(1, 7).map(function (v) { return '<td>' + v + '</td>'; }).join('') + '<td>' + (r[7] > 0 ? '+' : '') + r[7] + '</td><td><b>' + r[8] + '</b></td></tr>'; }).join('') + '</tbody></table></div><p class="pg-note">As fas.org.sg showed it on 2 December 2026.</p></section>' +
+      '<div class="two"><section id="fixtures"><h2>Fixtures</h2>' + group(fix, 3) + '</section><section id="results"><h2>Results</h2>' + group(res, 3) + '</section></div>' +
+      '<section id="rules"><h2>Rules and discipline</h2><ul class="rows links dl2">' + (reg ? '<li><a href="' + esc(reg[2]) + '" target="_blank" rel="noopener"><span class="vs2">' + esc(reg[0]) + '</span><span class="c">PDF</span></a></li>' : '') + TOP.docList.filter(function (d) { return d[1] === 'Disciplinary Matters'; }).slice(0, 2).map(function (d) { return '<li><a href="' + esc(d[2]) + '" target="_blank" rel="noopener"><span class="vs2">' + esc(d[0]) + '</span><span class="c">PDF</span></a></li>'; }).join('') + '</ul></section>' +
+      '<section><h2>Other amateur competitions</h2><p class="pg-links">' + TOP.comps[1][1].slice(1).map(function (c) { return link(c[0], c[2]); }).join('') + '</p></section></div>';
+    $$('[data-all]', el).forEach(function (b) { b.addEventListener('click', function () { $$('[data-more]', b.parentNode).forEach(function (x) { x.hidden = false; }); b.remove(); }); }); jump(el);
+  }
+
+  function refPage() {
+    var el = $('#pg');
+    var ways = [['Become a referee', 'The Refereeing Basic Course is where everyone starts.', '#the-course'], ['Referee progression pathway', 'From grassroots matches to the FIFA list.', 'https://fas.org.sg/referees/referee-progression-pathway/'], ['Get a referee', 'Ask FAS for match officials for your game.', 'https://fas.org.sg/referees/get-a-referee/'], ['Registered referees for 2026', 'The list of referees registered with FAS this year.', 'https://fas.org.sg/referees/our-registered-referees/'], ['Laws of the Game 2026/27', 'The IFAB laws, as a PDF.', 'https://fas.org.sg/wp-content/uploads/2026/06/Laws-of-the-Game-2026_27.pdf'], ['Referee portal', 'Sign in for registered referees. [WHAT THE PORTAL HOLDS: FAS TO CONFIRM]', null]];
+    var stage = [['1974', 'George Suppiah', 'Referee, FIFA World Cup, West Germany'], ['2002', 'K. Visvanathan', 'Assistant referee, FIFA World Cup, Korea/Japan'], ['2006', 'Shamsul Maidin', 'Referee, FIFA World Cup, Germany'], ['2010', 'Jeffrey Goh', 'Assistant referee, FIFA World Cup, South Africa'], ['2015', 'Abirami Naidu', 'Referee, FIFA Women’s World Cup, Canada'], ['2019', 'Muhammad Taqi, Ronnie Koh and Abdul Hannan', 'FIFA Under-20 World Cup, Poland']];
+    var news = [['30 Jan 2026', 'Referee Coach Seminar 2026: Building consistency, capacity and a stronger refereeing fraternity', 'https://fas.org.sg/referee-coach-seminar-2026-building-consistency-capacity-and-a-stronger-refereeing-fraternity/'], ['16 Jan 2026', 'Referees Connect 2026: strengthening community, professionalism and officiating standards in the Singapore refereeing fraternity', 'https://fas.org.sg/referees-connect-2026-strengthening-community-professionalism-and-officiating-standards-in-the-singapore-refereeing-fraternity/']];
+    el.innerHTML = '<div class="wrap">' + pgHead('Get Involved / Referee', 'Referees', null, ['Start here', 'The course', 'On the world stage', 'News']) +
+      '<div class="pg-intro"><figure class="pg-lead"><img src="assets/img/referees-connect.jpg" alt=""></figure><div><p class="big">Referees perform a vital role in games to ensure that the rules are interpreted and applied with absolute consistency wherever and whenever they are played.</p><p>There are currently about 200 registered referees in Singapore and a clear development pathway is in place to help all aspiring referees achieve their goals.</p></div></div>' +
+      '<section id="start-here"><h2>Start here</h2><ul class="rows links">' + ways.map(function (w) { var inner = '<span class="vs2">' + esc(w[0]) + (w[2] ? '' : '<i class="new">New</i>') + '</span><span class="c">' + esc(w[1]) + '</span>' + I.arrow; return '<li>' + (w[2] ? '<a href="' + esc(w[2]) + '"' + (/^http/.test(w[2]) ? ' target="_blank" rel="noopener"' : ' data-jump') + '>' : '<a href="#" data-new="Referee portal">') + inner + '</a></li>'; }).join('') + '</ul></section>' +
+      '<section id="the-course" class="crs"><h2>The Refereeing Basic Course</h2><div class="crs-in"><div><dl class="pg-facts col"><div><dt>Length</dt><dd>8 days</dd><p>Six weekday evenings, 7.30pm to 10.30pm, and two Saturdays of field training, 8am to 5pm.</p></div><div><dt>Fee</dt><dd>$350</dd><p>$250 for under-21s. Paid by PayNow. Not SkillsFuture claimable.</p></div><div><dt>Next intake</dt><dd>[DATE: FAS TO CONFIRM]</dd><p>The last intake ran on 1 to 4 and 8 to 11 July 2026.</p></div></dl><button class="btn red" data-alert>Tell me when registration opens</button> <a class="btn line" href="https://fas.org.sg/referees/referees-basic-course/" target="_blank" rel="noopener">Full course details</a></div>' +
+        '<div><h3>Who can apply</h3><ul class="ticks"><li>Singapore Citizen or Singapore Permanent Resident</li><li>Minimum 15 years old at the time of registration</li><li>Applicants above 35 years old must obtain medical clearance</li><li>Applicants below 21 years old must obtain parental consent</li><li>Good written and spoken English proficiency</li><li>No disciplinary record with FAS, AFC, FIFA, or any relevant partner agency</li><li>Physically fit</li></ul><h3>To pass</h3><ul class="ticks"><li>Course attendance: 100%</li><li>Theory test: minimum 85% pass mark</li><li>Practical assessment: achieved competency status</li></ul></div></div></section>' +
+      '<section id="on-the-world-stage"><h2>On the world stage</h2><ul class="rows">' + stage.map(function (s) { return '<li><span><span class="d">' + s[0] + '</span><span class="vs2">' + esc(s[1]) + '</span><span class="c">' + esc(s[2]) + '</span></span></li>'; }).join('') + '</ul></section>' +
+      '<section id="news"><h2>News</h2><ul class="rows">' + news.map(function (n) { return '<li><a href="' + esc(n[2]) + '" target="_blank" rel="noopener"><span class="d">' + n[0] + '</span><span class="vs2 sm">' + esc(n[1]) + '</span>' + I.arrow + '</a></li>'; }).join('') + '</ul></section></div>';
+    alertBtn(el, 'You will get an email when registration opens.'); jump(el);
+    $$('[data-jump]', el).forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); var t = document.getElementById(a.getAttribute('href').slice(1)); scrollTo({ top: t.getBoundingClientRect().top + scrollY - 130, behavior: reduce ? 'auto' : 'smooth' }); }); });
+  }
+
+  function docsPage() {
+    var el = $('#pg'), D = TOP.docList, cats = [], q = '', cat = '';
+    D.forEach(function (d) { if (cats.indexOf(d[1]) < 0) cats.push(d[1]); });
+    el.innerHTML = '<div class="wrap">' + pgHead('About / Documents', 'Documents', 'The constitution, regulations, policies and calendars. ' + D.length + ' documents.') +
+      '<div class="dfind"><label class="dq"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input id="dq" type="search" placeholder="Search documents" autocomplete="off"></label><div class="fchips" id="dcats"><button class="on" data-c="">All</button>' + cats.map(function (c) { return '<button data-c="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div></div>' +
+      '<p class="pg-note top" id="dcount"></p><ul class="rows links dl" id="dlist"></ul>' +
+      '<section><h2>Also under About</h2><p class="pg-links">' + [['Annual reports', 'https://fas.org.sg/about-fas/fas-annual-reports/'], ['Council and committees', 'https://fas.org.sg/about-fas/council-committees/'], ['Safe Sport', 'https://fas.org.sg/about-fas/fas-safe-sport-policy/'], ['Tenders', 'https://fas.org.sg/about-fas/tenders/'], ['Disciplinary matters', 'https://fas.org.sg/news/disciplinary-matters/']].map(function (l) { return link(l[0], l[1]); }).join('') + '</p></section></div>';
+    var draw = function () { var L = D.filter(function (d) { return (!cat || d[1] === cat) && (!q || d[0].toLowerCase().indexOf(q) >= 0); });
+      $('#dcount').textContent = L.length === D.length ? '' : L.length + (L.length === 1 ? ' document' : ' documents');
+      $('#dlist').innerHTML = L.length ? L.map(function (d) { return '<li><a href="' + esc(d[2]) + '" target="_blank" rel="noopener"><span class="vs2 sm">' + esc(d[0]) + '</span><span class="c">' + esc(d[1]) + '</span><span class="pdf">PDF</span></a></li>'; }).join('') : '<li><span><span class="c">No documents match. Try a shorter word.</span></span></li>'; };
+    $('#dq').addEventListener('input', function (e) { q = e.target.value.trim().toLowerCase(); draw(); });
+    $$('#dcats button').forEach(function (b) { b.addEventListener('click', function () { cat = b.dataset.c; $$('#dcats button').forEach(function (x) { x.classList.toggle('on', x === b); }); draw(); }); });
+    draw();
+  }
+  function page() { news(); matchday(); teams(); comps(); watch(); involve(); shop(); history(); app(); join(); foot(); footMore(); }
+
+  // ---- the mock's own controls ----------------------------------------------------------------------------------
+  function mockbar() {
+    $('#mockbar').innerHTML = '<span class="l">Mock</span>' + [['', 'Home', 'home.html'], ['article', 'Article', 'article.html'], ['tickets', 'Tickets', 'tickets.html'], ['lions', 'Team', 'lions.html'], ['sfl1', 'Competition', 'sfl1.html'], ['referees', 'Referees', 'referees.html'], ['documents', 'Documents', 'documents.html']].map(function (p) { return p[0] === PG ? '<b class="nm">' + p[1] + '</b>' : '<a class="nm" href="' + p[2] + '">' + p[1] + '</a>'; }).join('') + (ART ? '' : '<span class="sep"></span><span class="nm">Match band</span>' + ['a', 'b', 'c'].map(function (v) { return '<button class="ob' + (bv === v ? ' on' : '') + '" data-bv="' + v + '">' + v.toUpperCase() + '</button>'; }).join('')) + '<span class="sep"></span><span class="nm">See the page as a supporter</span><span class="sep"></span><button class="si" id="siBtn" aria-pressed="' + acct.in + '"><span class="sw"></span>Signed in</button>';
+    $$('[data-bv]').forEach(function (b) { b.addEventListener('click', function () { bv = b.dataset.bv; try { localStorage.setItem('fas-band', bv); } catch (e) {} matchday(); mockbar(); }); });
+    $('#siBtn').addEventListener('click', function () {
+      acct.in = !acct.in; if (acct.in && !acct.teams.length) acct.teams = ['lionesses', 'lions'];
+      acct.step = 1; save(); refresh(); if (openId === 'sheetAcct') acctView();
+      toast(acct.in ? 'Signed in: following ' + listNames() + '.' : 'Signed out.');
+    });
+  }
+  function refresh() { signed(); mockbar(); join(); if (ART) { inner(); return; } stage(); strip(); news(); matchday(); teams(); comps(); }
+  var tt;
+  function toast(m) { var t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(function () { t.classList.remove('on'); }, 3600); }
+
+  // ---- go -------------------------------------------------------------------------------------------------------
+  header(); mockbar();
+  if (ART) { inner(); join(); foot(); footMore(); } else { stage(); strip(); page(); }
+  addEventListener('resize', measure);
+  document.addEventListener('visibilitychange', function () { if (!openId) hold(document.hidden); });
+  document.addEventListener('keydown', function (e) { if (e.target.closest('input')) return; if (e.key === 'ArrowRight') go(cur + 1); if (e.key === 'ArrowLeft') go(cur - 1); });
+})();
