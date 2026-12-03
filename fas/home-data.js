@@ -236,3 +236,17 @@ TOP.refCourse = { id: 'rbc', t: 'Refereeing Basic Course', s: 'Eight sessions. $
 // Players on fas.org.sg's list with no portrait in the folder have no entry. Three portraits are held back because the
 // list has no such name (folders MOHAMMAD IRFAN no. 2, MUHAMMAD FARIS no. 10, MUHAMMAD NUR ADAM no. 4).
 TOP.playerPics = {'Izwan Mahbud': ['izwan-mahbud', 1], 'Ridhuan Barudin': ['ridhuan-barudin', 23], 'Syazwan Buhari': ['syazwan-buhari', 12], 'Hariss Harun': ['hariss-harun', 14], 'Raoul Suhaimi': ['raoul-suhaimi', 5], 'Safuwan Baharudin': ['safuwan-baharudin', 21], 'Ryhan Stewart': ['ryhan-stewart', 3], 'Lionel Tan': ['lionel-tan', 15], 'Joel Chew': ['joel-chew', 22], 'Farhan Zulkifli': ['farhan-zulkifli', 9], 'Hami Syahin': ['hami-syahin', 16], 'Haziq Kamarudin': ['haziq-kamarudin', 17], 'Glenn Kweh': ['glenn-kweh', 11], 'Jacob Mahler': ['jacob-mahler', 18], 'Kyoga Nakamura': ['kyoga-nakamura', 6], 'Shah Shahiran': ['shah-shahiran', 8], 'Song Uiyoung': ['song-uiyoung', 7], 'Harhys Stewart': ['harhys-stewart', 13], 'Ilhan Fandi': ['ilhan-fandi', 19], 'Shawal Anuar': ['shawal-anuar', 20]};
+
+// ---- squads as the office keeps them in the admin's Squads module. Until the database is in they live in this browser
+// (fas-squads: {team: [player]}); with nothing saved, the list is fas.org.sg's with the studio portraits attached. ----
+TOP.squadTeams = TOP.teams.map(function (t) { return [t.id, t.t]; });
+TOP.squadList = function (k) {
+  var st = {}; try { st = JSON.parse(localStorage.getItem('fas-squads')) || {}; } catch (e) {}
+  if (st[k]) return st[k];
+  var S = TOP.squads[k], out = []; if (!S) return out;
+  S.g.forEach(function (g) { g[1].forEach(function (p) { var x = k === 'lions' && TOP.playerPics[p[0]], f = x ? 'assets/players/' + x[0] : '';
+    out.push({ id: p[0].toLowerCase().replace(/[^a-z]+/g, '-'), name: p[0], club: p[1], pos: g[0], num: x ? String(x[1]) : '', photo: x ? f + '.jpg' : '', pose: x ? f + '-pose.jpg' : '', away: x ? f + '-away.jpg' : '', show: 1 }); }); });
+  return out;
+};
+TOP.squadView = function (k) { var L = TOP.squadList(k).filter(function (p) { return p.show; }); return ['Goalkeepers', 'Defenders', 'Midfielders', 'Forwards'].map(function (g) { return [g, L.filter(function (p) { return p.pos === g; })]; }).filter(function (g) { return g[1].length; }); };
+TOP.squadAsof = function (k) { var dt = {}; try { dt = JSON.parse(localStorage.getItem('fas-squads-asof')) || {}; } catch (e) {} return dt[k] || (TOP.squads[k] || {}).asof || ''; };

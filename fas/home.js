@@ -361,7 +361,7 @@
     squad(); film();
   }
   function squad() {
-    var S = TOP.squads[sq];
+    var S = { asof: TOP.squadAsof(sq), g: TOP.squadView(sq).map(function (g) { return [g[0], g[1].map(function (p) { return [p.name, p.club]; })]; }) };
     $('#squad').innerHTML = '<div class="sq-h"><h3>Squads</h3><div class="seg">' + [['lions', 'Lions'], ['lionesses', 'Lionesses']].map(function (x) { return '<button class="' + (x[0] === sq ? 'on' : '') + '" data-sq="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div><span>Squad list as of ' + esc(S.asof) + '</span><a class="more" href="#" data-new="Player profiles">Player profiles</a></div>' +
       '<div class="sq-g">' + S.g.map(function (g) { return '<div><h4>' + esc(g[0]) + '</h4><ul>' + g[1].map(function (p) { return '<li><a href="#" data-new="Player profile: ' + esc(p[0]) + '"><b>' + esc(p[0]) + '</b><small>' + esc(p[1]) + '</small></a></li>'; }).join('') + '</ul></div>'; }).join('') + '</div>';
     $$('#squad [data-sq]').forEach(function (b) { b.addEventListener('click', function () { sq = b.dataset.sq; squad(); }); });
@@ -570,14 +570,14 @@
   // the squad as interactive cards, three ways (sq=a|b|c): a = the pose changes, b = the card flips, c = the card tilts and swaps kits
   var sqv = q.get('sq') || localStorage.getItem('fas-sq') || 'a';
   function squadPics(S) {
-    var P = TOP.playerPics || {}, pos = { Goalkeepers: 'Goalkeeper', Defenders: 'Defender', Midfielders: 'Midfielder', Forwards: 'Forward' };
-    return '<div class="plc plc-' + sqv + '">' + S.g.map(function (g) { return '<h3>' + esc(g[0]) + '</h3><ul>' + g[1].map(function (p) { var x = P[p[0]], src = function (k) { return 'assets/players/' + x[0] + k + '.jpg'; };
-      var name = '<span class="tx">' + (x ? '<i>' + x[1] + '</i>' : '') + '<b>' + esc(p[0]) + '</b><small>' + esc(p[1]) + '</small></span>';
-      if (!x) return '<li><div class="card none"><span class="f"><img class="cr" src="assets/fas-crest.png" alt="">' + name + '</span></div></li>';
-      var front = '<img src="' + src('') + '" alt="" loading="lazy">';
-      if (sqv === 'b') return '<li><button class="card" aria-label="' + esc(p[0]) + ', turn the card"><span class="in"><span class="f">' + front + name + '</span><span class="bk"><img src="' + src('-pose') + '" alt="" loading="lazy"><span class="n">' + x[1] + '</span><span class="tx"><b>' + esc(p[0]) + '</b><dl><div><dt>Position</dt><dd>' + pos[g[0]] + '</dd></div><div><dt>Club</dt><dd>' + esc(p[1]) + '</dd></div><div><dt>Caps</dt><dd>[CAPS]</dd></div><div><dt>Goals</dt><dd>[GOALS]</dd></div></dl></span></span></span></button></li>';
-      if (sqv === 'c') return '<li><div class="card tilt"><span class="f">' + front + '<img class="alt" src="' + src('-away') + '" alt="" loading="lazy"><span class="sheen"></span>' + name + '</span><span class="kits"><button class="on" data-kit="0">Home</button><button data-kit="1">Away</button></span></div></li>';
-      return '<li><button class="card" aria-label="' + esc(p[0]) + '"><span class="f">' + front + '<img class="alt" src="' + src('-pose') + '" alt="" loading="lazy">' + name + '</span></button></li>'; }).join('') + '</ul>'; }).join('') + '</div>';
+    var pos = { Goalkeepers: 'Goalkeeper', Defenders: 'Defender', Midfielders: 'Midfielder', Forwards: 'Forward' };
+    return '<div class="plc plc-' + sqv + '">' + S.g.map(function (g) { return '<h3>' + esc(g[0]) + '</h3><ul>' + g[1].map(function (p) {
+      var name = '<span class="tx">' + (p.num ? '<i>' + esc(p.num) + '</i>' : '') + '<b>' + esc(p.name) + '</b><small>' + esc(p.club) + '</small></span>';
+      if (!p.photo) return '<li><div class="card none"><span class="f"><img class="cr" src="assets/fas-crest.png" alt="">' + name + '</span></div></li>';
+      var front = '<img src="' + esc(p.photo) + '" alt="" loading="lazy">', im = function (u, c) { return u ? '<img' + (c ? ' class="' + c + '"' : '') + ' src="' + esc(u) + '" alt="" loading="lazy">' : ''; };
+      if (sqv === 'b') return '<li><button class="card" aria-label="' + esc(p.name) + ', turn the card"><span class="in"><span class="f">' + front + name + '</span><span class="bk">' + im(p.pose || p.photo) + '<span class="n">' + esc(p.num) + '</span><span class="tx"><b>' + esc(p.name) + '</b><dl><div><dt>Position</dt><dd>' + pos[g[0]] + '</dd></div><div><dt>Club</dt><dd>' + esc(p.club) + '</dd></div><div><dt>Caps</dt><dd>[CAPS]</dd></div><div><dt>Goals</dt><dd>[GOALS]</dd></div></dl></span></span></span></button></li>';
+      if (sqv === 'c') return '<li><div class="card tilt"><span class="f">' + front + im(p.away, 'alt') + '<span class="sheen"></span>' + name + '</span>' + (p.away ? '<span class="kits"><button class="on" data-kit="0">Home</button><button data-kit="1">Away</button></span>' : '') + '</div></li>';
+      return '<li><button class="card" aria-label="' + esc(p.name) + '"><span class="f">' + front + im(p.pose, 'alt') + name + '</span></button></li>'; }).join('') + '</ul>'; }).join('') + '</div>';
   }
   function squadLive(el) {
     $$('.plc button.card', el).forEach(function (b) { b.addEventListener('click', function () { b.classList.toggle('on'); }); });
@@ -588,7 +588,7 @@
       c.addEventListener('pointerleave', function () { f.style.transform = ''; }); });
   }
   function teamPage(k) {
-    var W = k === 'lionesses', el = $('#pg'), T = TOP.teams[W ? 1 : 0], S = TOP.squads[k], site = W ? 'https://fas.org.sg/team/womens-national-team/' : 'https://fas.org.sg/team/mens-national-team/';
+    var W = k === 'lionesses', el = $('#pg'), T = TOP.teams[W ? 1 : 0], S = { asof: TOP.squadAsof(k), g: TOP.squadView(k) }, site = W ? 'https://fas.org.sg/team/womens-national-team/' : 'https://fas.org.sg/team/mens-national-team/';
     var comp = function (c) { return c.replace(/Asian Football Confederation \(AFC\) Asian Cup Saudi Arabia 2027™ Qualifier/, 'AFC Asian Cup 2027 qualifier').replace(/International 'A' Friendly/, 'International ‘A’ friendly').replace(/Women's 'A' International/, 'International ‘A’ friendly').replace(/'/g, '’').replace(/™/g, ''); };
     var R = results().filter(function (m) { return m.team === k; }).reverse().map(function (m) { var p = parts(ko(m)); return [p.day + ' ' + p.month + ' ' + p.year, m.h[1], m.score, m.a[1], m.comp, m.url]; })
       .concat((W ? TOP.lionessesRes : TOP.lionsRes).map(function (r) { var d = r[0].match(/(\w+) (\d+), (\d+)/); return [(+d[2]) + ' ' + d[1] + ' ' + d[3], r[1], r[2], r[3], comp(r[4])]; }));
@@ -602,7 +602,7 @@
       '<figure class="pg-lead"><img src="assets/' + (W ? 'img/lionesses-team.jpg' : T.img) + '" alt="" style="object-position:' + (W ? '50% 35%' : T.pos) + '"></figure><dl class="pg-facts">' + facts + '</dl>' +
       '<section id="fixtures"><h2>Fixtures</h2>' + fx + '</section>' +
       '<section id="results"><h2>Results</h2>' + resList(R) + '<p class="pg-note">2025 and 2026, as fas.org.sg lists them. <a class="tlink" href="' + site + '#results" target="_blank" rel="noopener">Earlier years</a></p></section>' +
-      '<section id="squad"><h2>Squad</h2><p class="pg-note top">As listed on ' + esc(S.asof) + '.</p>' + (W ? '<div class="sq">' + S.g.map(function (g) { return '<div><h3>' + esc(g[0]) + '</h3><ul>' + g[1].map(function (p) { return '<li><b>' + esc(p[0]) + '</b><span>' + esc(p[1]) + '</span></li>'; }).join('') + '</ul></div>'; }).join('') + '</div>' : squadPics(S)) + '</section>' +
+      '<section id="squad"><h2>Squad</h2><p class="pg-note top">As listed on ' + esc(S.asof) + '.</p>' + (S.g.some(function (g) { return g[1].some(function (p) { return p.photo; }); }) ? squadPics(S) : '<div class="sq">' + S.g.map(function (g) { return '<div><h3>' + esc(g[0]) + '</h3><ul>' + g[1].map(function (p) { return '<li><b>' + esc(p.name) + '</b><span>' + esc(p.club) + '</span></li>'; }).join('') + '</ul></div>'; }).join('') + '</div>') + '</section>' +
       (news.length ? '<section id="news"><h2>News</h2><div class="rel">' + news.map(function (s) { return '<a class="tile" href="' + esc(s.h) + '" target="_blank" rel="noopener">' + img(s.img, s.pos) + '<span class="tx"><b>' + esc(s.t) + '</b><span class="meta">' + dshort(s.date) + (s.min ? ' · ' + s.min + ' min read' : '') + '</span></span></a>'; }).join('') + '</div></section>' : '') + '</div>';
     alertBtn(el, 'You will get an email when the next ' + T.t + ' match is announced.'); jump(el); squadLive(el);
   }
