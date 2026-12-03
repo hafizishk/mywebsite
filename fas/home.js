@@ -10,7 +10,7 @@
   var tvx = 'a';
   var bv = 'b';
   // ---- the MSIG partner film (on fas.org.sg's homepage today): three places to put it ----
-  var flv = (function () { var v = q.get('film'); try { v = v || localStorage.getItem('fas-film'); } catch (e) {} return /^[abc]$/.test(v || '') ? v : 'a'; })();
+  var flv = 'a'; // signed off: with the partners
   function film() {
     var F = TOP.film, yt = 'https://www.youtube.com/watch?v=' + F.id, playI = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
     $$('.film').forEach(function (e) { e.remove(); });
@@ -672,8 +672,7 @@
 
   // ---- the mock's own controls ----------------------------------------------------------------------------------
   function mockbar() {
-    $('#mockbar').innerHTML = '<span class="l">Mock</span>' + [['', 'Home', 'home.html'], ['article', 'Article', 'article.html'], ['tickets', 'Tickets', 'tickets.html'], ['lions', 'Team', 'lions.html'], ['sfl1', 'Competition', 'sfl1.html'], ['referees', 'Referees', 'referees.html'], ['coaching', 'Coaching', 'coaching.html'], ['apply', 'Course form', 'apply.html'], ['documents', 'Documents', 'documents.html'], ['admin', 'Admin', 'admin.html']].map(function (p) { return p[0] === PG ? '<b class="nm">' + p[1] + '</b>' : '<a class="nm" href="' + p[2] + '">' + p[1] + '</a>'; }).join('') + (ART ? '' : '<span class="sep"></span><span class="nm">MSIG film</span>' + ['a', 'b', 'c'].map(function (v) { return '<button class="ob' + (flv === v ? ' on' : '') + '" data-fl="' + v + '">' + v.toUpperCase() + '</button>'; }).join('')) + '<span class="sep"></span><span class="nm">See the page as a supporter</span><span class="sep"></span><button class="si" id="siBtn" aria-pressed="' + acct.in + '"><span class="sw"></span>Signed in</button>';
-    $$('[data-fl]').forEach(function (b) { b.addEventListener('click', function () { flv = b.dataset.fl; try { localStorage.setItem('fas-film', flv); } catch (e) {} film(); mockbar(); }); });
+    $('#mockbar').innerHTML = '<span class="l">Mock</span>' + [['', 'Home', 'home.html'], ['article', 'Article', 'article.html'], ['tickets', 'Tickets', 'tickets.html'], ['lions', 'Team', 'lions.html'], ['sfl1', 'Competition', 'sfl1.html'], ['referees', 'Referees', 'referees.html'], ['coaching', 'Coaching', 'coaching.html'], ['apply', 'Course form', 'apply.html'], ['documents', 'Documents', 'documents.html'], ['admin', 'Admin', 'admin.html']].map(function (p) { return p[0] === PG ? '<b class="nm">' + p[1] + '</b>' : '<a class="nm" href="' + p[2] + '">' + p[1] + '</a>'; }).join('') + '<span class="sep"></span><span class="nm">See the page as a supporter</span><span class="sep"></span><button class="si" id="siBtn" aria-pressed="' + acct.in + '"><span class="sw"></span>Signed in</button>';
     $('#siBtn').addEventListener('click', function () {
       acct.in = !acct.in; if (acct.in && !acct.teams.length) acct.teams = ['lionesses', 'lions'];
       acct.step = 1; save(); refresh(); if (openId === 'sheetAcct') acctView();
