@@ -23,11 +23,11 @@ var TOP = {
   ] },
   nav: [
     { t: 'News', groups: [
-      ['Latest', [['All news', 'https://fas.org.sg/news/'], ['Lions', 'https://fas.org.sg/news/national-team-lions/'], ['Lionesses', 'https://fas.org.sg/news/national-team-lionesses/'], ['Age-group teams', 'https://fas.org.sg/news/national-teams-age-group/'], ['Coaching', 'https://fas.org.sg/news/coaching/']]],
+      ['Latest', [['All news', 'news.html'], ['Lions', 'https://fas.org.sg/news/national-team-lions/'], ['Lionesses', 'https://fas.org.sg/news/national-team-lionesses/'], ['Age-group teams', 'https://fas.org.sg/news/national-teams-age-group/'], ['Coaching', 'https://fas.org.sg/news/coaching/']]],
       ['Watch', [['FAS TV', 'https://www.youtube.com/c/FASTVSingapore/videos/'], ['Match highlights', null], ['Lions Unrestricted', null]]]
     ] },
     { t: 'National Teams', groups: [
-      ['Teams', [['Lions', 'lions.html'], ['Lionesses', 'https://fas.org.sg/team/womens-national-team/'], ['Men’s Under-23', 'https://fas.org.sg/team/mens-u23-national-team/'], ['Women’s Under-19', 'https://fas.org.sg/team/womens-u19-national-team/'], ['Age-group teams', null]]],
+      ['Teams', [['Lions', 'lions.html'], ['Lionesses', 'lionesses.html'], ['Men’s Under-23', 'https://fas.org.sg/team/mens-u23-national-team/'], ['Women’s Under-19', 'https://fas.org.sg/team/womens-u19-national-team/'], ['Age-group teams', null]]],
       ['Follow', [['Fixtures and results', null], ['Players and squads', null], ['Road to Riyadh: Asian Cup 2027', 'https://fas.org.sg/road-to-riyadh/'], ['ASEAN Championship', null], ['SEA Games', null]]],
       ['Heritage', [['History and records', null], ['Honours', null], ['Caps and goalscorers', null]]]
     ] },
@@ -130,7 +130,7 @@ TOP.matchday = {
 // ---- national teams -------------------------------------------------------------------------------------------
 TOP.teams = [
   { id: 'lions', t: 'Lions', s: 'Men’s National Team', img: 'img/lions-anthem.jpg', pos: '50% 38%', coach: 'Gavin Lee', line: 'Last: Brazil 0–7, 17 Nov', h: 'lions.html' },
-  { id: 'lionesses', t: 'Lionesses', s: 'Women’s National Team', img: 'top/lionesses.jpg', pos: '50% 40%', coach: 'Mihoko Ishida', line: 'Next: Bangladesh, Sat 5 Dec', h: 'https://fas.org.sg/team/womens-national-team/' },
+  { id: 'lionesses', t: 'Lionesses', s: 'Women’s National Team', img: 'top/lionesses.jpg', pos: '50% 40%', coach: 'Mihoko Ishida', line: 'Next: Bangladesh, Sat 5 Dec', h: 'lionesses.html' },
   { id: 'u23', t: 'Under-23', s: 'Men’s age-group', img: 'home/u23.jpg', pos: '50% 50%', coach: 'Firdaus Kassim', line: 'Gia Lai VTV Cup, 10–14 Nov', h: 'https://fas.org.sg/team/mens-u23-national-team/' },
   { id: 'u17', t: 'Under-17', s: 'Boys’ age-group', img: 'home/u17-b.jpg', pos: '35% 50%', coach: 'Ashraf Ariffin', line: 'Asian Cup qualifiers: fourth in Group E', h: 'https://fas.org.sg/u17s-conclude-afc-under-17-asian-cup-qualifiers/' },
   { id: 'u15', t: 'Under-15', s: 'Boys’ age-group', img: 'home/u15.jpg', pos: '50% 50%', coach: null, line: 'FIFA U-15 World Cup and Festival, Baku', h: 'https://fas.org.sg/singapore-u15-boys-conclude-inaugural-fifa-u-15-world-cup-and-festival-2026/' }
@@ -226,3 +226,8 @@ TOP.coachCourses = [
 ];
 // what the admin has switched (this browser, until the database is in): { courseId: 0|1 }
 TOP.courseOpen = function (c) { try { var o = JSON.parse(localStorage.getItem('fas-courses') || '{}'); if (c.id in o) return !!o[c.id]; } catch (e) {} return !!c.open; };
+
+// ---- Lionesses: results in 2025 and 2026, as fas.org.sg/team/womens-national-team lists them (read 3 Dec 2026) ----
+TOP.lionessesRes = [["Jul 22, 2026", "Singapore", [1, 1], "Cambodia", "AFF Women's Cup 2026, third-place play-off (Singapore won 4-3 on penalties)"], ["Jul 19, 2026", "Singapore", [0, 2], "Indonesia", "AFF Women's Cup 2026, semi-final"], ["Jul 16, 2026", "Malaysia", [1, 3], "Singapore", "AFF Women's Cup 2026, group stage"], ["Jul 13, 2026", "Singapore", [1, 1], "Laos", "AFF Women's Cup 2026, group stage"], ["Jun 06, 2026", "Cambodia", [5, 0], "Singapore", "Women's 'A' International"], ["Jun 03, 2026", "Indonesia", [0, 2], "Singapore", "Women's 'A' International"], ["Dec 10, 2025", "Thailand", [2, 0], "Singapore", "33rd SEA Games 2025"], ["Dec 07, 2025", "Singapore", [1, 3], "Indonesia", "33rd SEA Games 2025"], ["Nov 28, 2025", "Singapore", [7, 0], "Seychelles", "Women's 'A' International"], ["Nov 25, 2025", "Singapore", [9, 0], "Seychelles", "Women's 'A' International"], ["Oct 29, 2025", "Saudi Arabia", [5, 0], "Singapore", "Women's 'A' International"], ["Oct 25, 2025", "Saudi Arabia", [1, 0], "Singapore", "Women's 'A' International"], ["Jul 19, 2025", "Singapore", [0, 1], "Lebanon", "AFC Women’s Asian Cup Australia 2026 qualifier"], ["Jul 13, 2025", "Jordan", [5, 0], "Singapore", "AFC Women’s Asian Cup Australia 2026 qualifier"], ["Jul 10, 2025", "Singapore", [0, 4], "Islamic Republic of Iran", "AFC Women’s Asian Cup Australia 2026 qualifier"], ["Jul 07, 2025", "Bhutan", [3, 2], "Singapore", "AFC Women’s Asian Cup Australia 2026 qualifier"]];
+// the referees' course, switched on from the admin when FAS sets the next intake
+TOP.refCourse = { id: 'rbc', t: 'Refereeing Basic Course', s: 'Eight sessions. $350, or $250 for under-21s.', st: '[NEXT INTAKE: FAS TO CONFIRM]', open: 0, h: 'https://fas.org.sg/referees/referees-basic-course/' };
