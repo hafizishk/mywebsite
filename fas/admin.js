@@ -27,13 +27,13 @@
 
   // ---- pages ----
   function overview() {
-    var L = apps(), nw = L.filter(function (a) { return a.status === 'new'; }).length, op = C.filter(isOpen), nx = TOP.matches && TOP.matches.filter(function (m) { return m.date && new Date(m.date) > new Date('2026-12-03'); })[0], lead = TOP.news[0];
+    var L = apps(), nw = L.filter(function (a) { return a.status === 'new'; }).length, op = C.filter(isOpen), nx = TOP.matches.filter(function (m) { return !m.score && m.team !== 'spl' && m.date >= '2026-12-03'; })[0], lead = TOP.news[0];
     var todo = [];
     if (nw) todo.push(['', nw + ' new course application' + (nw > 1 ? 's' : '') + ' to screen', 'Coaching', 'coaching']);
     op.forEach(function (c) { if (/closes|by /.test(c.st)) todo.push(['a', c.t, c.st, 'coaching']); });
     [['Gate times and parking for Saturday’s match', 'Matches'], ['Next Refereeing Basic Course date', 'Referees'], ['Kit size chart for the course form', 'Coaching']].forEach(function (x) { todo.push(['g', x[0], 'FAS to confirm · ' + x[1], null]); });
     return '<div class="stats"><button class="st g" data-page="coaching"><small>New applications</small><b>' + nw + '</b><span>' + L.length + ' in all</span></button><button class="st g" data-page="coaching" data-tab="courses"><small>Courses taking applications</small><b>' + op.length + '</b><span>of ' + C.length + ' courses</span></button>' +
-      '<div class="st g"><small>Next match</small><b class="t">' + (nx ? E((nx.home || 'Singapore') + ' v ' + (nx.away || '')) : 'Singapore v Bangladesh') + '</b><span>Sat 5 Dec, 7.30pm · Jalan Besar Stadium</span></div><div class="st g"><small>Lead story</small><b class="t">' + E(lead.t) + '</b><span>' + when(lead.date) + '</span></div></div>' +
+      '<div class="st g"><small>Next match</small><b class="t">' + (nx ? E(nx.h[1] + ' v ' + nx.a[1]) : 'None listed') + '</b><span>' + (nx ? E(nx.label) + ' · ' + when(nx.date) + ' · ' + E(nx.venue) : '') + '</span></div><div class="st g"><small>Lead story</small><b class="t">' + E(lead.t) + '</b><span>' + when(lead.date) + '</span></div></div>' +
       '<div class="two"><div class="g pad">' + head('Needs attention') + '<ul class="todo">' + todo.map(function (t) { return '<li><i class="dot ' + t[0] + '"></i><span><b>' + E(t[1]) + '</b><small>' + E(t[2]) + '</small></span>' + (t[3] ? '<button class="btn line sm" data-page="' + t[3] + '">Open</button>' : '') + '</li>'; }).join('') + '</ul></div>' +
       '<div class="g pad">' + head('Modules', 'What this dashboard runs.') + '<div class="mods">' + [['coaching', 'Coaching', 'Courses and applications. Built.'], ['referees', 'Referees', 'Course, register, bookings. Next.'], ['news', 'News', 'Stories on the site. Listed.'], ['docs', 'Documents', 'The library. Listed.'], ['tickets', 'Tickets', 'Matches on sale. Next.'], ['fans', 'Supporters', 'Accounts and alerts. Next.']].map(function (m) { return '<button class="mod" data-page="' + m[0] + '"><b>' + m[1] + '</b><small>' + m[2] + '</small></button>'; }).join('') + '</div></div></div>';
   }
