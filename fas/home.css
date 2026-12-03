@@ -1230,3 +1230,21 @@ figcaption{margin-top:8px;font-size:13.5px;color:var(--muted)}
 @media (max-width:860px){.ri3{min-height:520px}.ri3>img{object-position:72% 30%}.ri3::after{background:linear-gradient(180deg,rgba(6,7,46,.15) 20%,rgba(6,7,46,.94) 62%)}}
 /* ---- hero headline and match heading set to the same tightness (Hafiz, 3 Dec) ---- */
 #stage h2,.matchday h2{letter-spacing:-.035em!important}
+
+/* ---- the MSIG partner film: three placements ---- */
+.film .th,.film .fv{position:relative;display:block;overflow:hidden;background:var(--deep)}
+.film .th img,.film .fv img,.film .fv iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}
+.film .th i,.film .fv i{position:absolute;left:50%;top:50%;translate:-50% -50%;display:grid;place-items:center;border-radius:50%;background:#fff;color:var(--navy)}
+.film .th i svg,.film .fv i svg{fill:currentColor}
+.film-a{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,3.6vw,64px);align-items:center;max-width:1180px;margin:0 auto clamp(32px,4vw,64px);padding:0 max(var(--g),16px);text-align:left}
+.film-a .fv{aspect-ratio:16/9}.film-a .fv i{width:76px;height:76px;transition:transform .2s}.film-a .fv i svg{width:30px;height:30px;margin-left:3px}.film-a a.fv:hover i{transform:scale(1.07)}
+.film-a .lg{height:34px;width:auto;margin-bottom:18px}
+.film-a h3{font:800 clamp(26px,2.8vw,42px)/1.05 var(--head);letter-spacing:-.03em;text-wrap:balance}
+.film-a p{margin:12px 0 20px;font-size:17px;line-height:1.5;color:var(--muted);max-width:40ch}
+.film-b{margin-top:6px;padding-top:16px!important;border-top:1px solid rgba(255,255,255,.22)}
+.film-c{display:flex;align-items:center;gap:clamp(14px,2vw,28px);margin-top:20px;padding:14px clamp(14px,2vw,24px) 14px 14px;background:#fff;border:1px solid var(--line);border-radius:14px}
+.film-c .th{flex:0 0 clamp(120px,14vw,190px);aspect-ratio:16/9;border-radius:8px}.film-c .th i{width:38px;height:38px}.film-c .th i svg{width:16px;height:16px;margin-left:2px}
+.film-c .lg{height:26px;width:auto}.film-c b{font:800 clamp(17px,1.6vw,22px)/1.15 var(--head);letter-spacing:-.02em;flex:1}
+.film-c .go{display:inline-flex;align-items:center;gap:8px;font:800 15.5px/1 var(--head);white-space:nowrap}.film-c .go svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.film-c:hover b{color:var(--navy-2)}
+@media (max-width:760px){.film-a{grid-template-columns:minmax(0,1fr)}.film-c{flex-wrap:wrap}.film-c .lg{display:none}.film-c .go{flex-basis:100%}}
