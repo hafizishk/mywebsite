@@ -619,7 +619,7 @@
     el.innerHTML = '<div class="wrap">' + pgHead('Shop', 'Shop', 'Official Singapore kit and supporters’ gear.', ['The 26/27 kit', 'Heritage and gear']) +
       '<section id="the-26-27-kit"><h2>The 26/27 kit</h2><div class="spg k">' + P.slice(0, 3).map(function (p) { return card(p, 1); }).join('') + '</div></section>' +
       '<section id="heritage-and-gear"><h2>Heritage and gear</h2><div class="spg">' + P.slice(3).map(function (p) { return card(p); }).join('') + '</div></section>' +
-      '<section><h2>How buying works</h2><ul class="ticks"><li>Orders are placed and paid for on FAS’s official store on Shopee.</li><li>Prices are as listed on the store on 9 November 2026.</li><li>Delivery and returns: [DELIVERY AND RETURNS: FAS TO CONFIRM]</li></ul><p class="pg-note"><a class="btn navy" href="' + esc(TOP.shop) + '" target="_blank" rel="noopener">Visit the official store ' + I.arrow + '</a></p></section></div>';
+      '<section><p class="pg-note"><a class="btn navy" href="' + esc(TOP.shop) + '" target="_blank" rel="noopener">Visit the official store ' + I.arrow + '</a></p></section></div>';
     jump(el);
   }
 
