@@ -1401,16 +1401,19 @@ body[data-page=apply] #pg h1{font-size:clamp(32px,3.6vw,52px)}.ap{margin-top:36p
 @media (max-width:640px){.plc ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.plc .tx b{font-size:15.5px}.plc .tx i{font-size:22px}}
 @media (prefers-reduced-motion:reduce){.plc img,.plc-b .in,.plc-c .f{transition:none}}
 
-/* ---- phone: the hero's other three stories are cards in a row, as on the laptop, not thin strips ---- */
+/* ---- phone: the hero keeps the laptop's layout. The open story is wide and the other three stand beside it as tall
+   cards with their labels turned on their side; tapping one opens it. ---- */
 @media (max-width:820px){
-  .panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr) 132px}
-  .panel,.panel.on{flex:none}.panel.on{grid-column:1/-1;grid-row:1;order:-1}.panel:not(.on){grid-row:2}
-  .panel:not(.on) img{top:0;left:0;width:100%;height:100%;transform:none}
-  .panel.on img{height:100%}
-  .panel+.panel{box-shadow:none}.panel:not(.on){box-shadow:inset 1px 0 0 rgba(255,255,255,.12),inset 0 1px 0 rgba(255,255,255,.12)}
-  .panel:not(.on) .shade{background:linear-gradient(180deg,rgba(10,12,74,.3),rgba(6,7,46,.9) 82%)}
-  .panel:not(.on) .pl{top:auto;bottom:12px;left:12px;right:8px;transform:none;white-space:normal;font-size:11px;line-height:1.35;letter-spacing:.1em}
-  .panel:not(.on) .pl b,.panel:not(.on) .pl span{display:block}.panel:not(.on) .pl span::before{content:none}
+  .panels{flex-direction:row}
+  .panel{flex:1 1 0;order:0;transition:flex-grow .7s var(--ease)}.panel.on{flex:5.2 1 0;order:0}
+  .panel img{top:0;left:50%;width:74vw;height:100%;transform:translateX(calc(-1 * var(--fx)));transition:left .7s var(--ease),transform .7s var(--ease),filter .5s}
+  .panel.on img{left:0;width:100%;height:100%;transform:none}
+  .panel+.panel{box-shadow:-1px 0 0 rgba(255,255,255,.14)}
+  .pl{top:auto;bottom:20px;left:50%;right:auto;writing-mode:vertical-rl;text-orientation:sideways;transform:translateX(-50%) rotate(180deg);white-space:nowrap;font-size:11.5px;letter-spacing:.12em}
+  .pl b,.pl span{display:inline}.pl span::before{content:" · "}
+  .pc,.panel:not(:first-child) .pc{left:16px;right:auto;width:calc(64vw - 30px);bottom:20px}
+  .pc h2{font-size:clamp(21px,6vw,27px);line-height:1.08;margin:8px 0 14px}.pc .kick{font-size:11.5px;line-height:1.4}
+  .pc .cta{flex-direction:column;align-items:flex-start;gap:8px}.pc .btn{height:42px;padding:0 16px;font-size:14px}
   /* the mock toolbar: page links scroll sideways instead of being squashed */
   .mockbar{justify-content:flex-start;overflow-x:auto;scrollbar-width:none}.mockbar::-webkit-scrollbar{display:none}.mockbar>*{flex:none}.mockbar .nm{max-width:none;overflow:visible}
 }
