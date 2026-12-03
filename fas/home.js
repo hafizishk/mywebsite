@@ -329,7 +329,7 @@
       : bv === 'c' ? '<div class="mb-top"><div class="mb-list"><h3>Results</h3>' + RR.slice().reverse().join('') + '</div><div class="mb-mid">' + head + ck + '</div><div class="mb-list"><h3>Coming up</h3>' + UU.join('') + all + '</div></div>'
       : '<div class="mb-top"><div>' + head + ck + '</div><div class="mb-list"><h3>Results and fixtures</h3>' + RR.concat(UU).join('') + all + '</div></div>';
     el.className = 'matchday md-b bv-' + bv;
-    el.innerHTML = '<img class="mb-bg" src="assets/top/lionesses.jpg" alt="" loading="lazy"><div class="wrap mb">' + body + facts + '</div>';
+    el.innerHTML = '<img class="mb-bg" src="assets/top/lionesses.jpg" alt="" loading="lazy"><div class="wrap mb">' + body + '</div>';
     var clock = function () { var ms = Math.max(0, k - now()), u = [['days', 864e5], ['hours', 36e5], ['min', 6e4], ['sec', 1e3]]; $('#mdClock').innerHTML = u.map(function (x) { var v = Math.floor(ms / x[1]); ms -= v * x[1]; return '<span><b>' + (v < 10 ? '0' : '') + v + '</b>' + x[0] + '</span>'; }).join(''); };
     clock(); if (!reduce) mdTick = setInterval(clock, 1000);
   }
@@ -546,7 +546,7 @@
   function jump(el) { $$('.subnav a', el).forEach(function (a) { a.addEventListener('click', function (e) { var t = document.getElementById(a.getAttribute('href').slice(1)); if (!t) return; e.preventDefault(); scrollTo({ top: t.getBoundingClientRect().top + scrollY - 130, behavior: reduce ? 'auto' : 'smooth' }); }); }); }
 
   // ---- a team's results (three ways while Hafiz chooses) and a course's modules (three ways) ----
-  var rsv = q.get('res') || localStorage.getItem('fas-res') || 'a', cmv = q.get('mod') || localStorage.getItem('fas-mod') || 'a';
+  var rsv = q.get('res') || localStorage.getItem('fas-res') || 'a', cmv = q.get('mod') || localStorage.getItem('fas-mod') || 'a', spv = q.get('shop') || localStorage.getItem('fas-shop') || 'a';
   function resList(R) {
     var out = function (r) { var h = r[1] === 'Singapore', f = h ? r[2][0] : r[2][1], a = h ? r[2][1] : r[2][0]; return f > a ? 'W' : f < a ? 'L' : 'D'; };
     var word = { W: 'Won', D: 'Drew', L: 'Lost' }, chip = function (o) { return '<i class="o o-' + o + '" title="' + word[o] + '">' + o + '</i>'; };
@@ -614,12 +614,31 @@
 
   // ---- the shop: FAS's own products, each one bought on FAS's official Shopee store ----
   function shopPage() {
-    var el = $('#pg'), P = TOP.products;
+    var el = $('#pg'), P = TOP.products, F = 'assets/film/satu-nada', K = P.slice(0, 3), H = P.slice(3, 5), G = P.slice(5);
     var card = function (p, big) { return '<a class="spc' + (big ? ' big' : '') + '" href="' + esc(big ? TOP.shopKits : TOP.shop) + '" target="_blank" rel="noopener"><span class="ph">' + img('shop/' + p[0] + '.jpg', big ? '50% 20%' : p[3]) + '</span><b>' + esc(p[1]) + '</b><small>$' + p[2] + '.00</small><span class="go">Buy on Shopee ' + I.arrow + '</span></a>'; };
-    el.innerHTML = '<div class="wrap">' + pgHead('Shop', 'Shop', 'Official Singapore kit and supporters’ gear.', ['The 26/27 kit', 'Heritage and gear']) +
-      '<section id="the-26-27-kit"><h2>The 26/27 kit</h2><div class="spg k">' + P.slice(0, 3).map(function (p) { return card(p, 1); }).join('') + '</div></section>' +
-      '<section id="heritage-and-gear"><h2>Heritage and gear</h2><div class="spg">' + P.slice(3).map(function (p) { return card(p); }).join('') + '</div></section>' +
-      '<section><p class="pg-note"><a class="btn navy" href="' + esc(TOP.shop) + '" target="_blank" rel="noopener">Visit the official store ' + I.arrow + '</a></p></section></div>';
+    var film = '<video class="flm" src="' + F + '.mp4" poster="' + F + '.jpg" controls playsinline preload="none"></video>', cap = 'The launch film for Singapore’s new national kit, made with adidas.';
+    var kit = '<section id="the-26-27-kit"><h2>The 26/27 kit</h2><div class="spg k">' + K.map(function (p) { return card(p, 1); }).join('') + '</div></section>';
+    var rest = '<section id="heritage-and-gear"><h2>Heritage and gear</h2><div class="spg">' + P.slice(3).map(function (p) { return card(p); }).join('') + '</div></section>';
+    var store = '<section><p class="pg-note"><a class="btn navy" href="' + esc(TOP.shop) + '" target="_blank" rel="noopener">Visit the official store ' + I.arrow + '</a></p></section>';
+    if (spv === 'a') {
+      var tile = function (t, n, im, pos, id) { return '<a href="#' + id + '">' + img('shop/' + im + '.jpg', pos) + '<span><b>' + t + '</b><small>' + n + '</small></span></a>'; };
+      el.innerHTML = '<div class="sph"><video src="' + F + '.mp4" poster="' + F + '.jpg" muted loop autoplay playsinline></video><div class="wrap"><p class="eyebrow">The 26/27 kit</p><h1>Satu Nada.<br>Satu Singapura.</h1><p>' + cap + '</p><p class="bt"><a class="btn red" href="#the-26-27-kit">Shop the kit</a><button class="btn ghost" id="snd">Watch with sound</button></p></div></div>' +
+        '<div class="wrap"><nav class="spt" aria-label="Shop by">' + tile('The 26/27 kit', K.length + ' jerseys', 'away', '50% 20%', 'the-26-27-kit') + tile('Heritage', H.length + ' jerseys', 'asean2012', '60% 30%', 'heritage-and-gear') + tile('Supporters’ gear', G.length + ' items', 'cap', '60% 50%', 'heritage-and-gear') + '</nav>' + kit + rest + store + '</div>';
+      $('#snd').addEventListener('click', function () { var v = $('.sph video'), on = v.muted; v.muted = !on; if (on) { v.currentTime = 0; v.play(); } this.textContent = on ? 'Mute' : 'Watch with sound'; });
+      $$('.spt a, .sph .btn.red', el).forEach(function (a) { a.addEventListener('click', function (e) { var t = document.getElementById(a.getAttribute('href').slice(1)); if (!t) return; e.preventDefault(); scrollTo({ top: t.getBoundingClientRect().top + scrollY - 130, behavior: reduce ? 'auto' : 'smooth' }); }); });
+      return;
+    }
+    if (spv === 'b') {
+      var cats = [['all', 'All', P], ['kit', 'The 26/27 kit', K], ['her', 'Heritage', H], ['gear', 'Supporters’ gear', G]], cur = 'all', lead = K[0];
+      el.innerHTML = '<div class="wrap">' + pgHead('Shop', 'Shop', 'Official Singapore kit and supporters’ gear.') +
+        '<div class="spb"><figure>' + film + '<figcaption><b>Satu Nada. Satu Singapura.</b> ' + cap + '</figcaption></figure><a class="spb-k" href="' + esc(TOP.shopKits) + '" target="_blank" rel="noopener">' + img('shop/' + lead[0] + '.jpg', '50% 20%', 1) + '<span><small>New</small><b>' + esc(lead[1]) + '</b><i>$' + lead[2] + '.00</i><em class="btn red sm">Buy on Shopee</em></span></a></div>' +
+        '<section id="all"><div class="cdf spf" id="spf">' + cats.map(function (c) { return '<button data-c="' + c[0] + '">' + c[1] + ' <small>' + c[2].length + '</small></button>'; }).join('') + '</div><div class="spg" id="spall"></div></section>' + store + '</div>';
+      var draw = function () { var c = cats.filter(function (x) { return x[0] === cur; })[0]; $('#spall').innerHTML = c[2].map(function (p) { return card(p); }).join(''); $$('#spf button').forEach(function (b) { b.classList.toggle('on', b.dataset.c === cur); }); };
+      $('#spf').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { cur = b.dataset.c; draw(); } }); draw();
+      return;
+    }
+    el.innerHTML = '<div class="wrap">' + pgHead('Shop', 'Shop', 'Official Singapore kit and supporters’ gear.', ['The 26/27 kit', 'The film', 'Heritage and gear']) + kit + '</div>' +
+      '<div class="spm" id="the-film"><div class="wrap">' + film + '<div><p class="eyebrow">The film</p><h2>Satu Nada. Satu Singapura.</h2><p>' + cap + '</p><p class="cr">[FILM CREDIT: FAS TO CONFIRM]</p></div></div></div><div class="wrap">' + rest + store + '</div>';
     jump(el);
   }
 
@@ -834,7 +853,7 @@
   // ---- the mock's own controls ----------------------------------------------------------------------------------
   function opt(l, k, v) { return '<span class="sep"></span><span class="nm">' + l + '</span>' + ['a', 'b', 'c'].map(function (x) { return '<button class="ob' + (x === v ? ' on' : '') + '" data-k="' + k + '" data-v="' + x + '">' + x.toUpperCase() + '</button>'; }).join(''); }
   function mockbar() {
-    $('#mockbar').innerHTML = '<span class="l">Mock</span>' + [['', 'Home', 'home.html'], ['article', 'Article', 'article.html'], ['tickets', 'Tickets', 'tickets.html'], ['news', 'News', 'news.html'], ['lions', 'Team', 'lions.html'], ['shop', 'Shop', 'shop.html'], ['sfl1', 'Competition', 'sfl1.html'], ['referees', 'Referees', 'referees.html'], ['coaching', 'Coaching', 'coaching.html'], ['courses', 'Course dates', 'courses.html'], ['apply', 'Course form', 'apply.html'], ['membership', 'Membership', 'membership.html'], ['documents', 'Documents', 'documents.html'], ['admin', 'Admin', 'admin.html']].map(function (p) { return p[0] === PG ? '<b class="nm">' + p[1] + '</b>' : '<a class="nm" href="' + p[2] + '">' + p[1] + '</a>'; }).join('') + (PG === 'lions' || PG === 'lionesses' ? opt('Results', 'res', rsv) : PG === 'course' ? opt('Modules', 'mod', cmv) : '') + '<span class="sep"></span><span class="nm">See the page as a supporter</span><span class="sep"></span><button class="si" id="siBtn" aria-pressed="' + acct.in + '"><span class="sw"></span>Signed in</button>';
+    $('#mockbar').innerHTML = '<span class="l">Mock</span>' + [['', 'Home', 'home.html'], ['article', 'Article', 'article.html'], ['tickets', 'Tickets', 'tickets.html'], ['news', 'News', 'news.html'], ['lions', 'Team', 'lions.html'], ['shop', 'Shop', 'shop.html'], ['sfl1', 'Competition', 'sfl1.html'], ['referees', 'Referees', 'referees.html'], ['coaching', 'Coaching', 'coaching.html'], ['courses', 'Course dates', 'courses.html'], ['apply', 'Course form', 'apply.html'], ['membership', 'Membership', 'membership.html'], ['documents', 'Documents', 'documents.html'], ['admin', 'Admin', 'admin.html']].map(function (p) { return p[0] === PG ? '<b class="nm">' + p[1] + '</b>' : '<a class="nm" href="' + p[2] + '">' + p[1] + '</a>'; }).join('') + (PG === 'lions' || PG === 'lionesses' ? opt('Results', 'res', rsv) : PG === 'course' ? opt('Modules', 'mod', cmv) : PG === 'shop' ? opt('Shop', 'shop', spv) : '') + '<span class="sep"></span><span class="nm">See the page as a supporter</span><span class="sep"></span><button class="si" id="siBtn" aria-pressed="' + acct.in + '"><span class="sw"></span>Signed in</button>';
     $$('#mockbar .ob').forEach(function (b) { b.addEventListener('click', function () { localStorage.setItem('fas-' + b.dataset.k, b.dataset.v); var u = new URL(location.href); u.searchParams.set(b.dataset.k, b.dataset.v); location.href = u; }); });
     $('#siBtn').addEventListener('click', function () {
       acct.in = !acct.in; if (acct.in && !acct.teams.length) acct.teams = ['lionesses', 'lions'];
