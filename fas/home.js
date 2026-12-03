@@ -324,7 +324,7 @@
     var all = '<a class="all" href="#" data-new="Fixtures and results for every national team">All national team fixtures and results</a>';
     var head = '<p class="eyebrow">Next home match' + (mine(m) ? ' · your team' : '') + ' · ' + esc(m.label) + ' · ' + esc(m.comp) + '</p><h2>' + side(m.h) + '<em>v</em>' + side(m.a) + '</h2><p class="md-w"><b>' + day(k) + ', ' + time(k) + '</b> · ' + esc(M.ground) + '</p><div class="cta"><a class="btn red" href="' + esc(m.tickets) + '" target="_blank" rel="noopener">Buy tickets ' + I.arrow + '</a><a class="btn ghost" href="#" data-new="Matchday guide">Matchday guide</a></div>';
     var ck = '<div class="clock" id="mdClock" aria-label="Time to kick-off"></div>';
-    var facts = '<div class="mb-facts"><div><h3>Getting there</h3>' + mrt + '<span>' + esc(M.address) + '</span></div>' + M.facts.map(function (f) { return '<div><h3>' + esc(f[0]) + '</h3><span>' + (f[2] ? link(f[1], f[2]) : esc(f[1])) + '</span></div>'; }).join('') + '</div>';
+    var facts = '<div class="mb-facts slim"><div>' + mrt + '<span>' + esc(M.address) + '</span></div><a class="tlink" href="tickets.html">Prices, gates and ground rules</a></div>';
     var body = bv === 'b' ? '<div class="mb-top"><div>' + head + '</div>' + ck + '</div><div class="mb-line">' + RR.concat(UU).join('') + '</div><p class="mb-all">' + all + '</p>'
       : bv === 'c' ? '<div class="mb-top"><div class="mb-list"><h3>Results</h3>' + RR.slice().reverse().join('') + '</div><div class="mb-mid">' + head + ck + '</div><div class="mb-list"><h3>Coming up</h3>' + UU.join('') + all + '</div></div>'
       : '<div class="mb-top"><div>' + head + ck + '</div><div class="mb-list"><h3>Results and fixtures</h3>' + RR.concat(UU).join('') + all + '</div></div>';

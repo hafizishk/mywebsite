@@ -1404,3 +1404,8 @@ body[data-page=apply] #pg h1{font-size:clamp(32px,3.6vw,52px)}.ap{margin-top:36p
   /* the mock toolbar: page links scroll sideways instead of being squashed */
   .mockbar{justify-content:flex-start;overflow-x:auto;scrollbar-width:none}.mockbar::-webkit-scrollbar{display:none}.mockbar>*{flex:none}.mockbar .nm{max-width:none;overflow:visible}
 }
+
+/* the home page's matchday strip under the match: just how to get there and one link; the detail lives on the tickets page */
+.mb-facts.slim{padding-top:18px;display:flex!important;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 28px}
+.mb-facts.slim>div{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:0!important;border:0!important}
+.mb-facts.slim>a{color:#fff;white-space:nowrap}
