@@ -57,7 +57,7 @@ var TOP = {
       full: 'Umairah Hamdan named Lioness captain as squad announced for Bangladesh friendlies',
       text: 'Head Coach Mihoko Ishida has called up 28 players for the Lionesses’ international ‘A’ friendlies against Bangladesh. Tickets for Saturday are $15 for adults and $7.50 for concession, online only.',
       img: 'lionesses.jpg', pos: '50% 38%', date: '2026-11-20',
-      cta: ['Buy tickets', 'https://premier.ticketek.com.sg/shows/Show.aspx?sh=WFSGVBAN26'], cta2: ['Squad and story', 'https://fas.org.sg/umairah-hamdan-named-lioness-captain-as-squad-announced-for-bangladesh-friendlies/'] },
+      cta: ['Buy tickets', 'tickets.html'], cta2: ['Squad and story', 'https://fas.org.sg/umairah-hamdan-named-lioness-captain-as-squad-announced-for-bangladesh-friendlies/'] },
     { id: 'lions', team: 'lions', tab: ['Lions', 'v Brazil'], kicker: 'Lions · Mizuho Blue Challenge',
       title: 'Lessons learnt as Lions fall short against Brazil',
       text: 'The Singapore Men’s National Team concluded the November FIFA window with a 7-0 defeat to Brazil in their second match of the Mizuho Blue Challenge at the National Stadium on Tuesday, 17 November 2026.',
