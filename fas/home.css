@@ -1228,3 +1228,5 @@ figcaption{margin-top:8px;font-size:13.5px;color:var(--muted)}
 @media (max-width:860px){.tl2,.ri2,.tp{grid-template-columns:minmax(0,1fr)}.tl2 figure{min-height:240px;order:-1}.tl2 a{grid-template-columns:minmax(0,1fr) 24px}.tl2 a span{grid-column:1;grid-row:2}.tl2 a svg{grid-row:1/3;grid-column:2;opacity:1}.ri2 ol{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .ri3>img{object-position:60% 35%}
 @media (max-width:860px){.ri3{min-height:520px}.ri3>img{object-position:72% 30%}.ri3::after{background:linear-gradient(180deg,rgba(6,7,46,.15) 20%,rgba(6,7,46,.94) 62%)}}
+/* ---- hero headline and match heading set to the same tightness (Hafiz, 3 Dec) ---- */
+#stage h2,.matchday h2{letter-spacing:-.035em!important}
