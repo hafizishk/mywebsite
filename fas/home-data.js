@@ -16,7 +16,7 @@ var TOP = {
   // ---- menus: Badri's eight areas, in the Football Australia shape -----------------------------------------------
   // ---- menus: every area, grouped. [title, address]; no address = a page the new site adds -----------------------
   about: { t: 'About', groups: [
-    ['The association', [['About FAS', 'https://fas.org.sg/about-fas/'], ['Mission statement', 'https://fas.org.sg/about-fas/mission-statement/'], ['Council and committees', 'https://fas.org.sg/about-fas/council-committees/'], ['Members', 'https://fas.org.sg/about-fas/fas-members/'], ['Annual reports', 'https://fas.org.sg/about-fas/fas-annual-reports/'], ['Partners', null], ['Community and charities', 'https://fas.org.sg/about-fas/charities/'], ['Club licensing', 'https://fas.org.sg/fas-club-licensing-administration/']]],
+    ['The association', [['About FAS', 'https://fas.org.sg/about-fas/'], ['Mission statement', 'https://fas.org.sg/about-fas/mission-statement/'], ['Council and committees', 'https://fas.org.sg/about-fas/council-committees/'], ['Members', 'https://fas.org.sg/about-fas/fas-members/'], ['Join or renew membership', 'membership.html'], ['Annual reports', 'https://fas.org.sg/about-fas/fas-annual-reports/'], ['Partners', null], ['Community and charities', 'https://fas.org.sg/about-fas/charities/'], ['Club licensing', 'https://fas.org.sg/fas-club-licensing-administration/']]],
     ['Documents', [['Documents library', 'documents.html'], ['Constitution and statutes', 'https://fas.org.sg/resources/'], ['Competition regulations', 'https://fas.org.sg/resources/'], ['Laws of the Game', 'https://fas.org.sg/referees/laws-of-the-game/'], ['Policies', 'https://fas.org.sg/resources/'], ['Calendars', 'https://fas.org.sg/resources/']]],
     ['Integrity', [['Safe Sport', 'https://fas.org.sg/about-fas/fas-safe-sport-policy/'], ['Report a concern', null], ['Disciplinary matters', 'https://fas.org.sg/news/disciplinary-matters/'], ['Anti-doping', 'https://fas.org.sg/football-science/anti-doping-in-sport/'], ['RESPECT', 'https://fas.org.sg/about-fas/respect/'], ['Stadium code of conduct', 'https://fas.org.sg/about-fas/stadium-code-of-conduct/']]],
     ['Work with us', [['Careers', 'https://fas.org.sg/about-fas/careers/'], ['Tenders', 'https://fas.org.sg/about-fas/tenders/'], ['Press room', 'https://fas.org.sg/press-room/'], ['Help and contact', 'https://fas.org.sg/contact-us/']]]
@@ -39,7 +39,7 @@ var TOP = {
     ] },
     { t: 'Get Involved', groups: [
       ['Play', [['Find a club or academy', null], ['Women’s and girls’ football', 'https://fas.org.sg/women/'], ['Youth and the pathway', 'https://fas.org.sg/youth/'], ['Unleash The Roar!', 'https://www.unleashtheroar.com.sg/'], ['More ways to play', null]]],
-      ['Coach', [['Coach education', 'coaching.html'], ['Courses and dates', null], ['Coaching resources', 'https://fas.org.sg/coach-education/coaching-resources/'], ['Academy accreditation', 'https://fas.org.sg/academy-accreditation/']]],
+      ['Coach', [['Coach education', 'coaching.html'], ['Courses and dates', 'courses.html'], ['Coaching resources', 'https://fas.org.sg/coach-education/coaching-resources/'], ['Academy accreditation', 'https://fas.org.sg/academy-accreditation/']]],
       ['Referee', [['Referees', 'referees.html'], ['Refereeing Basic Course', 'https://fas.org.sg/referees/referees-basic-course/'], ['Get a referee', 'https://fas.org.sg/referees/get-a-referee/'], ['Registered referees', 'https://fas.org.sg/referees/our-registered-referees/']]],
       ['Supporters', [['Volunteer', 'https://fas.org.sg/about-fas/volunteers/'], ['Your FAS account', null], ['Fan zone', null], ['Membership', null]]]
     ] }
@@ -197,7 +197,7 @@ TOP.history = [['1892', 'The association is founded, among the oldest in Asia.']
 TOP.app = [['Live match centre', 'Line-ups, goals and cards as they happen.'], ['Alerts for your club', 'Kick-off, goals and full time, on a locked phone.'], ['Fans’ Player of the Match', 'Vote from the 75th minute. The result at the final whistle.']];
 TOP.docs = [['Constitution and statutes', 2], ['Legal', 10], ['Football integrity', 2], ['Calendars', 3], ['Competition regulations', 5], ['Laws of the Game', 1], ['Disciplinary matters', 3], ['Policies and other documents', 16]];
 TOP.partners = [['Sportradar', 'sportradar.png'], ['MSIG', 'msig.png'], ['Polar', 'polar.png'], ['Tote Board and Singapore Pools', 'tote-board.png'], ['Hudl', 'hudl.png'], ['Sport Singapore', 'sport-singapore.png'], ['adidas', 'adidas.png'], ['Playback', 'playback.png'], ['Westpoint', 'westpoint.jpg']];
-TOP.foot = [['Help and contact', 'https://fas.org.sg/contact-us/'], ['Press room', 'https://fas.org.sg/press-room/'], ['Careers', 'https://fas.org.sg/about-fas/careers/'], ['Tenders', 'https://fas.org.sg/about-fas/tenders/'], ['Report a concern', null]];
+TOP.foot = [['Membership portal', 'membership.html'], ['Help and contact', 'https://fas.org.sg/contact-us/'], ['Press room', 'https://fas.org.sg/press-room/'], ['Careers', 'https://fas.org.sg/about-fas/careers/'], ['Tenders', 'https://fas.org.sg/about-fas/tenders/'], ['Report a concern', null]];
 // what the national teams have ahead, where no fixture is published yet (from FAS's own stories)
 TOP.ahead = [['Apr 2027', 'ASEAN Women’s Championship', 'Lionesses'], ['Sep 2027', 'SEA Games, Malaysia', 'Lionesses'], ['Dec 2027', 'AFC Asian Cup Saudi Arabia', 'Lions']];
 
@@ -250,3 +250,32 @@ TOP.squadList = function (k) {
 };
 TOP.squadView = function (k) { var L = TOP.squadList(k).filter(function (p) { return p.show; }); return ['Goalkeepers', 'Defenders', 'Midfielders', 'Forwards'].map(function (g) { return [g, L.filter(function (p) { return p.pos === g; })]; }).filter(function (g) { return g[1].length; }); };
 TOP.squadAsof = function (k) { var dt = {}; try { dt = JSON.parse(localStorage.getItem('fas-squads-asof')) || {}; } catch (e) {} return dt[k] || (TOP.squads[k] || {}).asof || ''; };
+
+// ---- every course date FAS has published, from the course pages on fas.org.sg (read 3 December 2026) ----------------
+// c: course id. d, e: first and last day. k: 'close' a deadline, 'brief' a briefing, 'block' teaching days, 'assess' an assessment window.
+TOP.courseDates = [
+  { c: 'icc', d: '2026-12-14', k: 'close', w: 'Registration closes', n: 'Intake I2701 w. The interest form is open.' },
+  { c: 'icc-w', d: '2026-12-14', k: 'close', w: 'Registration closes', n: 'Intake I2703 (women’s). The interest form is open.' },
+  { c: 'gk-c', d: '2026-12-21', k: 'brief', w: 'Pre-course briefing', n: 'Intake GKC2701' },
+  { c: 'c-dip', d: '2026-12-31', k: 'close', w: 'Registration of interest closes', n: 'Intake C2702' },
+  { c: 'icc-w', d: '2027-01-04', e: '2027-01-05', k: 'block', w: 'Online sessions', n: 'Mon and Tue, 8pm to 10pm · Online' },
+  { c: 'icc', d: '2027-01-05', e: '2027-01-06', k: 'block', w: 'Online sessions', n: 'Tue and Wed, 8pm to 10pm · Online' },
+  { c: 'icc', d: '2027-01-23', e: '2027-01-24', k: 'block', w: 'Practical days', n: 'Sat and Sun, 8am to 5pm · Kallang Football Hub' },
+  { c: 'icc-w', d: '2027-01-23', e: '2027-01-24', k: 'block', w: 'Practical days', n: 'Sat and Sun, 8am to 5pm · Kallang Football Hub' },
+  { c: 'gk-c', d: '2027-02-15', e: '2027-02-18', k: 'block', w: 'Block 1', n: 'Mon to Thu, 8am to 6pm' },
+  { c: 'c-dip', d: '2027-03-04', k: 'brief', w: 'Pre-course briefing', n: 'Thu, 8pm to 9.30pm' },
+  { c: 'c-dip', d: '2027-03-29', e: '2027-04-01', k: 'block', w: 'Block 1', n: 'Mon to Thu, 8am to 5pm' },
+  { c: 'gk-c', d: '2027-04-11', e: '2027-04-14', k: 'block', w: 'Block 2', n: 'Sun to Wed, 8am to 6pm' },
+  { c: 'c-dip', d: '2027-05-10', e: '2027-05-14', k: 'assess', w: 'Assessment window', n: 'After Block 1' },
+  { c: 'c-dip', d: '2027-06-14', e: '2027-06-17', k: 'block', w: 'Block 2', n: 'Mon to Thu, 8am to 5pm' },
+  { c: 'c-dip', d: '2027-07-12', e: '2027-07-16', k: 'assess', w: 'Assessment window', n: 'After Block 2' },
+  { c: 'c-dip', d: '2027-09-20', e: '2027-09-22', k: 'block', w: 'Block 3', n: 'Mon to Wed, 8am to 5pm' }
+];
+// courses with no day published yet: what the course page says instead
+TOP.courseLater = [['b-dip', 'Next course June 2027', 'Registration opens January 2027'], ['a-dip', 'Next course September 2027', 'Registration opens May 2027'], ['grass', 'To be advised', ''], ['analyst', 'To be advised', ''], ['fit-1a', '[NEXT COURSE: FAS TO CONFIRM]', ''], ['rbc', '[NEXT INTAKE: FAS TO CONFIRM]', 'The last intake ran 1 to 11 July 2026']];
+
+// ---- membership: FAS's own portal for clubs and organisations, memberships.fas.org.sg (read 3 December 2026) ---------
+TOP.member = { url: 'https://memberships.fas.org.sg/', mail: 'memberships@fas.org.sg', privacy: 'https://fas.org.sg/wp-content/uploads/2026/09/FAS-Privacy-Policy-caa-9-September-2026.pdf', year: '2027',
+  steps: [['Create an account', 'Use an email address your organisation can access.'], ['Enter your UEN', 'Existing members see their details pre-filled.'], ['Review, submit and pay', 'We email you at every step.']],
+  track: [['Submitted', 'Your organisation sends the form.'], ['GSO review', 'The General Secretary’s Office checks it.'], ['GS approval', 'The General Secretary approves. Payment instructions are emailed.'], ['Payment', 'You pay and send proof of payment. PayNow is accepted.'], ['Active', 'Payment is verified. Your certificate is ready to download.']],
+  need: [['Organisation', ['UEN', 'Registered address', 'Dates formed, affiliated and registered']], ['Contacts and committee', ['A main contact, with email and phone', 'President and Vice-President', 'Honorary Secretary and Treasurer']], ['Signatories and declaration', ['President or Chairman', 'A declaration from the President or Vice-President', 'A declaration from the Honorary Secretary']], ['Documents', ['Latest legally valid constitution and regulations', 'Minutes of the last congress or constitutional meeting', 'Latest audited financial statements', 'Annual returns', 'Organisation logo']]] };
