@@ -124,6 +124,16 @@
       "source": "/spladmin/",
       "destination": "/spl/admin.html",
       "permanent": false
+    },
+    {
+      "source": "/fas",
+      "destination": "/fas/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/fas/",
+      "destination": "/fas/index.html",
+      "permanent": false
     }
   ],
   "rewrites": [
