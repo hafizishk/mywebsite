@@ -7,6 +7,7 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var root = document.documentElement, q = new URLSearchParams(location.search);
+  var tvx = (function () { var v = q.get('teams'); try { v = v || localStorage.getItem('fas-teams'); } catch (e) {} return /^[abc]$/.test(v || '') ? v : 'a'; })();
   var bv = 'b';   // the match band: option B, chosen 3 December
   var PG = document.body.dataset.page || '', ART = !!PG, inner = function () { if (PG === 'article') article(); if (PG === 'tickets') tickets(); if (PG === 'lions') teamPage(); if (PG === 'sfl1') compPage(); if (PG === 'referees') refPage(); if (PG === 'documents') docsPage(); };
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -321,13 +322,29 @@
   var sq = 'lions';
   function teams() {
     var you = function (t) { return acct.in && acct.teams.indexOf(t.id) >= 0 ? '<span class="tag you">Your team</span>' : ''; };
-    var row = $('#teamrow'); row.className = 'teamrow tv-c';
-    row.innerHTML = TOP.teams.map(function (t, i) {
-      return '<a class="tc' + (i < 2 ? ' big' : '') + '" href="' + esc(t.h) + '" target="_blank" rel="noopener">' + img(t.img, t.pos) + you(t) + '<span class="tx"><small>' + esc(t.s) + '</small><b>' + esc(t.t) + '</b>' + (i < 2 ? '<span>' + (t.coach ? 'Head coach ' + esc(t.coach) + ' · ' : '') + esc(t.line) + '</span>' : '') + '</span><i>' + I.arrow + '</i></a>';
-    }).join('');
-    var R = TOP.riyadh, w = R.results.filter(function (r) { var s = r[3].split('–'); return +s[0] > +s[1]; }).length;
-    $('#riyadh').innerHTML = '<div class="ri-l"><p class="eyebrow">Road to Riyadh</p><h3>The Lions are going to the AFC Asian Cup Saudi Arabia 2027.</h3><p>Unbeaten through qualifying: ' + w + ' wins and ' + (R.results.length - w) + ' draws. It is the first time Singapore has qualified on merit. The tournament is set for December 2027.</p><a class="btn sky sm" href="' + esc(R.h) + '" target="_blank" rel="noopener">Road to Riyadh ' + I.arrow + '</a></div>' +
-      '<ol class="ri-r">' + R.results.map(function (r) { var s = r[3].split('–'); return '<li class="' + (+s[0] > +s[1] ? 'w' : 'd') + '"><small>' + esc(r[0]) + '</small><b>' + esc(r[3]) + '</b><span>' + esc(r[1]) + ' <i>' + r[2] + '</i></span></li>'; }).join('') + '</ol>';
+    var row = $('#teamrow'), T = TOP.teams, R = TOP.riyadh, w = R.results.filter(function (r) { var s = r[3].split('–'); return +s[0] > +s[1]; }).length, d = R.results.length - w;
+    var sub = function (t) { return (t.coach ? 'Head coach ' + esc(t.coach) + ' · ' : '') + esc(t.line); }, ri = $('#riyadh');
+    if (tvx === 'b') {
+      row.className = 'tl2';
+      row.innerHTML = '<ul>' + T.map(function (t, i) { return '<li><a href="' + esc(t.h) + '"' + (/^http/.test(t.h) ? ' target="_blank" rel="noopener"' : '') + ' data-i="' + i + '"' + (i ? '' : ' class="on"') + '><b>' + esc(t.t) + '</b><span>' + esc(t.s) + '<br>' + sub(t) + '</span>' + I.arrow + '</a></li>'; }).join('') + '</ul><figure>' + T.map(function (t, i) { return '<img src="assets/' + t.img + '" alt="" loading="lazy" style="object-position:' + t.pos + '"' + (i ? '' : ' class="on"') + '>'; }).join('') + '</figure>';
+      $$('a', row).forEach(function (a) { var f = function () { $$('.on', row).forEach(function (x) { x.classList.remove('on'); }); a.classList.add('on'); $$('figure img', row)[+a.dataset.i].classList.add('on'); }; a.addEventListener('mouseenter', f); a.addEventListener('focus', f); });
+      ri.className = 'ri2';
+      ri.innerHTML = '<div><h3>Road to Riyadh</h3><p>The Lions are going to the AFC Asian Cup Saudi Arabia 2027, unbeaten through qualifying. It is the first time Singapore has qualified on merit.</p><a class="tlink" href="' + esc(R.h) + '" target="_blank" rel="noopener">Follow the road to Riyadh</a></div><ol>' + R.results.map(function (r) { return '<li><b>' + esc(r[3]) + '</b><span>' + esc(r[1]) + ', ' + (r[2] === 'H' ? 'home' : 'away') + '</span><small>' + esc(r[0]) + '</small></li>'; }).join('') + '</ol>';
+    } else if (tvx === 'c') {
+      row.className = 'tp';
+      row.innerHTML = T.slice(0, 2).map(function (t) { return '<a href="' + esc(t.h) + '"' + (/^http/.test(t.h) ? ' target="_blank" rel="noopener"' : '') + '><span class="ph">' + img(t.img, t.pos) + you(t) + '</span><b>' + esc(t.t) + '</b><span>' + esc(t.s) + ' · ' + sub(t) + '</span></a>'; }).join('') +
+        '<p class="also"><span>Age-group teams</span>' + T.slice(2).map(function (t) { return link(t.t, t.h); }).join('') + link('All national teams', null) + '</p>';
+      ri.className = 'ri3';
+      ri.innerHTML = '<img src="assets/img/lions-paraguay.jpg" alt="" loading="lazy"><div><h3>The Lions are going to the AFC Asian Cup.</h3><p>Saudi Arabia, December 2027. The first time Singapore has qualified on merit.</p><dl><div><dd>' + R.results.length + '</dd><dt>played</dt></div><div><dd>' + w + '</dd><dt>won</dt></div><div><dd>' + d + '</dd><dt>drawn</dt></div><div><dd>0</dd><dt>lost</dt></div></dl><a class="btn sky" href="' + esc(R.h) + '" target="_blank" rel="noopener">Road to Riyadh ' + I.arrow + '</a></div>';
+    } else {
+      row.className = 'teamrow tv-c';
+      row.innerHTML = T.map(function (t, i) {
+        return '<a class="tc' + (i < 2 ? ' big' : '') + '" href="' + esc(t.h) + '"' + (/^http/.test(t.h) ? ' target="_blank" rel="noopener"' : '') + '>' + img(t.img, t.pos) + you(t) + '<span class="tx"><small>' + esc(t.s) + '</small><b>' + esc(t.t) + '</b>' + (i < 2 ? '<span>' + sub(t) + '</span>' : '') + '</span><i>' + I.arrow + '</i></a>';
+      }).join('');
+      ri.className = 'riyadh';
+      ri.innerHTML = '<div class="ri-l"><p class="eyebrow">Road to Riyadh</p><h3>The Lions are going to the AFC Asian Cup Saudi Arabia 2027.</h3><p>Unbeaten through qualifying: ' + w + ' wins and ' + d + ' draws. It is the first time Singapore has qualified on merit. The tournament is set for December 2027.</p><a class="btn sky sm" href="' + esc(R.h) + '" target="_blank" rel="noopener">Road to Riyadh ' + I.arrow + '</a></div>' +
+        '<ol class="ri-r">' + R.results.map(function (r) { var s = r[3].split('–'); return '<li class="' + (+s[0] > +s[1] ? 'w' : 'd') + '"><small>' + esc(r[0]) + '</small><b>' + esc(r[3]) + '</b><span>' + esc(r[1]) + ' <i>' + r[2] + '</i></span></li>'; }).join('') + '</ol>';
+    }
     squad();
   }
   function squad() {
@@ -581,7 +598,8 @@
 
   // ---- the mock's own controls ----------------------------------------------------------------------------------
   function mockbar() {
-    $('#mockbar').innerHTML = '<span class="l">Mock</span>' + [['', 'Home', 'home.html'], ['article', 'Article', 'article.html'], ['tickets', 'Tickets', 'tickets.html'], ['lions', 'Team', 'lions.html'], ['sfl1', 'Competition', 'sfl1.html'], ['referees', 'Referees', 'referees.html'], ['documents', 'Documents', 'documents.html']].map(function (p) { return p[0] === PG ? '<b class="nm">' + p[1] + '</b>' : '<a class="nm" href="' + p[2] + '">' + p[1] + '</a>'; }).join('') + '<span class="sep"></span><span class="nm">See the page as a supporter</span><span class="sep"></span><button class="si" id="siBtn" aria-pressed="' + acct.in + '"><span class="sw"></span>Signed in</button>';
+    $('#mockbar').innerHTML = '<span class="l">Mock</span>' + [['', 'Home', 'home.html'], ['article', 'Article', 'article.html'], ['tickets', 'Tickets', 'tickets.html'], ['lions', 'Team', 'lions.html'], ['sfl1', 'Competition', 'sfl1.html'], ['referees', 'Referees', 'referees.html'], ['documents', 'Documents', 'documents.html']].map(function (p) { return p[0] === PG ? '<b class="nm">' + p[1] + '</b>' : '<a class="nm" href="' + p[2] + '">' + p[1] + '</a>'; }).join('') + (ART ? '' : '<span class="sep"></span><span class="nm">Our teams</span>' + ['a', 'b', 'c'].map(function (v) { return '<button class="ob' + (tvx === v ? ' on' : '') + '" data-tv="' + v + '">' + v.toUpperCase() + '</button>'; }).join('')) + '<span class="sep"></span><span class="nm">See the page as a supporter</span><span class="sep"></span><button class="si" id="siBtn" aria-pressed="' + acct.in + '"><span class="sw"></span>Signed in</button>';
+    $$('[data-tv]').forEach(function (b) { b.addEventListener('click', function () { tvx = b.dataset.tv; try { localStorage.setItem('fas-teams', tvx); } catch (e) {} teams(); mockbar(); }); });
     $('#siBtn').addEventListener('click', function () {
       acct.in = !acct.in; if (acct.in && !acct.teams.length) acct.teams = ['lionesses', 'lions'];
       acct.step = 1; save(); refresh(); if (openId === 'sheetAcct') acctView();

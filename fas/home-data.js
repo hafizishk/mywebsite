@@ -129,7 +129,7 @@ TOP.matchday = {
 
 // ---- national teams -------------------------------------------------------------------------------------------
 TOP.teams = [
-  { id: 'lions', t: 'Lions', s: 'Men’s National Team', img: 'home/lions-huddle.jpg', pos: '42% 50%', coach: 'Gavin Lee', line: 'Last: Brazil 0–7, 17 Nov', h: 'https://fas.org.sg/team/mens-national-team/' },
+  { id: 'lions', t: 'Lions', s: 'Men’s National Team', img: 'img/lions-anthem.jpg', pos: '50% 38%', coach: 'Gavin Lee', line: 'Last: Brazil 0–7, 17 Nov', h: 'lions.html' },
   { id: 'lionesses', t: 'Lionesses', s: 'Women’s National Team', img: 'top/lionesses.jpg', pos: '50% 40%', coach: 'Mihoko Ishida', line: 'Next: Bangladesh, Sat 5 Dec', h: 'https://fas.org.sg/team/womens-national-team/' },
   { id: 'u23', t: 'Under-23', s: 'Men’s age-group', img: 'home/u23.jpg', pos: '50% 50%', coach: 'Firdaus Kassim', line: 'Gia Lai VTV Cup, 10–14 Nov', h: 'https://fas.org.sg/team/mens-u23-national-team/' },
   { id: 'u17', t: 'Under-17', s: 'Boys’ age-group', img: 'home/u17-b.jpg', pos: '35% 50%', coach: 'Ashraf Ariffin', line: 'Asian Cup qualifiers: fourth in Group E', h: 'https://fas.org.sg/u17s-conclude-afc-under-17-asian-cup-qualifiers/' },
