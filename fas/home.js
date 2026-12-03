@@ -542,6 +542,31 @@
   function alertBtn(el, msg) { $$('[data-alert]', el).forEach(function (b) { b.addEventListener('click', function () { if (acct.in) { toast(msg); return; } acct.step = 1; acct.email = ''; sheet('sheetAcct'); }); }); }
   function jump(el) { $$('.subnav a', el).forEach(function (a) { a.addEventListener('click', function (e) { var t = document.getElementById(a.getAttribute('href').slice(1)); if (!t) return; e.preventDefault(); scrollTo({ top: t.getBoundingClientRect().top + scrollY - 130, behavior: reduce ? 'auto' : 'smooth' }); }); }); }
 
+  // ---- a team's results (three ways while Hafiz chooses) and a course's modules (three ways) ----
+  var rsv = q.get('res') || localStorage.getItem('fas-res') || 'a', cmv = q.get('mod') || localStorage.getItem('fas-mod') || 'a';
+  function resList(R) {
+    var out = function (r) { var h = r[1] === 'Singapore', f = h ? r[2][0] : r[2][1], a = h ? r[2][1] : r[2][0]; return f > a ? 'W' : f < a ? 'L' : 'D'; };
+    var word = { W: 'Won', D: 'Drew', L: 'Lost' }, chip = function (o) { return '<i class="o o-' + o + '" title="' + word[o] + '">' + o + '</i>'; };
+    var wrap = function (r, inner) { return r[5] ? '<li><a href="' + esc(r[5]) + '"' + (/^http/.test(r[5]) ? ' target="_blank" rel="noopener"' : '') + '>' + inner + '</a></li>' : '<li><span>' + inner + '</span></li>'; };
+    var n = { W: 0, D: 0, L: 0 }; R.forEach(function (r) { n[out(r)]++; });
+    var sum = '<p class="rs-sum"><b>' + R.length + '</b> played<b>' + n.W + '</b> won<b>' + n.D + '</b> drawn<b>' + n.L + '</b> lost</p>';
+    var years = []; R.forEach(function (r) { var y = r[0].slice(-4); if (years.indexOf(y) < 0) years.push(y); });
+    var by = function (fn, cls) { return years.map(function (y) { return '<h3 class="rs-y">' + y + '</h3><ul class="' + cls + '">' + R.filter(function (r) { return r[0].slice(-4) === y; }).map(fn).join('') + '</ul>'; }).join(''); };
+    var dm = function (r) { return r[0].slice(0, -5); };
+    if (rsv === 'b') return '<div class="rs-form"><span>Last five</span>' + R.slice(0, 5).map(function (r) { return chip(out(r)); }).join('') + '</div>' + sum + '<ul class="rsb">' + R.map(function (r) {
+      var h = r[1] === 'Singapore', opp = h ? r[3] : r[1], o = out(r);
+      return wrap(r, chip(o) + '<span class="op">' + flag(opp) + esc(opp) + '</span><b class="sc">' + (h ? r[2][0] : r[2][1]) + '–' + (h ? r[2][1] : r[2][0]) + '</b><span class="c">' + esc(r[4]) + '</span><span class="d">' + r[0] + '</span>'); }).join('') + '</ul><p class="pg-note">Singapore’s score is shown first.</p>';
+    if (rsv === 'c') return sum + by(function (r) { var o = out(r), hw = r[2][0] > r[2][1], aw = r[2][1] > r[2][0];
+      return wrap(r, '<small>' + dm(r) + ' · ' + esc(r[4]) + '</small><span class="t' + (hw ? ' w' : '') + '">' + flag(r[1]) + esc(r[1]) + '<b>' + r[2][0] + '</b></span><span class="t' + (aw ? ' w' : '') + '">' + flag(r[3]) + esc(r[3]) + '<b>' + r[2][1] + '</b></span>' + chip(o)); }, 'rsc');
+    return sum + by(function (r) { return wrap(r, '<span class="d">' + dm(r) + '</span><span class="h' + (r[1] === 'Singapore' ? ' me' : '') + '">' + esc(r[1]) + flag(r[1]) + '</span><b class="sc">' + r[2][0] + '–' + r[2][1] + '</b><span class="a' + (r[3] === 'Singapore' ? ' me' : '') + '">' + flag(r[3]) + esc(r[3]) + '</span><span class="c">' + esc(r[4]) + '</span>' + chip(out(r))); }, 'rsa');
+  }
+  function modList(cap, heads, cols) {
+    var li = function (c) { return c.map(function (i) { return '<li>' + esc(i) + '</li>'; }).join(''); }, h3 = cap ? '<h3>' + esc(cap) + '</h3>' : '';
+    if (cmv === 'b') return '<div class="cm cm-b">' + h3 + heads.map(function (h, i) { return '<div class="r"><h4>' + esc(h) + '<small>' + cols[i].length + '</small></h4><ul' + (cols[i].length > 4 ? ' class="two"' : '') + '>' + li(cols[i]) + '</ul></div>'; }).join('') + '</div>';
+    if (cmv === 'c') return '<div class="cm cm-c">' + h3 + '<div class="seg" role="tablist">' + heads.map(function (h, i) { return '<button role="tab" aria-selected="' + (i ? 'false' : 'true') + '" data-mt="' + i + '">' + esc(h) + '<small>' + cols[i].length + '</small></button>'; }).join('') + '</div>' + heads.map(function (h, i) { return '<ul class="' + (cols[i].length > 4 ? 'two' : '') + '"' + (i ? ' hidden' : '') + '>' + li(cols[i]) + '</ul>'; }).join('') + '</div>';
+    return '<div class="cm cm-a">' + h3 + '<div class="g n' + Math.min(heads.length, 4) + '">' + heads.map(function (h, i) { return '<div class="pn"><h4>' + esc(h) + '<small>' + cols[i].length + '</small></h4><ul>' + li(cols[i]) + '</ul></div>'; }).join('') + '</div></div>';
+  }
+
   function teamPage(k) {
     var W = k === 'lionesses', el = $('#pg'), T = TOP.teams[W ? 1 : 0], S = TOP.squads[k], site = W ? 'https://fas.org.sg/team/womens-national-team/' : 'https://fas.org.sg/team/mens-national-team/';
     var comp = function (c) { return c.replace(/Asian Football Confederation \(AFC\) Asian Cup Saudi Arabia 2027™ Qualifier/, 'AFC Asian Cup 2027 qualifier').replace(/International 'A' Friendly/, 'International ‘A’ friendly').replace(/Women's 'A' International/, 'International ‘A’ friendly').replace(/'/g, '’').replace(/™/g, ''); };
@@ -556,7 +581,7 @@
     el.innerHTML = '<div class="wrap">' + pgHead('National Teams / ' + T.t, T.t, T.s, ['Fixtures', 'Results', 'Squad', 'News']) +
       '<figure class="pg-lead"><img src="assets/' + (W ? 'img/lionesses-team.jpg' : T.img) + '" alt="" style="object-position:' + (W ? '50% 35%' : T.pos) + '"></figure><dl class="pg-facts">' + facts + '</dl>' +
       '<section id="fixtures"><h2>Fixtures</h2>' + fx + '</section>' +
-      '<section id="results"><h2>Results</h2><ul class="rows">' + R.map(row).join('') + '</ul><p class="pg-note">2025 and 2026, as fas.org.sg lists them. <a class="tlink" href="' + site + '#results" target="_blank" rel="noopener">Earlier years</a></p></section>' +
+      '<section id="results"><h2>Results</h2>' + resList(R) + '<p class="pg-note">2025 and 2026, as fas.org.sg lists them. <a class="tlink" href="' + site + '#results" target="_blank" rel="noopener">Earlier years</a></p></section>' +
       '<section id="squad"><h2>Squad</h2><p class="pg-note top">As listed on ' + esc(S.asof) + '.</p><div class="sq">' + S.g.map(function (g) { return '<div><h3>' + esc(g[0]) + '</h3><ul>' + g[1].map(function (p) { return '<li><b>' + esc(p[0]) + '</b><span>' + esc(p[1]) + '</span></li>'; }).join('') + '</ul></div>'; }).join('') + '</div></section>' +
       (news.length ? '<section id="news"><h2>News</h2><div class="rel">' + news.map(function (s) { return '<a class="tile" href="' + esc(s.h) + '" target="_blank" rel="noopener">' + img(s.img, s.pos) + '<span class="tx"><b>' + esc(s.t) + '</b><span class="meta">' + dshort(s.date) + (s.min ? ' · ' + s.min + ' min read' : '') + '</span></span></a>'; }).join('') + '</div></section>' : '') + '</div>';
     alertBtn(el, 'You will get an email when the next ' + T.t + ' match is announced.'); jump(el);
@@ -614,17 +639,22 @@
     var fix = C.games.filter(function (g) { return !g.s && g.d >= iso; }).sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : (a.t < b.t ? -1 : 1); });
     var res = C.games.filter(function (g) { return g.s || g.d < iso; }).sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
     var tm = function (t) { var h = +t.slice(0, 2), m = t.slice(3); return (h % 12 || 12) + (m === '00' ? '' : '.' + m) + (h >= 12 ? 'pm' : 'am'); };
-    var group = function (L, open) { var days = [], by = {}; L.forEach(function (g) { if (!by[g.d]) { by[g.d] = []; days.push(g.d); } by[g.d].push(g); });
+    var cl = q.get('club') || '', mine = function (L) { return cl ? L.filter(function (g) { return g.h === cl || g.a === cl; }) : L; };
+    var wdl = function (g) { if (!cl || !g.s) return ''; var f = g.h === cl ? g.s[0] : g.s[1], a = g.h === cl ? g.s[1] : g.s[0], o = f > a ? 'W' : f < a ? 'L' : 'D'; return '<i class="o o-' + o + '">' + o + '</i>'; };
+    var group = function (L, open) { if (!L.length) return '<p class="pg-note top">Nothing to show.</p>'; var days = [], by = {}; L.forEach(function (g) { if (!by[g.d]) { by[g.d] = []; days.push(g.d); } by[g.d].push(g); });
       return days.map(function (d, i) { var p = parts(at(d)); return '<div class="gd"' + (i >= open ? ' hidden data-more' : '') + '><h3>' + p.weekday + ' ' + p.day + ' ' + p.month + (p.year !== today.year ? ' ' + p.year : '') + '</h3><ul class="gm">' + by[d].map(function (g) {
-        return '<li><span class="h">' + esc(C.clubs[g.h]) + crest(g.h) + '</span><b' + (g.s ? '' : ' class="t"') + '>' + (g.s ? g.s[0] + '–' + g.s[1] : g.d < iso ? '[RESULT NOT PUBLISHED]' : tm(g.t)) + '</b><span class="a">' + crest(g.a) + esc(C.clubs[g.a]) + '</span><span class="v">' + esc(g.v) + '</span></li>'; }).join('') + '</ul></div>'; }).join('') +
+        return '<li><span class="h">' + esc(C.clubs[g.h]) + crest(g.h) + '</span><b' + (g.s ? '' : ' class="t"') + '>' + (g.s ? g.s[0] + '–' + g.s[1] : g.d < iso ? '[RESULT NOT PUBLISHED]' : tm(g.t)) + '</b><span class="a">' + crest(g.a) + esc(C.clubs[g.a]) + '</span>' + wdl(g) + '<span class="v">' + esc(g.v) + '</span></li>'; }).join('') + '</ul></div>'; }).join('') +
         (days.length > open ? '<button class="btn line sm" data-all>Show all ' + L.length + '</button>' : ''); };
     var reg = TOP.docList.filter(function (d) { return /Singapore Football League Regulations/.test(d[0]); })[0];
     el.innerHTML = '<div class="wrap">' + pgHead('Competitions / Amateur', 'Singapore Football League 1', '2026/27 season. Eight clubs.', ['Table', 'Fixtures', 'Results', 'Rules']) +
       '<section id="table"><h2>Table</h2><div class="tbl"><table><thead><tr><th></th><th class="l">Club</th><th>P</th><th>W</th><th>D</th><th>L</th><th>F</th><th>A</th><th>GD</th><th>Pts</th></tr></thead><tbody>' + C.table.map(function (r, i) { return '<tr><td>' + (i + 1) + '</td><td class="l">' + crest(r[0]) + esc(C.clubs[r[0]]) + '</td>' + r.slice(1, 7).map(function (v) { return '<td>' + v + '</td>'; }).join('') + '<td>' + (r[7] > 0 ? '+' : '') + r[7] + '</td><td><b>' + r[8] + '</b></td></tr>'; }).join('') + '</tbody></table></div><p class="pg-note">As fas.org.sg showed it on 2 December 2026.</p></section>' +
-      '<div class="two"><section id="fixtures"><h2>Fixtures</h2>' + group(fix, 3) + '</section><section id="results"><h2>Results</h2>' + group(res, 3) + '</section></div>' +
+      '<div class="fchips clubf" id="clubf"><button data-c=""' + (cl ? '' : ' class="on"') + '>All clubs</button>' + Object.keys(C.clubs).sort(function (a, b) { return C.clubs[a] < C.clubs[b] ? -1 : 1; }).map(function (k) { return '<button data-c="' + k + '"' + (cl === k ? ' class="on"' : '') + '>' + crest(k) + esc(C.clubs[k]) + '</button>'; }).join('') + '</div><div class="two" id="games"></div>' +
       '<section id="rules"><h2>Rules and discipline</h2><ul class="rows links dl2">' + (reg ? '<li><a href="' + esc(reg[2]) + '" target="_blank" rel="noopener"><span class="vs2">' + esc(reg[0]) + '</span><span class="c">PDF</span></a></li>' : '') + TOP.docList.filter(function (d) { return d[1] === 'Disciplinary Matters'; }).slice(0, 2).map(function (d) { return '<li><a href="' + esc(d[2]) + '" target="_blank" rel="noopener"><span class="vs2">' + esc(d[0]) + '</span><span class="c">PDF</span></a></li>'; }).join('') + '</ul></section>' +
       '<section><h2>Other amateur competitions</h2><p class="pg-links">' + TOP.comps[1][1].slice(1).map(function (c) { return link(c[0], c[2]); }).join('') + '</p></section></div>';
-    $$('[data-all]', el).forEach(function (b) { b.addEventListener('click', function () { $$('[data-more]', b.parentNode).forEach(function (x) { x.hidden = false; }); b.remove(); }); }); jump(el);
+    var draw = function () { var n = cl ? 99 : 3; $('#games').innerHTML = '<section id="fixtures"><h2>Fixtures</h2>' + group(mine(fix), n) + '</section><section id="results"><h2>Results</h2>' + group(mine(res), n) + '</section>';
+      $$('[data-all]', el).forEach(function (b) { b.addEventListener('click', function () { $$('[data-more]', b.parentNode).forEach(function (x) { x.hidden = false; }); b.remove(); }); }); };
+    $$('#clubf button').forEach(function (b) { b.addEventListener('click', function () { cl = b.dataset.c; $$('#clubf button').forEach(function (x) { x.classList.toggle('on', x === b); }); draw(); }); });
+    draw(); jump(el);
   }
 
   function refPage() {
@@ -714,6 +744,7 @@
       if (b.p) return '<p>' + esc(b.p) + '</p>';
       if (b.ul) return '<ul class="ticks">' + b.ul.map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') + '</ul>';
       var R = b.table, n = Math.max.apply(null, R.map(function (r) { return r.length; })), cap = R[0].length === 1 && n > 1 ? R[0][0] : '', rows = cap ? R.slice(1) : R;
+      if (rows.length === 2 && rows[1].every(function (x) { return x.join; })) return modList(cap, rows[0], rows[1]);
       return '<div class="ctw"><table class="ct">' + (cap ? '<caption>' + esc(cap) + '</caption>' : '') + '<thead><tr>' + rows[0].map(function (h) { return '<th>' + cell(h) + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.slice(1).map(function (r) { return '<tr>' + r.map(function (x, i) { return '<td' + (r.length === 1 && n > 1 ? ' colspan="' + n + '"' : '') + ' data-l="' + esc(rows[0][i] && !rows[0][i].join ? rows[0][i] : '') + '">' + cell(x) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
     }).join('');
     el.innerHTML = '<div class="wrap">' + pgHead(REF ? 'Get Involved / <a href="referees.html">Referees</a> / Course' : 'Get Involved / <a href="coaching.html">Coach</a> / Course', c.t, null) +
@@ -722,6 +753,7 @@
       (heads.length > 2 ? '<nav aria-label="On this page">' + heads.map(function (h) { return '<a href="#' + slug(h) + '">' + esc(h) + '</a>'; }).join('') + '</nav>' : '') + '</aside><div class="cz-b">' + (body || '<p>Details to follow.</p>') +
       '<p class="pg-note">Questions: <a class="tlink" href="mailto:' + (REF ? 'referees' : 'coachingcourses') + '@fas.org.sg">' + (REF ? 'referees' : 'coachingcourses') + '@fas.org.sg</a></p></div></div></div>';
     alertBtn(el, 'You will get an email when registration opens.');
+    $$('.cm-c', el).forEach(function (m) { $$('[data-mt]', m).forEach(function (b) { b.addEventListener('click', function () { $$('[data-mt]', m).forEach(function (x) { x.setAttribute('aria-selected', x === b); }); $$('ul', m).forEach(function (u, i) { u.hidden = i !== +b.dataset.mt; }); }); }); });
     $$('.cz-a nav a', el).forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); var t = document.getElementById(a.getAttribute('href').slice(1)); scrollTo({ top: t.getBoundingClientRect().top + scrollY - 130, behavior: reduce ? 'auto' : 'smooth' }); }); });
   }
 
@@ -742,8 +774,10 @@
   function page() { news(); matchday(); teams(); comps(); watch(); involve(); shop(); history(); app(); join(); foot(); footMore(); }
 
   // ---- the mock's own controls ----------------------------------------------------------------------------------
+  function opt(l, k, v) { return '<span class="sep"></span><span class="nm">' + l + '</span>' + ['a', 'b', 'c'].map(function (x) { return '<button class="ob' + (x === v ? ' on' : '') + '" data-k="' + k + '" data-v="' + x + '">' + x.toUpperCase() + '</button>'; }).join(''); }
   function mockbar() {
-    $('#mockbar').innerHTML = '<span class="l">Mock</span>' + [['', 'Home', 'home.html'], ['article', 'Article', 'article.html'], ['tickets', 'Tickets', 'tickets.html'], ['news', 'News', 'news.html'], ['lions', 'Team', 'lions.html'], ['shop', 'Shop', 'shop.html'], ['sfl1', 'Competition', 'sfl1.html'], ['referees', 'Referees', 'referees.html'], ['coaching', 'Coaching', 'coaching.html'], ['apply', 'Course form', 'apply.html'], ['documents', 'Documents', 'documents.html'], ['admin', 'Admin', 'admin.html']].map(function (p) { return p[0] === PG ? '<b class="nm">' + p[1] + '</b>' : '<a class="nm" href="' + p[2] + '">' + p[1] + '</a>'; }).join('') + '<span class="sep"></span><span class="nm">See the page as a supporter</span><span class="sep"></span><button class="si" id="siBtn" aria-pressed="' + acct.in + '"><span class="sw"></span>Signed in</button>';
+    $('#mockbar').innerHTML = '<span class="l">Mock</span>' + [['', 'Home', 'home.html'], ['article', 'Article', 'article.html'], ['tickets', 'Tickets', 'tickets.html'], ['news', 'News', 'news.html'], ['lions', 'Team', 'lions.html'], ['shop', 'Shop', 'shop.html'], ['sfl1', 'Competition', 'sfl1.html'], ['referees', 'Referees', 'referees.html'], ['coaching', 'Coaching', 'coaching.html'], ['apply', 'Course form', 'apply.html'], ['documents', 'Documents', 'documents.html'], ['admin', 'Admin', 'admin.html']].map(function (p) { return p[0] === PG ? '<b class="nm">' + p[1] + '</b>' : '<a class="nm" href="' + p[2] + '">' + p[1] + '</a>'; }).join('') + (PG === 'lions' || PG === 'lionesses' ? opt('Results', 'res', rsv) : PG === 'course' ? opt('Modules', 'mod', cmv) : '') + '<span class="sep"></span><span class="nm">See the page as a supporter</span><span class="sep"></span><button class="si" id="siBtn" aria-pressed="' + acct.in + '"><span class="sw"></span>Signed in</button>';
+    $$('#mockbar .ob').forEach(function (b) { b.addEventListener('click', function () { localStorage.setItem('fas-' + b.dataset.k, b.dataset.v); var u = new URL(location.href); u.searchParams.set(b.dataset.k, b.dataset.v); location.href = u; }); });
     $('#siBtn').addEventListener('click', function () {
       acct.in = !acct.in; if (acct.in && !acct.teams.length) acct.teams = ['lionesses', 'lions'];
       acct.step = 1; save(); refresh(); if (openId === 'sheetAcct') acctView();
