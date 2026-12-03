@@ -16,7 +16,7 @@ var TOP = {
   // ---- menus: Badri's eight areas, in the Football Australia shape -----------------------------------------------
   // ---- menus: every area, grouped. [title, address]; no address = a page the new site adds -----------------------
   about: { t: 'About', groups: [
-    ['The association', [['About FAS', 'https://fas.org.sg/about-fas/'], ['Mission statement', 'https://fas.org.sg/about-fas/mission-statement/'], ['Council and committees', 'https://fas.org.sg/about-fas/council-committees/'], ['Members', 'https://fas.org.sg/about-fas/fas-members/'], ['Annual reports', 'https://fas.org.sg/about-fas/fas-annual-reports/'], ['Partners', null], ['Community and charities', 'https://fas.org.sg/about-fas/charities/'], ['Club licensing', 'https://fas.org.sg/fas-club-licensing-administration/'], ['Charities', 'https://fas.org.sg/about-fas/charities/']]],
+    ['The association', [['About FAS', 'https://fas.org.sg/about-fas/'], ['Mission statement', 'https://fas.org.sg/about-fas/mission-statement/'], ['Council and committees', 'https://fas.org.sg/about-fas/council-committees/'], ['Members', 'https://fas.org.sg/about-fas/fas-members/'], ['Annual reports', 'https://fas.org.sg/about-fas/fas-annual-reports/'], ['Partners', null], ['Community and charities', 'https://fas.org.sg/about-fas/charities/'], ['Club licensing', 'https://fas.org.sg/fas-club-licensing-administration/']]],
     ['Documents', [['Documents library', 'documents.html'], ['Constitution and statutes', 'https://fas.org.sg/resources/'], ['Competition regulations', 'https://fas.org.sg/resources/'], ['Laws of the Game', 'https://fas.org.sg/referees/laws-of-the-game/'], ['Policies', 'https://fas.org.sg/resources/'], ['Calendars', 'https://fas.org.sg/resources/']]],
     ['Integrity', [['Safe Sport', 'https://fas.org.sg/about-fas/fas-safe-sport-policy/'], ['Report a concern', null], ['Disciplinary matters', 'https://fas.org.sg/news/disciplinary-matters/'], ['Anti-doping', 'https://fas.org.sg/football-science/anti-doping-in-sport/'], ['RESPECT', 'https://fas.org.sg/about-fas/respect/'], ['Stadium code of conduct', 'https://fas.org.sg/about-fas/stadium-code-of-conduct/']]],
     ['Work with us', [['Careers', 'https://fas.org.sg/about-fas/careers/'], ['Tenders', 'https://fas.org.sg/about-fas/tenders/'], ['Press room', 'https://fas.org.sg/press-room/'], ['Help and contact', 'https://fas.org.sg/contact-us/']]]
@@ -39,7 +39,7 @@ var TOP = {
     ] },
     { t: 'Get Involved', groups: [
       ['Play', [['Find a club or academy', null], ['Women’s and girls’ football', 'https://fas.org.sg/women/'], ['Youth and the pathway', 'https://fas.org.sg/youth/'], ['Unleash The Roar!', 'https://www.unleashtheroar.com.sg/'], ['More ways to play', null]]],
-      ['Coach', [['Coach education', 'https://fas.org.sg/coaching/'], ['Courses and dates', null], ['Coaching resources', 'https://fas.org.sg/coach-education/coaching-resources/'], ['Academy accreditation', 'https://fas.org.sg/academy-accreditation/']]],
+      ['Coach', [['Coach education', 'coaching.html'], ['Courses and dates', null], ['Coaching resources', 'https://fas.org.sg/coach-education/coaching-resources/'], ['Academy accreditation', 'https://fas.org.sg/academy-accreditation/']]],
       ['Referee', [['Referees', 'referees.html'], ['Refereeing Basic Course', 'https://fas.org.sg/referees/referees-basic-course/'], ['Get a referee', 'https://fas.org.sg/referees/get-a-referee/'], ['Registered referees', 'https://fas.org.sg/referees/our-registered-referees/']]],
       ['Supporters', [['Volunteer', 'https://fas.org.sg/about-fas/volunteers/'], ['Your FAS account', null], ['Fan zone', null], ['Membership', null]]]
     ] }
@@ -172,7 +172,7 @@ TOP.videos = [
 // ---- get involved ----------------------------------------------------------------------------------------------
 TOP.involve = [
   ['Play', 'Amateur leagues for men and women, and how to enter a team.', 'https://fas.org.sg/singapore-football-league-1-2026-27/', 'play'],
-  ['Coach', 'Start with the Introductory Coaching Course, then the ‘C’ Diploma.', 'https://fas.org.sg/coaching/', 'coach'],
+  ['Coach', 'Start with the Introductory Coaching Course, then the ‘C’ Diploma.', 'coaching.html', 'coach'],
   ['Referee', 'The Refereeing Basic Course is the first step. Clubs can also book a referee.', 'https://fas.org.sg/referees/', 'ref'],
   ['Volunteer', 'Matchdays, events and the national teams.', 'https://fas.org.sg/about-fas/volunteers/', 'vol']
 ];
@@ -210,3 +210,19 @@ TOP.lionsRes = [["Mar 31, 2026", "Singapore", [1, 0], "Bangladesh", "Asian Footb
 
 // the partner film embedded on fas.org.sg's homepage today (MSIG's own YouTube channel, 31 seconds)
 TOP.film = { id: 'SJaQCwX3eQA', t: 'MSIG x FAS Partnership', h: 'MSIG proudly supports Singapore football', s: 'A short film from MSIG Insurance (Singapore), a partner of the Football Association of Singapore.' };
+
+// ---- coaching courses: one list for the coach education page, the application form and the admin ----------------
+// st: what the page says. open: taking applications now (the admin can switch this). From fas.org.sg/coaching, 3 Dec 2026.
+TOP.coachCourses = [
+  { id: 'icc', t: 'FAS Introductory Coaching Course', s: 'January intake, online and at Kallang Football Hub. $400.', st: 'Registration closes 14 Dec', open: 1, h: 'https://fas.org.sg/fas-introductory-coaching-course/' },
+  { id: 'icc-w', t: 'FAS Introductory Coaching Course (Women’s)', s: 'The women’s intake is free.', st: 'Registration closes 14 Dec', open: 1, h: 'https://fas.org.sg/fas-introductory-coaching-course-icc-womens/' },
+  { id: 'gk-c', t: 'FAS Goalkeeping ‘C’ Certificate', s: 'Block 1 runs 15 to 18 February 2027.', st: 'Pre-course briefing 21 Dec', open: 1, h: 'https://fas.org.sg/registration-open-for-2025-fas-goalkeeping-c-certificate-course/' },
+  { id: 'c-dip', t: 'FAS/AFC ‘C’ Diploma', s: 'Block 1 runs 29 March to 1 April 2027. $1,600.', st: 'Register interest by 31 Dec', open: 1, h: 'https://fas.org.sg/fas-afc-c-diploma-coaching-course/' },
+  { id: 'b-dip', t: 'FAS/AFC ‘B’ Diploma', s: 'Next course June 2027.', st: 'Registration opens January 2027', open: 0, h: 'https://fas.org.sg/afc-fas-b-diploma-coaching-course/' },
+  { id: 'a-dip', t: 'FAS/AFC ‘A’ Diploma', s: 'Next course September 2027.', st: 'Registration opens May 2027', open: 0, h: 'https://fas.org.sg/fas-afc-a-diploma-coaching-course/' },
+  { id: 'grass', t: 'FAS Grassroots', s: 'No pre-requisite.', st: 'To be advised', open: 0, h: 'https://fas.org.sg/fas-grassroots-coaching-course/' },
+  { id: 'analyst', t: 'FAS Football Analyst (Level 1)', s: '', st: 'To be advised', open: 0, h: 'https://fas.org.sg/coaching/fas-football-analyst-level-1/' },
+  { id: 'fit-1a', t: 'Fitness 1A Coaching Course', s: '', st: '[NEXT COURSE: FAS TO CONFIRM]', open: 0, h: 'https://fas.org.sg/coaching/fitness-1a-coaching-course/' }
+];
+// what the admin has switched (this browser, until the database is in): { courseId: 0|1 }
+TOP.courseOpen = function (c) { try { var o = JSON.parse(localStorage.getItem('fas-courses') || '{}'); if (c.id in o) return !!o[c.id]; } catch (e) {} return !!c.open; };
