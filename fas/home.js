@@ -212,8 +212,10 @@
     if (cur >= count) cur = 0;
     go(cur);
   }
+  // phone: the open story sits on top and the others are strips under it, in their usual order; each strip's slot is --k
+  function slots() { var k = 0; $$('#stage .panel').forEach(function (e) { e.style.setProperty('--k', e.classList.contains('on') ? 0 : k++); }); }
   function measure() {
-    var p = $('.panels'); if (!p) return;
+    var p = $('.panels'); if (!p) return; slots();
     var n = $$('.panel', p).length;
     if (phone.matches) p.style.setProperty('--ph', (p.clientHeight - (n - 1) * 62 + 2) + 'px');
     else p.style.setProperty('--pw', Math.ceil(p.clientWidth * 6.2 / (6.2 + (n - 1) * 1.15) + 2) + 'px');
@@ -224,6 +226,7 @@
     if (ART) return;
     cur = (i + count) % count;
     $$('#stage .panel').forEach(function (e) { var on = +e.dataset.i === cur; e.classList.toggle('on', on); e.setAttribute('aria-current', on); });
+    slots();
     $$('#stage .panel.on .pp').forEach(rerun); rerun($('#timerRun'));
     clearTimeout(tmr); left = DUR; started = Date.now();
     if (!reduce && !held) tmr = setTimeout(function () { go(cur + 1); }, DUR);
