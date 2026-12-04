@@ -92,3 +92,5 @@ button,input{font:inherit;color:inherit}
 .qp i{display:grid;place-items:center;height:64px;padding:0 14px;border-radius:10px;background:#fff}.qp img{height:74px;width:auto;margin-block:-5px}
 .qh .qp+span{margin-left:auto}
 .ph-h .qp{margin-left:auto;padding:0;border:0;font-size:12.5px;gap:8px}.ph-h .qp i{height:30px;padding:0 6px;border-radius:6px}.ph-h .qp img{height:34px;margin-block:-2px}
+
+.ph-e{margin-top:12px;padding:11px 14px;border-radius:10px;background:#fff;color:var(--red)!important;font-weight:700}
