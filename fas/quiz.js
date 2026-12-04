@@ -19,7 +19,16 @@
   var READ = 5, ASK = 20, SHOW = 10, SLOT = READ + ASK + SHOW, LEN = Q.length * SLOT, L = 'ABCD';
   var q = new URLSearchParams(location.search), SCREEN = q.has('screen'), root = document.getElementById('q'), bar = document.getElementById('qbar');
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
-  var now = function () { return Date.now() / 1000; };
+  // Phones and the screen do not agree on the time (a laptop can be seconds out), so both take the server's clock:
+  // ask for the page's headers until the Date header ticks over to a new second, and keep the difference.
+  var off = 0, now = function () { return (Date.now() + off) / 1000; };
+  (function () { var prev = null, n = 0, step = function () { var t0 = Date.now(); fetch(location.pathname + '?_=' + t0 + n, { method: 'HEAD', cache: 'no-store' }).then(function (r) { var d = Date.parse(r.headers.get('date')), t1 = Date.now(); if (!d) return; if (prev !== null && d !== prev) { off = d - (t0 + t1) / 2; return; } if (prev === null) off = d + 500 - t1; prev = d; if (++n < 30) setTimeout(step, 50); }).catch(function () {}); }; step(); })();
+  // The mock's other players: 24 made-up supporters whose answers follow from the game's start time, so the screen and
+  // every phone work out the same table. Live, these are the real phones.
+  var BOTS = ['Aisyah', 'Wei Jie', 'Kumar', 'Farhan', 'Mei Ling', 'Danial', 'Priya', 'Jun Hao', 'Nurul', 'Ethan', 'Siti', 'Arjun', 'Hui Min', 'Irfan', 'Chloe', 'Syafiq', 'Kavitha', 'Zhi Hao', 'Amirah', 'Ryan', 'Xin Yi', 'Haikal', 'Deepa', 'Marcus'];
+  var rnd = function (a) { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  var bots = function (T, upto) { return BOTS.map(function (nm, b) { var skill = .35 + .55 * rnd(T + b * 7919), s = 0; for (var i = 0; i < upto; i++) if (rnd(T + b * 104729 + i * 31) < skill) s += Math.round(500 + 500 * rnd(T + b * 1299709 + i * 17)); return { id: 'bot' + b, name: nm, score: s }; }); };
+  var revealed = function (w) { return w.s === 'end' ? Q.length : w.s === 'show' ? w.i + 1 : w.i || 0; };
   var pad = function (n) { return ('000' + n).slice(-4); };
   // the code is the start time in ten-second steps, last four digits; a phone finds the start nearest to now
   var codeOf = function (t) { return pad(Math.round(t / 10) % 10000); };
@@ -44,14 +53,14 @@
     var hush = function (k) { try { SND[k].pause(); } catch (e) {} };
     var cue = function (s) { if (s === 'lobby') { if (sndOn && SND.crowd.paused) play('crowd'); } else hush('crowd'); if (s === 'read') play('whistle'); if (s === 'show') play('cheer'); if (s === 'end') play('fulltime'); };
     var go = function (s) { T = Math.ceil((now() + s) / 10) * 10; players = {}; history.replaceState(null, '', '?screen&t=' + T); last = ''; draw(); };
-    bar.innerHTML = '<b>Mock</b><span>Stadium screen</span><button data-s="90">Open the quiz, start in 90 seconds</button><button data-s="20">Start in 20 seconds</button><button data-s="0">New game</button><button data-f>Full screen</button><button data-m aria-pressed="true">Sound on</button><a href="quiz.html" target="_blank" rel="noopener">Open the phone view</a><i>In the mock the table hears only phones open in this browser. Live, it hears every phone.</i>';
+    bar.innerHTML = '<b>Mock</b><span>Stadium screen</span><button data-s="90">Open the quiz, start in 90 seconds</button><button data-s="20">Start in 20 seconds</button><button data-s="0">New game</button><button data-f>Full screen</button><button data-m aria-pressed="true">Sound on</button><a href="quiz.html" target="_blank" rel="noopener">Open the phone view</a><i>Mock: 24 players are simulated. A phone on another device plays in step but is not on this table until the live build.</i>';
     bar.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.m != null) { sndOn = !sndOn; b.textContent = sndOn ? 'Sound on' : 'Sound off'; b.setAttribute('aria-pressed', sndOn); if (!sndOn) Object.keys(SND).forEach(hush); else if (T && where(T).s === 'lobby') play('crowd'); return; } if (b.dataset.f != null) { (document.documentElement.requestFullscreen || function () {}).call(document.documentElement); return; } if (b.dataset.s === '0') { T = 0; players = {}; history.replaceState(null, '', '?screen'); last = ''; Object.keys(SND).forEach(hush); draw(); } else { go(+b.dataset.s); play('horn'); } });
     document.addEventListener('fullscreenchange', function () { bar.hidden = !!document.fullscreenElement; fit(); });
     if (ch) ch.onmessage = function (e) { var m = e.data; if (m && m.t === T && m.id) { players[m.id] = m; last = ''; } };
     var qr = function (url) { var c = qrcode(0, 'M'); c.addData(url); c.make(); return c.createSvgTag({ cellSize: 8, margin: 0, scalable: true }); };
     var link = function () { return location.origin + location.pathname + (T ? '?pin=' + codeOf(T) : ''); };
-    var table = function (n) { var p = Object.keys(players).map(function (k) { return players[k]; }).sort(function (a, b) { return b.score - a.score; }).slice(0, n); return p.length ? '<ol class="qlb">' + p.map(function (x, i) { return '<li><i>' + (i + 1) + '</i><b>' + esc(x.name) + '</b><span>' + x.score + '</span></li>'; }).join('') + '</ol>' : '<p class="qph">[TOP ' + (n === 5 ? 'FIVE' : 'THREE') + ': NAMES AND POINTS, LIVE FROM THE PHONES]</p>'; };
-    var count = function () { var n = Object.keys(players).length; return n ? n + (n === 1 ? ' supporter' : ' supporters') + ' in' : '[NUMBER] supporters in'; };
+    var table = function (n) { var p = Object.keys(players).map(function (k) { return players[k]; }).concat(bots(T, revealed(where(T)))).sort(function (a, b) { return b.score - a.score; }).slice(0, n); return p.length ? '<ol class="qlb">' + p.map(function (x, i) { return '<li><i>' + (i + 1) + '</i><b>' + esc(x.name) + '</b><span>' + x.score + '</span></li>'; }).join('') + '</ol>' : '<p class="qph">[TOP ' + (n === 5 ? 'FIVE' : 'THREE') + ': NAMES AND POINTS, LIVE FROM THE PHONES]</p>'; };
+    var count = function () { var n = Object.keys(players).length + BOTS.length; return n ? n + (n === 1 ? ' supporter' : ' supporters') + ' in' : '[NUMBER] supporters in'; };
     var head = function (r) { return '<header class="qh">' + crest + '<b>Matchday quiz</b>' + by + '<span>' + r + '</span></header>'; };
     var draw = function () {
       var w = T ? where(T) : { s: 'idle' }, key = w.s + (w.i == null ? '' : w.i), h;
@@ -78,6 +87,7 @@
   var load = function () { try { me = JSON.parse(localStorage.getItem('fas-quiz-' + T2)); } catch (e) { me = null; } };
   var save = function () { try { localStorage.setItem('fas-quiz-' + T2, JSON.stringify(me)); } catch (e) {} if (ch) ch.postMessage({ t: T2, id: me.id, name: me.name, score: me.score }); };
   var top = '<header class="ph-h">' + crest + '<b>Matchday quiz</b>' + by + '</header>';
+  var place = function (w) { return 1 + bots(T2, revealed(w)).filter(function (x) { return x.score > me.score; }).length; };
   var right = function () { var n = 0; for (var k in me.ans) if (me.ans[k][1] > 0) n++; return n; };
   var drawP = function () {
     var w = T2 ? where(T2) : { s: 'code' };
@@ -91,8 +101,8 @@
       else if (w.s === 'lobby') h = top + '<div class="ph-b ph-w"><p class="ph-k">' + esc(me.name) + ', you’re in</p><h1>Starts in <span id="cd"></span></h1><p>Ten questions. Five seconds to read, twenty to answer. Faster answers score more.</p></div>';
       else if (w.s === 'read') h = top + '<div class="ph-b"><p class="ph-k">Question ' + (w.i + 1) + ' of ' + Q.length + '</p><h2>' + esc(Q[w.i][0]) + '</h2><p class="ph-lk">Answers in <span id="cd"></span></p></div>';
       else if (w.s === 'ask') h = top + '<div class="ph-b"><p class="ph-k">Question ' + (w.i + 1) + ' of ' + Q.length + ' · <span id="cd"></span></p><div class="ph-tb"><i id="tb"></i></div><h2>' + esc(Q[w.i][0]) + '</h2>' + tiles(w.i, 'ask', a ? a[0] : null) + (a ? '<p class="ph-lk">Answer in. Eyes on the big screen.</p>' : '') + '</div>';
-      else if (w.s === 'show') h = top + '<div class="ph-b"><p class="ph-k">Question ' + (w.i + 1) + ' of ' + Q.length + '</p><div class="ph-r ' + (a && a[1] ? 'y' : 'n') + '"><h1>' + (a ? (a[1] ? 'Correct' : 'Not this time') : 'Too slow') + '</h1><p>' + (a && a[1] ? '+' + a[1] + ' points' : esc(Q[w.i][3])) + '</p></div><dl class="ph-s"><div><dt>Score</dt><dd>' + me.score + '</dd></div><div><dt>Right so far</dt><dd>' + right() + '</dd></div></dl></div>';
-      else h = top + '<div class="ph-b ph-w"><p class="ph-k">Full time</p><h1>' + me.score + ' points</h1><p>' + esc(me.name) + ', you got ' + right() + ' of ' + Q.length + ' right.</p><p class="ph-pz">Winner’s prize: [PRIZE: FAS TO CONFIRM]. The winner is named on the big screen.</p><a class="ph-go" href="home.html">Back to FAS</a></div>';
+      else if (w.s === 'show') h = top + '<div class="ph-b"><p class="ph-k">Question ' + (w.i + 1) + ' of ' + Q.length + '</p><div class="ph-r ' + (a && a[1] ? 'y' : 'n') + '"><h1>' + (a ? (a[1] ? 'Correct' : 'Not this time') : 'Too slow') + '</h1><p>' + (a && a[1] ? '+' + a[1] + ' points' : esc(Q[w.i][3])) + '</p></div><dl class="ph-s"><div><dt>Score</dt><dd>' + me.score + '</dd></div><div><dt>Place</dt><dd>' + place(w) + '<small> of ' + (BOTS.length + 1) + '</small></dd></div><div><dt>Right so far</dt><dd>' + right() + '</dd></div></dl></div>';
+      else h = top + '<div class="ph-b ph-w"><p class="ph-k">Full time</p><h1>' + me.score + ' points</h1><p>' + esc(me.name) + ', you got ' + right() + ' of ' + Q.length + ' right and finished ' + place(w) + ' of ' + (BOTS.length + 1) + '.</p><p class="ph-pz">Winner’s prize: [PRIZE: FAS TO CONFIRM]. The winner is named on the big screen.</p><a class="ph-go" href="home.html">Back to FAS</a></div>';
       root.innerHTML = h;
       var f = document.getElementById('pin') || document.getElementById('nm'); if (f) f.focus();
     }

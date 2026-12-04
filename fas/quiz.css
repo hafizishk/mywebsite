@@ -81,9 +81,9 @@ button,input{font:inherit;color:inherit}
 .ph-r{margin-top:10px;padding:26px 22px;border-radius:14px;background:rgba(255,255,255,.1)}
 .ph-r.y{background:var(--green)}
 .ph-r h1{margin-bottom:6px}.ph-r p{font-size:19px;font-weight:600}
-.ph-s{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.ph-s div{padding:16px 18px;border-radius:14px;background:rgba(255,255,255,.1)}
-.ph-s dt{font-size:14.5px;color:var(--sky);font-weight:600}.ph-s dd{font:700 32px/1.1 var(--head);margin:2px 0 0;font-variant-numeric:tabular-nums}
+.ph-s{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}.ph-s dd small{font:600 13px var(--text);color:var(--sky)}
+.ph-s div{padding:14px 12px;border-radius:14px;background:rgba(255,255,255,.1)}
+.ph-s dt{font-size:14.5px;color:var(--sky);font-weight:600}.ph-s dd{font:700 26px/1.1 var(--head);margin:2px 0 0;font-variant-numeric:tabular-nums}
 .ph-pz{margin-top:14px;color:var(--sky)!important}
 .ph-w .ph-go{margin-top:26px}
 
