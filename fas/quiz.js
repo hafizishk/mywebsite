@@ -1,0 +1,107 @@
+/* The matchday quiz for the big screen at the ground.
+   One page, two views: quiz.html?screen is the stadium screen, quiz.html is the supporter's phone.
+   No server in the mock. The screen picks a start time; the four-digit game code carries it; every phone works out
+   which question is showing from its own clock. Live, the table and the number playing come from the database.
+   Every question is from TOP.history or TOP.lionsRes in home-data.js, which name their sources. */
+(function () {
+  var Q = [
+    ['In which year was the Football Association of Singapore founded?', ['1882', '1892', '1902', '1912'], 1, 'Founded in 1892, among the oldest associations in Asia.'],
+    ['In which year did Singapore join FIFA?', ['1948', '1950', '1952', '1965'], 2, 'Singapore joined FIFA in 1952.'],
+    ['How many ASEAN titles have the Lions won?', ['Two', 'Three', 'Four', 'Five'], 2, 'Four: 1998, 2004, 2007 and 2012.'],
+    ['In which year did Singapore host the AFC Asian Cup?', ['1984', '1988', '1992', '1996'], 0, 'Singapore hosted the AFC Asian Cup in 1984.'],
+    ['When did the Lions first become ASEAN champions?', ['1996', '2000', '2002', '1998'], 3, 'ASEAN champions for the first time in 1998.'],
+    ['Which of these was not a title-winning year?', ['2004', '2007', '2010', '2012'], 2, 'The titles came in 1998, 2004, 2007 and 2012.'],
+    ['Which nation was the first to win four ASEAN titles?', ['Thailand', 'Singapore', 'Vietnam', 'Malaysia'], 1, 'Singapore, with the 2012 title.'],
+    ['Singapore v Bangladesh, 31 March 2026. What was the score?', ['1–0', '2–1', '0–0', '3–1'], 0, 'Singapore 1 Bangladesh 0, in the Asian Cup qualifiers.'],
+    ['Away to India in October 2025, the Lions…', ['Drew 1–1', 'Lost 1–0', 'Won 3–0', 'Won 2–1'], 3, 'India 1 Singapore 2, on 14 October 2025.'],
+    ['Where is the 2027 AFC Asian Cup, the first the Lions have qualified for on merit?', ['Qatar', 'Japan', 'Saudi Arabia', 'Australia'], 2, 'Saudi Arabia, in 2027.']
+  ];
+  var ASK = 20, SHOW = 10, SLOT = ASK + SHOW, LEN = Q.length * SLOT, L = 'ABCD';
+  var q = new URLSearchParams(location.search), SCREEN = q.has('screen'), root = document.getElementById('q'), bar = document.getElementById('qbar');
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+  var now = function () { return Date.now() / 1000; };
+  var pad = function (n) { return ('000' + n).slice(-4); };
+  // the code is the start time in ten-second steps, last four digits; a phone finds the start nearest to now
+  var codeOf = function (t) { return pad(Math.round(t / 10) % 10000); };
+  var timeOf = function (code) { var n = Math.round(now() / 10), base = n - (n % 10000) + (+code), best = base; [base - 10000, base + 10000].forEach(function (c) { if (Math.abs(c - n) < Math.abs(best - n)) best = c; }); return best * 10; };
+  var where = function (T) { var d = now() - T; if (d < 0) return { s: 'lobby', left: -d }; if (d >= LEN) return { s: 'end', over: d - LEN }; var i = Math.floor(d / SLOT), p = d - i * SLOT; return p < ASK ? { s: 'ask', i: i, left: ASK - p, p: p } : { s: 'show', i: i, left: SLOT - p }; };
+  var mmss = function (s) { s = Math.ceil(s); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); };
+  var ch = null; try { ch = new BroadcastChannel('fas-quiz'); } catch (e) {}
+  var crest = '<img class="qc" src="assets/fas-crest.png" alt="Football Association of Singapore">';
+  var tiles = function (i, st, pick) { return '<div class="qa">' + Q[i][1].map(function (a, k) { var c = st === 'show' ? (k === Q[i][2] ? ' ok' : ' dim') : ''; return (SCREEN ? '<div' : '<button data-a="' + k + '"' + (pick != null || st === 'show' ? ' disabled' : '')) + ' class="qt' + c + (pick === k ? ' on' : '') + '"><b>' + L[k] + '</b><span>' + esc(a) + '</span>' + (SCREEN ? '</div>' : '</button>'); }).join('') + '</div>'; };
+
+  /* ---------------- the stadium screen: a 1920 by 1080 stage, scaled to whatever shows it ---------------- */
+  if (SCREEN) {
+    document.body.className = 'scr';
+    var T = +q.get('t') || 0, players = {}, last = '';
+    var fit = function () { var s = Math.min(innerWidth / 1920, (innerHeight - bar.offsetHeight) / 1080); root.style.transform = 'translate(-50%,0) scale(' + s + ')'; root.style.top = bar.offsetHeight + Math.max(0, (innerHeight - bar.offsetHeight - 1080 * s) / 2) + 'px'; };
+    addEventListener('resize', fit);
+    var go = function (s) { T = Math.ceil((now() + s) / 10) * 10; players = {}; history.replaceState(null, '', '?screen&t=' + T); last = ''; draw(); };
+    bar.innerHTML = '<b>Mock</b><span>Stadium screen</span><button data-s="90">Open the quiz, start in 90 seconds</button><button data-s="20">Start in 20 seconds</button><button data-s="0">New game</button><button data-f>Full screen</button><a href="quiz.html" target="_blank" rel="noopener">Open the phone view</a><i>In the mock the table hears only phones open in this browser. Live, it hears every phone.</i>';
+    bar.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.f != null) { (document.documentElement.requestFullscreen || function () {}).call(document.documentElement); return; } if (b.dataset.s === '0') { T = 0; players = {}; history.replaceState(null, '', '?screen'); last = ''; draw(); } else go(+b.dataset.s); });
+    document.addEventListener('fullscreenchange', function () { bar.hidden = !!document.fullscreenElement; fit(); });
+    if (ch) ch.onmessage = function (e) { var m = e.data; if (m && m.t === T && m.id) { players[m.id] = m; last = ''; } };
+    var qr = function (url) { var c = qrcode(0, 'M'); c.addData(url); c.make(); return c.createSvgTag({ cellSize: 8, margin: 0, scalable: true }); };
+    var link = function () { return location.origin + location.pathname + (T ? '?pin=' + codeOf(T) : ''); };
+    var table = function (n) { var p = Object.keys(players).map(function (k) { return players[k]; }).sort(function (a, b) { return b.score - a.score; }).slice(0, n); return p.length ? '<ol class="qlb">' + p.map(function (x, i) { return '<li><i>' + (i + 1) + '</i><b>' + esc(x.name) + '</b><span>' + x.score + '</span></li>'; }).join('') + '</ol>' : '<p class="qph">[TOP ' + (n === 5 ? 'FIVE' : 'THREE') + ': NAMES AND POINTS, LIVE FROM THE PHONES]</p>'; };
+    var count = function () { var n = Object.keys(players).length; return n ? n + (n === 1 ? ' supporter' : ' supporters') + ' in' : '[NUMBER] supporters in'; };
+    var head = function (r) { return '<header class="qh">' + crest + '<b>Matchday quiz</b><span>' + r + '</span></header>'; };
+    var draw = function () {
+      var w = T ? where(T) : { s: 'idle' }, key = w.s + (w.i == null ? '' : w.i), h;
+      if (key !== last) {
+        last = key;
+        if (w.s === 'idle' || w.s === 'lobby') h = head('Jalan Besar Stadium') + '<div class="ql"><div><p class="qk">Before kick-off</p><h1>Ten questions on the Lions.<br>Five minutes.<br>Play from your seat.</h1><p class="qs">' + (T ? 'Starts in <b id="cd"></b> · ' + count() : 'Scan the code with your phone camera') + '</p><p class="qpz">Winner’s prize: [PRIZE: FAS TO CONFIRM]</p></div><div class="qj"><div class="qq">' + qr(link()) + '</div>' + (T ? '<p>or go to <b>fas.org.sg/quiz</b> and enter</p><strong>' + codeOf(T).split('').join(' ') + '</strong>' : '<p>The game code appears here when the quiz opens</p>') + '</div></div>';
+        else if (w.s === 'ask' || w.s === 'show') h = head('Question ' + (w.i + 1) + ' of ' + Q.length) + '<div class="qm"><h2>' + esc(Q[w.i][0]) + '</h2>' + tiles(w.i, w.s) + (w.s === 'ask' ? '<div class="qtm"><b id="cd"></b><div><i id="tb"></i></div></div>' : '<div class="qf"><p>' + esc(Q[w.i][3]) + '</p>' + (w.i % 3 === 2 || w.i === Q.length - 1 ? table(3) : '') + '</div>') + '</div>';
+        else h = head('Full time') + '<div class="qe"><div><p class="qk">That’s the quiz</p><h1>Well played,<br>Jalan Besar.</h1><p class="qpz">Winner’s prize: [PRIZE: FAS TO CONFIRM]</p><p class="qs">Your score is on your phone. Kick-off is next.</p></div>' + table(5) + '</div>';
+        root.innerHTML = h; fit();
+      }
+      var cd = document.getElementById('cd'), tb = document.getElementById('tb');
+      if (cd) cd.textContent = w.s === 'lobby' ? mmss(w.left) : Math.ceil(w.left);
+      if (tb) tb.style.width = (w.left / ASK * 100) + '%';
+    };
+    draw(); setInterval(draw, 200);
+    return;
+  }
+
+  /* ---------------- the phone ---------------- */
+  document.body.className = 'ph'; bar.hidden = true;
+  var pin = (q.get('pin') || '').replace(/\D/g, '').slice(0, 4), T2 = pin.length === 4 ? timeOf(pin) : 0, me = null, lastK = '';
+  var load = function () { try { me = JSON.parse(localStorage.getItem('fas-quiz-' + T2)); } catch (e) { me = null; } };
+  var save = function () { try { localStorage.setItem('fas-quiz-' + T2, JSON.stringify(me)); } catch (e) {} if (ch) ch.postMessage({ t: T2, id: me.id, name: me.name, score: me.score }); };
+  var top = '<header class="ph-h">' + crest + '<b>Matchday quiz</b></header>';
+  var right = function () { var n = 0; for (var k in me.ans) if (me.ans[k][1] > 0) n++; return n; };
+  var drawP = function () {
+    var w = T2 ? where(T2) : { s: 'code' };
+    if (w.s === 'end' && w.over > 1800 && !me) w = { s: 'code', old: 1 };
+    else if (T2 && !me && w.s !== 'code') w = { s: 'name', w: w };
+    var a = me && w.i != null ? me.ans[w.i] : null, key = w.s + (w.i == null ? '' : w.i) + (a ? 'x' : ''), h;
+    if (key !== lastK) {
+      lastK = key;
+      if (w.s === 'code') h = top + '<form class="ph-b" id="fc"><h1>Enter the game code</h1><p>' + (w.old ? 'That game has finished. ' : '') + 'It is on the big screen, under the QR code.</p><input id="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000" aria-label="Game code"><button class="ph-go">Join</button><p class="ph-n">Mock: <a href="quiz.html?screen" target="_blank" rel="noopener">open the stadium screen</a> in another window to start a game.</p></form>';
+      else if (w.s === 'name') h = top + '<form class="ph-b" id="fn"><h1>You’re in.</h1><p>What should the big screen call you?</p><input id="nm" maxlength="14" autocomplete="nickname" placeholder="Your name" aria-label="Your name"><button class="ph-go">Play</button><p class="ph-n">Names are checked before they reach the screen. [FAS TO CONFIRM THE RULES]</p></form>';
+      else if (w.s === 'lobby') h = top + '<div class="ph-b ph-w"><p class="ph-k">' + esc(me.name) + ', you’re in</p><h1>Starts in <span id="cd"></span></h1><p>Ten questions. Twenty seconds each. Faster answers score more.</p></div>';
+      else if (w.s === 'ask') h = top + '<div class="ph-b"><p class="ph-k">Question ' + (w.i + 1) + ' of ' + Q.length + ' · <span id="cd"></span></p><div class="ph-tb"><i id="tb"></i></div><h2>' + esc(Q[w.i][0]) + '</h2>' + tiles(w.i, 'ask', a ? a[0] : null) + (a ? '<p class="ph-lk">Answer in. Eyes on the big screen.</p>' : '') + '</div>';
+      else if (w.s === 'show') h = top + '<div class="ph-b"><p class="ph-k">Question ' + (w.i + 1) + ' of ' + Q.length + '</p><div class="ph-r ' + (a && a[1] ? 'y' : 'n') + '"><h1>' + (a ? (a[1] ? 'Correct' : 'Not this time') : 'Too slow') + '</h1><p>' + (a && a[1] ? '+' + a[1] + ' points' : esc(Q[w.i][3])) + '</p></div><dl class="ph-s"><div><dt>Score</dt><dd>' + me.score + '</dd></div><div><dt>Right so far</dt><dd>' + right() + '</dd></div></dl></div>';
+      else h = top + '<div class="ph-b ph-w"><p class="ph-k">Full time</p><h1>' + me.score + ' points</h1><p>' + esc(me.name) + ', you got ' + right() + ' of ' + Q.length + ' right.</p><p class="ph-pz">Winner’s prize: [PRIZE: FAS TO CONFIRM]. The winner is named on the big screen.</p><a class="ph-go" href="members.html">More matchday games</a></div>';
+      root.innerHTML = h;
+      var f = document.getElementById('pin') || document.getElementById('nm'); if (f) f.focus();
+    }
+    var cd = document.getElementById('cd'), tb = document.getElementById('tb');
+    if (cd) cd.textContent = w.s === 'lobby' ? mmss(w.left) : Math.ceil(w.left) + ' s';
+    if (tb) tb.style.width = (w.left / ASK * 100) + '%';
+  };
+  root.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (e.target.id === 'fc') { var v = document.getElementById('pin').value.replace(/\D/g, ''); if (v.length === 4) location.search = '?pin=' + v; }
+    if (e.target.id === 'fn') { var n = document.getElementById('nm').value.trim().slice(0, 14); if (!n) return; me = { id: Math.random().toString(36).slice(2), name: n, score: 0, ans: {} }; save(); lastK = ''; drawP(); }
+  });
+  root.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-a]'); if (!b || !me) return;
+    var w = where(T2); if (w.s !== 'ask' || me.ans[w.i]) return;
+    var k = +b.dataset.a, ok = k === Q[w.i][2];
+    me.ans[w.i] = [k, ok ? Math.round(500 + 500 * w.left / ASK) : 0]; me.score += me.ans[w.i][1]; save(); drawP();
+  });
+  if (T2) load();
+  if (me && ch) ch.postMessage({ t: T2, id: me.id, name: me.name, score: me.score });
+  drawP(); setInterval(drawP, 200);
+})();

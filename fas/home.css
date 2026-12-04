@@ -1560,18 +1560,6 @@ body[data-page=apply] #pg h1{font-size:clamp(32px,3.6vw,52px)}.ap{margin-top:36p
 @media (max-width:860px){.fg,.ff,.fm-l.took{grid-template-columns:minmax(0,1fr)}}
 
 /* ---- next-match band, being chosen (Mock toolbar: Match band Now / A / B / C) ---- */
-.mdv-a .mb-line,.mdv-a .mb-all,.mdv-a .mb-bg,.mdv-a .mb .eyebrow,.mdv-a .mb .cta .ghost,.mdv-b .mb-line,.mdv-b .mb-all,.mdv-c .mb-bg{display:none}
-.mdv-a::after{background:var(--deep)}.mdv-a .mb{padding-block:14px}
-.mdv-a .mb-top{display:flex;align-items:center;gap:22px;flex-wrap:nowrap}.mdv-a .mb-top>div:first-child{display:flex;align-items:center;gap:22px;flex:1;min-width:0}
-.mdv-a .mb h2{font-size:24px;white-space:nowrap;flex-wrap:nowrap}.mdv-a .md-w{margin:0;font-size:15.5px;white-space:nowrap}.mdv-a .mb .cta{margin-left:auto}
-.mdv-a .mb .clock{gap:4px;margin:0}.mdv-a .mb .clock span{min-width:46px;padding:6px 4px;border-radius:8px;font-size:11px}.mdv-a .mb .clock b{font-size:18px;margin-bottom:3px}
-.mdv-b .mb{padding-block:30px}
-.mdv-c{background:#fff;color:var(--ink);border-bottom:1px solid var(--line)}.mdv-c::after{display:none}.mdv-c .eyebrow{color:var(--muted)}
-.mdv-c .mb{padding-block:26px}.mdv-c .mb h2{font-size:34px}.mdv-c .mb .btn.ghost{background:none;border:1.5px solid var(--navy);color:var(--navy);backdrop-filter:none;-webkit-backdrop-filter:none}
-.mdv-c .mb .clock span{background:var(--paper);border-color:transparent;color:var(--muted);backdrop-filter:none;-webkit-backdrop-filter:none}.mdv-c .mb .clock b{color:var(--ink)}
-.mdv-c .mb-line{grid-template-columns:repeat(3,minmax(0,1fr));max-width:860px;margin-top:18px;border-top:1px solid var(--line)}.mdv-c .mb-line a:nth-child(n+4){display:none}.mdv-c .mb-line a+a{border-left-color:var(--line)}
-.mdv-c .mb-line .d,.mdv-c .mb-line small{color:var(--muted)}.mdv-c .mb-all a{color:var(--navy)}.mdv-c .vs3{flex-wrap:nowrap;white-space:nowrap;font-size:14.5px}.mdv-c .vs3 b{background:var(--navy);color:#fff}.mdv-c .mb-line a:hover .vs3{color:var(--navy-2)}
-@media (max-width:860px){.mdv-a .mb-top,.mdv-a .mb-top>div:first-child{flex-wrap:wrap;gap:8px 14px}.mdv-a .mb h2{font-size:20px}.mdv-a .mb .clock{display:none}.mdv-a .mb .cta{margin-left:0}.mdv-c .mb-line{grid-template-columns:minmax(0,1fr)}.mdv-c .mb-line a+a{border-left:0;padding-left:0}}
 
 /* ---- membership tiers, being chosen (Mock toolbar: Tiers Now / A / B / C) ---- */
 .t2 i.y{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--navy);color:#fff;flex:none}.t2 i.y svg{width:11px;height:11px;stroke-width:3}

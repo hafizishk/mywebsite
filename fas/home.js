@@ -328,7 +328,7 @@
     var body = bv === 'b' ? '<div class="mb-top"><div>' + head + '</div>' + ck + '</div><div class="mb-line">' + RR.concat(UU).join('') + '</div><p class="mb-all">' + all + '</p>'
       : bv === 'c' ? '<div class="mb-top"><div class="mb-list"><h3>Results</h3>' + RR.slice().reverse().join('') + '</div><div class="mb-mid">' + head + ck + '</div><div class="mb-list"><h3>Coming up</h3>' + UU.join('') + all + '</div></div>'
       : '<div class="mb-top"><div>' + head + ck + '</div><div class="mb-list"><h3>Results and fixtures</h3>' + RR.concat(UU).join('') + all + '</div></div>';
-    el.className = 'matchday md-b bv-' + bv + (mdv ? ' mdv-' + mdv : '');
+    el.className = 'matchday md-b bv-' + bv ;
     el.innerHTML = '<img class="mb-bg" src="assets/top/lionesses.jpg" alt="" loading="lazy"><div class="wrap mb">' + body + '</div>';
     var clock = function () { var ms = Math.max(0, k - now()), u = [['days', 864e5], ['hours', 36e5], ['min', 6e4], ['sec', 1e3]]; $('#mdClock').innerHTML = u.map(function (x) { var v = Math.floor(ms / x[1]); ms -= v * x[1]; return '<span><b>' + (v < 10 ? '0' : '') + v + '</b>' + x[0] + '</span>'; }).join(''); };
     clock(); if (!reduce) mdTick = setInterval(clock, 1000);
@@ -546,7 +546,7 @@
   function jump(el) { $$('.subnav a', el).forEach(function (a) { a.addEventListener('click', function (e) { var t = document.getElementById(a.getAttribute('href').slice(1)); if (!t) return; e.preventDefault(); scrollTo({ top: t.getBoundingClientRect().top + scrollY - 130, behavior: reduce ? 'auto' : 'smooth' }); }); }); }
 
   // ---- a team's results (three ways while Hafiz chooses) and a course's modules (three ways) ----
-  var mdv = q.get('band') || localStorage.getItem('fas-band') || '', tv = q.get('tiers') || localStorage.getItem('fas-tiers') || ''; // being chosen: the next-match band and the membership tiers ('' = as it is now)
+  var tv = 'a'; // membership tiers: four cards (Hafiz, 4 Dec, option A). The next-match band stays as it was.
   var rsv = 'a', cmv = 'a', spv = 'a'; // picked by Hafiz, 3 Dec: results A (no played/won/drawn/lost line), course modules A, shop A
   function resList(R) {
     var out = function (r) { var h = r[1] === 'Singapore', f = h ? r[2][0] : r[2][1], a = h ? r[2][1] : r[2][0]; return f > a ? 'W' : f < a ? 'L' : 'D'; };
@@ -910,10 +910,9 @@
   function page() { news(); matchday(); teams(); comps(); watch(); involve(); shop(); history(); app(); join(); foot(); footMore(); }
 
   // ---- the mock's own controls ----------------------------------------------------------------------------------
-  function opt2(l, k, v) { return opt(l, k, v).replace('</span><button', '</span><button class="ob' + (v ? '' : ' on') + '" data-k="' + k + '" data-v="">Now</button><button'); }
   function opt(l, k, v) { return '<span class="sep"></span><span class="nm">' + l + '</span>' + ['a', 'b', 'c'].map(function (x) { return '<button class="ob' + (x === v ? ' on' : '') + '" data-k="' + k + '" data-v="' + x + '">' + x.toUpperCase() + '</button>'; }).join(''); }
   function mockbar() {
-    $('#mockbar').innerHTML = '<span class="l">Mock</span>' + [['', 'Home', 'home.html'], ['article', 'Article', 'article.html'], ['tickets', 'Tickets', 'tickets.html'], ['news', 'News', 'news.html'], ['lions', 'Team', 'lions.html'], ['shop', 'Shop', 'shop.html'], ['sfl1', 'Competition', 'sfl1.html'], ['referees', 'Referees', 'referees.html'], ['coaching', 'Coaching', 'coaching.html'], ['courses', 'Course dates', 'courses.html'], ['apply', 'Course form', 'apply.html'], ['members', 'Membership', 'members.html'], ['membership', 'Club membership', 'membership.html'], ['documents', 'Documents', 'documents.html'], ['admin', 'Admin', 'admin.html']].map(function (p) { return p[0] === PG ? '<b class="nm">' + p[1] + '</b>' : '<a class="nm" href="' + p[2] + '">' + p[1] + '</a>'; }).join('') + (PG === '' ? opt2('Match band', 'band', mdv) : PG === 'members' ? opt2('Tiers', 'tiers', tv) : '') + '<span class="sep"></span><span class="nm">See the page as a supporter</span><span class="sep"></span><button class="si" id="siBtn" aria-pressed="' + acct.in + '"><span class="sw"></span>Signed in</button>';
+    $('#mockbar').innerHTML = '<span class="l">Mock</span>' + [['', 'Home', 'home.html'], ['article', 'Article', 'article.html'], ['tickets', 'Tickets', 'tickets.html'], ['news', 'News', 'news.html'], ['lions', 'Team', 'lions.html'], ['shop', 'Shop', 'shop.html'], ['sfl1', 'Competition', 'sfl1.html'], ['referees', 'Referees', 'referees.html'], ['coaching', 'Coaching', 'coaching.html'], ['courses', 'Course dates', 'courses.html'], ['apply', 'Course form', 'apply.html'], ['members', 'Membership', 'members.html'], ['membership', 'Club membership', 'membership.html'], ['documents', 'Documents', 'documents.html'], ['quiz', 'Quiz screen', 'quiz.html?screen'], ['admin', 'Admin', 'admin.html']].map(function (p) { return p[0] === PG ? '<b class="nm">' + p[1] + '</b>' : '<a class="nm" href="' + p[2] + '">' + p[1] + '</a>'; }).join('') + '<span class="sep"></span><span class="nm">See the page as a supporter</span><span class="sep"></span><button class="si" id="siBtn" aria-pressed="' + acct.in + '"><span class="sw"></span>Signed in</button>';
     $$('#mockbar .ob').forEach(function (b) { b.addEventListener('click', function () { localStorage.setItem('fas-' + b.dataset.k, b.dataset.v); var u = new URL(location.href); u.searchParams.set(b.dataset.k, b.dataset.v); location.href = u; }); });
     $('#siBtn').addEventListener('click', function () {
       acct.in = !acct.in; if (acct.in && !acct.teams.length) acct.teams = ['lionesses', 'lions'];
