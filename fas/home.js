@@ -497,7 +497,7 @@
     $('#foot').innerHTML = '<div class="wrap"><p class="safe"><b>Football should be safe for everyone.</b> ' + link('Safe Sport policy', 'https://fas.org.sg/about-fas/fas-safe-sport-policy/') + link('Report a concern', null) + link('Disciplinary matters', 'https://fas.org.sg/news/disciplinary-matters/') + link('Anti-doping', 'https://fas.org.sg/football-science/anti-doping-in-sport/') + '</p>' +
       '<div class="fmain"><ul>' + TOP.foot.map(function (l) { return '<li>' + link(l[0], l[1]) + '</li>'; }).join('') + '</ul><div class="fr"><img src="assets/fas-crest.png" alt="" width="72" height="72"><div class="soc">' + TOP.social.map(function (s) { return '<a href="' + esc(s[1]) + '" target="_blank" rel="noopener" aria-label="' + esc(s[0]) + '">' + SOC[s[0]] + '</a>'; }).join('') + '</div></div></div>' +
       '<div class="legal"><span>© 2026 Football Association of Singapore · Jalan Besar Stadium, 100 Tyrwhitt Road, Singapore 207542 · 6880 3199</span><span>' + link('Privacy', null) + link('Site map', null) + '</span></div>' +
-      '<p class="mocknote">A mock by Stackform Studios. Content is FAS’s own, taken from fas.org.sg, spl.sg and FAS TV on 2 December 2026. Links marked New are pages the new site adds. Text in [BRACKETS] is for FAS to confirm.</p></div>';
+      '<p class="mocknote">A mock by Stackform Studios. Content is FAS’s own, taken from fas.org.sg, spl.sg and FAS TV, last checked on 4 December 2026. Links marked New are pages the new site adds. Text in [BRACKETS] is for FAS to confirm.</p></div>';
   }
   function footMore() {
     var F = $('#foot'), g = function (s) { var e = $(s, F); return e ? e.outerHTML : ''; }, safe = g('.safe'), legal = g('.legal'), note = g('.mocknote'), soc = g('.soc');
