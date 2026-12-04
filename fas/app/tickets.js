@@ -219,7 +219,7 @@
     return '<a class="nav" href="index.html' + KEEP + '" data-nav="home">' + I.home + 'Home</a>' +
       '<a class="nav" href="matches.html' + KEEP + '" data-nav="matches">' + I.matches + 'Matches</a>' +
       '<a class="nav mid on" href="tickets.html' + KEEP + '" data-nav="tickets" aria-current="page"><span class="orb">' + I.ticket + '</span>Tickets</a>' +
-      '<a class="nav" href="teams.html' + KEEP + '" data-nav="teams">' + I.teams + 'Teams</a>' + item('Shop', I.shop);
+      '<a class="nav" href="teams.html' + KEEP + '" data-nav="teams">' + I.teams + 'Teams</a>' + '<a class="nav" href="shop.html' + KEEP + '" data-nav="shop">' + I.shop + 'Shop</a>';
   }
 
   // check-in: who is with you

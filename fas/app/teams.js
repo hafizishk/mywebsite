@@ -186,13 +186,18 @@
   // ================= a player: what the squad list holds for them, and the larger portrait where there is one =================
   var ONE = { Goalkeepers: 'Goalkeeper', Defenders: 'Defender', Midfielders: 'Midfielder', Forwards: 'Forward' };
   function find(id) { var hit = null; TOP.squadView(S.team).forEach(function (g) { g[1].forEach(function (p) { if (p.id === id) hit = p; }); }); return hit; }
+  // caps, goals and age across the foot of the portrait (option B, picked 4 December). The dashboard's squad list holds
+  // caps, goals and the date of birth the age is worked out from; until FAS fills them they show as placeholders.
+  function age(p) { if (!p.dob) return ''; var d = new Date(p.dob), n = now(); if (isNaN(d)) return ''; var y = n.getFullYear() - d.getFullYear(); if (n.getMonth() < d.getMonth() || (n.getMonth() === d.getMonth() && n.getDate() < d.getDate())) y--; return y >= 0 && y < 100 ? String(y) : ''; }
+  function figs(p) { return [['Caps', p.caps, '[CAPS]'], ['Goals', p.goals, '[GOALS]'], ['Age', age(p), '[AGE]']].map(function (f) { var has = f[1] !== '' && f[1] != null; return [f[0], has ? String(f[1]) : f[2], !has]; }); }
   function player(p) {
     var t = TM[S.team], img = p.pose || p.photo;
-    var rows = [['Club', p.club], ['Number', p.num], ['Caps', p.caps], ['Goals', p.goals], ['Debut', p.debut]].filter(function (r) { return r[1] !== '' && r[1] != null; });
+    var trio = '<ul class="pl-f">' + figs(p).map(function (f) { return '<li><b' + (f[2] ? ' class="ph"' : '') + '>' + esc(f[1]) + '</b><span>' + f[0] + '</span></li>'; }).join('') + '</ul>';
+    var rows = [['Club', p.club], ['Number', p.num], ['Debut', p.debut]].filter(function (r) { return r[1] !== '' && r[1] != null; });
     return '<div class="pl-bg" data-close></div><section class="pl-s' + (img ? '' : ' bare') + '" role="dialog" aria-modal="true" aria-labelledby="pl-n">' +
       '<button class="rb pl-x" data-close aria-label="Close">' + I.x + '</button>' +
-      (img ? '<div class="pl-i"><img src="' + esc(pic(img)) + '" alt="' + esc(p.name) + '" width="600" height="750">' + (p.num ? '<i>' + esc(p.num) + '</i>' : '') + '</div>' : '') +
-      '<div class="pl-b"><p class="pl-k">' + esc(ONE[p.pos] || p.pos) + ' · ' + esc(t.t) + '</p><h2 id="pl-n">' + esc(p.name) + '</h2>' +
+      (img ? '<div class="pl-i"><img src="' + esc(pic(img)) + '" alt="' + esc(p.name) + '" width="600" height="750">' + (p.num ? '<i>' + esc(p.num) + '</i>' : '') + trio + '</div>' : '') +
+      '<div class="pl-b"><p class="pl-k">' + esc(ONE[p.pos] || p.pos) + ' · ' + esc(t.t) + '</p><h2 id="pl-n">' + esc(p.name) + '</h2>' + (img ? '' : trio) +
       '<dl>' + rows.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl></div></section>';
   }
   var last = null;
@@ -217,7 +222,7 @@
       '<a class="nav" href="matches.html' + keep(1) + '">' + I.matches + 'Matches</a>' +
       '<a class="nav mid" href="tickets.html' + keep(1) + '"><span class="orb">' + I.ticket + '</span>Tickets</a>' +
       '<a class="nav on" href="' + esc(location.pathname.split('/').pop() || 'teams.html') + keep(1) + '" data-nav="teams" aria-current="page">' + I.teams + 'Teams</a>' +
-      '<button class="nav" data-nav="shop">' + I.shop + 'Shop</button>';
+      '<a class="nav" href="shop.html' + keep(1) + '" data-nav="shop">' + I.shop + 'Shop</a>';
   }
 
   // ================= draw =================

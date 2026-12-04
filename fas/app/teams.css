@@ -185,4 +185,16 @@ html.lock{overflow:hidden}
   .nx{padding:16px 15px}.nx h2{font-size:24px}.nx-w b{font-size:24px}.nx h2 .fl{width:32px}
   .rs-l{gap:7px}.rs-l>span{font-size:15px;gap:6px}.rs-l .fl{width:22px}.rs-l b{min-width:52px;font-size:19px;padding:6px 7px 5px}
 }
+/* caps, goals and age: across the foot of the portrait; as three boxes under the name where there is no portrait */
+.pl-f{display:flex;gap:10px;margin:18px 0 4px;padding:0;list-style:none}
+.pl-f li{flex:1;padding:12px 6px 10px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.05);text-align:center}
+.pl-f b{display:block;font:700 34px/1 var(--head);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.pl-f b.ph{font-size:17px;line-height:34px;letter-spacing:0}
+.pl-f span{display:block;margin-top:5px;font-size:13.5px;color:var(--dim)}
+#app[data-look=light] .pl-f li{background:var(--sky3);border-color:transparent}
+.pl-i .pl-f{position:absolute;left:0;right:0;bottom:0;margin:0;gap:0;padding:44px var(--pad) 14px;background:linear-gradient(180deg,transparent,rgba(10,12,74,.86) 46%,#0A0C4A)}
+.pl-i .pl-f li{padding:0 0 0 14px;border:0;border-left:2px solid rgba(184,216,232,.55);border-radius:0;background:none;text-align:left;color:#fff}
+.pl-i .pl-f span{color:#B8D8E8}
+#app[data-look=light] .pl-i .pl-f li{background:none;border-color:rgba(184,216,232,.55)}
+.pl-i+.pl-b{padding-top:16px}
 @media (prefers-reduced-motion:reduce){.th-ph,.pl-bg,.pl-s{transition:none}}
