@@ -1,0 +1,331 @@
+/* FAS supporters' app: Tickets.
+   The match is drawn as a ticket; its stub carries the count, and on matchday its tear line is the check-in.
+   Under it sit the supporter's card and, a swipe away, the Junior cards held on the same account.
+   The ticket itself stays in Ticketek: nothing here draws a barcode or a QR code.
+   Content is home-data.js (TOP); the account is the website's own (fas-acct).
+   Kept in the browser: fas-tix {match, n} · fas-checkin {match, who, at} · fas-tix-alert {name: true}.
+   Shape, as app.js: one IIFE, the state S, functions that return HTML strings, one render(), one click handler on data-*.
+   ?at=2026-12-05T18:45 pins the clock · ?in=1 signed in · ?look=light Daylight
+   ?going=5 five tickets · ?kids=0..4 Junior Members on the account (4) · ?checked=1 the checked-in stub. */
+(function () {
+  'use strict';
+  var q = new URLSearchParams(location.search), app = document.getElementById('app');
+  var $ = function (s, el) { return (el || document).querySelector(s); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var A = '../assets/';
+  var KEEP = esc(location.search);      // the look, the sign-in state and the pinned clock travel between screens
+  var load = function (k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+  var save = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  var num = function (name, lo, hi) { return Math.max(lo, Math.min(hi, parseInt(q.get(name), 10) || 0)); };
+  var calm = function () { return matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'; };
+  if (q.get('look') === 'light') app.dataset.look = 'light';
+
+  // ---- the clock: Singapore time, as app.js keeps it ----
+  var SGT = 'Asia/Singapore', TODAY = new Date('2026-12-04T12:00:00+08:00'), t0 = Date.now();
+  var pin = q.get('at') ? new Date(q.get('at') + (q.get('at').length <= 16 ? ':00+08:00' : '')) : null;
+  if (pin && isNaN(pin)) pin = null;
+  var stale = !pin && (Date.now() - new Date(TOP.asOf).getTime()) > 14 * 864e5;
+  function now() { return pin ? new Date(pin.getTime() + Date.now() - t0) : stale ? new Date(TODAY.getTime() + Date.now() - t0) : new Date(); }
+  function at(d, t) { return new Date(d + 'T' + (t || '12:00') + ':00+08:00'); }
+  function parts(d) { var p = {}; new Intl.DateTimeFormat('en-GB', { timeZone: SGT, weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: false }).formatToParts(d).forEach(function (x) { p[x.type] = x.value; }); return p; }
+  function day(d) { var p = parts(d); return p.weekday + ' ' + p.day + ' ' + p.month; }
+  function time(d) { var p = parts(d), h = +p.hour % 24, ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12; return h + (p.minute === '00' ? '' : '.' + p.minute) + ap; }
+  function ko(m) { return at(m.date, m.time); }
+
+  // ---- the match on sale: the next national-team match with a ticket link, as the website's tickets page finds it ----
+  var NAT = { lions: 1, lionesses: 1 };
+  var m = TOP.matches.filter(function (x) { return NAT[x.team] && x.tickets && !x.score && ko(x).getTime() + 2 * 36e5 > now().getTime(); }).sort(function (a, b) { return ko(a) - ko(b); })[0];
+  var k = m && ko(m), key = m ? m.date + '-' + m.a[0] : '', md = TOP.matchday, M = TOP.fanMember;
+  var OPENS = 2 * 36e5;                 // check-in opens two hours before kick-off
+  var WORD = ['no', 'one', 'two', 'three', 'four'];
+
+  // ---- the state ----
+  var S = {
+    in: false, initial: 'S',            // the supporter's account: the website's key
+    caps: 7,                            // the example supporter in the membership proposal (members.html)
+    n: 0,                               // tickets the supporter says they bought for this match
+    ci: null,                           // the check-in: {match, who: [ids], at}
+    alerts: load('fas-tix-alert') || {},
+    kids: q.has('kids') ? num('kids', 0, 4) : 4,
+    people: [],                         // the cards on the account: the supporter, then the Junior Members
+    picking: false,                     // the 1 to 6 row is showing
+    sheet: false, sel: [],              // "Who is with you?" and who is ticked
+    torn: false                         // true for the one render in which the stub tears
+  };
+  (function () {
+    var a = load('fas-acct'), t = load('fas-tix'), c = load('fas-checkin');
+    if (a && typeof a === 'object') { S.in = !!a.in; S.initial = String(a.initial || 'S').slice(0, 1); }
+    if (q.has('in')) S.in = q.get('in') !== '0';
+    if (t && t.match === key && t.n >= 1 && t.n <= 6) S.n = Math.round(t.n);
+    if (q.has('going')) S.n = num('going', 0, 6);
+    if (c && c.match === key && Array.isArray(c.who)) S.ci = c;
+    S.people = [{ id: 'me', name: '[NAME]', tier: M.tiers[1][0] }];
+    for (var i = 1; i <= S.kids; i++) S.people.push({ id: 'c' + i, name: '[CHILD ' + i + ']', tier: M.tiers[2][0] });
+    if (q.get('checked') === '1' && m && S.in) { S.n = S.n || 1; S.ci = { match: key, who: S.people.slice(0, S.n).map(function (p) { return p.id; }), at: now().toISOString() }; }
+  })();
+
+  var I = {
+    search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
+    bell: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0112 0v5.5l1.5 2h-15z"/><path d="M10 21h4"/></svg>',
+    me: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1-4 4-5.5 7.5-5.5s6.5 1.5 7.5 5.5"/></svg>',
+    arrow: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+    ext: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16L18 6M10 6h8v8"/></svg>',
+    tick: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5v8.5h-5.5V14h-5v5.5H4z"/></svg>',
+    matches: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.500v4M15.500 3.500v4"/></svg>',
+    ticket: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.500a2 2 0 012-2h14a2 2 0 012 2v1.400a2.100 2.100 0 000 4.200v1.400a2 2 0 01-2 2H5a2 2 0 01-2-2v-1.400a2.100 2.100 0 000-4.200z"/><path d="M14.500 9.200v1.300M14.500 13.500v1.300"/></svg>',
+    teams: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500l7.500 2.500v6c0 4.300-3 7.300-7.500 8.800C7.500 19.300 4.500 16.300 4.500 12V6z"/></svg>',
+    shop: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 8.500h13l1 11.500h-15z"/><path d="M9 8.500V7a3 3 0 016 0v1.500"/></svg>'
+  };
+  var flag = function (t) { return '<img class="fl" src="' + A + esc(t[2]) + '" alt="" width="160" height="107">'; };
+  var lower = function (s) { return s.charAt(0).toLowerCase() + s.slice(1); };
+
+  function open() { return !!m && now().getTime() >= k.getTime() - OPENS; }   // from two hours before kick-off until the match drops off
+  function going() { return S.in && S.n > 0; }
+  function isIn(id) { return !!S.ci && S.ci.who.indexOf(id) >= 0; }
+  function who() { return S.people.filter(function (p) { return isIn(p.id); }); }
+  function caps() { return S.caps + (isIn('me') ? 1 : 0); }
+  function toGo() {
+    var s = Math.floor((k - now()) / 1000); if (s <= 0) return 'Under way';
+    var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), mi = Math.max(1, Math.floor(s % 3600 / 60));
+    var pl = function (v, w) { return v + ' ' + w + (v === 1 ? '' : 's'); };
+    return 'Kick-off in ' + (d ? pl(d, 'day') + (h ? ', ' + pl(h, 'hour') : '') : h ? pl(h, 'hour') + (mi > 1 ? ', ' + mi + ' min' : '') : mi + ' min');
+  }
+
+  // ================= the sections, top to bottom =================
+  function header() {
+    return '<header class="top"><a class="crest" href="../home.html" aria-label="Football Association of Singapore"><img src="' + A + 'fas-crest.png" alt="" width="48" height="48"></a>' +
+      '<span class="top-b"><button class="rb" aria-label="Search">' + I.search + '</button><button class="rb" aria-label="Alerts">' + I.bell + '</button>' +
+      '<a class="rb' + (S.in ? ' me' : '') + '" href="../members.html" aria-label="' + (S.in ? 'Your account' : 'Sign in') + '">' + (S.in ? esc(S.initial) : I.me) + '</a></span></header>';
+  }
+
+  // the 1 to 6 row: under the ticket, or in the stub on matchday
+  function picker() {
+    return '<div class="pick" role="group" aria-label="How many tickets did you buy?"><p><b>How many tickets?</b><button class="lk" data-pick="x">Cancel</button></p><div>' +
+      [1, 2, 3, 4, 5, 6].map(function (v) { return '<button data-n="' + v + '"' + (v === S.n ? ' class="on" aria-pressed="true"' : '') + '>' + v + '</button>'; }).join('') + '</div></div>';
+  }
+
+  // the stub: what it says depends on where the supporter is with this match
+  function stub() {
+    var opens = new Date(k.getTime() - OPENS), isOpen = open();
+    var count = function (v, w) { return '<div class="st-n"><b' + (S.torn ? ' class="bump"' : '') + '>' + v + '</b>' + w + '</div>'; };
+    var tk = '<a class="btn tkb' + (isOpen || S.ci ? ' line' : '') + '" href="' + esc(m.tickets) + '" target="_blank" rel="noopener">Open in Ticketek' + I.ext + '</a>';
+    if (S.in && S.ci) {
+      var W = who();
+      return '<div class="st-go"><div><b>Checked in</b><span>' + (S.ci.at ? time(new Date(S.ci.at)) + ', ' : '') + esc(m.venue) + '</span></div>' + count(W.length, W.length === 1 ? 'cap' : 'caps') + '</div>' +
+        '<ul class="st-w">' + W.map(function (p) { return '<li>' + I.tick + esc(p.name) + '</li>'; }).join('') + '</ul>' + tk +
+        '<p class="st-q">' + (W.length === 1 ? 'Your cap is on the card below.' : 'A cap each, on the cards below.') + ' <button class="lk" data-undo>Undo check-in</button></p>';
+    }
+    if (going()) {
+      var head = '<div class="st-go"><div><b>You’re going</b><span>' + toGo() + '</span></div>' + count(S.n, S.n === 1 ? 'ticket' : 'tickets') + '</div>';
+      if (isOpen) return head + '<button class="btn tkb" data-ci>Check in at the ground</button>' + tk +
+        '<p class="st-q">Show your tickets in Ticketek at the gate, then check in here for your caps.</p>';
+      return head + tk + '<p class="st-q">Your tickets stay in Ticketek. Check-in opens here at ' + time(opens) + ' on ' + day(opens) + ', with a cap for ' + (S.n === 1 ? 'you' : 'each of you') + '.</p>';
+    }
+    if (S.in && isOpen) {   // matchday, signed in, has not said they are going: the stub leads to check-in
+      return '<div class="st-go one"><div><b>Matchday</b><span>' + toGo() + '</span></div></div>' +
+        (S.picking ? picker() : '<button class="btn tkb" data-pick="1">I’ve bought my tickets</button>') +
+        '<a class="btn tkb line" href="../tickets.html">Buy tickets' + I.arrow + '</a>' +
+        '<p class="st-q">Say how many tickets you have, then tick who is with you: a cap for each of you.</p>';
+    }
+    var f = md.facts[0][1].split('. ');
+    return '<div class="st-p"><b>' + esc(m.price || '') + '</b><span>' + esc(f[0]) + '.</span></div>' +
+      '<a class="btn red" href="../tickets.html">Buy tickets' + I.arrow + '</a>' +
+      '<p class="st-q">' + esc(f.slice(1).join('. ')) + '</p>';
+  }
+
+  function ticket() {
+    if (!m) return '<p class="tx-none">No national-team match is on sale at the moment.</p>';
+    var isOpen = open(), sheets = going() && !S.ci ? S.n - 1 : 0, s = '';
+    for (var j = sheets; j >= 1; j--) s += '<i style="--i:' + j + '"></i>';
+    var tag = S.ci ? '' : S.in && isOpen ? '<span class="tag sky">Check-in is open</span>' : going() ? '' : '<span class="tag">On sale now</span>';
+    return '<article class="tk' + (S.ci ? ' torn' : '') + (S.torn ? ' tearing' : '') + (isOpen && going() && !S.ci ? ' ready' : '') + '" style="--n:' + sheets + '" aria-label="' + esc(m.h[1] + ' v ' + m.a[1]) + '">' +
+      (s ? '<span class="tk-stack" aria-hidden="true">' + s + '</span>' : '') +
+      '<div class="tk-main"><div class="tk-ph"><img src="' + A + 'top/lionesses.jpg" alt="The Lionesses line up before a match">' + tag +
+      '<div class="tk-t"><p>' + esc(m.label) + ' · ' + esc(m.comp) + '</p>' +
+      '<h2><span>' + flag(m.h) + esc(m.h[1]) + '<i>v</i></span><span>' + flag(m.a) + esc(m.a[1]) + '</span></h2></div></div>' +
+      '<dl class="tk-f"><div><dt>Date</dt><dd>' + day(k) + '</dd></div><div><dt>Kick-off</dt><dd>' + time(k) + '</dd></div><div><dt>Ground</dt><dd>' + esc(m.venue) + '</dd></div></dl></div>' +
+      '<div class="tk-stub" id="stub">' + stub() + '</div></article>';
+  }
+
+  // under the ticket: the one quiet thing for this state
+  function under() {
+    if (!m) return '';
+    if (!S.in) return '<p class="quiet un">With a free supporter’s account the app remembers that you are going and checks you in at the ground. <a href="../members.html">Sign up</a></p>';
+    if (S.ci) return '';
+    if (!S.n && open()) return '';   // the stub is asking
+    if (S.picking) return picker();
+    if (!S.n) return '<button class="btn ghost wide" data-pick="1">I’ve bought my tickets</button>' +
+      '<p class="quiet un c">On the day, check in at the ground from two hours before kick-off.</p>';
+    return '<p class="un lks"><button class="lk" data-pick="1">Change the number</button><button class="lk" data-n="0">I’m not going</button><a class="lk" href="../tickets.html">Buy more</a></p>';
+  }
+
+  // the cards: the supporter's, and a swipe away the Junior cards held on the same account
+  function cardOf(p, i) {
+    var kid = i > 0, plus = isIn(p.id) ? '<em' + (S.torn ? ' class="bump"' : '') + '>+1 today</em>' : '';
+    return '<article class="mc' + (kid ? ' jr' : '') + '" aria-label="' + esc(p.tier) + ' card, ' + esc(p.name) + '">' +
+      '<img class="mc-w" src="' + A + 'fas-crest.png" alt="">' +
+      '<span class="mc-t"><img src="' + A + 'fas-crest.png" alt="" width="40" height="40">' + esc(p.tier) + '</span>' +
+      '<span class="mc-r"><span class="mc-id"><span class="mc-n">' + esc(p.name) + '</span><span class="mc-no">' + (kid ? 'On [NAME]’s account' : 'No. [000000]') + '</span></span>' +
+      (kid ? '<span class="mc-c ph">' + plus + '<b>[CAPS]</b></span>'
+        : '<span class="mc-c">' + plus + '<b' + (S.torn && plus ? ' class="bump"' : '') + '>' + caps() + '</b>caps</span>') +
+      '</span></article>';
+  }
+  function pagerLabel(i) {
+    return i === 0 ? 'Your card · swipe for ' + (S.kids === 1 ? 'the Junior card' : 'the ' + WORD[S.kids] + ' Junior cards') : 'Junior card ' + i + ' of ' + S.kids;
+  }
+  function milestone() {
+    var c = caps(), nx = M.caps.filter(function (x) { return x[0] > c; })[0];
+    if (!nx) return '';
+    return '<div class="ms"><p><b>' + (nx[0] - c) + ' more to ' + esc(lower(nx[1])) + '</b>' + esc(nx[2]) + '</p>' +
+      '<ol aria-label="Caps">' + M.caps.map(function (x) { return '<li class="' + (x[0] <= c ? 'got' : x === nx ? 'nx' : '') + '"><i></i>' + x[0] + '</li>'; }).join('') + '</ol></div>';
+  }
+  function cards() {
+    if (!S.in) return '';
+    var P = S.people, many = P.length > 1;
+    return '<section class="mine"><div class="sh"><h2>Your card' + (many ? 's' : '') + '</h2><a href="../members.html">Membership</a></div>' +
+      '<div class="hs crow' + (many ? '' : ' one') + '" id="row"' + (many ? ' tabindex="0" aria-label="Your card and the Junior cards on your account"' : '') + '>' + P.map(cardOf).join('') + '</div>' +
+      (many ? '<div class="pg"><span class="pg-d">' + P.map(function (p, i) { return '<button data-go="' + i + '"' + (i === 0 ? ' class="on"' : '') + ' aria-label="' + esc(p.tier + ' card, ' + p.name) + '"><i></i></button>'; }).join('') + '</span><span id="pgl">' + pagerLabel(0) + '</span></div>' : '') +
+      milestone() +
+      '<p class="quiet note">' + esc(M.rows[2][0]) + '. The card' + (many ? 's are examples' : ' is an example') + ': membership is a proposal FAS has not approved.</p></section>';
+  }
+
+  function before() {
+    if (!m || m.venue !== md.ground) return '';
+    return '<section class="bf"><div class="sh"><h2>Before you go</h2></div><dl class="rows">' +
+      '<div><dt>Getting there</dt><dd><span class="mrt">' + md.mrt.map(function (s) { return '<span><em style="background:' + esc(s[2]) + '">' + esc(s[1]) + '</em>' + esc(s[0]) + '</span>'; }).join('') + '</span>' + esc(md.address) + '</dd></div>' +
+      md.facts.map(function (f) { return '<div><dt>' + esc(f[0]) + '</dt><dd>' + (f[2] ? '<a href="' + esc(f[2]) + '" target="_blank" rel="noopener">' + esc(f[1]) + '</a>' : esc(f[1])) + '</dd></div>'; }).join('') +
+      (md.video ? '<div><dt>The ground</dt><dd><a href="' + esc(md.video[1]) + '" target="_blank" rel="noopener">' + esc(md.video[0]) + '</a>, a film on FAS TV</dd></div>' : '') +
+      '</dl></section>';
+  }
+
+  // coming up: one switch for all of them, kept under each competition's name in fas-tix-alert
+  function alertOn() { return TOP.ahead.length > 0 && TOP.ahead.every(function (a) { return S.alerts[a[1]]; }); }
+  function alertNote() {
+    return alertOn() ? 'Kept on this phone. ' + (S.in ? 'You will be told when tickets go on sale.' : 'Sign up for a free account to get the alert.')
+      : 'Fixtures are not published yet. Tickets for every home international are sold on Ticketek.';
+  }
+  function ahead() {
+    if (!TOP.ahead.length) return '';
+    return '<section class="up"><div class="sh"><h2>Coming up</h2></div><ul class="rows">' +
+      TOP.ahead.map(function (a) { return '<li><span class="up-d">' + esc(a[0]) + '</span><b>' + esc(a[1]) + '</b><span class="up-t">' + esc(a[2]) + '</span></li>'; }).join('') +
+      '</ul><div class="up-a"><span id="up-l">Tell me when tickets go on sale</span><button class="sw" role="switch" aria-checked="' + alertOn() + '" aria-labelledby="up-l" data-alert><i></i></button></div>' +
+      '<p class="quiet note" id="up-n" aria-live="polite">' + alertNote() + '</p></section>';
+  }
+
+  // the bar: Home · Matches · Tickets (raised, and where we are) · Teams · Shop
+  function bar() {
+    var item = function (label, icon) { return '<button class="nav" data-nav="' + lower(label) + '">' + icon + label + '</button>'; };
+    return '<a class="nav" href="index.html' + KEEP + '" data-nav="home">' + I.home + 'Home</a>' +
+      '<a class="nav" href="matches.html' + KEEP + '" data-nav="matches">' + I.matches + 'Matches</a>' +
+      '<a class="nav mid on" href="tickets.html' + KEEP + '" data-nav="tickets" aria-current="page"><span class="orb">' + I.ticket + '</span>Tickets</a>' +
+      item('Teams', I.teams) + item('Shop', I.shop);
+  }
+
+  // check-in: who is with you
+  function sheet() {
+    var c = S.sel.length;
+    return '<div class="sh-bg" data-close></div><div class="sh-p" role="dialog" aria-modal="true" aria-labelledby="sh-h"><span class="sh-g" aria-hidden="true"></span>' +
+      '<div class="sh-t"><h2 id="sh-h">Who is with you?</h2><button class="sh-x" data-close aria-label="Close">×</button></div>' +
+      '<p class="quiet">' + esc(m.h[1]) + ' v ' + esc(m.a[1]) + ' · ' + esc(m.venue) + '. Everyone you tick gets a cap.</p>' +
+      '<ul>' + S.people.map(function (p, i) { var on = S.sel.indexOf(p.id) >= 0; return '<li><button role="checkbox" aria-checked="' + on + '" data-who="' + p.id + '"><i>' + I.tick + '</i><b>' + esc(p.name) + '</b><span>' + (i ? esc(p.tier) : 'You · ' + esc(p.tier)) + '</span></button></li>'; }).join('') + '</ul>' +
+      '<button class="btn wide go" data-tear' + (c ? '' : ' disabled') + '>' + (c ? 'Check in ' + c + ' · ' + (c === 1 ? 'one cap' : 'a cap each') : 'Tick who is here') + '</button>' +
+      '<p class="quiet sm">Caps go to the members on your account' + (S.n > S.people.length ? '; you have ' + S.n + ' tickets' : '') + '. [HOW A CAP IS CONFIRMED AT THE GATE: FAS TO DECIDE]</p></div>';
+  }
+
+  // ================= draw =================
+  function put(sel, html) { var el = $(sel); if (el && el.innerHTML !== html) el.innerHTML = html; }
+  function render() {
+    var row = $('#row'), x = row ? row.scrollLeft : 0;
+    put('#tix', header() + '<h1>Tickets</h1>' + ticket() + '<div id="under">' + under() + '</div>' + cards() + before() + ahead() +
+      '<p class="foot"><img src="' + A + 'fas-crest.png" alt="" width="28" height="28">Football Association of Singapore</p>');
+    put('#bar', bar());
+    row = $('#row');
+    if (row) { row.scrollLeft = x; row.onscroll = onRow; onRow(); }
+    last = m ? stub() : '';
+  }
+  function current() { var row = $('#row'), c = row && row.children[1]; return c ? Math.round(row.scrollLeft / (c.offsetLeft - row.children[0].offsetLeft)) : 0; }
+  function onRow() {
+    var i = current(), d = document.querySelectorAll('.pg-d button');
+    for (var j = 0; j < d.length; j++) d[j].classList.toggle('on', j === i);
+    var l = $('#pgl'); if (l) l.textContent = pagerLabel(i);
+  }
+  var back = null;
+  function drawSheet() {
+    var el = $('#sheet');
+    el.hidden = !S.sheet; el.innerHTML = S.sheet ? sheet() : '';
+    document.body.classList.toggle('lock', S.sheet);
+  }
+  function openSheet() {
+    S.sel = S.people.slice(0, Math.max(1, S.n)).map(function (p) { return p.id; });
+    back = document.activeElement; S.sheet = true; drawSheet();
+    var f = $('.sh-x'); if (f) f.focus();
+  }
+  function closeSheet() {
+    S.sheet = false; drawSheet();
+    if (back && back.focus && document.contains(back)) back.focus();
+  }
+  function intoView(el, room) {   // bring a control clear of the bar
+    if (!el) return;
+    var r = el.getBoundingClientRect();
+    if (r.bottom > innerHeight - room) window.scrollTo({ top: scrollY + r.bottom - innerHeight + room + 10, behavior: calm() });
+  }
+
+  var ACT = {
+    pick: function (el) {
+      S.picking = el.dataset.pick === '1'; render();
+      var f = $('.pick button[data-n]') || $('[data-pick]'); if (f) f.focus({ preventScroll: true });
+      intoView($('.pick'), 120);
+    },
+    n: function (el) {
+      var was = S.n;
+      S.n = +el.dataset.n; S.picking = false;
+      save('fas-tix', S.n ? { match: key, n: S.n } : null);
+      render();
+      if (!was && S.n && open()) openSheet();   // on matchday the number leads straight to check-in
+    },
+    ci: function () { openSheet(); },
+    who: function (el) {
+      var id = el.dataset.who, x = S.sel.indexOf(id);
+      if (x >= 0) S.sel.splice(x, 1); else S.sel.push(id);
+      drawSheet();
+      var b = $('[data-who="' + id + '"]'); if (b) b.focus();
+    },
+    tear: function () {
+      if (!S.sel.length) return;
+      S.ci = { match: key, who: S.sel.slice(), at: now().toISOString() }; save('fas-checkin', S.ci);
+      closeSheet(); S.torn = true; render(); S.torn = false;
+      var el = $('#stub'), r = el && el.getBoundingClientRect();
+      if (r && (r.top < 70 || r.bottom > innerHeight - 110)) window.scrollTo({ top: scrollY + r.top - 260, behavior: calm() });
+    },
+    close: function () { closeSheet(); },
+    undo: function () { S.ci = null; save('fas-checkin', null); render(); },
+    alert: function (el) {
+      var on = !alertOn();
+      TOP.ahead.forEach(function (a) { if (on) S.alerts[a[1]] = true; else delete S.alerts[a[1]]; });
+      save('fas-tix-alert', S.alerts);
+      el.setAttribute('aria-checked', on); put('#up-n', alertNote());
+    },
+    go: function (el) { var row = $('#row'), c = row.children[+el.dataset.go]; row.scrollTo({ left: c.offsetLeft - row.children[0].offsetLeft, behavior: calm() }); },
+    nav: function (el, e) {
+      if (el.dataset.nav !== 'tickets') return;   // already here: back to the top
+      e.preventDefault(); window.scrollTo({ top: 0, behavior: calm() });
+    }
+  };
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-pick],[data-n],[data-ci],[data-who],[data-tear],[data-close],[data-undo],[data-alert],[data-go],[data-nav]');
+    if (!el) return;
+    for (var a in ACT) if (el.dataset[a] != null) { ACT[a](el, e); return; }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.sheet) closeSheet(); });
+
+  var last = '', wasOpen = open();
+  render();
+  // the clock moves the stub on: the countdown each minute, and check-in opening two hours before kick-off
+  setInterval(function () {
+    if (!m || S.sheet || S.picking) return;
+    var o = open();
+    if (o !== wasOpen) { wasOpen = o; render(); return; }
+    var h = stub(); if (h !== last) { last = h; put('#stub', h); }
+  }, 15000);
+})();

@@ -1,0 +1,255 @@
+/* FAS supporters' app: Home.
+   Content is home-data.js (TOP), the same file the website reads; the account is the website's own (fas-acct).
+   Nothing on screen is typed in here except labels.
+   Shape: one IIFE, the state S, functions that return HTML strings, one render(), one click handler on data-*.
+   ?at=2026-12-04T12:00 pins the clock · ?in=1 signed in · ?look=light Daylight. */
+(function () {
+  'use strict';
+  var q = new URLSearchParams(location.search), app = document.getElementById('app');
+  var $ = function (s) { return document.querySelector(s); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var A = '../assets/';                 // the website's photographs, crest and flags
+  var KEEP = esc(location.search);      // the look, the sign-in state and the pinned clock travel between screens
+  var load = function (k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+  var save = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  if (q.get('look') === 'light') app.dataset.look = 'light';
+
+  // ---- the clock: Singapore time, as home.js keeps it. An old snapshot runs from Friday 4 December, noon. ----
+  var SGT = 'Asia/Singapore', TODAY = new Date('2026-12-04T12:00:00+08:00'), t0 = Date.now();
+  var pin = q.get('at') ? new Date(q.get('at') + (q.get('at').length <= 16 ? ':00+08:00' : '')) : null;
+  if (pin && isNaN(pin)) pin = null;
+  var stale = !pin && (Date.now() - new Date(TOP.asOf).getTime()) > 14 * 864e5;
+  function now() { return pin ? new Date(pin.getTime() + Date.now() - t0) : stale ? new Date(TODAY.getTime() + Date.now() - t0) : new Date(); }
+  function at(d, t) { return new Date(d + 'T' + (t || '12:00') + ':00+08:00'); }
+  function parts(d) { var p = {}; new Intl.DateTimeFormat('en-GB', { timeZone: SGT, weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: false }).formatToParts(d).forEach(function (x) { p[x.type] = x.value; }); return p; }
+  function day(d) { var p = parts(d); return p.weekday + ' ' + p.day + ' ' + p.month; }
+  function dm(d) { var p = parts(d); return p.day + ' ' + p.month; }
+  function time(d) { var p = parts(d), h = +p.hour % 24, ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12; return h + (p.minute === '00' ? '' : '.' + p.minute) + ap; }
+  function ymd(d) { return new Intl.DateTimeFormat('en-CA', { timeZone: SGT, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d); }
+  function ko(m) { return at(m.date, m.time); }
+
+  // ---- matches: the national teams, as the website's match band reads them ----
+  var NAT = { lions: 1, lionesses: 1 };
+  var nat = TOP.matches.filter(function (m) { return NAT[m.team]; });
+  function upcoming() { var n = now(); return nat.filter(function (m) { return !m.score && ko(m).getTime() + 2 * 36e5 > n.getTime(); }).sort(function (a, b) { return ko(a) - ko(b); }); }
+  function results() { return nat.filter(function (m) { return m.score; }).sort(function (a, b) { return ko(b) - ko(a); }); }
+  var next = upcoming()[0], nextKey = next ? ko(next).toISOString().slice(0, 10) : ''   /* the website's key */;
+  // the day before a match, or on the day: Home leads with that team's news
+  function matchdayTeam() { if (!next) return ''; var t = ymd(now()); return t === next.date || t === ymd(new Date(ko(next).getTime() - 864e5)) ? next.team : ''; }
+
+  // ---- the state ----
+  var S = {
+    team: 'all',                        // the filter under the header
+    in: false, initial: 'S',            // the supporter's account: the website's key
+    caps: 7,                            // the example supporter in the membership proposal (members.html)
+    picks: load('fas-predict') || {},   // score predictions: the website's own store, so a pick made there shows here
+    score: [1, 0]
+  };
+  (function () {
+    var a = load('fas-acct');
+    if (a && typeof a === 'object') { S.in = !!a.in; S.initial = String(a.initial || 'S').slice(0, 1); }
+    if (q.has('in')) S.in = q.get('in') !== '0';
+    var p = S.picks[nextKey];
+    if (p && p.length === 2) S.score = [+p[0] || 0, +p[1] || 0];
+  })();
+
+  var I = {
+    search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
+    bell: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0112 0v5.5l1.5 2h-15z"/><path d="M10 21h4"/></svg>',
+    me: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1-4 4-5.5 7.5-5.5s6.5 1.5 7.5 5.5"/></svg>',
+    arrow: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+    go: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+    tick: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M9 6.5v11l9-5.5z"/></svg>',
+    home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5v8.5h-5.5V14h-5v5.5H4z"/></svg>',
+    matches: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.500v4M15.500 3.500v4"/></svg>',
+    ticket: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.500a2 2 0 012-2h14a2 2 0 012 2v1.400a2.100 2.100 0 000 4.200v1.400a2 2 0 01-2 2H5a2 2 0 01-2-2v-1.400a2.100 2.100 0 000-4.200z"/><path d="M14.500 9.200v1.300M14.500 13.500v1.300"/></svg>',
+    teams: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500l7.500 2.500v6c0 4.300-3 7.300-7.500 8.800C7.500 19.300 4.500 16.300 4.500 12V6z"/></svg>',
+    shop: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 8.500h13l1 11.500h-15z"/><path d="M9 8.500V7a3 3 0 016 0v1.500"/></svg>'
+  };
+  var flag = function (t) { return '<img class="fl" src="' + A + esc(t[2]) + '" alt="" width="160" height="107">'; };
+  var photo = function (src, pos) { return '<img src="' + A + esc(src) + '"' + (pos ? ' style="object-position:' + esc(pos) + '"' : '') + ' alt="" loading="lazy">'; };
+  var lower = function (s) { return s.charAt(0).toLowerCase() + s.slice(1); };
+
+  // ================= the sections, top to bottom =================
+  var FILTERS = [['all', 'All'], ['lions', 'Lions'], ['lionesses', 'Lionesses'], ['age', 'Age groups']];
+  var CAT = { lions: ['lions'], lionesses: ['lionesses'], age: ['youth'] };   // the filter, in the news desk's categories
+
+  function header() {
+    return '<header class="top"><a class="crest" href="../home.html" aria-label="Football Association of Singapore"><img src="' + A + 'fas-crest.png" alt="" width="48" height="48"></a>' +
+      '<span class="top-b"><button class="rb" data-nav="search" aria-label="Search">' + I.search + '</button><button class="rb" data-nav="alerts" aria-label="Alerts">' + I.bell + '</button>' +
+      '<a class="rb' + (S.in ? ' me' : '') + '" href="../members.html" aria-label="' + (S.in ? 'Your account' : 'Sign in') + '">' + (S.in ? esc(S.initial) : I.me) + '</a></span></header>';
+  }
+
+  function filter() {
+    return '<div class="pills" role="tablist" aria-label="Team">' + FILTERS.map(function (f) {
+      var on = f[0] === S.team;
+      return '<button role="tab" data-team="' + f[0] + '" aria-selected="' + on + '"' + (on ? ' class="on"' : '') + '>' + f[1] + '</button>';
+    }).join('') + '</div>';
+  }
+
+  function nextMatch() {
+    var m = next, k = m && ko(m);
+    return '<section class="hero">' +
+      (m ? '<img class="hero-ph" src="' + A + 'top/lionesses.jpg" alt="The Lionesses line up before a match">' : '') +
+      header() + filter() +
+      (m ? '<div class="hero-b"><p class="hero-k">Next match · ' + esc(m.label) + ' · ' + esc(m.comp) + '</p>' +
+        '<h1><span>' + flag(m.h) + esc(m.h[1]) + '<i>v</i></span><span>' + flag(m.a) + esc(m.a[1]) + '</span></h1>' +
+        '<p class="hero-w"><b>' + day(k) + ', ' + time(k) + '</b> · ' + esc(m.venue) + '</p>' +
+        '<div class="cd" id="cd" role="timer" aria-label="Time to kick-off">' + countdown() + '</div>' +
+        '<p class="hero-a"><a class="btn red" href="../tickets.html">Buy tickets' + I.arrow + '</a>' + (m.price ? '<span>' + esc(m.price) + '</span>' : '') + '</p></div>' : '') +
+      '</section>';
+  }
+
+  function countdown() {
+    if (!next) return '';
+    var s = Math.floor((ko(next) - now()) / 1000);
+    if (s <= 0) return '<p class="cd-l">' + (s > -2 * 3600 ? 'Kick-off' : '') + '</p>';
+    var v = [[Math.floor(s / 86400), 'days'], [Math.floor(s % 86400 / 3600), 'hours'], [Math.floor(s % 3600 / 60), 'min'], [s % 60, 'sec']];
+    if (v[0][0] === 1) v[0][1] = 'day';
+    return v.map(function (x) { return '<span><b>' + (x[0] < 10 ? '0' : '') + x[0] + '</b>' + x[1] + '</span>'; }).join('');
+  }
+
+  // matchday facts for the ground, when the dashboard holds them (TOP.matchday)
+  function facts() {
+    var md = TOP.matchday;
+    if (!next || next.venue !== md.ground) return '';
+    return '<section class="facts" aria-label="Matchday at ' + esc(md.ground) + '"><div class="hs">' +
+      '<div><b>Getting there</b><p class="mrt">' + md.mrt.map(function (s) { return '<span><em style="background:' + esc(s[2]) + '">' + esc(s[1]) + '</em>' + esc(s[0]) + '</span>'; }).join('') + '</p><p>' + esc(md.address) + '</p></div>' +
+      md.facts.map(function (f) { return '<div><b>' + esc(f[0]) + '</b><p>' + (f[2] ? '<a href="' + esc(f[2]) + '">' + esc(f[1]) + '</a>' : esc(f[1])) + '</p></div>'; }).join('') +
+      '</div></section>';
+  }
+
+  // one slim row: the card itself lives in the Tickets screen
+  function account() {
+    return S.in
+      ? '<a class="slim" href="tickets.html' + KEEP + '"><b>Your tickets and card</b><span><strong>' + S.caps + '</strong> caps</span>' + I.go + '</a>'
+      : '<a class="slim" href="../members.html"><b>A free supporter’s account</b><span class="lk">Sign up</span>' + I.go + '</a>';
+  }
+
+  function news() {
+    var L = TOP.news.filter(function (n) { return S.team === 'all' || CAT[S.team].indexOf(n.cat) >= 0; });   // newest first, as the desk keeps it
+    var playing = matchdayTeam(), lead = (playing && L.filter(function (n) { return n.cat === playing; })[0]) || L[0];
+    var rest = L.filter(function (n) { return n !== lead; }).slice(0, 7);
+    var meta = function (n) { return '<span class="meta">' + esc(TOP.cats[n.cat]) + ' · ' + dm(at(n.date)) + (n.min ? ' · ' + esc(n.min) + ' min read' : '') + '</span>'; };
+    return '<section class="news"><div class="sh"><h2>Latest news</h2><a href="../news.html">All news</a></div>' +
+      (lead ? '<a class="lead" href="' + esc(lead.h) + '">' + photo(lead.img, lead.pos) + '<span class="lead-t">' + meta(lead) + '<b>' + esc(lead.t) + '</b></span></a>'
+        : '<p class="none pad">No news in this group yet.</p>') +
+      (rest.length ? '<div class="hs nrow">' + rest.map(function (n) { return '<a class="n" href="' + esc(n.h) + '">' + photo(n.img, n.pos) + meta(n) + '<b>' + esc(n.t) + '</b></a>'; }).join('') + '</div>' : '') +
+      '</section>';
+  }
+
+  function matchRow(m) {
+    var k = ko(m), s = m.score, w = s ? (s[0] > s[1] ? 0 : s[1] > s[0] ? 1 : -1) : -1, ext = /^https?:/.test(m.url);
+    return '<a class="mr" href="' + (s ? esc(ext ? m.url : '../' + m.url) : '../tickets.html') + '">' +
+      '<span class="mr-w"><b>' + day(k) + '</b>' + esc(m.label) + '<br>' + esc(m.venue || '') + '</span>' +
+      '<span class="mr-t">' + [m.h, m.a].map(function (t, i) { return '<span' + (s && w !== i && w !== -1 ? ' class="lo"' : '') + '>' + flag(t) + '<em>' + esc(t[1]) + '</em>' + (s ? '<b>' + esc(s[i]) + '</b>' : '') + '</span>'; }).join('') + '</span>' +
+      (s ? '' : '<span class="mr-k"><b>' + time(k) + '</b><i>Tickets</i></span>') + '</a>';
+  }
+
+  // results and fixtures: the panel's own two headings introduce it
+  function matches() {
+    var ok = function (m) { return S.team === 'all' || m.team === S.team; };
+    var up = upcoming().filter(ok), res = results().filter(ok);
+    var ahead = TOP.ahead.filter(function (a) { return S.team === 'all' || a[2].toLowerCase() === S.team; });
+    return '<section class="mt" aria-label="Results and fixtures"><div class="glass mt-p">' +
+      (up.length || ahead.length ? '<h2>Coming up</h2>' + up.map(matchRow).join('') +
+        (ahead.length ? '<ul class="ah">' + ahead.map(function (a) { return '<li><b>' + esc(a[0]) + '</b><span>' + esc(a[1]) + '</span><i>' + esc(a[2]) + '</i></li>'; }).join('') + '</ul>' : '') : '') +
+      (res.length ? '<h2>Results</h2>' + res.map(matchRow).join('') : '') +
+      (!up.length && !ahead.length && !res.length ? '<p class="none">No age-group fixtures or results are published here yet.</p>' : '') +
+      '</div></section>';
+  }
+
+  function byTeam() { return news() + matches(); }
+
+  function predict() {
+    if (!next) return '';
+    var m = next, k = ko(m), done = !!S.picks[nextKey], sc = S.score;
+    return '<h2 class="pr-h">Predict the score</h2>' +
+      '<div class="glass pr' + (done ? ' done' : '') + '"><p class="meta">' + esc(m.label) + ' · ' + day(k) + ', ' + time(k) + '</p>' +
+      '<div class="pr-s">' + [m.h, m.a].map(function (t, i) {
+        return '<div class="pr-t"><span class="pr-n">' + flag(t) + esc(t[1]) + '</span><span class="st">' +
+          '<button data-step="' + i + ',-1" aria-label="One fewer for ' + esc(t[1]) + '"' + (done || !sc[i] ? ' disabled' : '') + '>−</button><b aria-live="polite">' + sc[i] + '</b>' +
+          '<button data-step="' + i + ',1" aria-label="One more for ' + esc(t[1]) + '"' + (done ? ' disabled' : '') + '>+</button></span></div>';
+      }).join('') + '</div>' +
+      (done ? '<p class="pr-ok">' + I.tick + '<span>Locked in: ' + esc(m.h[1]) + ' ' + sc[0] + '–' + sc[1] + ' ' + esc(m.a[1]) + '.</span><button class="lk" data-pick="change">Change</button></p>'
+        : '<p class="pr-a"><button class="btn" data-pick="lock">Lock it in</button><span class="quiet">Exact score 3 points. Right result 1 point.</span></p>') +
+      '</div>';
+  }
+
+  // FAS TV: the name sits on the newest film; the rest follow in a row
+  function tv() {
+    var V = TOP.videos.map(function (v) { var p = v[1].split(' | '); return { id: v[0], t: p[1] || p[0], k: p[1] ? p[0] : '', d: dm(at(v[2])) }; });
+    if (!V.length) return '';
+    var href = function (v) { return 'https://www.youtube.com/watch?v=' + esc(v.id); }, f = V[0];
+    var meta = function (v) { return '<span class="meta">' + (v.k ? esc(v.k) + ' · ' : '') + v.d + '</span>'; };
+    return '<section class="tv"><a class="v1" href="' + href(f) + '"><span class="v-i">' + photo('yt/' + f.id + '.jpg') + '<i>' + I.play + '</i></span>' +
+      '<h2>FAS TV</h2><b>' + esc(f.t) + '</b>' + meta(f) + '</a>' +
+      '<div class="hs">' + V.slice(1).map(function (v) { return '<a class="v" href="' + href(v) + '"><span class="v-i">' + photo('yt/' + v.id + '.jpg') + '<i>' + I.play + '</i></span><b>' + esc(v.t) + '</b>' + meta(v) + '</a>'; }).join('') +
+      '<a class="v-all" href="' + esc(TOP.social[3][1]) + '"><span>All videos on YouTube</span>' + I.arrow + '</a></div></section>';
+  }
+
+  function shop() {
+    var K = TOP.products.filter(function (p) { return /Jersey/.test(p[1]); });
+    return '<section class="shop"><div class="sh"><h2>Official shop</h2><a href="../shop.html">All items</a></div><div class="hs">' +
+      K.map(function (p) { return '<a class="k" href="../shop.html">' + photo('shop/' + p[0] + '.jpg', p[3]) + '<b>' + esc(p[1].replace(/^Singapore /, '')) + '</b><span class="meta">$' + esc(p[2]) + '</span></a>'; }).join('') +
+      '</div></section>';
+  }
+
+  function involve() {
+    var by = {}; TOP.involve.forEach(function (x) { by[x[0]] = x; });
+    var L = [['Coach', '../coaching.html'], ['Referee', '../referees.html'], ['Play', by.Play && by.Play[2]]].filter(function (l) { return by[l[0]] && l[1]; });
+    return '<section class="inv"><h2>Get involved</h2><div class="inv-l">' +
+      L.map(function (l) { return '<a href="' + esc(l[1]) + '"><b>' + l[0] + '</b><span>' + esc(by[l[0]][1]) + '</span>' + I.go + '</a>'; }).join('') +
+      '</div><p class="foot"><img src="' + A + 'fas-crest.png" alt="" width="28" height="28">Football Association of Singapore</p></section>';
+  }
+
+  // the bar: Home · Matches · Tickets (raised) · Teams · Shop. Matches, Teams and Shop have no screen yet.
+  function bar() {
+    var item = function (label, icon) { return '<button class="nav" data-nav="' + lower(label) + '">' + icon + label + '</button>'; };
+    return '<a class="nav on" href="index.html' + KEEP + '" data-nav="home" aria-current="page">' + I.home + 'Home</a>' +
+      '<a class="nav" href="matches.html' + KEEP + '" data-nav="matches">' + I.matches + 'Matches</a>' +
+      '<a class="nav mid" href="tickets.html' + KEEP + '"><span class="orb">' + I.ticket + '</span>Tickets</a>' +
+      item('Teams', I.teams) + item('Shop', I.shop);
+  }
+
+  // ================= draw =================
+  function put(sel, html) { var el = $(sel); if (el && el.innerHTML !== html) el.innerHTML = html; }
+  function render() {
+    put('#home', nextMatch() + facts() + account() + '<div id="by-team">' + byTeam() + '</div><section class="pred" id="predict">' + predict() + '</section>' + tv() + shop() + involve());
+    put('#bar', bar());
+  }
+
+  var ACT = {
+    team: function (el) {
+      S.team = el.dataset.team;
+      put('.pills', filter().replace(/^<div[^>]*>|<\/div>$/g, ''));
+      put('#by-team', byTeam());
+      var b = $('[data-team="' + S.team + '"]'); if (b) b.focus();
+    },
+    step: function (el) {
+      var x = el.dataset.step.split(','), i = +x[0];
+      S.score[i] = Math.max(0, Math.min(15, S.score[i] + +x[1]));
+      put('#predict', predict());
+      var b = $('[data-step="' + el.dataset.step + '"]'); if (b && !b.disabled) b.focus();
+    },
+    pick: function (el) {
+      if (el.dataset.pick === 'lock') S.picks[nextKey] = S.score.slice(); else delete S.picks[nextKey];
+      save('fas-predict', S.picks);
+      put('#predict', predict());
+    },
+    nav: function (el, e) {
+      if (el.dataset.nav !== 'home') return;   // already here: back to the top
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
+  };
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-team],[data-step],[data-pick],[data-nav]');
+    if (!el) return;
+    for (var k in ACT) if (el.dataset[k] != null) { ACT[k](el, e); return; }
+  });
+
+  render();
+  setInterval(function () { put('#cd', countdown()); }, 1000);
+})();
