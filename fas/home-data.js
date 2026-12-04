@@ -197,7 +197,7 @@ TOP.products = [['home', 'Singapore 26/27 Home Replica Jersey', '99', '50% 50%']
 // ---- partner slots, as examples for the proposal (Hafiz, 4 Dec). The names are FAS's current partners; none has agreed to these slots.
 // page -> [label, logo in assets/partners, name]
 TOP.pres = { members: ['Membership partner', 'msig.png', 'MSIG'], coaching: ['Coach education supported by', 'hudl.png', 'Hudl'], courses: ['Coach education supported by', 'hudl.png', 'Hudl'], course: ['Coach education supported by', 'hudl.png', 'Hudl'],
-  lions: ['Match data by', 'sportradar.png', 'Sportradar'], lionesses: ['Match data by', 'sportradar.png', 'Sportradar'], sfl1: ['Match data by', 'sportradar.png', 'Sportradar'], referees: ['Referee development supported by', 'polar.png', 'Polar'] };
+  referees: ['Referee development supported by', 'polar.png', 'Polar'] };
 
 // ---- history: each line checked against FIFA, the AFC, the ASEAN federation or the National Heritage Board ----------
 TOP.history = [['1892', 'The association is founded, among the oldest in Asia.'], ['1952', 'Singapore joins FIFA.'], ['1984', 'Singapore hosts the AFC Asian Cup.'], ['1998', 'ASEAN champions for the first time.'], ['2004', 'A second ASEAN title.'], ['2007', 'Champions again, back to back.'], ['2012', 'The first nation to win four ASEAN titles.'], ['2025', 'The Lions qualify for the Asian Cup on merit for the first time.']];
