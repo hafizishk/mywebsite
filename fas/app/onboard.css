@@ -43,6 +43,20 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke
 .one .spl{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:center;gap:34px}
 .one .spl img{height:66px;width:88px;object-fit:contain;filter:brightness(0) invert(1);opacity:.92}
 
+/* ---- the opening: the anthem line-up comes up out of the dark under a passing light, then the crest and the marks ---- */
+.film{overflow:hidden;background:#03041c}
+.film .crest{position:relative;z-index:3;animation:rise 1s 1.5s cubic-bezier(.2,.7,.2,1) both}
+.film .spl{z-index:3;animation:fade .8s 2.5s ease both}
+.film .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:a-bg 4.2s cubic-bezier(.2,.6,.2,1) both}
+.film .veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,4,28,.55),rgba(10,12,74,.72) 45%,#0A0C4A 88%);animation:a-veil 4.2s ease both}
+.film .sweep{position:absolute;top:-20%;bottom:-20%;left:-60%;width:55%;background:linear-gradient(100deg,transparent,rgba(184,216,232,.22) 45%,rgba(255,255,255,.3) 50%,rgba(184,216,232,.22) 55%,transparent);filter:blur(18px);transform:skewX(-14deg);animation:a-sweep 2.2s .5s cubic-bezier(.4,0,.2,1) both}
+@keyframes a-bg{0%{opacity:0;transform:scale(1.22)}22%{opacity:1}100%{opacity:1;transform:scale(1.04)}}
+@keyframes a-veil{0%,30%{opacity:.35}75%,100%{opacity:1}}
+@keyframes a-sweep{to{left:120%}}
+@keyframes rise{from{opacity:0;transform:scale(.9) translateY(10px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.film *{animation:none!important}.film .sweep{display:none}}
+
 /* ---- the top row of both steps: Back or the crest, and the progress ---- */
 .top{position:relative;z-index:2;display:flex;align-items:center;gap:14px;height:64px;padding:8px var(--pad) 0;flex:none}
 .top .crest{width:44px;height:44px}
