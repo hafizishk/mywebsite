@@ -110,16 +110,6 @@
     return v.map(function (x) { return '<span><b>' + (x[0] < 10 ? '0' : '') + x[0] + '</b>' + x[1] + '</span>'; }).join('');
   }
 
-  // matchday facts for the ground, when the dashboard holds them (TOP.matchday)
-  function facts() {
-    var md = TOP.matchday;
-    if (!next || next.venue !== md.ground) return '';
-    return '<section class="facts" aria-label="Matchday at ' + esc(md.ground) + '"><div class="hs">' +
-      '<div><b>Getting there</b><p class="mrt">' + md.mrt.map(function (s) { return '<span><em style="background:' + esc(s[2]) + '">' + esc(s[1]) + '</em>' + esc(s[0]) + '</span>'; }).join('') + '</p><p>' + esc(md.address) + '</p></div>' +
-      md.facts.map(function (f) { return '<div><b>' + esc(f[0]) + '</b><p>' + (f[2] ? '<a href="' + esc(f[2]) + '">' + esc(f[1]) + '</a>' : esc(f[1])) + '</p></div>'; }).join('') +
-      '</div></section>';
-  }
-
   // one slim row: the card itself lives in the Tickets screen
   function account() {
     return S.in
@@ -216,7 +206,7 @@
   // ================= draw =================
   function put(sel, html) { var el = $(sel); if (el && el.innerHTML !== html) el.innerHTML = html; }
   function render() {
-    put('#home', nextMatch() + facts() + account() + '<div id="by-team">' + byTeam() + '</div><section class="pred" id="predict">' + predict() + '</section>' + tv() + shop() + involve());
+    put('#home', nextMatch() + account() + '<div id="by-team">' + byTeam() + '</div><section class="pred" id="predict">' + predict() + '</section>' + tv() + shop() + involve());
     put('#bar', bar());
   }
 

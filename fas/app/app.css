@@ -92,11 +92,6 @@ svg .f{fill:currentColor;stroke:none}
 .hero-a span{font-size:15px;color:rgba(255,255,255,.8)}
 
 /* matchday facts: a plain row, as under the website's match band */
-.facts{margin-top:2px;padding-bottom:6px}
-.facts .hs>div{width:auto;max-width:250px;padding:2px 20px 2px 0;margin-right:20px;border-right:1px solid var(--line);font-size:15px;color:var(--soft)}
-.facts .hs>div:first-child{max-width:none;white-space:nowrap}.facts .hs>div:last-child{border:0;margin:0;padding-right:0}
-.facts b{display:block;margin-bottom:6px;font-size:13.5px;font-weight:600;color:var(--dim)}
-.facts a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 .mrt{display:flex;gap:14px;margin-bottom:4px;color:var(--ink);font-weight:600}
 .mrt span{display:flex;align-items:center;gap:6px}
 .mrt em{font:700 11.500px/1 var(--head);color:#fff;padding:4px 7px;border-radius:999px}
