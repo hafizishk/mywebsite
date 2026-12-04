@@ -86,3 +86,9 @@ button,input{font:inherit;color:inherit}
 .ph-s dt{font-size:14.5px;color:var(--sky);font-weight:600}.ph-s dd{font:700 32px/1.1 var(--head);margin:2px 0 0;font-variant-numeric:tabular-nums}
 .ph-pz{margin-top:14px;color:var(--sky)!important}
 .ph-w .ph-go{margin-top:26px}
+
+/* the presenting partner: one line, one logo */
+.qp{display:flex;align-items:center;gap:14px;margin-left:34px;padding-left:34px;border-left:2px solid rgba(255,255,255,.25);font-size:26px;font-weight:600;color:var(--sky)}
+.qp i{display:grid;place-items:center;height:64px;padding:0 14px;border-radius:10px;background:#fff}.qp img{height:74px;width:auto;margin-block:-5px}
+.qh .qp+span{margin-left:auto}
+.ph-h .qp{margin-left:auto;padding:0;border:0;font-size:12.5px;gap:8px}.ph-h .qp i{height:30px;padding:0 6px;border-radius:6px}.ph-h .qp img{height:34px;margin-block:-2px}

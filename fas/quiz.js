@@ -27,6 +27,7 @@
   var where = function (T) { var d = now() - T; if (d < 0) return { s: 'lobby', left: -d }; if (d >= LEN) return { s: 'end', over: d - LEN }; var i = Math.floor(d / SLOT), p = d - i * SLOT; return p < READ ? { s: 'read', i: i, left: READ - p } : p < READ + ASK ? { s: 'ask', i: i, left: READ + ASK - p } : { s: 'show', i: i, left: SLOT - p }; };
   var mmss = function (s) { s = Math.ceil(s); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); };
   var ch = null; try { ch = new BroadcastChannel('fas-quiz'); } catch (e) {}
+  var PART = ['adidas', 'assets/partners/adidas.png'], by = '<span class="qp">Presented by <i><img src="' + PART[1] + '" alt="' + PART[0] + '"></i></span>'; // an example partner, not agreed
   var crest = '<img class="qc" src="assets/fas-crest.png" alt="Football Association of Singapore">';
   var tiles = function (i, st, pick) { return '<div class="qa">' + Q[i][1].map(function (a, k) { var c = st === 'show' ? (k === Q[i][2] ? ' ok' : ' dim') : ''; return (SCREEN ? '<div' : '<button data-a="' + k + '"' + (pick != null || st === 'show' ? ' disabled' : '')) + ' class="qt' + c + (pick === k ? ' on' : '') + '"><b>' + L[k] + '</b><span>' + esc(a) + '</span>' + (SCREEN ? '</div>' : '</button>'); }).join('') + '</div>'; };
 
@@ -36,16 +37,22 @@
     var T = +q.get('t') || 0, players = {}, last = '';
     var fit = function () { var s = Math.min(innerWidth / 1920, (innerHeight - bar.offsetHeight) / 1080); root.style.transform = 'translate(-50%,0) scale(' + s + ')'; root.style.top = bar.offsetHeight + Math.max(0, (innerHeight - bar.offsetHeight - 1080 * s) / 2) + 'px'; };
     addEventListener('resize', fit);
+    // stadium sound, on the screen only. Browsers allow sound after the first click, so the operator's button unlocks it.
+    var SND = {}, sndOn = true, vol = { crowd: .3, drum: .9, whistle: .8, horn: .7, cheer: .8, fulltime: .9 }, lastSec = -1;
+    Object.keys(vol).forEach(function (k) { var a = new Audio('assets/quiz/' + k + '.mp3'); a.preload = 'auto'; a.volume = vol[k]; SND[k] = a; }); SND.crowd.loop = true;
+    var play = function (k) { if (!sndOn) return; var a = SND[k]; try { a.currentTime = 0; var p = a.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} };
+    var hush = function (k) { try { SND[k].pause(); } catch (e) {} };
+    var cue = function (s) { if (s === 'lobby') { if (sndOn && SND.crowd.paused) play('crowd'); } else hush('crowd'); if (s === 'read') play('whistle'); if (s === 'show') play('cheer'); if (s === 'end') play('fulltime'); };
     var go = function (s) { T = Math.ceil((now() + s) / 10) * 10; players = {}; history.replaceState(null, '', '?screen&t=' + T); last = ''; draw(); };
-    bar.innerHTML = '<b>Mock</b><span>Stadium screen</span><button data-s="90">Open the quiz, start in 90 seconds</button><button data-s="20">Start in 20 seconds</button><button data-s="0">New game</button><button data-f>Full screen</button><a href="quiz.html" target="_blank" rel="noopener">Open the phone view</a><i>In the mock the table hears only phones open in this browser. Live, it hears every phone.</i>';
-    bar.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.f != null) { (document.documentElement.requestFullscreen || function () {}).call(document.documentElement); return; } if (b.dataset.s === '0') { T = 0; players = {}; history.replaceState(null, '', '?screen'); last = ''; draw(); } else go(+b.dataset.s); });
+    bar.innerHTML = '<b>Mock</b><span>Stadium screen</span><button data-s="90">Open the quiz, start in 90 seconds</button><button data-s="20">Start in 20 seconds</button><button data-s="0">New game</button><button data-f>Full screen</button><button data-m aria-pressed="true">Sound on</button><a href="quiz.html" target="_blank" rel="noopener">Open the phone view</a><i>In the mock the table hears only phones open in this browser. Live, it hears every phone.</i>';
+    bar.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.m != null) { sndOn = !sndOn; b.textContent = sndOn ? 'Sound on' : 'Sound off'; b.setAttribute('aria-pressed', sndOn); if (!sndOn) Object.keys(SND).forEach(hush); else if (T && where(T).s === 'lobby') play('crowd'); return; } if (b.dataset.f != null) { (document.documentElement.requestFullscreen || function () {}).call(document.documentElement); return; } if (b.dataset.s === '0') { T = 0; players = {}; history.replaceState(null, '', '?screen'); last = ''; Object.keys(SND).forEach(hush); draw(); } else { go(+b.dataset.s); play('horn'); } });
     document.addEventListener('fullscreenchange', function () { bar.hidden = !!document.fullscreenElement; fit(); });
     if (ch) ch.onmessage = function (e) { var m = e.data; if (m && m.t === T && m.id) { players[m.id] = m; last = ''; } };
     var qr = function (url) { var c = qrcode(0, 'M'); c.addData(url); c.make(); return c.createSvgTag({ cellSize: 8, margin: 0, scalable: true }); };
     var link = function () { return location.origin + location.pathname + (T ? '?pin=' + codeOf(T) : ''); };
     var table = function (n) { var p = Object.keys(players).map(function (k) { return players[k]; }).sort(function (a, b) { return b.score - a.score; }).slice(0, n); return p.length ? '<ol class="qlb">' + p.map(function (x, i) { return '<li><i>' + (i + 1) + '</i><b>' + esc(x.name) + '</b><span>' + x.score + '</span></li>'; }).join('') + '</ol>' : '<p class="qph">[TOP ' + (n === 5 ? 'FIVE' : 'THREE') + ': NAMES AND POINTS, LIVE FROM THE PHONES]</p>'; };
     var count = function () { var n = Object.keys(players).length; return n ? n + (n === 1 ? ' supporter' : ' supporters') + ' in' : '[NUMBER] supporters in'; };
-    var head = function (r) { return '<header class="qh">' + crest + '<b>Matchday quiz</b><span>' + r + '</span></header>'; };
+    var head = function (r) { return '<header class="qh">' + crest + '<b>Matchday quiz</b>' + by + '<span>' + r + '</span></header>'; };
     var draw = function () {
       var w = T ? where(T) : { s: 'idle' }, key = w.s + (w.i == null ? '' : w.i), h;
       if (key !== last) {
@@ -54,8 +61,9 @@
         else if (w.s === 'read') h = head('Question ' + (w.i + 1) + ' of ' + Q.length) + '<div class="qm qrd"><h2>' + esc(Q[w.i][0]) + '</h2><p class="qs">Answers in <b id="cd"></b></p></div>';
         else if (w.s === 'ask' || w.s === 'show') h = head('Question ' + (w.i + 1) + ' of ' + Q.length) + '<div class="qm"><h2>' + esc(Q[w.i][0]) + '</h2>' + tiles(w.i, w.s) + (w.s === 'ask' ? '<div class="qtm"><b id="cd"></b><div><i id="tb"></i></div></div>' : '<div class="qf"><p>' + esc(Q[w.i][3]) + '</p>' + (w.i % 3 === 2 || w.i === Q.length - 1 ? table(3) : '') + '</div>') + '</div>';
         else h = head('Full time') + '<div class="qe"><div><p class="qk">That’s the quiz</p><h1>Well played,<br>Jalan Besar.</h1><p class="qpz">Winner’s prize: [PRIZE: FAS TO CONFIRM]</p><p class="qs">Your score is on your phone. Kick-off is next.</p></div>' + table(5) + '</div>';
-        root.innerHTML = h; fit();
+        root.innerHTML = h; fit(); cue(w.s);
       }
+      var sec = Math.ceil(w.left || 0); if ((w.s === 'ask' || w.s === 'lobby') && sec <= 5 && sec >= 1 && sec !== lastSec) play('drum'); lastSec = sec;
       var cd = document.getElementById('cd'), tb = document.getElementById('tb');
       if (cd) cd.textContent = w.s === 'lobby' ? mmss(w.left) : Math.ceil(w.left);
       if (tb) tb.style.width = (w.left / ASK * 100) + '%';
@@ -69,7 +77,7 @@
   var pin = (q.get('pin') || '').replace(/\D/g, '').slice(0, 4), T2 = pin.length === 4 ? timeOf(pin) : 0, me = null, lastK = '';
   var load = function () { try { me = JSON.parse(localStorage.getItem('fas-quiz-' + T2)); } catch (e) { me = null; } };
   var save = function () { try { localStorage.setItem('fas-quiz-' + T2, JSON.stringify(me)); } catch (e) {} if (ch) ch.postMessage({ t: T2, id: me.id, name: me.name, score: me.score }); };
-  var top = '<header class="ph-h">' + crest + '<b>Matchday quiz</b></header>';
+  var top = '<header class="ph-h">' + crest + '<b>Matchday quiz</b>' + by + '</header>';
   var right = function () { var n = 0; for (var k in me.ans) if (me.ans[k][1] > 0) n++; return n; };
   var drawP = function () {
     var w = T2 ? where(T2) : { s: 'code' };

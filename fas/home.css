@@ -1578,3 +1578,8 @@ body[data-page=apply] #pg h1{font-size:clamp(32px,3.6vw,52px)}.ap{margin-top:36p
 .t2c .tr{border-top:2px solid var(--navy)}.t2c .tr>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:18px;padding:18px 0;border-bottom:1px solid var(--line)}.t2c .tr small{min-height:0}.t2c .tr p{font-size:15.5px;line-height:1.5}
 @media (max-width:1000px){.t2a{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:860px){.t2a,.t2c,.t2c .tr>div{grid-template-columns:minmax(0,1fr)}.t2b li{grid-template-columns:54px minmax(0,1fr);gap:4px 12px}.t2b b{grid-row:1/4}.t2b .w,.t2b .p{grid-column:2;text-align:left}}
+
+/* ---- partner slots: one line and one logo, nothing more (Hafiz, 4 Dec) ---- */
+.pres{display:flex;align-items:center;gap:6px;margin-top:12px;font:600 14px/1 var(--text);color:var(--muted)}
+.pres img{height:48px;width:auto;margin-block:-8px}
+.fc-t .fc-p{margin-left:auto;display:grid;place-items:center;height:34px;padding:0 8px;border-radius:8px;background:#fff}.fc-t .fc-p img{height:40px;width:auto;margin-block:-3px}

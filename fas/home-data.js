@@ -194,6 +194,11 @@ TOP.courses = [
 // ---- shop: FAS's official store on Shopee, as listed on 9 November 2026 ------------------------------------------
 TOP.products = [['home', 'Singapore 26/27 Home Replica Jersey', '99', '50% 50%'], ['away', 'Singapore 26/27 Away Replica Jersey', '99', '50% 50%'], ['third', 'Singapore 26/27 Goalkeeper Home Replica Jersey', '99', '50% 50%'], ['asean2012', 'Singapore 2012 ASEAN Champions Jersey', '45', '60% 30%'], ['asean2004', 'Singapore 2004 ASEAN Champions Jersey', '35', '44% 40%'], ['cap', 'The Lions Fan Cap', '12', '60% 50%'], ['keychain', 'The Lions Blindbox Keychain', '10', '50% 60%']];
 
+// ---- partner slots, as examples for the proposal (Hafiz, 4 Dec). The names are FAS's current partners; none has agreed to these slots.
+// page -> [label, logo in assets/partners, name]
+TOP.pres = { members: ['Membership partner', 'msig.png', 'MSIG'], coaching: ['Coach education supported by', 'hudl.png', 'Hudl'], courses: ['Coach education supported by', 'hudl.png', 'Hudl'], course: ['Coach education supported by', 'hudl.png', 'Hudl'],
+  lions: ['Match data by', 'sportradar.png', 'Sportradar'], lionesses: ['Match data by', 'sportradar.png', 'Sportradar'], sfl1: ['Match data by', 'sportradar.png', 'Sportradar'], referees: ['Referee development supported by', 'polar.png', 'Polar'] };
+
 // ---- history: each line checked against FIFA, the AFC, the ASEAN federation or the National Heritage Board ----------
 TOP.history = [['1892', 'The association is founded, among the oldest in Asia.'], ['1952', 'Singapore joins FIFA.'], ['1984', 'Singapore hosts the AFC Asian Cup.'], ['1998', 'ASEAN champions for the first time.'], ['2004', 'A second ASEAN title.'], ['2007', 'Champions again, back to back.'], ['2012', 'The first nation to win four ASEAN titles.'], ['2025', 'The Lions qualify for the Asian Cup on merit for the first time.']];
 
