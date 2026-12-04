@@ -23,7 +23,7 @@
       $('#riyadh').insertAdjacentHTML('afterend', '<a class="film film-c" href="' + yt + '" target="_blank" rel="noopener"><span class="th"><img src="assets/yt/' + F.id + '.jpg" alt="" loading="lazy"><i>' + playI + '</i></span><img class="lg" src="assets/partners/msig.png" alt="MSIG"><b>' + esc(F.h) + '</b><span class="go">Watch the film ' + I.arrow + '</span></a>');
     }
   }   // the match band: option B, chosen 3 December
-  var PG = document.body.dataset.page || '', ART = !!PG, inner = function () { if (PG === 'article') article(); if (PG === 'tickets') tickets(); if (PG === 'lions' || PG === 'lionesses') teamPage(PG); if (PG === 'news') newsPage(); if (PG === 'shop') shopPage(); if (PG === 'getref') getrefPage(); if (PG === 'sfl1') compPage(); if (PG === 'referees') refPage(); if (PG === 'coaching') coachPage(); if (PG === 'apply') applyPage(); if (PG === 'course') coursePage(); if (PG === 'documents') docsPage(); if (PG === 'courses') datesPage(); if (PG === 'membership') memberPage(); if (PG === 'members') fanMemberPage(); };
+  var PG = document.body.dataset.page || '', ART = !!PG, inner = function () { if (PG === 'article') article(); if (PG === 'tickets') tickets(); if (PG === 'lions' || PG === 'lionesses') teamPage(PG); if (PG === 'news') newsPage(); if (PG === 'shop') shopPage(); if (PG === 'getref') getrefPage(); if (PG === 'sfl1') compPage(); if (PG === 'referees') refPage(); if (PG === 'coaching') coachPage(); if (PG === 'apply') applyPage(); if (PG === 'course') coursePage(); if (PG === 'documents') docsPage(); if (PG === 'courses') datesPage(); if (PG === 'membership') memberPage(); if (PG === 'members') fanMemberPage(); if (PG === 'player') playerPage(); if (PG === 'about') aboutPage(); if (PG === 'competitions') compsPage(); if (PG === 'survey') surveyPage(); if (PG === 'report') reportPage(); };
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var phone = matchMedia('(max-width: 860px)');
 
@@ -61,8 +61,8 @@
 
   // ---- state ----------------------------------------------------------------------------------------------------
   var cur = 0, DUR = 7000;
-  var acct = { in: false, initial: 'S', teams: [], alerts: { match: true, tickets: true, news: false }, step: 1 };
-  try { var saved = JSON.parse(localStorage.getItem('fas-acct') || 'null'); if (saved && typeof saved === 'object') { acct.in = !!saved.in; acct.initial = String(saved.initial || 'S').slice(0, 1); acct.teams = Array.isArray(saved.teams) ? saved.teams.map(String) : []; if (saved.alerts) ['match', 'tickets', 'news'].forEach(function (k) { acct.alerts[k] = !!saved.alerts[k]; }); } } catch (e) {}
+  var acct = { in: false, initial: 'S', teams: [], alerts: { match: true, tickets: true, news: false, email: true, app: false, cal: false }, step: 1 };
+  try { var saved = JSON.parse(localStorage.getItem('fas-acct') || 'null'); if (saved && typeof saved === 'object') { acct.in = !!saved.in; acct.initial = String(saved.initial || 'S').slice(0, 1); acct.teams = Array.isArray(saved.teams) ? saved.teams.map(String) : []; if (saved.alerts) ['match', 'tickets', 'news', 'email', 'app', 'cal'].forEach(function (k) { if (!(k in saved.alerts)) saved.alerts[k] = acct.alerts[k]; }), ['match', 'tickets', 'news', 'email', 'app', 'cal'].forEach(function (k) { acct.alerts[k] = !!saved.alerts[k]; }); } } catch (e) {}
   function save() { try { localStorage.setItem('fas-acct', JSON.stringify({ in: acct.in, initial: acct.initial, teams: acct.teams, alerts: acct.alerts })); } catch (e) {} }
 
   // ---- matches --------------------------------------------------------------------------------------------------
@@ -143,6 +143,17 @@
   function alertTogs() {
     return TOP.alerts.map(function (a) { return '<button class="tog" data-alert="' + a[0] + '" aria-pressed="' + !!acct.alerts[a[0]] + '"><span><b>' + esc(a[1]) + '</b><small>' + esc(a[2]) + '</small></span><span class="sw"></span></button>'; }).join('');
   }
+  // how the alerts reach a supporter: email now, the app when it is out, and the fixtures in their own calendar
+  function chanTogs() {
+    var C = [['email', 'Email', acct.email ? 'To ' + acct.email : 'To the address on your account'], ['app', 'The FAS app', 'On your phone, even when it is locked. [APP STORE AND GOOGLE PLAY DATE]'], ['cal', 'My calendar', 'Your teams’ fixtures in your phone’s calendar. They move when a match moves.']];
+    return '<div class="sub">How</div>' + C.map(function (a) { return '<button class="tog" data-alert="' + a[0] + '" aria-pressed="' + !!acct.alerts[a[0]] + '"><span><b>' + a[1] + '</b><small>' + esc(a[2]) + '</small></span><span class="sw"></span></button>'; }).join('');
+  }
+  function calFile() {
+    var M = upcoming().filter(mine), z = function (d) { return d.toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z'; };
+    if (!M.length) { toast('No match in the diary for your teams yet. Your calendar fills in when one is announced.'); return; }
+    var ics = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//FAS//Fixtures//EN\r\n' + M.map(function (m) { var k = ko(m); return 'BEGIN:VEVENT\r\nUID:' + z(k) + '-' + m.h[1].replace(/\W/g, '') + '@fas.org.sg\r\nDTSTAMP:' + z(new Date()) + '\r\nDTSTART:' + z(k) + '\r\nDTEND:' + z(new Date(+k + 2 * 3600e3)) + '\r\nSUMMARY:' + m.h[1] + ' v ' + m.a[1] + '\r\nLOCATION:' + (m.venue || '') + '\r\nDESCRIPTION:' + m.comp + '\r\nEND:VEVENT\r\n'; }).join('') + 'END:VCALENDAR\r\n';
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = 'fas-my-matches.ics'; a.click(); toast(M.length + (M.length === 1 ? ' match' : ' matches') + ' saved. Open the file to add ' + (M.length === 1 ? 'it' : 'them') + ' to your calendar.');
+  }
   function listNames() {
     var n = acct.teams.map(function (id) { var f = TOP.follow.filter(function (x) { return x.id === id; })[0]; if (f) return f.t; var c = TOP.clubs.filter(function (x) { return x[0] === id; })[0]; return c ? c[1] : null; }).filter(Boolean);
     return n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] : n[0] || '';
@@ -162,7 +173,7 @@
         '<p class="fine"><b>This is a mock.</b> Nothing you type is sent or saved. The live form will carry FAS’s consent wording under the Personal Data Protection Act.</p></form>';
     } else if (!acct.in) {
       left = pitch;
-      right = '<div class="form"><h3>Who do you follow?</h3><p>' + (acct.email ? 'Signing up as <b>' + esc(acct.email) + '</b>. ' : '') + 'Pick any. You can change this later.</p>' + teamChips() + '<div class="sub">Send me</div>' + alertTogs() +
+      right = '<div class="form"><h3>Who do you follow?</h3><p>' + (acct.email ? 'Signing up as <b>' + esc(acct.email) + '</b>. ' : '') + 'Pick any. You can change this later.</p>' + teamChips() + '<div class="sub">Send me</div>' + alertTogs() + chanTogs() +
         '<div class="row"><button class="btn navy" id="finish">Finish ' + I.arrow + '</button><button class="linkbtn" id="back">Back</button></div></div>';
     } else {
       var m = upcoming().filter(mine)[0], k = m && ko(m);
@@ -171,12 +182,13 @@
           (m.tickets ? '<a class="btn red sm" href="tickets.html">Buy tickets' + (m.price ? ' · ' + esc(m.price.toLowerCase()) : '') + '</a>' : '') + '<a class="btn ghost sm" href="' + esc(m.url) + '" target="_blank" rel="noopener">Match details</a></div></div>'
           : '<div class="yours"><span class="lbl">Your next match</span><p style="margin-top:10px">' + (acct.teams.length ? 'No match in the diary for your teams yet. We will tell you when there is.' : 'Follow a team and its next match shows here.') + '</p></div>') +
         '<p class="later">Next phase: membership, on the same account. <a class="tlink" href="members.html">See the proposal</a></p></div>';
-      right = '<div class="form"><h3>Your teams</h3>' + teamChips() + '<div class="sub">Send me</div>' + alertTogs() + '<div class="row"><button class="linkbtn" id="out">Sign out</button></div><p class="fine"><b>This is a mock.</b> Your choices stay in this browser and go nowhere.</p></div>';
+      right = '<div class="form"><h3>Your teams</h3>' + teamChips() + '<div class="sub">Send me</div>' + alertTogs() + chanTogs() + '<div class="row">' + (acct.alerts.cal ? '<button class="btn navy sm" id="calBtn">Add my matches to my calendar</button>' : '') + '<button class="linkbtn" id="out">Sign out</button></div><p class="fine"><b>This is a mock.</b> Your choices stay in this browser and go nowhere.</p></div>';
     }
     box.innerHTML = left + right;
     var f1 = $('#f1'); if (f1) f1.addEventListener('submit', function (e) { e.preventDefault(); var v = $('#email').value.trim(); acct.email = v; acct.initial = (v.match(/[a-z]/i) || ['S'])[0]; acct.step = 2; acctView(); });
     var sin = $('#signin'); if (sin) sin.addEventListener('click', function () { acct.in = true; if (!acct.teams.length) acct.teams = ['lionesses', 'lions']; save(); refresh(); acctView(); toast('Welcome back. You follow ' + listNames() + '.'); });
-    var fin = $('#finish'); if (fin) fin.addEventListener('click', function () { acct.in = true; save(); refresh(); acctView(); toast('You are in. Alerts are on for ' + (listNames() || 'no teams yet') + '.'); });
+    var fin = $('#finish'); if (fin) fin.addEventListener('click', function () { acct.in = true; save(); refresh(); acctView(); toast('You are in. Alerts are on for ' + (listNames() || 'no teams yet') + ', by ' + (['email', 'app', 'cal'].filter(function (k) { return acct.alerts[k]; }).map(function (k) { return { email: 'email', app: 'the app', cal: 'calendar' }[k]; }).join(' and ') || 'no channel yet') + '.'); });
+    var cb = $('#calBtn'); if (cb) cb.addEventListener('click', calFile);
     var back = $('#back'); if (back) back.addEventListener('click', function () { acct.step = 1; acctView(); });
     var out = $('#out'); if (out) out.addEventListener('click', function () { acct.in = false; acct.step = 1; save(); refresh(); acctView(); toast('Signed out.'); });
     $$('[data-team]', box).forEach(function (b) { b.addEventListener('click', function () { var id = b.dataset.team, i = acct.teams.indexOf(id); if (i >= 0) acct.teams.splice(i, 1); else acct.teams.push(id); if (acct.in) { save(); refresh(); } acctView(); }); });
@@ -574,11 +586,100 @@
 
   // the squad as interactive cards (Hafiz chose A, 3 Dec): on hover or tap the photo changes to the player's own pose
   // and the card shows caps, goals and debut. Those three come from the admin's Squads module; unset ones show in brackets.
-  function squadPics(S) {
+  function squadPics(S, k) {
     return '<div class="plc">' + S.g.map(function (g) { return '<h3>' + esc(g[0]) + '</h3><ul>' + g[1].map(function (p) {
       var st = '<span class="st"><span><em>Caps</em>' + esc(p.caps || '[CAPS]') + '</span><span><em>Goals</em>' + esc(p.goals || '[GOALS]') + '</span><span><em>Debut</em>' + esc(p.debut || '[DEBUT]') + '</span></span>';
       var name = '<span class="tx">' + (p.num ? '<i>' + esc(p.num) + '</i>' : '') + '<b>' + esc(p.name) + '</b><small>' + esc(p.club) + '</small>' + st + '</span>';
-      return '<li><button class="card' + (p.photo ? '' : ' none') + '" aria-label="' + esc(p.name) + '"><span class="f">' + (p.photo ? '<img src="' + esc(p.photo) + '" alt="" loading="lazy">' + (p.pose ? '<img class="alt" src="' + esc(p.pose) + '" alt="" loading="lazy">' : '') : '<img class="cr" src="assets/fas-crest.png" alt="">') + name + '</span></button></li>'; }).join('') + '</ul>'; }).join('') + '</div>';
+      return '<li><a class="card' + (p.photo ? '' : ' none') + '" href="player.html?team=' + (k || 'lions') + '&id=' + esc(p.id) + '" aria-label="' + esc(p.name) + '"><span class="f">' + (p.photo ? '<img src="' + esc(p.photo) + '" alt="" loading="lazy">' + (p.pose ? '<img class="alt" src="' + esc(p.pose) + '" alt="" loading="lazy">' : '') : '<img class="cr" src="assets/fas-crest.png" alt="">') + name + '</span></a></li>'; }).join('') + '</ul>'; }).join('') + '</div>';
+  }
+  // ---- a player: the portrait, the facts FAS holds, stories that name them, and the rest of their line ----
+  function playerPage() {
+    var k = q.get('team') === 'lionesses' ? 'lionesses' : 'lions', W = k === 'lionesses', T = TOP.teams[W ? 1 : 0], L = TOP.squadList(k).filter(function (p) { return p.show; }), el = $('#pg');
+    var p = L.filter(function (x) { return x.id === q.get('id'); })[0] || L.filter(function (x) { return x.photo; })[0] || L[0];
+    var one = { Goalkeepers: 'Goalkeeper', Defenders: 'Defender', Midfielders: 'Midfielder', Forwards: 'Forward' }[p.pos] || p.pos, last = p.name.split(' ').slice(-1)[0];
+    var news = TOP.news.filter(function (s) { return s.t.indexOf(p.name) >= 0 || (last.length > 4 && s.t.indexOf(last) >= 0); }).slice(0, 3);
+    var same = L.filter(function (x) { return x.pos === p.pos && x !== p; });
+    var fact = function (a, b) { return '<div><dt>' + a + '</dt><dd>' + b + '</dd></div>'; };
+    document.title = p.name + ' · FAS';
+    el.innerHTML = '<div class="wrap"><p class="crumb"><a href="home.html">Home</a> / National Teams / <a href="' + k + '.html#squad">' + T.t + '</a></p>' +
+      '<div class="ply"><div class="ply-p">' + (p.photo ? '<img src="' + esc(p.photo) + '" alt="' + esc(p.name) + '">' + (p.pose ? '<img class="alt" src="' + esc(p.pose) + '" alt="">' : '') : '<img class="cr" src="assets/fas-crest.png" alt="">') + '</div>' +
+      '<div class="ply-t">' + (p.num ? '<span class="ply-n">' + esc(p.num) + '</span>' : '') + '<h1>' + esc(p.name) + '</h1><p class="pg-sub">' + one + ' · ' + esc(p.club) + '</p>' +
+      '<dl class="ply-s">' + fact('Caps', esc(p.caps || '[CAPS]')) + fact('Goals', esc(p.goals || '[GOALS]')) + fact('Debut', esc(p.debut || '[DEBUT]')) + '</dl>' +
+      '<dl class="pg-facts col">' + fact('Team', '<a href="' + k + '.html">' + T.t + '</a>') + fact('Position', one) + fact('Club', esc(p.club)) + (p.num ? fact('Shirt number', esc(p.num)) : '') + fact('Born', '[DATE AND PLACE OF BIRTH]') + '</dl>' +
+      '<p class="bt"><button class="btn red" data-alert>Follow ' + esc(p.name.split(' ')[0]) + '</button><a class="btn ghost dk" href="shop.html">Shop the kit</a></p></div></div>' +
+      (news.length ? '<section id="news"><h2>In the news</h2><div class="rel">' + news.map(function (s) { return '<a class="tile" href="' + esc(s.h) + '" target="_blank" rel="noopener">' + img(s.img, s.pos) + '<span class="tx"><b>' + esc(s.t) + '</b><span class="meta">' + dshort(s.date) + '</span></span></a>'; }).join('') + '</div></section>' : '') +
+      (same.length ? '<section id="more"><h2>More ' + p.pos.toLowerCase() + '</h2>' + squadPics({ g: [[p.pos, same]] }, k).replace(/<h3>[^<]*<\/h3>/, '') + '</section>' : '') +
+      '<p class="pg-note"><a class="tlink" href="' + k + '.html#squad">The full ' + T.t + ' squad</a></p></div>';
+    alertBtn(el, 'You will get news and match alerts about ' + p.name + '.');
+  }
+  // ---- after the match: a five-question survey, sent by email and alert at full time (FAS strategy: the supporter journey) ----
+  function surveyPage() {
+    var el = $('#pg'), m = TOP.matches.filter(function (x) { return x.score && (x.team === 'lions' || x.team === 'lionesses'); }).sort(function (a, b) { return ko(b) - ko(a); })[0], A = {}, done = false;
+    var Qs = [['overall', 'How was your matchday?'], ['entry', 'Getting into the ground'], ['food', 'Food and drink'], ['mood', 'The atmosphere']];
+    var stars = function (k) { return '<div class="sv-s" role="radiogroup" aria-label="' + k + '">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" data-k="' + k + '" data-n="' + n + '" aria-pressed="' + (A[k] === n) + '" class="' + (A[k] >= n ? 'on' : '') + '">' + n + '</button>'; }).join('') + '</div>'; };
+    var draw = function () {
+      var p = m ? parts(ko(m)) : null, head = '<p class="crumb"><a href="home.html">Home</a> / <a href="tickets.html">Tickets</a></p><h1>How was it?</h1><p class="pg-sub">' + (m ? esc(m.h[1]) + ' ' + m.score[0] + '–' + m.score[1] + ' ' + esc(m.a[1]) + ' · ' + p.day + ' ' + p.month + (m.venue ? ' · ' + esc(m.venue) : '') : 'Your last match') + '</p>';
+      if (done) { el.innerHTML = '<div class="wrap sv">' + head + '<div class="ap-done"><p class="big">Thank you. That goes straight to the people who run matchday.</p><p class="lead">Your answers are read with everyone else’s after each match.</p><p style="margin-top:22px"><a class="btn red" href="tickets.html">See the next match</a><a class="btn ghost dk" href="home.html">Back to FAS</a></p></div></div>'; return; }
+      el.innerHTML = '<div class="wrap sv">' + head + '<form class="sv-f" id="svF" novalidate><p class="lead">Five questions. Under a minute. 1 is poor, 5 is excellent.</p>' + Qs.map(function (x) { return '<div class="sv-q"><b>' + x[1] + '</b>' + stars(x[0]) + '</div>'; }).join('') +
+        '<div class="sv-q"><b>Would you come again?</b><div class="sv-s yn">' + ['Yes', 'Maybe', 'No'].map(function (v) { return '<button type="button" data-k="again" data-n="' + v + '" class="' + (A.again === v ? 'on' : '') + '">' + v + '</button>'; }).join('') + '</div></div>' +
+        '<label class="fl wide" for="svT"><span>One thing we should fix <i>optional</i></span><textarea id="svT" rows="3" maxlength="400">' + esc(A.text || '') + '</textarea></label>' +
+        '<p class="ap-err" id="svE" hidden>Please answer the first question.</p><div class="ap-nav"><span></span><button class="btn navy">Send</button></div><p class="fine"><b>This is a mock.</b> Nothing you choose is sent or saved.</p></form></div>';
+      $$('.sv-s button', el).forEach(function (b) { b.addEventListener('click', function () { A.text = $('#svT').value; A[b.dataset.k] = isNaN(+b.dataset.n) ? b.dataset.n : +b.dataset.n; draw(); }); });
+      $('#svF').addEventListener('submit', function (e) { e.preventDefault(); if (!A.overall) { $('#svE').hidden = false; return; } done = true; draw(); scrollTo(0, 0); });
+    };
+    draw();
+  }
+  // ---- report an incident at a ground: reaches the control room during a match (FAS strategy: Security) ----
+  function reportPage() {
+    var el = $('#pg'), G = TOP.matchday.grounds, T = ['Someone needs medical help', 'Something unsafe', 'Abuse or discrimination', 'A lost child or person', 'Lost property', 'Something else'], ref = null;
+    var draw = function () {
+      var head = '<p class="crumb"><a href="home.html">Home</a> / Matchday</p><h1>Report an incident</h1>';
+      if (ref) { el.innerHTML = '<div class="wrap sv">' + head + '<div class="ap-done"><p class="big">Received. Your reference is ' + ref + '.</p><p class="lead">On a matchday this goes to the control room at the ground, and a steward is sent if one is needed. [RESPONSE TIMES: FAS TO CONFIRM]</p><dl><div><dt>What</dt><dd>' + esc(F.type) + '</dd></div><div><dt>Where</dt><dd>' + esc(F.ground) + (F.where ? ', ' + esc(F.where) : '') + '</dd></div></dl><p><a class="btn ghost dk" href="home.html">Back to FAS</a></p></div></div>'; return; }
+      el.innerHTML = '<div class="wrap sv">' + head + '<p class="pg-sub">At a match or a FAS ground. Tell us what you saw and where.</p><p class="sv-999"><b>In an emergency call 995 for an ambulance or 999 for the police.</b> Then tell the nearest steward.</p>' +
+        '<form class="sv-f" id="rpF" novalidate><div class="fg"><label class="fl wide" for="rpT"><span>What is happening?</span><select id="rpT" required><option value="">Choose</option>' + T.map(function (t) { return '<option>' + t + '</option>'; }).join('') + '</select></label>' +
+        '<label class="fl" for="rpG"><span>Ground</span><select id="rpG" required>' + G.map(function (g) { return '<option' + (g === TOP.matchday.ground ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('') + '</select></label>' +
+        '<label class="fl" for="rpW"><span>Where in the ground</span><input id="rpW" placeholder="Stand, block, row or gate" maxlength="80"></label>' +
+        '<label class="fl wide" for="rpD"><span>What did you see?</span><textarea id="rpD" rows="4" maxlength="600" required></textarea></label>' +
+        '<label class="fl wide" for="rpP"><span>A photo <i>optional</i></span><input id="rpP" type="file" accept="image/*"></label>' +
+        '<label class="fl wide" for="rpC"><span>Your mobile number <i>optional</i></span><input id="rpC" type="tel" inputmode="tel" autocomplete="off" maxlength="20"><small>Only so a steward can find you. Leave it empty to report without your name.</small></label></div>' +
+        '<p class="ap-err" id="rpE" hidden>Please say what is happening and what you saw.</p><div class="ap-nav"><span></span><button class="btn red">Send report</button></div><p class="fine"><b>This is a mock.</b> Nothing you type is sent or saved.</p></form></div>';
+      $('#rpF').addEventListener('submit', function (e) { e.preventDefault(); F = { type: $('#rpT').value, ground: $('#rpG').value, where: $('#rpW').value.trim() }; if (!F.type || !$('#rpD').value.trim()) { $('#rpE').hidden = false; return; } ref = 'FAS-' + String(Date.now()).slice(-6); draw(); scrollTo(0, 0); });
+    };
+    var F = {}; draw();
+  }
+  // ---- every competition on one page: what is built here opens here, the rest opens where it lives today ----
+  function compsPage() {
+    var el = $('#pg'), key = { 'sfl1.html': TOP.sfl }, iso = new Date(now().getTime() + 8 * 36e5).toISOString().slice(0, 10);
+    Object.keys(TOP.leagues).forEach(function (k) { key['sfl1.html?c=' + k] = TOP.leagues[k]; });
+    var card = function (c) {
+      var L = key[c[2]], top, line = c[1] || '';
+      if (L) { var rows = L.table && L.table.length ? L.table : null, fx = L.games.filter(function (g) { return !g.s && g.d >= iso; }).length, rs = L.games.filter(function (g) { return g.s; }).length;
+        top = rows ? esc(L.clubs[rows[0][0]]) + (fx ? ' lead on ' : ' finished top on ') + rows[0][8] + ' points' : L.groups ? Object.keys(L.groups).length + ' tables' : 'Knockout';
+        line = top + ' · ' + rs + ' results' + (fx ? ' · ' + fx + ' fixtures to come' : ''); }
+      return '<li><a href="' + esc(c[2]) + '"' + (/^http/.test(c[2]) ? ' target="_blank" rel="noopener"' : '') + '><span class="vs2">' + esc(c[0]) + '</span><span class="c">' + (L ? line : (line ? esc(line) + ' · ' : '') + 'Opens on ' + c[2].replace(/^https?:\/\/(www\.)?/, '').split('/')[0]) + '</span></a></li>'; };
+    el.innerHTML = '<div class="wrap">' + pgHead('Competitions', 'Competitions', 'Every league and cup FAS runs, with tables, fixtures and results.', TOP.comps.map(function (g) { return g[0]; })) +
+      TOP.comps.map(function (g) { return '<section id="' + g[0].toLowerCase().replace(/[^a-z]+/g, '-') + '"><h2>' + esc(g[0]) + '</h2><ul class="rows links">' + g[1].map(card).join('') + '</ul></section>'; }).join('') +
+      '<p class="pg-note">Tables and results as fas.org.sg showed them on 4 December 2026. Live, they come from the data provider’s feed.</p></div>';
+    jump(el);
+  }
+  // ---- about FAS: who it is, what it is for, who governs it, its members and its reports, as FAS publishes them ----
+  function aboutPage() {
+    var el = $('#pg'), C = TOP.corp, f = 'https://fas.org.sg/', M = C.council.members, role = function (r) { return M.filter(function (m) { return m.role === r; }); };
+    var ppl = function (L) { return '<ul class="ab-p">' + L.map(function (m) { return '<li><b>' + esc(m.name) + '</b><span>' + esc(m.role) + '</span></li>'; }).join('') + '</ul>'; };
+    var R = C.reports, more = [['Careers', f + 'about-fas/careers/'], ['Tenders', f + 'about-fas/tenders/'], ['Safe Sport', f + 'about-fas/fas-safe-sport-policy/'], ['RESPECT', f + 'about-fas/respect/'], ['Community and charities', f + 'about-fas/charities/'], ['Stadium code of conduct', f + 'about-fas/stadium-code-of-conduct/'], ['Press room', f + 'press-room/']];
+    el.innerHTML = '<div class="wrap">' + pgHead('About', 'About FAS', null, ['Who we are', 'Vision and mission', 'Council', 'Members', 'Annual reports', 'Contact']) +
+      '<section id="who-we-are"><h2>Who we are</h2><div class="ab-i"><p class="big">' + esc(C.intro.split('. ')[0]) + '.</p><p>' + esc(C.intro.split('. ').slice(1).join('. ')) + '</p></div><dl class="pg-facts"><div><dt>Founded</dt><dd>1892</dd></div><div><dt>Joined FIFA</dt><dd>1952</dd></div><div><dt>Members</dt><dd>' + (C.affiliates.ordinary_members.length + C.affiliates.associate_members.length) + ' clubs and organisations</dd></div><div><dt>Home</dt><dd>Jalan Besar Stadium</dd></div></dl></section>' +
+      '<section id="vision-and-mission"><h2>Vision and mission</h2><div class="ab-vm"><div><h3>Vision</h3><p>' + esc(C.vision) + '</p></div><div><h3>Mission</h3><p>' + esc(C.mission) + '</p></div></div>' +
+      '<h3 class="ab-h">Values</h3><p class="ab-v">' + C.values.map(function (v) { return '<span>' + esc(v) + '</span>'; }).join('') + '</p>' +
+      '<h3 class="ab-h">Key pillars</h3><ul class="fm-l ab-k">' + C.key_pillars.map(function (p) { var x = p.split(' – '); return '<li><b>' + esc(x[0]) + '</b>' + esc(x[1] || '') + '</li>'; }).join('') + '</ul></section>' +
+      '<section id="council"><h2>Council</h2><p class="pg-note t0">' + esc(C.council.statement) + '</p>' + ppl(role('President').concat(role('Deputy President'), role('Vice President'))) + ppl(role('Member')) + ppl(role('General Secretary').concat(role('Honorary Treasurer'))) +
+      '<p class="pg-note"><a class="tlink" href="documents.html">Constitution and statutes</a></p></section>' +
+      '<section id="members"><h2>Members</h2><p class="pg-note t0">The clubs and organisations that make up the association. <a class="tlink" href="membership.html">Renew or apply for club membership</a></p><div class="ab-m"><div><h3>Ordinary members <i>' + C.affiliates.ordinary_members.length + '</i></h3><ul>' + C.affiliates.ordinary_members.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul></div><div><h3>Associate members <i>' + C.affiliates.associate_members.length + '</i></h3><ul>' + C.affiliates.associate_members.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul></div></div></section>' +
+      '<section id="annual-reports"><h2>Annual reports</h2><ul class="rows links dl2">' + R.map(function (r, i) { return '<li' + (i > 4 ? ' hidden data-more' : '') + '><a href="' + esc(r.url) + '" target="_blank" rel="noopener"><span class="vs2">' + esc(r.title.replace(/^FAS /, '')) + '</span><span class="c">PDF</span></a></li>'; }).join('') + '</ul>' + (R.length > 5 ? '<button class="btn line sm" id="abAll">Show all ' + R.length + '</button>' : '') + '</section>' +
+      '<section id="contact"><h2>Contact</h2><dl class="pg-facts"><div><dt>Address</dt><dd>' + esc(C.contact.address) + '</dd></div><div><dt>Telephone</dt><dd>' + esc(C.contact.phone) + '</dd></div><div><dt>Enquiries</dt><dd><a href="' + f + 'contact-us/" target="_blank" rel="noopener">Help and contact</a></dd></div><div><dt>At a match</dt><dd><a href="report.html">Report an incident</a></dd></div></dl></section>' +
+      '<section><h2>Also under About</h2><p class="pg-links">' + [['Documents library', 'documents.html'], ['Club membership', 'membership.html']].concat(more).map(function (l) { return link(l[0], l[1]); }).join('') + '</p></section></div>';
+    var ab = $('#abAll'); if (ab) ab.addEventListener('click', function () { $$('#annual-reports [data-more]').forEach(function (x) { x.hidden = false; }); ab.remove(); });
+    jump(el);
   }
   function squadLive(el) { $$('.plc .card', el).forEach(function (b) { b.addEventListener('click', function () { b.classList.toggle('on'); }); }); }
   function teamPage(k) {
@@ -596,7 +697,7 @@
       '<figure class="pg-lead"><img src="assets/' + (W ? 'img/lionesses-team.jpg' : T.img) + '" alt="" style="object-position:' + (W ? '50% 35%' : T.pos) + '"></figure><dl class="pg-facts">' + facts + '</dl>' +
       '<section id="fixtures"><h2>Fixtures</h2>' + fx + '</section>' +
       '<section id="results"><h2>Results</h2>' + resList(R) + '<p class="pg-note">2025 and 2026, as fas.org.sg lists them. <a class="tlink" href="' + site + '#results" target="_blank" rel="noopener">Earlier years</a></p></section>' +
-      '<section id="squad"><h2>Squad</h2><p class="pg-note t0">As listed on ' + esc(S.asof) + '.</p>' + (S.g.some(function (g) { return g[1].some(function (p) { return p.photo; }); }) ? squadPics(S) : '<div class="sq">' + S.g.map(function (g) { return '<div><h3>' + esc(g[0]) + '</h3><ul>' + g[1].map(function (p) { return '<li><b>' + esc(p.name) + '</b><span>' + esc(p.club) + '</span></li>'; }).join('') + '</ul></div>'; }).join('') + '</div>') + '</section>' +
+      '<section id="squad"><h2>Squad</h2><p class="pg-note t0">As listed on ' + esc(S.asof) + '.</p>' + (S.g.some(function (g) { return g[1].some(function (p) { return p.photo; }); }) ? squadPics(S, k) : '<div class="sq">' + S.g.map(function (g) { return '<div><h3>' + esc(g[0]) + '</h3><ul>' + g[1].map(function (p) { return '<li><b>' + esc(p.name) + '</b><span>' + esc(p.club) + '</span></li>'; }).join('') + '</ul></div>'; }).join('') + '</div>') + '</section>' +
       (news.length ? '<section id="news"><h2>News</h2><div class="rel">' + news.map(function (s) { return '<a class="tile" href="' + esc(s.h) + '" target="_blank" rel="noopener">' + img(s.img, s.pos) + '<span class="tx"><b>' + esc(s.t) + '</b><span class="meta">' + dshort(s.date) + (s.min ? ' · ' + s.min + ' min read' : '') + '</span></span></a>'; }).join('') + '</div></section>' : '') + '</div>';
     alertBtn(el, 'You will get an email when the next ' + T.t + ' match is announced.'); jump(el); squadLive(el);
   }
@@ -667,26 +768,30 @@
   }
 
   function compPage() {
-    var el = $('#pg'), C = TOP.sfl, today = parts(now()), key2 = function (d) { return d; }, iso = (function () { var n = now(), p = parts(n), m = ('0' + (n.getUTCMonth() + 1)).slice(-2); return new Date(n.getTime() + 8 * 36e5).toISOString().slice(0, 10); })();
-    var crest = function (c) { return '<img src="assets/crests/sfl/' + c + '.png" alt="" loading="lazy">'; };
-    var fix = C.games.filter(function (g) { return !g.s && g.d >= iso; }).sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : (a.t < b.t ? -1 : 1); });
+    var LK = q.get('c'), OTH = !!(LK && TOP.leagues && TOP.leagues[LK]), el = $('#pg'), C = OTH ? TOP.leagues[LK] : TOP.sfl, today = parts(now()), key2 = function (d) { return d; }, iso = (function () { var n = now(), p = parts(n), m = ('0' + (n.getUTCMonth() + 1)).slice(-2); return new Date(n.getTime() + 8 * 36e5).toISOString().slice(0, 10); })();
+    var crest = function (c) { return OTH ? '' : '<img src="assets/crests/sfl/' + c + '.png" alt="" loading="lazy">'; };
+    var NC = Object.keys(C.clubs).length, GR = C.groups ? Object.keys(C.groups) : [], hasT = (C.table && C.table.length) || GR.length, NAME = OTH ? C.name.replace(/'/g, '’') : 'Singapore Football League 1', WOM = /Women/.test(NAME);
+    var tbl = function (rows) { return '<div class="tbl"><table><thead><tr><th></th><th class="l">Club</th><th>P</th><th>W</th><th>D</th><th>L</th><th>F</th><th>A</th><th>GD</th><th>Pts</th></tr></thead><tbody>' + rows.map(function (r, i) { return '<tr><td>' + (i + 1) + '</td><td class="l">' + crest(r[0]) + esc(C.clubs[r[0]]) + '</td>' + r.slice(1, 7).map(function (v) { return '<td>' + v + '</td>'; }).join('') + '<td>' + (r[7] > 0 ? '+' : '') + r[7] + '</td><td><b>' + r[8] + '</b></td></tr>'; }).join('') + '</tbody></table></div>'; };
+    var fix = C.games.filter(function (g) { return !g.s && g.d >= iso; }).sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : ((a.t || '') < (b.t || '') ? -1 : 1); });
     var res = C.games.filter(function (g) { return g.s || g.d < iso; }).sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
     var tm = function (t) { var h = +t.slice(0, 2), m = t.slice(3); return (h % 12 || 12) + (m === '00' ? '' : '.' + m) + (h >= 12 ? 'pm' : 'am'); };
     var cl = q.get('club') || '', mine = function (L) { return cl ? L.filter(function (g) { return g.h === cl || g.a === cl; }) : L; };
     var wdl = function (g) { if (!cl || !g.s) return ''; var f = g.h === cl ? g.s[0] : g.s[1], a = g.h === cl ? g.s[1] : g.s[0], o = f > a ? 'W' : f < a ? 'L' : 'D'; return '<i class="o o-' + o + '">' + o + '</i>'; };
     var group = function (L, open) { if (!L.length) return '<p class="pg-note t0">Nothing to show.</p>'; var days = [], by = {}; L.forEach(function (g) { if (!by[g.d]) { by[g.d] = []; days.push(g.d); } by[g.d].push(g); });
       return days.map(function (d, i) { var p = parts(at(d)); return '<div class="gd"' + (i >= open ? ' hidden data-more' : '') + '><h3>' + p.weekday + ' ' + p.day + ' ' + p.month + (p.year !== today.year ? ' ' + p.year : '') + '</h3><ul class="gm">' + by[d].map(function (g) {
-        return '<li><span class="h">' + esc(C.clubs[g.h]) + crest(g.h) + '</span><b' + (g.s ? '' : ' class="t"') + '>' + (g.s ? g.s[0] + '–' + g.s[1] : g.d < iso ? '[RESULT NOT PUBLISHED]' : tm(g.t)) + '</b><span class="a">' + crest(g.a) + esc(C.clubs[g.a]) + '</span>' + wdl(g) + '<span class="v">' + esc(g.v) + '</span></li>'; }).join('') + '</ul></div>'; }).join('') +
+        return '<li><span class="h">' + esc(C.clubs[g.h]) + crest(g.h) + '</span><b' + (g.s ? '' : ' class="t"') + '>' + (g.s ? g.s[0] + '–' + g.s[1] : g.d < iso || !g.t ? '[RESULT NOT PUBLISHED]' : tm(g.t)) + '</b><span class="a">' + crest(g.a) + esc(C.clubs[g.a]) + '</span>' + wdl(g) + '<span class="v">' + esc(g.v || '') + '</span></li>'; }).join('') + '</ul></div>'; }).join('') +
         (days.length > open ? '<button class="btn line sm" data-all>Show all ' + L.length + '</button>' : ''); };
     var reg = TOP.docList.filter(function (d) { return /Singapore Football League Regulations/.test(d[0]); })[0];
-    el.innerHTML = '<div class="wrap">' + pgHead('Competitions / Amateur', 'Singapore Football League 1', '2026/27 season. Eight clubs.', ['Table', 'Fixtures', 'Results', 'Rules']) +
-      '<section id="table"><h2>Table</h2><div class="tbl"><table><thead><tr><th></th><th class="l">Club</th><th>P</th><th>W</th><th>D</th><th>L</th><th>F</th><th>A</th><th>GD</th><th>Pts</th></tr></thead><tbody>' + C.table.map(function (r, i) { return '<tr><td>' + (i + 1) + '</td><td class="l">' + crest(r[0]) + esc(C.clubs[r[0]]) + '</td>' + r.slice(1, 7).map(function (v) { return '<td>' + v + '</td>'; }).join('') + '<td>' + (r[7] > 0 ? '+' : '') + r[7] + '</td><td><b>' + r[8] + '</b></td></tr>'; }).join('') + '</tbody></table></div><p class="pg-note">As fas.org.sg showed it on 2 December 2026.</p></section>' +
-      '<div class="fchips clubf" id="clubf"><button data-c=""' + (cl ? '' : ' class="on"') + '>All clubs</button>' + Object.keys(C.clubs).sort(function (a, b) { return C.clubs[a] < C.clubs[b] ? -1 : 1; }).map(function (k) { return '<button data-c="' + k + '"' + (cl === k ? ' class="on"' : '') + '>' + crest(k) + esc(C.clubs[k]) + '</button>'; }).join('') + '</div><div class="two" id="games"></div>' +
+    el.innerHTML = '<div class="wrap">' + pgHead('<a href="competitions.html">Competitions</a> / ' + (WOM ? 'Women’s' : 'Amateur'), NAME, (OTH ? esc(C.season) : '2026/27') + ' season. ' + NC + ' clubs.', (hasT ? ['Table'] : []).concat(['Fixtures', 'Results', 'Rules'])) +
+      (hasT ? '<section id="table"><h2>Table' + (GR.length ? 's' : '') + '</h2>' + (GR.length ? GR.map(function (g) { return '<h3 class="tb-g">' + esc(g) + '</h3>' + tbl(C.groups[g]); }).join('') : tbl(C.table)) + '<p class="pg-note">As fas.org.sg showed it on ' + (OTH ? '4' : '2') + ' December 2026.</p></section>' : '') +
+      (NC > 12 ? '<label class="fl clubsel" for="clubs"><span>Club</span><select id="clubs"><option value="">All clubs</option>' + Object.keys(C.clubs).sort(function (a, b) { return C.clubs[a] < C.clubs[b] ? -1 : 1; }).map(function (k) { return '<option value="' + k + '"' + (cl === k ? ' selected' : '') + '>' + esc(C.clubs[k]) + '</option>'; }).join('') + '</select></label><div hidden>' : '') + '<div class="fchips clubf" id="clubf"><button data-c=""' + (cl ? '' : ' class="on"') + '>All clubs</button>' + Object.keys(C.clubs).sort(function (a, b) { return C.clubs[a] < C.clubs[b] ? -1 : 1; }).map(function (k) { return '<button data-c="' + k + '"' + (cl === k ? ' class="on"' : '') + '>' + crest(k) + esc(C.clubs[k]) + '</button>'; }).join('') + '</div>' + (NC > 12 ? '</div>' : '') + '<div class="two" id="games"></div>' +
       '<section id="rules"><h2>Rules and discipline</h2><ul class="rows links dl2">' + (reg ? '<li><a href="' + esc(reg[2]) + '" target="_blank" rel="noopener"><span class="vs2">' + esc(reg[0]) + '</span><span class="c">PDF</span></a></li>' : '') + TOP.docList.filter(function (d) { return d[1] === 'Disciplinary Matters'; }).slice(0, 2).map(function (d) { return '<li><a href="' + esc(d[2]) + '" target="_blank" rel="noopener"><span class="vs2">' + esc(d[0]) + '</span><span class="c">PDF</span></a></li>'; }).join('') + '</ul></section>' +
-      '<section><h2>Other amateur competitions</h2><p class="pg-links">' + TOP.comps[1][1].slice(1).map(function (c) { return link(c[0], c[2]); }).join('') + '</p></section></div>';
+      '<p class="pg-note"><a class="tlink" href="competitions.html">All competitions</a></p></div>';
     var draw = function () { var n = cl ? 99 : 3; $('#games').innerHTML = '<section id="fixtures"><h2>Fixtures</h2>' + group(mine(fix), n) + '</section><section id="results"><h2>Results</h2>' + group(mine(res), n) + '</section>';
       $$('[data-all]', el).forEach(function (b) { b.addEventListener('click', function () { $$('[data-more]', b.parentNode).forEach(function (x) { x.hidden = false; }); b.remove(); }); }); };
     $$('#clubf button').forEach(function (b) { b.addEventListener('click', function () { cl = b.dataset.c; $$('#clubf button').forEach(function (x) { x.classList.toggle('on', x === b); }); draw(); }); });
+    var cs = $('#clubs'); if (cs) cs.addEventListener('change', function () { cl = cs.value; draw(); });
+    if (OTH) document.title = NAME + ' · FAS';
     draw(); jump(el);
   }
 
