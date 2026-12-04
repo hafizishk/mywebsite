@@ -43,18 +43,11 @@
 
   // ---- 0: the crest, then the partners ----
   // one screen, after the Belgian FA's: the crest, with adidas and MSIG beneath it in white (Hafiz, 4 December)
-  // The opening (option A, picked 4 December): the Lions' anthem line-up comes up out of the dark under a passing light,
-  // sinks into navy, and the crest rises with adidas and MSIG. A tap skips it. It plays on the first open only: the
-  // installed app sends later opens straight to the home (android-app/launch.html).
+  // ---- 0: the opening (opening.js), over a plain navy screen; then the teams ----
   function splash() {
-    clearTimeout(timer);
-    var keep = ['adidas', 'MSIG'].map(function (n) { return TOP.partners.filter(function (p) { return p[0] === n; })[0]; }).filter(Boolean);
-    var t = TEAMS[IDS.indexOf('lions')];
-    app.innerHTML = '<section class="scr splash one film" data-skip="go">' +
-      '<img class="bg" src="' + A + esc(t.img) + '" style="object-position:' + esc(t.pos) + '" alt=""><i class="veil"></i><i class="sweep"></i>' + crest +
-      '<div class="spl">' + keep.map(function (p) { return '<img src="' + A + 'partners/' + esc(p[1]) + '" alt="' + esc(p[0]) + '">'; }).join('') + '</div></section>';
-    var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!hold) timer = setTimeout(function () { go(1); }, still ? 1800 : 4200);
+    app.innerHTML = '<section class="scr splash"></section>';
+    FASOpening.seen();
+    FASOpening.play(function () { go(1); }, hold);
   }
 
   // ---- 1: the teams ----
