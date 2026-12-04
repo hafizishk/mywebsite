@@ -193,7 +193,7 @@
     return '<a class="nav" href="index.html' + KEEP + '">' + I.home + 'Home</a>' +
       '<a class="nav on" href="' + esc(location.pathname.split('/').pop() || 'matches.html') + KEEP + '" data-nav="matches" aria-current="page">' + I.matches + 'Matches</a>' +
       '<a class="nav mid" href="tickets.html' + KEEP + '"><span class="orb">' + I.ticket + '</span>Tickets</a>' +
-      item('Teams', I.teams) + item('Shop', I.shop);
+      '<a class="nav" href="teams.html' + KEEP + '" data-nav="teams">' + I.teams + 'Teams</a>' + item('Shop', I.shop);
   }
 
   // ================= draw =================

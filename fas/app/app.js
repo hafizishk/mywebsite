@@ -200,7 +200,7 @@
     return '<a class="nav on" href="index.html' + KEEP + '" data-nav="home" aria-current="page">' + I.home + 'Home</a>' +
       '<a class="nav" href="matches.html' + KEEP + '" data-nav="matches">' + I.matches + 'Matches</a>' +
       '<a class="nav mid" href="tickets.html' + KEEP + '"><span class="orb">' + I.ticket + '</span>Tickets</a>' +
-      item('Teams', I.teams) + item('Shop', I.shop);
+      '<a class="nav" href="teams.html' + KEEP + '" data-nav="teams">' + I.teams + 'Teams</a>' + item('Shop', I.shop);
   }
 
   // ================= draw =================
