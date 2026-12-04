@@ -16,7 +16,7 @@
     ['Away to India in October 2025, the Lions…', ['Drew 1–1', 'Lost 1–0', 'Won 3–0', 'Won 2–1'], 3, 'India 1 Singapore 2, on 14 October 2025.'],
     ['Where is the 2027 AFC Asian Cup, the first the Lions have qualified for on merit?', ['Qatar', 'Japan', 'Saudi Arabia', 'Australia'], 2, 'Saudi Arabia, in 2027.']
   ];
-  var ASK = 20, SHOW = 10, SLOT = ASK + SHOW, LEN = Q.length * SLOT, L = 'ABCD';
+  var READ = 5, ASK = 20, SHOW = 10, SLOT = READ + ASK + SHOW, LEN = Q.length * SLOT, L = 'ABCD';
   var q = new URLSearchParams(location.search), SCREEN = q.has('screen'), root = document.getElementById('q'), bar = document.getElementById('qbar');
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
   var now = function () { return Date.now() / 1000; };
@@ -24,7 +24,7 @@
   // the code is the start time in ten-second steps, last four digits; a phone finds the start nearest to now
   var codeOf = function (t) { return pad(Math.round(t / 10) % 10000); };
   var timeOf = function (code) { var n = Math.round(now() / 10), base = n - (n % 10000) + (+code), best = base; [base - 10000, base + 10000].forEach(function (c) { if (Math.abs(c - n) < Math.abs(best - n)) best = c; }); return best * 10; };
-  var where = function (T) { var d = now() - T; if (d < 0) return { s: 'lobby', left: -d }; if (d >= LEN) return { s: 'end', over: d - LEN }; var i = Math.floor(d / SLOT), p = d - i * SLOT; return p < ASK ? { s: 'ask', i: i, left: ASK - p, p: p } : { s: 'show', i: i, left: SLOT - p }; };
+  var where = function (T) { var d = now() - T; if (d < 0) return { s: 'lobby', left: -d }; if (d >= LEN) return { s: 'end', over: d - LEN }; var i = Math.floor(d / SLOT), p = d - i * SLOT; return p < READ ? { s: 'read', i: i, left: READ - p } : p < READ + ASK ? { s: 'ask', i: i, left: READ + ASK - p } : { s: 'show', i: i, left: SLOT - p }; };
   var mmss = function (s) { s = Math.ceil(s); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); };
   var ch = null; try { ch = new BroadcastChannel('fas-quiz'); } catch (e) {}
   var crest = '<img class="qc" src="assets/fas-crest.png" alt="Football Association of Singapore">';
@@ -50,7 +50,8 @@
       var w = T ? where(T) : { s: 'idle' }, key = w.s + (w.i == null ? '' : w.i), h;
       if (key !== last) {
         last = key;
-        if (w.s === 'idle' || w.s === 'lobby') h = head('Jalan Besar Stadium') + '<div class="ql"><div><p class="qk">Before kick-off</p><h1>Ten questions on the Lions.<br>Five minutes.<br>Play from your seat.</h1><p class="qs">' + (T ? 'Starts in <b id="cd"></b> · ' + count() : 'Scan the code with your phone camera') + '</p><p class="qpz">Winner’s prize: [PRIZE: FAS TO CONFIRM]</p></div><div class="qj"><div class="qq">' + qr(link()) + '</div>' + (T ? '<p>or go to <b>fas.org.sg/quiz</b> and enter</p><strong>' + codeOf(T).split('').join(' ') + '</strong>' : '<p>The game code appears here when the quiz opens</p>') + '</div></div>';
+        if (w.s === 'idle' || w.s === 'lobby') h = head('Jalan Besar Stadium') + '<div class="ql"><div><p class="qk">Before kick-off</p><h1>Ten questions on the Lions.<br>Six minutes.<br>Play from your seat.</h1><p class="qs">' + (T ? 'Starts in <b id="cd"></b> · ' + count() : 'Scan the code with your phone camera') + '</p><p class="qpz">Winner’s prize: [PRIZE: FAS TO CONFIRM]</p></div><div class="qj"><div class="qq">' + qr(link()) + '</div>' + (T ? '<p>or go to <b>fas.org.sg/quiz</b> and enter</p><strong>' + codeOf(T).split('').join(' ') + '</strong>' : '<p>The game code appears here when the quiz opens</p>') + '</div></div>';
+        else if (w.s === 'read') h = head('Question ' + (w.i + 1) + ' of ' + Q.length) + '<div class="qm qrd"><h2>' + esc(Q[w.i][0]) + '</h2><p class="qs">Answers in <b id="cd"></b></p></div>';
         else if (w.s === 'ask' || w.s === 'show') h = head('Question ' + (w.i + 1) + ' of ' + Q.length) + '<div class="qm"><h2>' + esc(Q[w.i][0]) + '</h2>' + tiles(w.i, w.s) + (w.s === 'ask' ? '<div class="qtm"><b id="cd"></b><div><i id="tb"></i></div></div>' : '<div class="qf"><p>' + esc(Q[w.i][3]) + '</p>' + (w.i % 3 === 2 || w.i === Q.length - 1 ? table(3) : '') + '</div>') + '</div>';
         else h = head('Full time') + '<div class="qe"><div><p class="qk">That’s the quiz</p><h1>Well played,<br>Jalan Besar.</h1><p class="qpz">Winner’s prize: [PRIZE: FAS TO CONFIRM]</p><p class="qs">Your score is on your phone. Kick-off is next.</p></div>' + table(5) + '</div>';
         root.innerHTML = h; fit();
@@ -79,7 +80,8 @@
       lastK = key;
       if (w.s === 'code') h = top + '<form class="ph-b" id="fc"><h1>Enter the game code</h1><p>' + (w.old ? 'That game has finished. ' : '') + 'It is on the big screen, under the QR code.</p><input id="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000" aria-label="Game code"><button class="ph-go">Join</button><p class="ph-n">Mock: <a href="quiz.html?screen" target="_blank" rel="noopener">open the stadium screen</a> in another window to start a game.</p></form>';
       else if (w.s === 'name') h = top + '<form class="ph-b" id="fn"><h1>You’re in.</h1><p>What should the big screen call you?</p><input id="nm" maxlength="14" autocomplete="nickname" placeholder="Your name" aria-label="Your name"><button class="ph-go">Play</button><p class="ph-n">Names are checked before they reach the screen. [FAS TO CONFIRM THE RULES]</p></form>';
-      else if (w.s === 'lobby') h = top + '<div class="ph-b ph-w"><p class="ph-k">' + esc(me.name) + ', you’re in</p><h1>Starts in <span id="cd"></span></h1><p>Ten questions. Twenty seconds each. Faster answers score more.</p></div>';
+      else if (w.s === 'lobby') h = top + '<div class="ph-b ph-w"><p class="ph-k">' + esc(me.name) + ', you’re in</p><h1>Starts in <span id="cd"></span></h1><p>Ten questions. Five seconds to read, twenty to answer. Faster answers score more.</p></div>';
+      else if (w.s === 'read') h = top + '<div class="ph-b"><p class="ph-k">Question ' + (w.i + 1) + ' of ' + Q.length + '</p><h2>' + esc(Q[w.i][0]) + '</h2><p class="ph-lk">Answers in <span id="cd"></span></p></div>';
       else if (w.s === 'ask') h = top + '<div class="ph-b"><p class="ph-k">Question ' + (w.i + 1) + ' of ' + Q.length + ' · <span id="cd"></span></p><div class="ph-tb"><i id="tb"></i></div><h2>' + esc(Q[w.i][0]) + '</h2>' + tiles(w.i, 'ask', a ? a[0] : null) + (a ? '<p class="ph-lk">Answer in. Eyes on the big screen.</p>' : '') + '</div>';
       else if (w.s === 'show') h = top + '<div class="ph-b"><p class="ph-k">Question ' + (w.i + 1) + ' of ' + Q.length + '</p><div class="ph-r ' + (a && a[1] ? 'y' : 'n') + '"><h1>' + (a ? (a[1] ? 'Correct' : 'Not this time') : 'Too slow') + '</h1><p>' + (a && a[1] ? '+' + a[1] + ' points' : esc(Q[w.i][3])) + '</p></div><dl class="ph-s"><div><dt>Score</dt><dd>' + me.score + '</dd></div><div><dt>Right so far</dt><dd>' + right() + '</dd></div></dl></div>';
       else h = top + '<div class="ph-b ph-w"><p class="ph-k">Full time</p><h1>' + me.score + ' points</h1><p>' + esc(me.name) + ', you got ' + right() + ' of ' + Q.length + ' right.</p><p class="ph-pz">Winner’s prize: [PRIZE: FAS TO CONFIRM]. The winner is named on the big screen.</p><a class="ph-go" href="members.html">More matchday games</a></div>';
@@ -87,7 +89,7 @@
       var f = document.getElementById('pin') || document.getElementById('nm'); if (f) f.focus();
     }
     var cd = document.getElementById('cd'), tb = document.getElementById('tb');
-    if (cd) cd.textContent = w.s === 'lobby' ? mmss(w.left) : Math.ceil(w.left) + ' s';
+    if (cd) cd.textContent = w.s === 'lobby' ? mmss(w.left) : Math.ceil(w.left) + (w.s === 'read' ? '' : ' s');
     if (tb) tb.style.width = (w.left / ASK * 100) + '%';
   };
   root.addEventListener('submit', function (e) {
