@@ -36,7 +36,7 @@
   var where = function (T) { var d = now() - T; if (d < 0) return { s: 'lobby', left: -d }; if (d >= LEN) return { s: 'end', over: d - LEN }; var i = Math.floor(d / SLOT), p = d - i * SLOT; return p < READ ? { s: 'read', i: i, left: READ - p } : p < READ + ASK ? { s: 'ask', i: i, left: READ + ASK - p } : { s: 'show', i: i, left: SLOT - p }; };
   var mmss = function (s) { s = Math.ceil(s); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); };
   var ch = null; try { ch = new BroadcastChannel('fas-quiz'); } catch (e) {}
-  var PART = ['adidas', 'assets/partners/adidas.png'], by = '<span class="qp">Presented by <i><img src="' + PART[1] + '" alt="' + PART[0] + '"></i></span>'; // an example partner, not agreed
+  var PART = ['Stackform Studios', 'assets/partners/stackform.png'], by = '<span class="qp">Sponsored by <i><img src="' + PART[1] + '" alt=""><b>' + PART[0] + '</b></i></span>'; // Hafiz, 5 Dec
   var crest = '<img class="qc" src="assets/fas-crest.png" alt="Football Association of Singapore">';
   var tiles = function (i, st, pick) { return '<div class="qa">' + Q[i][1].map(function (a, k) { var c = st === 'show' ? (k === Q[i][2] ? ' ok' : ' dim') : ''; return (SCREEN ? '<div' : '<button data-a="' + k + '"' + (pick != null || st === 'show' ? ' disabled' : '')) + ' class="qt' + c + (pick === k ? ' on' : '') + '"><b>' + L[k] + '</b><span>' + esc(a) + '</span>' + (SCREEN ? '</div>' : '</button>'); }).join('') + '</div>'; };
 
@@ -51,10 +51,19 @@
     Object.keys(vol).forEach(function (k) { var a = new Audio('assets/quiz/' + k + '.mp3'); a.preload = 'auto'; a.volume = vol[k]; SND[k] = a; }); SND.crowd.loop = true;
     var play = function (k) { if (!sndOn) return; var a = SND[k]; try { a.currentTime = 0; var p = a.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} };
     var hush = function (k) { try { SND[k].pause(); } catch (e) {} };
-    var cue = function (s) { if (s === 'lobby') { if (sndOn && SND.crowd.paused) play('crowd'); } else hush('crowd'); if (s === 'read') play('whistle'); if (s === 'show') play('cheer'); if (s === 'end') play('fulltime'); };
+    // Music under the emcee while the questions run: assets/quiz/game-music.mp3 if FAS supplies a track, else the bed made for it.
+    var gameA = new Audio('assets/quiz/game-bed.mp3'), hasMusic = false; gameA.loop = true; gameA.preload = 'auto';
+    fetch('assets/quiz/game-music.mp3', { method: 'HEAD' }).then(function (r) { if (r.ok && /audio/.test(r.headers.get('content-type') || '')) gameA.src = 'assets/quiz/game-music.mp3'; }).catch(function () {});
+    var fadeOut = function (a) { var n = 0, f = setInterval(function () { a.volume = Math.max(0, a.volume - .08); if (++n >= 14 || a.volume <= 0) { clearInterval(f); a.pause(); } }, 120); };
+    var cue = function (s) {
+      var opening = hasMusic && !introA.paused;   // the opening track carries on through the 90 seconds to join
+      if (s === 'lobby' && !opening) { if (sndOn && SND.crowd.paused) play('crowd'); } else hush('crowd');
+      if (s !== 'lobby' && s !== 'idle' && !introA.paused) fadeOut(introA);
+      if (s === 'read' || s === 'ask' || s === 'show') { gameA.volume = s === 'show' ? .12 : .3; if (sndOn && gameA.paused) { var p = gameA.play(); if (p && p.catch) p.catch(function () {}); } } else gameA.pause(); if (s === 'read') play('whistle'); if (s === 'show') play('cheer'); if (s === 'end') play('fulltime'); };
     var go = function (s) { T = Math.ceil((now() + s) / 10) * 10; players = {}; history.replaceState(null, '', '?screen&t=' + T); last = ''; draw(); };
-    bar.innerHTML = '<b>Mock</b><span>Stadium screen</span><button data-s="90">Open the quiz, start in 90 seconds</button><button data-s="20">Start in 20 seconds</button><button data-s="0">New game</button><button data-f>Full screen</button><button data-m aria-pressed="true">Sound on</button><a href="quiz.html" target="_blank" rel="noopener">Open the phone view</a><i>Mock: 24 players are simulated. A phone on another device plays in step but is not on this table until the live build.</i>';
-    bar.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.m != null) { sndOn = !sndOn; b.textContent = sndOn ? 'Sound on' : 'Sound off'; b.setAttribute('aria-pressed', sndOn); if (!sndOn) Object.keys(SND).forEach(hush); else if (T && where(T).s === 'lobby') play('crowd'); return; } if (b.dataset.f != null) { (document.documentElement.requestFullscreen || function () {}).call(document.documentElement); return; } if (b.dataset.s === '0') { T = 0; players = {}; history.replaceState(null, '', '?screen'); last = ''; Object.keys(SND).forEach(hush); draw(); } else { go(+b.dataset.s); play('horn'); } });
+    bar.innerHTML = '<b>Mock</b><span>Stadium screen</span><button data-i>Play the intro</button><button data-s="90">Open the quiz, start in 90 seconds</button><button data-s="20">Start in 20 seconds</button><button data-s="0">New game</button><button data-f>Full screen</button><button data-m aria-pressed="true">Sound on</button><a href="quiz.html" target="_blank" rel="noopener">Open the phone view</a><i>Mock: 24 players are simulated. A phone on another device plays in step but is not on this table until the live build.</i>';
+    bar.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.i != null) { intro(); return; } if (introOn) endIntro(true); if (b.dataset.m != null) { sndOn = !sndOn; b.textContent = sndOn ? 'Sound on' : 'Sound off'; b.setAttribute('aria-pressed', sndOn); if (!sndOn) { Object.keys(SND).forEach(hush); introA.pause(); gameA.pause(); } else if (T && where(T).s === 'lobby') play('crowd'); return; } if (b.dataset.f != null) { (document.documentElement.requestFullscreen || function () {}).call(document.documentElement); return; } if (b.dataset.s === '0') { T = 0; players = {}; history.replaceState(null, '', '?screen'); last = ''; Object.keys(SND).forEach(hush); draw(); } else { go(+b.dataset.s); play('horn'); } });
+    if (q.has('intro')) setTimeout(function () { intro(); }, 300);
     document.addEventListener('fullscreenchange', function () { bar.hidden = !!document.fullscreenElement; fit(); });
     if (ch) ch.onmessage = function (e) { var m = e.data; if (m && m.t === T && m.id && QUIZNAME.ok(m.name)) { m.name = QUIZNAME.tidy(m.name); players[m.id] = m; last = ''; } };
     var qr = function (url) { var c = qrcode(0, 'M'); c.addData(url); c.make(); return c.createSvgTag({ cellSize: 8, margin: 0, scalable: true }); };
@@ -62,14 +71,38 @@
     var table = function (n) { var p = Object.keys(players).map(function (k) { return players[k]; }).concat(bots(T, revealed(where(T)))).sort(function (a, b) { return b.score - a.score; }).slice(0, n); return p.length ? '<ol class="qlb">' + p.map(function (x, i) { return '<li><i>' + (i + 1) + '</i><b>' + esc(x.name) + '</b><span>' + x.score + '</span></li>'; }).join('') + '</ol>' : '<p class="qph">[TOP ' + (n === 5 ? 'FIVE' : 'THREE') + ': NAMES AND POINTS, LIVE FROM THE PHONES]</p>'; };
     var count = function () { var n = Object.keys(players).length + BOTS.length; return n ? n + (n === 1 ? ' supporter' : ' supporters') + ' in' : '[NUMBER] supporters in'; };
     var head = function (r) { return '<header class="qh">' + crest + '<b>Matchday quiz</b>' + by + '<span>' + r + '</span></header>'; };
+    // The intro: 45 seconds on the big screen before the quiz opens, then the lobby with 90 seconds to join.
+    // Music: assets/quiz/intro-music.mp3 if FAS supplies a licensed track; otherwise the bed made for it.
+    var introOn = false, introTo = 0, introA = new Audio('assets/quiz/intro-bed.mp3'); introA.preload = 'auto';
+    fetch('assets/quiz/intro-music.mp3', { method: 'HEAD' }).then(function (r) { if (r.ok && /audio/.test(r.headers.get('content-type') || '')) { introA.src = 'assets/quiz/intro-music.mp3'; hasMusic = true; } }).catch(function () {});
+    var sc = function (t, d, cls, h, bg) { return (bg ? '<div class="in-bg" style="--t:' + t + 's;--d:' + d + 's;background-image:url(' + bg + ')"></div>' : '') + '<div class="in-s ' + cls + '" style="--t:' + t + 's;--d:' + d + 's">' + h + '</div>'; };
+    var prize = function (t, d, n, what, pic) { return sc(t, d, 'in-p', '<b class="in-n">' + n + '</b><div><p class="qk">' + n + ' place</p><h1>' + what + '</h1></div>' + pic); };
+    var adi = '<i class="in-l"><img src="assets/partners/adidas.png" alt="adidas"></i>';
+    var intro = function () {
+      Object.keys(SND).forEach(hush); introOn = true; T = 0; players = {}; last = ''; clearTimeout(introTo);
+      root.innerHTML = '<div class="in">'
+        + sc(.5, 5, 'in-c', crest + '<p class="qk">Jalan Besar Stadium</p><h1>Fifteen minutes<br>to kick-off.</h1>')
+        + sc(6, 5.5, '', '<h1>Before the Lions<br>walk out,<br>it’s your turn.</h1>', 'assets/img/lions-anthem.jpg')
+        + sc(12, 4.5, '', '<p class="qk">The matchday quiz</p><h1>Ten questions<br>on the Lions.</h1>', 'assets/home/lions-huddle.jpg')
+        + sc(17, 3.5, '', '<h1>Six minutes.</h1>', 'assets/top/lions-brazil.jpg')
+        + sc(21, 3.5, 'in-c in-x', '<h1>Three prizes.</h1>')
+        + prize(25, 4, '3rd', 'S$50<br>adidas voucher', adi) + prize(29.5, 4, '2nd', 'S$50<br>adidas voucher', adi)
+        + prize(34, 5.5, '1st', 'A signed<br>jersey', '<i class="in-j"></i>')
+        + sc(40, 5, 'in-c', '<h1>Phones out.</h1><p class="in-e">Scan the code. Play from your seat.</p>' + by)
+        + '<span class="in-lb"></span><span class="in-lb b"></span></div>';
+      fit(); if (sndOn) { try { introA.currentTime = 0; introA.volume = 1; var p = introA.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+      introTo = setTimeout(function () { endIntro(); go(90); play('horn'); }, 45000);
+    };
+    var endIntro = function (cut) { clearTimeout(introTo); introOn = false; last = ''; if (!cut && hasMusic) return; var n = 0, f = setInterval(function () { introA.volume = Math.max(0, 1 - ++n / 12); if (n >= 12) { clearInterval(f); introA.pause(); } }, cut ? 20 : 120); };
     var draw = function () {
+      if (introOn) return;
       var w = T ? where(T) : { s: 'idle' }, key = w.s + (w.i == null ? '' : w.i), h;
       if (key !== last) {
         last = key;
-        if (w.s === 'idle' || w.s === 'lobby') h = head('Jalan Besar Stadium') + '<div class="ql"><div><p class="qk">Before kick-off</p><h1>Ten questions on the Lions.<br>Six minutes.<br>Play from your seat.</h1><p class="qs">' + (T ? 'Starts in <b id="cd"></b> · ' + count() : 'The quiz opens 15 minutes before kick-off. Scan the code to be ready.') + '</p><p class="qpz">Winner’s prize: [PRIZE: FAS TO CONFIRM]</p></div><div class="qj"><div class="qq">' + qr(link()) + '</div>' + (T ? '<p>or go to <b>fas.org.sg/quiz</b> and enter</p><strong>' + codeOf(T).split('').join(' ') + '</strong>' : '<p>The game code appears here when the quiz opens</p>') + '</div></div>';
+        if (w.s === 'idle' || w.s === 'lobby') h = head('Jalan Besar Stadium') + '<div class="ql"><div><p class="qk">Before kick-off</p><h1>Ten questions on the Lions.<br>Six minutes.<br>Play from your seat.</h1><p class="qs">' + (T ? 'Starts in <b id="cd"></b> · ' + count() : 'The quiz opens 15 minutes before kick-off. Scan the code to be ready.') + '</p><p class="qpz">1st: a signed jersey · 2nd and 3rd: a S$50 adidas voucher</p></div><div class="qj"><div class="qq">' + qr(link()) + '</div>' + (T ? '<p>or go to <b>fas.org.sg/quiz</b> and enter</p><strong>' + codeOf(T).split('').join(' ') + '</strong>' : '<p>The game code appears here when the quiz opens</p>') + '</div></div>';
         else if (w.s === 'read') h = head('Question ' + (w.i + 1) + ' of ' + Q.length) + '<div class="qm qrd"><h2>' + esc(Q[w.i][0]) + '</h2><p class="qs">Answers in <b id="cd"></b></p></div>';
         else if (w.s === 'ask' || w.s === 'show') h = head('Question ' + (w.i + 1) + ' of ' + Q.length) + '<div class="qm"><h2>' + esc(Q[w.i][0]) + '</h2>' + tiles(w.i, w.s) + (w.s === 'ask' ? '<div class="qtm"><b id="cd"></b><div><i id="tb"></i></div></div>' : '<div class="qf"><p>' + esc(Q[w.i][3]) + '</p>' + (w.i % 3 === 2 || w.i === Q.length - 1 ? table(3) : '') + '</div>') + '</div>';
-        else h = head('Full time') + '<div class="qe"><div><p class="qk">That’s the quiz</p><h1>Well played,<br>Jalan Besar.</h1><p class="qpz">Winner’s prize: [PRIZE: FAS TO CONFIRM]</p><p class="qs">Your score is on your phone. Kick-off is next.</p></div>' + table(5) + '</div>';
+        else h = head('Full time') + '<div class="qe"><div><p class="qk">That’s the quiz</p><h1>Well played,<br>Jalan Besar.</h1><p class="qpz">1st: a signed jersey · 2nd and 3rd: a S$50 adidas voucher</p><p class="qs">Your score is on your phone. Kick-off is next.</p></div>' + table(5) + '</div>';
         root.innerHTML = h; fit(); cue(w.s);
       }
       var sec = Math.ceil(w.left || 0); if ((w.s === 'ask' || w.s === 'lobby') && sec <= 5 && sec >= 1 && sec !== lastSec) play('drum'); lastSec = sec;
@@ -102,7 +135,7 @@
       else if (w.s === 'read') h = top + '<div class="ph-b"><p class="ph-k">Question ' + (w.i + 1) + ' of ' + Q.length + '</p><h2>' + esc(Q[w.i][0]) + '</h2><p class="ph-lk">Answers in <span id="cd"></span></p></div>';
       else if (w.s === 'ask') h = top + '<div class="ph-b"><p class="ph-k">Question ' + (w.i + 1) + ' of ' + Q.length + ' · <span id="cd"></span></p><div class="ph-tb"><i id="tb"></i></div><h2>' + esc(Q[w.i][0]) + '</h2>' + tiles(w.i, 'ask', a ? a[0] : null) + (a ? '<p class="ph-lk">Answer in. Eyes on the big screen.</p>' : '') + '</div>';
       else if (w.s === 'show') h = top + '<div class="ph-b"><p class="ph-k">Question ' + (w.i + 1) + ' of ' + Q.length + '</p><div class="ph-r ' + (a && a[1] ? 'y' : 'n') + '"><h1>' + (a ? (a[1] ? 'Correct' : 'Not this time') : 'Too slow') + '</h1><p>' + (a && a[1] ? '+' + a[1] + ' points' : esc(Q[w.i][3])) + '</p></div><dl class="ph-s"><div><dt>Score</dt><dd>' + me.score + '</dd></div><div><dt>Place</dt><dd>' + place(w) + '<small> of ' + (BOTS.length + 1) + '</small></dd></div><div><dt>Right so far</dt><dd>' + right() + '</dd></div></dl></div>';
-      else h = top + '<div class="ph-b ph-w"><p class="ph-k">Full time</p><h1>' + me.score + ' points</h1><p>' + esc(me.name) + ', you got ' + right() + ' of ' + Q.length + ' right and finished ' + place(w) + ' of ' + (BOTS.length + 1) + '.</p><p class="ph-pz">Winner’s prize: [PRIZE: FAS TO CONFIRM]. The winner is named on the big screen.</p><a class="ph-go" href="home.html">Back to FAS</a></div>';
+      else h = top + '<div class="ph-b ph-w"><p class="ph-k">Full time</p><h1>' + me.score + ' points</h1><p>' + esc(me.name) + ', you got ' + right() + ' of ' + Q.length + ' right and finished ' + place(w) + ' of ' + (BOTS.length + 1) + '.</p><p class="ph-pz">Prizes: a signed jersey for 1st, a S$50 adidas voucher for 2nd and 3rd. The top three are named on the big screen.</p><a class="ph-go" href="home.html">Back to FAS</a></div>';
       root.innerHTML = h;
       var f = document.getElementById('pin') || document.getElementById('nm'); if (f) f.focus();
     }

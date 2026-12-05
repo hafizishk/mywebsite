@@ -94,3 +94,36 @@ button,input{font:inherit;color:inherit}
 .ph-h .qp{margin-left:auto;padding:0;border:0;font-size:12.5px;gap:8px}.ph-h .qp i{height:30px;padding:0 6px;border-radius:6px}.ph-h .qp img{height:34px;margin-block:-2px}
 
 .ph-e{margin-top:12px;padding:11px 14px;border-radius:10px;background:#fff;color:var(--red)!important;font-weight:700}
+
+/* ---------- the intro: 45 seconds before the quiz opens ---------- */
+.in{position:absolute;inset:0;background:#02030F;overflow:hidden}
+.in-bg{position:absolute;inset:-4%;background-size:cover;background-position:50% 35%;opacity:0;filter:saturate(.8) contrast(1.08);
+  animation:inB 1.2s var(--t) ease-out forwards,inZ calc(var(--d) + 2s) var(--t) linear forwards,inO .6s calc(var(--t) + var(--d)) forwards}
+.in-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,5,30,.94) 0,rgba(6,7,46,.72) 45%,rgba(6,7,46,.25) 100%),linear-gradient(0deg,rgba(2,3,15,.85) 0,transparent 45%)}
+.in-s{position:absolute;inset:0;padding:0 150px;display:flex;flex-direction:column;justify-content:center;opacity:0;
+  animation:inI .9s var(--t) cubic-bezier(.16,.8,.2,1) forwards,inO .45s calc(var(--t) + var(--d)) forwards}
+.in h1{font:700 150px/1 var(--head);letter-spacing:-.03em}
+.in .qk{font-size:40px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:30px}
+.in-c{align-items:center;text-align:center}.in-c .qc{width:150px;height:150px;margin-bottom:46px}
+.in-x h1{font-size:250px}
+.in-e{font-size:54px;color:var(--sky);margin-top:34px;font-weight:600}
+.in-c .qp{margin:70px 0 0;padding:0;border:0;font-size:34px}.in-c .qp i{height:84px}.in-c .qp img{height:96px}
+.in-p{flex-direction:row;align-items:center;justify-content:flex-start;gap:80px}
+.in-n{font:700 330px/1 var(--head);letter-spacing:-.05em;color:transparent;-webkit-text-stroke:4px var(--sky);min-width:560px}
+.in-p h1{font-size:128px}.in-p .qk{color:var(--red);font-weight:700}
+.in-p[style*="34s"] .in-n{color:#fff;-webkit-text-stroke:0}
+.in-l{margin-left:auto;display:grid;place-items:center;width:300px;height:300px;border-radius:24px;background:#fff}.in-l img{width:250px}
+.in-j{margin-left:auto;width:400px;height:520px;border-radius:24px;background:#EEF2F2 url(assets/shop/home.jpg) 50% 38%/170% no-repeat}
+.in-lb{position:absolute;left:0;right:0;top:0;height:64px;background:#000}.in-lb.b{top:auto;bottom:0}
+@keyframes inI{from{opacity:0;transform:translateY(46px)}to{opacity:1;transform:none}}
+@keyframes inB{to{opacity:1}}@keyframes inZ{from{transform:scale(1)}to{transform:scale(1.08)}}
+@keyframes inO{to{opacity:0}}
+
+/* the presenting partner is a mark and a name */
+.qp i{display:flex!important;align-items:center;gap:12px;padding:0 18px}.qp img{height:38px!important;margin:0!important}.qp i b{font:700 25px/1 var(--head);color:var(--ink);letter-spacing:-.01em;margin:0}
+.qh .qp i b{font-size:25px}.ph-h .qp i{gap:6px;padding:0 8px}.ph-h .qp img{height:17px!important}.ph-h .qp i b{font-size:12px}
+.in-c .qp i{gap:16px;padding:0 26px}.in-c .qp img{height:50px!important}.in-c .qp i b{font-size:34px}
+.in-p>div{flex:none;white-space:nowrap}.in-p h1{font-size:120px}.in-n{min-width:0;margin-right:10px}
+.in-n{flex:none;padding-right:40px}
+.in-p{padding:0 120px;gap:50px}.in-n{font-size:250px;padding-right:0}.in-p h1{font-size:108px}.in-l{width:240px;height:240px}.in-l img{width:200px}.in-j{width:340px;height:440px}
+.in-bg{filter:saturate(.9) contrast(1.05) brightness(1.15)}.in-bg::after{background:linear-gradient(90deg,rgba(4,5,30,.9) 0,rgba(6,7,46,.6) 45%,rgba(6,7,46,.12) 100%),linear-gradient(0deg,rgba(2,3,15,.8) 0,transparent 40%)}
