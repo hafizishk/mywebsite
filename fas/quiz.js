@@ -55,17 +55,26 @@
     var play = function (k) { if (!sndOn) return; var a = SND[k]; try { a.currentTime = 0; var p = a.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} };
     var hush = function (k) { try { SND[k].pause(); } catch (e) {} };
     // Music under the emcee while the questions run: assets/quiz/game-music.mp3 if FAS supplies a track, else the bed made for it.
-    var gameA = new Audio('assets/quiz/game-bed.mp3'), hasMusic = false; gameA.loop = true; gameA.preload = 'auto';
+    var gameA = new Audio('assets/quiz/game-bed.mp3'); gameA.loop = true; gameA.preload = 'auto';
+    // The opening track plays while the QR code is up (Hafiz, 5 Dec). The operator picks the file on this computer with
+    // the Opening music button; it is kept in this browser only and never uploaded. A hosted assets/quiz/intro-music.mp3 also works.
+    var lobbyA = new Audio(), hasLobby = false, mBtn = null; lobbyA.preload = 'auto';
+    var setLobby = function (url, name) { lobbyA.src = url; hasLobby = true; if (mBtn) mBtn.textContent = 'Opening music: ' + name; };
+    var idb = function (fn) { try { var r = indexedDB.open('fas-quiz', 1); r.onupgradeneeded = function () { r.result.createObjectStore('music'); }; r.onsuccess = function () { fn(r.result); }; } catch (e) {} };
+    idb(function (db) { var g = db.transaction('music').objectStore('music').get('lobby'); g.onsuccess = function () { if (g.result && g.result.blob) setLobby(URL.createObjectURL(g.result.blob), g.result.name); }; });
+    fetch('assets/quiz/intro-music.mp3', { method: 'HEAD' }).then(function (r) { if (!hasLobby && r.ok && /audio/.test(r.headers.get('content-type') || '')) setLobby('assets/quiz/intro-music.mp3', 'set'); }).catch(function () {});
     fetch('assets/quiz/game-music.mp3', { method: 'HEAD' }).then(function (r) { if (r.ok && /audio/.test(r.headers.get('content-type') || '')) gameA.src = 'assets/quiz/game-music.mp3'; }).catch(function () {});
     var fadeOut = function (a) { var n = 0, f = setInterval(function () { a.volume = Math.max(0, a.volume - .08); if (++n >= 14 || a.volume <= 0) { clearInterval(f); a.pause(); } }, 120); };
     var cue = function (s) {
-      var opening = hasMusic && !introA.paused;   // the opening track carries on through the 90 seconds to join
-      if (s === 'lobby' && !opening) { if (sndOn && SND.crowd.paused) play('crowd'); } else hush('crowd');
+      if (s === 'lobby' && hasLobby) { hush('crowd'); if (sndOn && lobbyA.paused) { try { lobbyA.currentTime = 0; lobbyA.volume = 1; var lp = lobbyA.play(); if (lp && lp.catch) lp.catch(function () {}); } catch (e) {} } }
+      else if (s === 'lobby') { if (sndOn && SND.crowd.paused) play('crowd'); } else { hush('crowd'); if (!lobbyA.paused) { if (s === 'idle') lobbyA.pause(); else fadeOut(lobbyA); } }
       if (s !== 'lobby' && s !== 'idle' && !introA.paused) fadeOut(introA);
       if (s === 'read' || s === 'ask' || s === 'show') { gameA.volume = s === 'show' ? .12 : .3; if (sndOn && gameA.paused) { var p = gameA.play(); if (p && p.catch) p.catch(function () {}); } } else gameA.pause(); if (s === 'read') play('whistle'); if (s === 'show') play('cheer'); if (s === 'end') play('fulltime'); };
     var go = function (s) { T = Math.ceil((now() + s) / 10) * 10; players = {}; history.replaceState(null, '', '?screen&t=' + T); last = ''; draw(); };
-    bar.innerHTML = '<b>Mock</b><span>Stadium screen</span><button data-i="60">Countdown, then the intro</button><button data-i="0">Intro now</button><button data-s="90">Open the quiz, start in 90 seconds</button><button data-s="20">Start in 20 seconds</button><button data-s="0">New game</button><button data-f>Full screen</button><button data-m aria-pressed="true">Sound on</button><a href="quiz.html" target="_blank" rel="noopener">Open the phone view</a><i>Mock: 24 players are simulated. A phone on another device plays in step but is not on this table until the live build.</i>';
-    bar.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.i != null) { if (+b.dataset.i) countdown(+b.dataset.i); else intro(); return; } if (introOn) endIntro(true); if (b.dataset.m != null) { sndOn = !sndOn; b.textContent = sndOn ? 'Sound on' : 'Sound off'; b.setAttribute('aria-pressed', sndOn); if (!sndOn) { Object.keys(SND).forEach(hush); introA.pause(); gameA.pause(); } else if (T && where(T).s === 'lobby') play('crowd'); return; } if (b.dataset.f != null) { (document.documentElement.requestFullscreen || function () {}).call(document.documentElement); return; } if (b.dataset.s === '0') { T = 0; players = {}; history.replaceState(null, '', '?screen'); last = ''; Object.keys(SND).forEach(hush); draw(); } else { go(+b.dataset.s); play('horn'); } });
+    bar.innerHTML = '<b>Mock</b><span>Stadium screen</span><button data-i="60">Countdown, then the intro</button><button data-i="0">Intro now</button><button data-s="90">Open the quiz, start in 90 seconds</button><button data-s="20">Start in 20 seconds</button><button data-s="0">New game</button><button data-f>Full screen</button><button data-m aria-pressed="true">Sound on</button><button data-u>Opening music: choose a file</button><input type="file" id="mFile" accept="audio/*" hidden><a href="quiz.html" target="_blank" rel="noopener">Open the phone view</a><i>Mock: 24 players are simulated. A phone on another device plays in step but is not on this table until the live build.</i>';
+    mBtn = bar.querySelector('[data-u]'); if (hasLobby) mBtn.textContent = 'Opening music: set';
+    document.getElementById('mFile').addEventListener('change', function (e) { var f = e.target.files[0]; if (!f) return; setLobby(URL.createObjectURL(f), f.name); idb(function (db) { db.transaction('music', 'readwrite').objectStore('music').put({ blob: f, name: f.name }, 'lobby'); }); });
+    bar.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.u != null) { document.getElementById('mFile').click(); return; } if (b.dataset.i != null) { if (+b.dataset.i) countdown(+b.dataset.i); else intro(); return; } if (introOn) endIntro(true); if (b.dataset.m != null) { sndOn = !sndOn; b.textContent = sndOn ? 'Sound on' : 'Sound off'; b.setAttribute('aria-pressed', sndOn); if (!sndOn) { Object.keys(SND).forEach(hush); introA.pause(); gameA.pause(); lobbyA.pause(); } else if (T && where(T).s === 'lobby') play('crowd'); return; } if (b.dataset.f != null) { (document.documentElement.requestFullscreen || function () {}).call(document.documentElement); return; } if (b.dataset.s === '0') { T = 0; players = {}; history.replaceState(null, '', '?screen'); last = ''; Object.keys(SND).forEach(hush); draw(); } else { go(+b.dataset.s); play('horn'); } });
     if (q.has('intro')) setTimeout(function () { if (+q.get('intro')) countdown(+q.get('intro')); else intro(); }, 300);
     document.addEventListener('fullscreenchange', function () { bar.hidden = !!document.fullscreenElement; fit(); });
     if (ch) ch.onmessage = function (e) { var m = e.data; if (m && m.t === T && m.id && QUIZNAME.ok(m.name)) { m.name = QUIZNAME.tidy(m.name); players[m.id] = m; last = ''; } };
@@ -77,12 +86,11 @@
     // The intro: 45 seconds on the big screen before the quiz opens, then the lobby with 90 seconds to join.
     // Music: assets/quiz/intro-music.mp3 if FAS supplies a licensed track; otherwise the bed made for it.
     var introOn = false, introTo = 0, introA = new Audio('assets/quiz/intro-bed.mp3'); introA.preload = 'auto';
-    fetch('assets/quiz/intro-music.mp3', { method: 'HEAD' }).then(function (r) { if (r.ok && /audio/.test(r.headers.get('content-type') || '')) { introA.src = 'assets/quiz/intro-music.mp3'; hasMusic = true; } }).catch(function () {});
     var sc = function (t, d, cls, h, bg) { return (bg ? '<div class="in-bg" style="--t:' + t + 's;--d:' + d + 's;background-image:url(' + bg + ')"></div>' : '') + '<div class="in-s ' + cls + '" style="--t:' + t + 's;--d:' + d + 's">' + h + '</div>'; };
     var prize = function (t, d, n, what, pic) { return sc(t, d, 'in-p', '<b class="in-n">' + n + '</b><div><p class="qk">' + n + ' place</p><h1>' + what + '</h1></div>' + pic); };
     var adi = '<i class="in-l"><img src="assets/partners/adidas.png" alt="adidas"></i>';
     var intro = function () {
-      Object.keys(SND).forEach(hush); introOn = true; T = 0; players = {}; last = ''; clearTimeout(introTo);
+      Object.keys(SND).forEach(hush); lobbyA.pause(); introOn = true; T = 0; players = {}; last = ''; clearTimeout(introTo);
       root.innerHTML = '<div class="in">'
         + sc(.5, 5, 'in-c', crest + '<p class="qk">Jalan Besar Stadium</p><h1>Fifteen minutes<br>to kick-off.</h1>')
         + sc(6, 5.5, '', '<h1>Before the Lions<br>walk out,<br>it’s your turn.</h1>', 'assets/img/lions-anthem.jpg')
@@ -98,14 +106,14 @@
     };
     // Before the intro: a minute on the clock to get people to their seats (Hafiz, 5 Dec). Wall-clock, so it cannot drift.
     var cdTo = 0, countdown = function (secs) {
-      Object.keys(SND).forEach(hush); introA.pause(); clearTimeout(introTo); clearInterval(cdTo); introOn = true; T = 0; players = {}; last = '';
+      Object.keys(SND).forEach(hush); introA.pause(); lobbyA.pause(); clearTimeout(introTo); clearInterval(cdTo); introOn = true; T = 0; players = {}; last = '';
       var end = Date.now() + secs * 1000, was = -1;
       root.innerHTML = '<div class="in"><div class="in-s in-c in-t" style="--t:0s;--d:9999s">' + crest + '<p class="qk">Jalan Besar Stadium</p><h1>Take your seats.</h1><b class="in-k" id="ick"></b><p class="in-e">The matchday quiz is about to begin.</p>' + by + '</div><span class="in-lb"></span><span class="in-lb b"></span></div>';
       fit(); play('crowd');
       var tick = function () { var left = Math.ceil((end - Date.now()) / 1000); if (left <= 0) { clearInterval(cdTo); intro(); return; } if (left !== was) { was = left; document.getElementById('ick').textContent = mmss(left); if (left <= 5) play('drum'); } };
       tick(); cdTo = setInterval(tick, 100);
     };
-    var endIntro = function (cut) { clearTimeout(introTo); clearInterval(cdTo); introOn = false; last = ''; if (!cut && hasMusic) return; var n = 0, f = setInterval(function () { introA.volume = Math.max(0, 1 - ++n / 12); if (n >= 12) { clearInterval(f); introA.pause(); } }, cut ? 20 : 120); };
+    var endIntro = function (cut) { clearTimeout(introTo); clearInterval(cdTo); introOn = false; last = ''; var n = 0, f = setInterval(function () { introA.volume = Math.max(0, 1 - ++n / 12); if (n >= 12) { clearInterval(f); introA.pause(); } }, cut ? 20 : 120); };
     var draw = function () {
       if (introOn) return;
       var w = T ? where(T) : { s: 'idle' }, key = w.s + (w.i == null ? '' : w.i), h;
