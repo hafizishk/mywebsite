@@ -127,3 +127,7 @@ button,input{font:inherit;color:inherit}
 .in-n{flex:none;padding-right:40px}
 .in-p{padding:0 120px;gap:50px}.in-n{font-size:250px;padding-right:0}.in-p h1{font-size:108px}.in-l{width:240px;height:240px}.in-l img{width:200px}.in-j{width:340px;height:440px}
 .in-bg{filter:saturate(.9) contrast(1.05) brightness(1.15)}.in-bg::after{background:linear-gradient(90deg,rgba(4,5,30,.9) 0,rgba(6,7,46,.6) 45%,rgba(6,7,46,.12) 100%),linear-gradient(0deg,rgba(2,3,15,.8) 0,transparent 40%)}
+/* 2nd and 3rd place share a slide; the second row arrives on the next beat */
+.in-2{flex-direction:row;align-items:center;gap:60px;padding:0 130px}.in-2>div{display:grid;gap:50px}
+.in-r{display:flex;align-items:center;gap:50px;font:700 96px/1 var(--head);letter-spacing:-.02em;white-space:nowrap}.in-r .in-n{font-size:200px;width:400px}
+.in-r[style]{opacity:0;animation:inI .9s var(--t) cubic-bezier(.16,.8,.2,1) forwards}

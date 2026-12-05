@@ -89,7 +89,7 @@
         + sc(12, 4.5, '', '<p class="qk">The matchday quiz</p><h1>Ten questions<br>on the Lions.</h1>', 'assets/home/lions-huddle.jpg')
         + sc(17, 3.5, '', '<h1>Six minutes.</h1>', 'assets/top/lions-brazil.jpg')
         + sc(21, 3.5, 'in-c in-x', '<h1>Three prizes.</h1>')
-        + prize(25, 4, '3rd', 'S$50<br>adidas voucher', adi) + prize(29.5, 4, '2nd', 'S$50<br>adidas voucher', adi)
+        + sc(25, 8.5, 'in-2', '<div><p class="in-r"><b class="in-n">2nd</b><span>S$50 adidas voucher</span></p><p class="in-r" style="--t:29.5s"><b class="in-n">3rd</b><span>S$50 adidas voucher</span></p></div>' + adi)
         + prize(34, 5.5, '1st', 'A signed<br>jersey', '<i class="in-j"></i>')
         + sc(40, 5, 'in-c', '<h1>Phones out.</h1><p class="in-e">Scan the code. Play from your seat.</p>' + by)
         + '<span class="in-lb"></span><span class="in-lb b"></span></div>';
