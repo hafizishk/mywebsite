@@ -150,7 +150,7 @@ TOP.squads = {
   lionesses: { asof: '7 July 2026', h: 'https://fas.org.sg/team/womens-national-team/#players', g: [
     ['Goalkeepers', [['Izairida Shakira', 'Lion City Sailors'], ['Lamasan Chantale', 'IMG Academy'], ['Alysha Nasrina', 'Lion City Sailors']]],
     ['Defenders', [['Rosnani Azman', 'Albirex Niigata (S)'], ['Yasmine Zaharin', 'IMG Academy'], ['Umairah Hamdan', 'Lion City Sailors'], ['Irsalina Irwan', 'Lion City Sailors'], ['Qarissa Putri', 'Frenz Circuit GDT'], ['Seri Nurinsyirah', 'IMG Academy'], ['Dhaniyah Qasimah', 'Lion City Sailors']]],
-    ['Midfielders', [['Mulan Ayliffe', 'Partizan Belgrade'], ['Venetia Lim', 'Lion City Sailors'], ['Kyra Taylor', 'University of St Andrews'], ['Syazwani Ruzi', 'Lion City Sailors'], ['Lim Li Xian', 'Tiong Bahru'], ['Ain Salleh', 'Lion City Sailors'], ['Sarah Zu’risqha', 'Lion City Sailors'], ['Yuvika Suresh', 'IMG Academy']]],
+    ['Midfielders', [['Mulan Ayliffe', 'FC Jurong'], ['Venetia Lim', 'Lion City Sailors'], ['Kyra Taylor', 'University of St Andrews'], ['Syazwani Ruzi', 'Lion City Sailors'], ['Lim Li Xian', 'Tiong Bahru'], ['Ain Salleh', 'Lion City Sailors'], ['Sarah Zu’risqha', 'Lion City Sailors'], ['Yuvika Suresh', 'IMG Academy']]],
     ['Forwards', [['Danelle Tan', 'Nippon TV Tokyo Verdy Beleza'], ['Farhanah Ruhaizat', 'Geylang International'], ['Farah Nurzahirah', 'Lion City Sailors'], ['Naureen Qadriyah', 'Geylang International'], ['Raeka Ee', 'Lion City Sailors']]] ] }
 };
 
