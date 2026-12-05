@@ -2,19 +2,22 @@
    One page, two views: quiz.html?screen is the stadium screen, quiz.html is the supporter's phone.
    No server in the mock. The screen picks a start time; the four-digit game code carries it; every phone works out
    which question is showing from its own clock. Live, the table and the number playing come from the database.
-   Every question is from TOP.history or TOP.lionsRes in home-data.js, which name their sources. */
+   A mix (Hafiz, 5 Dec): general knowledge, and harder ones for the die-hards (who scored, debuts, milestones).
+   General questions are from TOP.history in home-data.js. Scorers, debuts and records are in docs/quiz-facts.json with
+   their sources, mostly Wikipedia read on 5 December 2026: FAS to verify against its own records before a real match.
+   Live, the admin drafts each match's questions from the match records and an editor approves them. */
 (function () {
   var Q = [
     ['In which year was the Football Association of Singapore founded?', ['1882', '1892', '1902', '1912'], 1, 'Founded in 1892, among the oldest associations in Asia.'],
-    ['In which year did Singapore join FIFA?', ['1948', '1950', '1952', '1965'], 2, 'Singapore joined FIFA in 1952.'],
     ['How many ASEAN titles have the Lions won?', ['Two', 'Three', 'Four', 'Five'], 2, 'Four: 1998, 2004, 2007 and 2012.'],
-    ['In which year did Singapore host the AFC Asian Cup?', ['1984', '1988', '1992', '1996'], 0, 'Singapore hosted the AFC Asian Cup in 1984.'],
-    ['When did the Lions first become ASEAN champions?', ['1996', '2000', '2002', '1998'], 3, 'ASEAN champions for the first time in 1998.'],
-    ['Which of these was not a title-winning year?', ['2004', '2007', '2010', '2012'], 2, 'The titles came in 1998, 2004, 2007 and 2012.'],
-    ['Which nation was the first to win four ASEAN titles?', ['Thailand', 'Singapore', 'Vietnam', 'Malaysia'], 1, 'Singapore, with the 2012 title.'],
-    ['Singapore v Bangladesh, 31 March 2026. What was the score?', ['1–0', '2–1', '0–0', '3–1'], 0, 'Singapore 1 Bangladesh 0, in the Asian Cup qualifiers.'],
-    ['Away to India in October 2025, the Lions…', ['Drew 1–1', 'Lost 1–0', 'Won 3–0', 'Won 2–1'], 3, 'India 1 Singapore 2, on 14 October 2025.'],
-    ['Where is the 2027 AFC Asian Cup, the first the Lions have qualified for on merit?', ['Qatar', 'Japan', 'Saudi Arabia', 'Australia'], 2, 'Saudi Arabia, in 2027.']
+    ['Who scored the winner against Bangladesh in March 2026?', ['Ikhsan Fandi', 'Harhys Stewart', 'Song Ui-young', 'Shawal Anuar'], 1, 'Harhys Stewart, in the 31st minute. It was his first goal for Singapore.'],
+    ['Who is the Lions’ all-time top scorer?', ['Aleksandar Duric', 'Indra Sahdan', 'Noh Alam Shah', 'Fandi Ahmad'], 3, 'Fandi Ahmad, with 55 goals.'],
+    ['Who scored for the Lions against Paraguay last month?', ['Song Ui-young', 'Ilhan Fandi', 'Safuwan Baharudin', 'Ikhsan Fandi'], 0, 'Song Ui-young, in the 30th minute.'],
+    ['In which year did this ground, Jalan Besar Stadium, open?', ['1949', '1965', '1929', '1973'], 2, 'Jalan Besar Stadium opened on 26 December 1929.'],
+    ['Hong Kong, November 2025. Whose goal sent the Lions to the Asian Cup?', ['Shawal Anuar', 'Song Ui-young', 'Ikhsan Fandi', 'Ilhan Fandi'], 3, 'Ilhan Fandi, in the 68th minute, four minutes after Shawal Anuar’s equaliser.'],
+    ['Where will the Lions play the AFC Asian Cup?', ['Qatar', 'Japan', 'Saudi Arabia', 'Australia'], 2, 'Saudi Arabia. The Lions are in Group D with Australia, Tajikistan and Iraq.'],
+    ['Hariss Harun became the most-capped Lion here in May. Whose record did he pass?', ['Daniel Bennett', 'Shahril Ishak', 'Baihakki Khaizan', 'Aide Iskandar'], 0, 'Daniel Bennett’s. Hariss won his 148th cap against Mongolia at Jalan Besar.'],
+    ['Who made his Lions debut against Bangladesh in March 2026?', ['Jacob Mahler', 'Kyoga Nakamura', 'Nathan Mao', 'Harhys Stewart'], 2, 'Nathan Mao, on 31 March 2026.']
   ];
   var READ = 5, ASK = 20, SHOW = 10, SLOT = READ + ASK + SHOW, LEN = Q.length * SLOT, L = 'ABCD';
   var q = new URLSearchParams(location.search), SCREEN = q.has('screen'), root = document.getElementById('q'), bar = document.getElementById('qbar');
