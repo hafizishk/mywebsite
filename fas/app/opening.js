@@ -1,20 +1,20 @@
-/* FAS supporters' app: the opening (option A, picked 4 December; every open, Hafiz 4 December).
-   The Lions' anthem line-up comes up out of the dark under a passing light and sinks into navy; the crest rises with
-   adidas and MSIG beneath it. A tap skips it. Reduce-motion gets the still. Content is home-data.js (TOP).
+/* FAS supporters' app: the opening (every open, Hafiz 4 December; the collage replaces the anthem photograph, 5 December).
+   The Lions and Lionesses collage (assets/app/splash.jpg, made by docs/posters/splash.html) comes up out of the dark
+   under a passing light, holds, then sinks into navy; the crest rises with adidas and MSIG beneath it. A tap skips it. Reduce-motion gets the still. Content is home-data.js (TOP).
    FASOpening.play(done, hold) covers the screen, plays, then calls done.
    FASOpening.fresh() is true once per app open: the first page of a session (sessionStorage), never a pinned-clock capture. */
 (function () {
   'use strict';
   var CSS = '.op{position:fixed;inset:0;z-index:999;overflow:hidden;background:#03041c;cursor:pointer}' +
     '.op.out{opacity:0;transition:opacity .35s ease}' +
-    '.op-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:op-bg 4.2s cubic-bezier(.2,.6,.2,1) both}' +
-    '.op-veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,4,28,.55),rgba(10,12,74,.72) 45%,#0A0C4A 88%);animation:op-veil 4.2s ease both}' +
+    '.op-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;animation:op-bg 5.2s cubic-bezier(.2,.6,.2,1) both}' +
+    '.op-veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,4,28,.7),rgba(10,12,74,.8) 45%,#0A0C4A 88%);animation:op-veil 5.2s ease both}' +
     '.op-sweep{position:absolute;top:-20%;bottom:-20%;left:-60%;width:55%;background:linear-gradient(100deg,transparent,rgba(184,216,232,.22) 45%,rgba(255,255,255,.3) 50%,rgba(184,216,232,.22) 55%,transparent);filter:blur(18px);transform:skewX(-14deg);animation:op-sweep 2.2s .5s cubic-bezier(.4,0,.2,1) both}' +
-    '.op-crest{position:absolute;left:50%;top:38vh;width:148px;height:148px;margin:-74px 0 0 -74px;animation:op-rise 1s 1.5s cubic-bezier(.2,.7,.2,1) both}' +
-    '.op-marks{position:absolute;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:center;gap:34px;animation:op-fade .8s 2.5s ease both}' +
+    '.op-crest{position:absolute;left:50%;top:38vh;width:148px;height:148px;margin:-74px 0 0 -74px;animation:op-rise 1s 3s cubic-bezier(.2,.7,.2,1) both}' +
+    '.op-marks{position:absolute;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:center;gap:34px;animation:op-fade .8s 3.7s ease both}' +
     '.op-marks img{height:66px;width:88px;object-fit:contain;filter:brightness(0) invert(1);opacity:.92}' +
-    '@keyframes op-bg{0%{opacity:0;transform:scale(1.22)}22%{opacity:1}100%{opacity:1;transform:scale(1.04)}}' +
-    '@keyframes op-veil{0%,30%{opacity:.35}75%,100%{opacity:1}}' +
+    '@keyframes op-bg{0%{opacity:0;transform:scale(1.2)}16%{opacity:1}100%{opacity:1;transform:scale(1.02)}}' +
+    '@keyframes op-veil{0%,50%{opacity:0}74%,100%{opacity:1}}' +
     '@keyframes op-sweep{to{left:120%}}' +
     '@keyframes op-rise{from{opacity:0;transform:scale(.9) translateY(10px)}to{opacity:1;transform:none}}' +
     '@keyframes op-fade{from{opacity:0}to{opacity:1}}' +
@@ -24,10 +24,9 @@
 
   function play(done, hold) {
     if (!document.getElementById('op-css')) { var st = document.createElement('style'); st.id = 'op-css'; st.textContent = CSS; document.head.appendChild(st); }
-    var t = (TOP.teams || []).filter(function (x) { return x.id === 'lions'; })[0];
     var keep = ['adidas', 'MSIG'].map(function (n) { return (TOP.partners || []).filter(function (p) { return p[0] === n; })[0]; }).filter(Boolean);
     var el = document.createElement('div'); el.className = 'op';
-    el.innerHTML = (t ? '<img class="op-bg" src="' + A + esc(t.img) + '" style="object-position:' + esc(t.pos) + '" alt="">' : '') + '<i class="op-veil"></i><i class="op-sweep"></i>' +
+    el.innerHTML = '<img class="op-bg" src="' + A + 'app/splash.jpg" alt="">' + '<i class="op-veil"></i><i class="op-sweep"></i>' +
       '<img class="op-crest" src="' + A + 'fas-crest.png" alt="Football Association of Singapore">' +
       '<div class="op-marks">' + keep.map(function (p) { return '<img src="' + A + 'partners/' + esc(p[1]) + '" alt="' + esc(p[0]) + '">'; }).join('') + '</div>';
     document.body.appendChild(el);
@@ -38,7 +37,7 @@
       el.classList.add('out'); setTimeout(function () { el.remove(); }, 380);
     }
     el.addEventListener('click', end);
-    if (!hold) timer = setTimeout(end, matchMedia('(prefers-reduced-motion: reduce)').matches ? 1800 : 4200);
+    if (!hold) timer = setTimeout(end, matchMedia('(prefers-reduced-motion: reduce)').matches ? 1800 : 5200);
   }
 
   function fresh() {
