@@ -64,9 +64,9 @@
       if (s !== 'lobby' && s !== 'idle' && !introA.paused) fadeOut(introA);
       if (s === 'read' || s === 'ask' || s === 'show') { gameA.volume = s === 'show' ? .12 : .3; if (sndOn && gameA.paused) { var p = gameA.play(); if (p && p.catch) p.catch(function () {}); } } else gameA.pause(); if (s === 'read') play('whistle'); if (s === 'show') play('cheer'); if (s === 'end') play('fulltime'); };
     var go = function (s) { T = Math.ceil((now() + s) / 10) * 10; players = {}; history.replaceState(null, '', '?screen&t=' + T); last = ''; draw(); };
-    bar.innerHTML = '<b>Mock</b><span>Stadium screen</span><button data-i>Play the intro</button><button data-s="90">Open the quiz, start in 90 seconds</button><button data-s="20">Start in 20 seconds</button><button data-s="0">New game</button><button data-f>Full screen</button><button data-m aria-pressed="true">Sound on</button><a href="quiz.html" target="_blank" rel="noopener">Open the phone view</a><i>Mock: 24 players are simulated. A phone on another device plays in step but is not on this table until the live build.</i>';
-    bar.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.i != null) { intro(); return; } if (introOn) endIntro(true); if (b.dataset.m != null) { sndOn = !sndOn; b.textContent = sndOn ? 'Sound on' : 'Sound off'; b.setAttribute('aria-pressed', sndOn); if (!sndOn) { Object.keys(SND).forEach(hush); introA.pause(); gameA.pause(); } else if (T && where(T).s === 'lobby') play('crowd'); return; } if (b.dataset.f != null) { (document.documentElement.requestFullscreen || function () {}).call(document.documentElement); return; } if (b.dataset.s === '0') { T = 0; players = {}; history.replaceState(null, '', '?screen'); last = ''; Object.keys(SND).forEach(hush); draw(); } else { go(+b.dataset.s); play('horn'); } });
-    if (q.has('intro')) setTimeout(function () { intro(); }, 300);
+    bar.innerHTML = '<b>Mock</b><span>Stadium screen</span><button data-i="60">Countdown, then the intro</button><button data-i="0">Intro now</button><button data-s="90">Open the quiz, start in 90 seconds</button><button data-s="20">Start in 20 seconds</button><button data-s="0">New game</button><button data-f>Full screen</button><button data-m aria-pressed="true">Sound on</button><a href="quiz.html" target="_blank" rel="noopener">Open the phone view</a><i>Mock: 24 players are simulated. A phone on another device plays in step but is not on this table until the live build.</i>';
+    bar.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.i != null) { if (+b.dataset.i) countdown(+b.dataset.i); else intro(); return; } if (introOn) endIntro(true); if (b.dataset.m != null) { sndOn = !sndOn; b.textContent = sndOn ? 'Sound on' : 'Sound off'; b.setAttribute('aria-pressed', sndOn); if (!sndOn) { Object.keys(SND).forEach(hush); introA.pause(); gameA.pause(); } else if (T && where(T).s === 'lobby') play('crowd'); return; } if (b.dataset.f != null) { (document.documentElement.requestFullscreen || function () {}).call(document.documentElement); return; } if (b.dataset.s === '0') { T = 0; players = {}; history.replaceState(null, '', '?screen'); last = ''; Object.keys(SND).forEach(hush); draw(); } else { go(+b.dataset.s); play('horn'); } });
+    if (q.has('intro')) setTimeout(function () { if (+q.get('intro')) countdown(+q.get('intro')); else intro(); }, 300);
     document.addEventListener('fullscreenchange', function () { bar.hidden = !!document.fullscreenElement; fit(); });
     if (ch) ch.onmessage = function (e) { var m = e.data; if (m && m.t === T && m.id && QUIZNAME.ok(m.name)) { m.name = QUIZNAME.tidy(m.name); players[m.id] = m; last = ''; } };
     var qr = function (url) { var c = qrcode(0, 'M'); c.addData(url); c.make(); return c.createSvgTag({ cellSize: 8, margin: 0, scalable: true }); };
@@ -88,7 +88,7 @@
         + sc(6, 5.5, '', '<h1>Before the Lions<br>walk out,<br>it’s your turn.</h1>', 'assets/img/lions-anthem.jpg')
         + sc(12, 4.5, '', '<p class="qk">The matchday quiz</p><h1>Ten questions<br>on the Lions.</h1>', 'assets/home/lions-huddle.jpg')
         + sc(17, 3.5, '', '<h1>Six minutes.</h1>', 'assets/top/lions-brazil.jpg')
-        + sc(21, 3.5, 'in-c in-x', '<h1>Three prizes.</h1>')
+        + sc(21, 3.5, 'in-c in-x', '<h1>Three winners.</h1>')
         + sc(25, 8.5, 'in-2', '<div><p class="in-r"><b class="in-n">2nd</b><span>S$50 adidas voucher</span></p><p class="in-r" style="--t:29.5s"><b class="in-n">3rd</b><span>S$50 adidas voucher</span></p></div>' + adi)
         + prize(34, 5.5, '1st', 'A signed<br>jersey', '<i class="in-j"></i>')
         + sc(40, 5, 'in-c', '<h1>Phones out.</h1><p class="in-e">Scan the code. Play from your seat.</p>' + by)
@@ -96,7 +96,16 @@
       fit(); if (sndOn) { try { introA.currentTime = 0; introA.volume = 1; var p = introA.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
       introTo = setTimeout(function () { endIntro(); go(90); play('horn'); }, 45000);
     };
-    var endIntro = function (cut) { clearTimeout(introTo); introOn = false; last = ''; if (!cut && hasMusic) return; var n = 0, f = setInterval(function () { introA.volume = Math.max(0, 1 - ++n / 12); if (n >= 12) { clearInterval(f); introA.pause(); } }, cut ? 20 : 120); };
+    // Before the intro: a minute on the clock to get people to their seats (Hafiz, 5 Dec). Wall-clock, so it cannot drift.
+    var cdTo = 0, countdown = function (secs) {
+      Object.keys(SND).forEach(hush); introA.pause(); clearTimeout(introTo); clearInterval(cdTo); introOn = true; T = 0; players = {}; last = '';
+      var end = Date.now() + secs * 1000, was = -1;
+      root.innerHTML = '<div class="in"><div class="in-s in-c in-t" style="--t:0s;--d:9999s">' + crest + '<p class="qk">Jalan Besar Stadium</p><h1>Take your seats.</h1><b class="in-k" id="ick"></b><p class="in-e">The matchday quiz is about to begin.</p>' + by + '</div><span class="in-lb"></span><span class="in-lb b"></span></div>';
+      fit(); play('crowd');
+      var tick = function () { var left = Math.ceil((end - Date.now()) / 1000); if (left <= 0) { clearInterval(cdTo); intro(); return; } if (left !== was) { was = left; document.getElementById('ick').textContent = mmss(left); if (left <= 5) play('drum'); } };
+      tick(); cdTo = setInterval(tick, 100);
+    };
+    var endIntro = function (cut) { clearTimeout(introTo); clearInterval(cdTo); introOn = false; last = ''; if (!cut && hasMusic) return; var n = 0, f = setInterval(function () { introA.volume = Math.max(0, 1 - ++n / 12); if (n >= 12) { clearInterval(f); introA.pause(); } }, cut ? 20 : 120); };
     var draw = function () {
       if (introOn) return;
       var w = T ? where(T) : { s: 'idle' }, key = w.s + (w.i == null ? '' : w.i), h;

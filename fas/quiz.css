@@ -131,3 +131,6 @@ button,input{font:inherit;color:inherit}
 .in-2{flex-direction:row;align-items:center;gap:60px;padding:0 130px}.in-2>div{display:grid;gap:50px}
 .in-r{display:flex;align-items:center;gap:50px;font:700 96px/1 var(--head);letter-spacing:-.02em;white-space:nowrap}.in-r .in-n{font-size:200px;width:400px}
 .in-r[style]{opacity:0;animation:inI .9s var(--t) cubic-bezier(.16,.8,.2,1) forwards}
+/* the minute before the intro */
+.in-t .qc{margin-bottom:34px}.in-t h1{font-size:120px}.in-k{display:block;font:700 330px/1 var(--head);letter-spacing:-.04em;font-variant-numeric:tabular-nums;margin:26px 0 0}.in-t .in-e{margin-top:16px}.in-t .qp{margin-top:44px}
+.in-x h1{font-size:200px;white-space:nowrap}.in-k{font-size:270px}.in-t .qc{width:120px;height:120px}
