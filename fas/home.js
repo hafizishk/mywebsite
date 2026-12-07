@@ -29,10 +29,15 @@
 
   // ---- the clock (Singapore time; an old snapshot runs from the day it was taken) -------------------------------
   var SGT = 'Asia/Singapore', asOf = new Date(TOP.asOf), t0 = Date.now();
-  var pin = q.get('at') ? new Date(q.get('at') + (q.get('at').length <= 16 ? ':00+08:00' : '')) : null;
+  // the mock bar's Match week view keeps a past date across pages, so the next-match band and the tickets page can be shown
+  var atS = q.get('at'); if (!atS) { try { atS = localStorage.getItem('fas-at'); } catch (e) {} }
+  var pin = atS ? new Date(atS + (atS.length <= 16 ? ':00+08:00' : '')) : null;
   var stale = !pin && (Date.now() - asOf.getTime()) > 14 * 864e5;
   function now() { return pin ? new Date(pin.getTime() + Date.now() - t0) : stale ? new Date(asOf.getTime() + Date.now() - t0) : new Date(); }
   function at(d, t) { return new Date(d + 'T' + (t || '12:00') + ':00+08:00'); }
+  TOP.stories = TOP.stories.filter(function (s) { return (!s.from || now() >= at(s.from, '00:00')) && (!s.to || now() < at(s.to, '00:00')); });
+  TOP.news = TOP.news.filter(function (n) { return now() >= at(n.date, '00:00'); });
+  document.addEventListener('click', function (e) { if (e.target.id !== 'mkAt') return; e.preventDefault(); try { if (pin) localStorage.removeItem('fas-at'); else localStorage.setItem('fas-at', '2026-12-04T12:00'); } catch (x) {} location.href = location.pathname; });
   function parts(d) { var p = {}; new Intl.DateTimeFormat('en-GB', { timeZone: SGT, weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: false }).formatToParts(d).forEach(function (x) { p[x.type] = x.value; }); return p; }
   function day(d) { var p = parts(d); return p.weekday + ' ' + p.day + ' ' + p.month; }
   function time(d) { var p = parts(d), h = +p.hour, ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12; return h + (p.minute === '00' ? '' : '.' + p.minute) + ap; }
@@ -67,7 +72,7 @@
 
   // ---- matches --------------------------------------------------------------------------------------------------
   function ko(m) { return at(m.date, m.time); }
-  function state(m) { if (m.score) return 'ft'; var n = now(), k = ko(m); return n < k ? 'up' : n - k < 115 * 6e4 ? 'live' : 'wait'; }
+  function state(m) { if (m.score && !(pin && now() < ko(m))) return 'ft'; var n = now(), k = ko(m); return n < k ? 'up' : n - k < 115 * 6e4 ? 'live' : 'wait'; }
   function upcoming() { return TOP.matches.filter(function (m) { var s = state(m); return s === 'up' || s === 'live'; }).sort(function (a, b) { return ko(a) - ko(b); }); }
   function results() { return TOP.matches.filter(function (m) { return m.score; }).sort(function (a, b) { return ko(a) - ko(b); }); }
   function mine(m) { return acct.in && (acct.teams.indexOf(m.team) >= 0 || acct.teams.indexOf(m.h[0]) >= 0 || acct.teams.indexOf(m.a[0]) >= 0); }
@@ -492,7 +497,7 @@
     el.className = 'join jv-' + jv;
     if (jv === 'a') el.innerHTML = '<div class="wrap jn"><i class="bell">' + I.bell + '</i><h2>' + h + '</h2><p>' + p + '</p>' + form(true) +
       (m ? '<div class="mem"><div class="mem-t"><span>Upcoming match · ' + esc(m.h[1]) + ' v ' + esc(m.a[1]) + ', ' + esc(m.venue) + '</span><span><b>' + day(k) + ', ' + time(k) + '</b></span></div><div class="mem-b"><div><p class="eyebrow">Next phase · membership</p><h3>Priority access to football</h3><p>Presale windows, member pricing and members’ events, on the same account. Nothing here is on sale yet: benefits and price are FAS’s to set.</p></div><a class="btn red" href="' + esc(m.tickets) + '" target="_blank" rel="noopener">Tickets for Saturday ' + I.arrow + '</a></div></div>' : '') + '</div>';
-    else if (jv === 'b') el.innerHTML = '<div class="wrap jb"><div><p class="eyebrow">Your FAS account</p><h2>' + h + '</h2><p>' + p + '</p>' + form(false) + '<p class="fine">Membership and loyalty come next, on the same account.</p></div>' +
+    else if (jv === 'b') el.innerHTML = '<div class="wrap jb"><div><p class="eyebrow">Your FAS account</p><h2>' + h + '</h2><p>' + p + '</p>' + form(false) + '<p class="fine">Free to join. Membership and loyalty come next, on the same account.</p></div>' +
       (m ? '<div class="yours"><span class="lbl">Upcoming match' + (rel(k) ? ' · ' + rel(k) : '') + '</span><div class="vs">' + pic(m.h) + esc(m.h[1]) + ' <em>v</em> ' + pic(m.a) + esc(m.a[1]) + '</div><p>' + esc(m.label) + ' · ' + esc(m.comp) + '<br>' + day(k) + ', ' + time(k) + ' · ' + esc(m.venue) + '</p><div class="row"><a class="btn red sm" href="tickets.html">Buy tickets' + (m.price ? ' · ' + esc(m.price.toLowerCase()) : '') + '</a></div></div>' : '') + '</div>';
     else el.innerHTML = '<div class="wrap jc"><div><h2>' + h + '</h2><p>' + p + '</p></div>' + form(true) + '</div>';
     var f = $('#joinF'); if (f) f.addEventListener('submit', function (e) { e.preventDefault(); var v = $('#joinE').value.trim(); if (v) { acct.email = v; acct.initial = (v.match(/[a-z]/i) || ['S'])[0]; acct.step = 2; } else acct.step = 1; sheet('sheetAcct'); if (!v) setTimeout(function () { var i = $('#email'); if (i) i.focus(); }, 400); });
@@ -1014,7 +1019,7 @@
   // ---- the mock's own controls ----------------------------------------------------------------------------------
   function opt(l, k, v) { return '<span class="sep"></span><span class="nm">' + l + '</span>' + ['a', 'b', 'c'].map(function (x) { return '<button class="ob' + (x === v ? ' on' : '') + '" data-k="' + k + '" data-v="' + x + '">' + x.toUpperCase() + '</button>'; }).join(''); }
   function mockbar() {
-    $('#mockbar').innerHTML = '<span class="l">Mock</span>' + [['', 'Home', 'home.html'], ['article', 'Article', 'article.html'], ['tickets', 'Tickets', 'tickets.html'], ['news', 'News', 'news.html'], ['lions', 'Team', 'lions.html'], ['shop', 'Shop', 'shop.html'], ['sfl1', 'Competition', 'sfl1.html'], ['referees', 'Referees', 'referees.html'], ['coaching', 'Coaching', 'coaching.html'], ['courses', 'Course dates', 'courses.html'], ['apply', 'Course form', 'apply.html'], ['members', 'Membership', 'members.html'], ['membership', 'Club membership', 'membership.html'], ['documents', 'Documents', 'documents.html'], ['quiz', 'Quiz screen', 'quiz.html?screen'], ['admin', 'Admin', 'admin.html']].map(function (p) { return p[0] === PG ? '<b class="nm">' + p[1] + '</b>' : '<a class="nm" href="' + p[2] + '">' + p[1] + '</a>'; }).join('') + '<span class="sep"></span><span class="nm">See the page as a supporter</span><span class="sep"></span><button class="si" id="siBtn" aria-pressed="' + acct.in + '"><span class="sw"></span>Signed in</button>';
+    $('#mockbar').innerHTML = '<span class="l">Mock</span>' + [['', 'Home', 'home.html'], ['article', 'Article', 'article.html'], ['tickets', 'Tickets', 'tickets.html'], ['news', 'News', 'news.html'], ['lions', 'Team', 'lions.html'], ['shop', 'Shop', 'shop.html'], ['sfl1', 'Competition', 'sfl1.html'], ['referees', 'Referees', 'referees.html'], ['coaching', 'Coaching', 'coaching.html'], ['courses', 'Course dates', 'courses.html'], ['apply', 'Course form', 'apply.html'], ['members', 'Membership', 'members.html'], ['membership', 'Club membership', 'membership.html'], ['documents', 'Documents', 'documents.html'], ['quiz', 'Quiz screen', 'quiz.html?screen'], ['admin', 'Admin', 'admin.html']].map(function (p) { return p[0] === PG ? '<b class="nm">' + p[1] + '</b>' : '<a class="nm" href="' + p[2] + '">' + p[1] + '</a>'; }).join('') + '<span class="sep"></span><a class="nm" href="#" id="mkAt">' + (pin ? 'Match week (4 Dec): back to today' : 'Match week view') + '</a><span class="sep"></span><span class="nm">See the page as a supporter</span><span class="sep"></span><button class="si" id="siBtn" aria-pressed="' + acct.in + '"><span class="sw"></span>Signed in</button>';
     $$('#mockbar .ob').forEach(function (b) { b.addEventListener('click', function () { localStorage.setItem('fas-' + b.dataset.k, b.dataset.v); var u = new URL(location.href); u.searchParams.set(b.dataset.k, b.dataset.v); location.href = u; }); });
     $('#siBtn').addEventListener('click', function () {
       acct.in = !acct.in; if (acct.in && !acct.teams.length) acct.teams = ['lionesses', 'lions'];

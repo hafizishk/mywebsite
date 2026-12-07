@@ -3,7 +3,7 @@
    is theirs (docs/SOURCES.md). Hero titles are FAS's own headlines, two of them shortened to fit a hero; the full
    headline is kept beside each. Anything not published is left out or written [LIKE THIS], never made up. */
 var TOP = {
-  asOf: '2026-12-02T12:00:00+08:00',
+  asOf: '2026-12-07T12:00:00+08:00',
 
   // ---- the sites that become one platform (the switcher beside the crest) --------------------------------------
   sites: [
@@ -52,17 +52,28 @@ var TOP = {
   // ---- the hero's four stories ----------------------------------------------------------------------------------
   // pos: where the subject sits in the photo (object-position), so a tall slice still shows a face.
   stories: [
-    { id: 'lionesses', team: 'lionesses', tab: ['Lionesses', 'Sat 5 Dec'], kicker: 'Lionesses v Bangladesh · Saturday 5 December, 7.30pm · Jalan Besar Stadium',
+    // from / to: a story shows from that day, or until it. The mock bar's Match week view sets the clock back to 4 December.
+    { to: '2026-12-06', id: 'lionesses', team: 'lionesses', tab: ['Lionesses', 'Sat 5 Dec'], kicker: 'Lionesses v Bangladesh · Saturday 5 December, 7.30pm · Jalan Besar Stadium',
       title: 'Umairah Hamdan named Lioness captain for Bangladesh friendlies',
       full: 'Umairah Hamdan named Lioness captain as squad announced for Bangladesh friendlies',
       text: 'Head Coach Mihoko Ishida has called up 28 players for the Lionesses’ international ‘A’ friendlies against Bangladesh. Tickets for Saturday are $15 for adults and $7.50 for concession, online only.',
       img: 'lionesses.jpg', pos: '50% 38%', date: '2026-11-20',
       cta: ['Buy tickets', 'tickets.html'], cta2: ['Squad and story', 'https://fas.org.sg/umairah-hamdan-named-lioness-captain-as-squad-announced-for-bangladesh-friendlies/'] },
-    { id: 'lions', team: 'lions', tab: ['Lions', 'v Brazil'], kicker: 'Lions · Mizuho Blue Challenge',
+    { to: '2026-12-06', id: 'lions', team: 'lions', tab: ['Lions', 'v Brazil'], kicker: 'Lions · Mizuho Blue Challenge',
       title: 'Lessons learnt as Lions fall short against Brazil',
       text: 'The Singapore Men’s National Team concluded the November FIFA window with a 7-0 defeat to Brazil in their second match of the Mizuho Blue Challenge at the National Stadium on Tuesday, 17 November 2026.',
       img: 'lions-brazil.jpg', pos: '62% 40%', date: '2026-11-18',
       cta: ['Read the report', 'https://fas.org.sg/lessons-learnt-as-lions-fall-short-against-brazil/'] },
+    { from: '2026-12-06', id: 'lionesses', team: 'lionesses', tab: ['Lionesses', '1–1 Bangladesh'], kicker: 'Lionesses 1 Bangladesh 1 · Saturday 5 December · Jalan Besar Stadium',
+      title: 'Lionesses fight back to hold Bangladesh in spirited performance',
+      text: 'Four days after a 5-1 defeat, the Singapore Women’s National Team returned to Jalan Besar Stadium with something to prove, and left with a hard-earned 1-1 draw in front of 3,165 fans. Danelle Tan headed home her 15th goal for Singapore in the 67th minute.',
+      img: '../home/lionesses-draw.jpg', pos: '50% 55%', date: '2026-12-06',
+      cta: ['Read the report', 'https://fas.org.sg/lionesses-fight-back-to-hold-bangladesh-in-spirited-performance/'], cta2: ['Lionesses', 'lionesses.html'] },
+    { from: '2026-12-06', id: 'lions', team: 'lions', tab: ['Lions', 'December camp'], kicker: 'Lions · Training camp, 7 to 15 December',
+      title: 'Gavin Lee names 31-man squad for December centralised training camp',
+      text: 'The Singapore Men’s National Team will convene for a centralised training camp from 7 to 15 December 2026. With the AFC Asian Cup postponed to December 2027, the Lions first compete in Round 1 of the 2030 FIFA World Cup Qualifiers in March.',
+      img: '../home/lions-training.jpg', pos: '45% 40%', date: '2026-12-06',
+      cta: ['Squad and story', 'https://fas.org.sg/gavin-lee-names-31-man-squad-for-december-centralised-training-camp/'], cta2: ['Lions', 'lions.html'] },
     { id: 'spl', team: 'spl', tab: ['AIA SPL', 'Back 22 Jan'], kicker: 'AIA Singapore Premier League',
       title: 'SPL restart moved up to 22 January 2027',
       full: 'SPL 2026/27 restart moved up to 22 January 2027 following postponement of AFC Asian Cup',
@@ -83,7 +94,7 @@ var TOP = {
     { team: 'spl', label: 'AIA SPL', comp: 'Matchweek 8', h: ['TAM', 'Tampines Rovers', 'crests/TAM.png'], a: ['JUR', 'FC Jurong', 'crests/JUR.png'], date: '2026-11-29', time: '19:30', venue: 'Our Tampines Hub', score: [1, 0], url: 'https://spl.sg/news/2026-27-singapore-premier-league-matchweek-8-roundup/', report: true },
     { team: 'spl', label: 'AIA SPL', comp: 'Matchweek 8', h: ['YLS', 'Young Lions', 'crests/YLS.png'], a: ['LCS', 'Lion City Sailors', 'crests/LCS.png'], date: '2026-11-29', time: '19:30', venue: 'Jalan Besar Stadium', score: [1, 2], url: 'https://spl.sg/news/2026-27-singapore-premier-league-matchweek-8-roundup/', report: true },
     { team: 'lionesses', label: 'Lionesses', comp: 'International ‘A’ friendly', h: ['SGP', 'Singapore', 'flags/SGP.png'], a: ['BAN', 'Bangladesh', 'flags/BAN.png'], date: '2026-12-01', time: '19:30', venue: 'Bishan Stadium', score: [1, 5], url: 'https://www.youtube.com/watch?v=u6YTiCAUcEM', go: 'Highlights' },
-    { team: 'lionesses', label: 'Lionesses', comp: 'International ‘A’ friendly', h: ['SGP', 'Singapore', 'flags/SGP.png'], a: ['BAN', 'Bangladesh', 'flags/BAN.png'], date: '2026-12-05', time: '19:30', venue: 'Jalan Besar Stadium', score: [1, 1], url: 'https://fas.org.sg/lionesses-to-host-bangladesh-in-two-international-a-friendlies-at-home/', tickets: 'https://premier.ticketek.com.sg/shows/Show.aspx?sh=WFSGVBAN26', price: 'From $7.50' },
+    { team: 'lionesses', label: 'Lionesses', comp: 'International ‘A’ friendly', h: ['SGP', 'Singapore', 'flags/SGP.png'], a: ['BAN', 'Bangladesh', 'flags/BAN.png'], date: '2026-12-05', time: '19:30', venue: 'Jalan Besar Stadium', score: [1, 1], url: 'https://fas.org.sg/lionesses-fight-back-to-hold-bangladesh-in-spirited-performance/', report: true, tickets: 'https://premier.ticketek.com.sg/shows/Show.aspx?sh=WFSGVBAN26', price: 'From $7.50' },
     { team: 'sfl', label: 'SFL 1', comp: 'Singapore Football League 1', h: ['BBX', 'Bishan Barx FC', 'crests/sfl/BBX.png'], a: ['SKA', 'Singapore Khalsa Association', 'crests/sfl/SKA.png'], date: '2026-12-13', time: '17:00', venue: 'Our Tampines Hub', score: null, url: 'sfl1.html' },
     { team: 'sfl', label: 'SFL 1', comp: 'Singapore Football League 1', h: ['TEN', 'Tengah FC', 'crests/sfl/TEN.png'], a: ['JPF', 'Jungfrau Punggol FC', 'crests/sfl/JPF.png'], date: '2026-12-20', time: '19:30', venue: 'Our Tampines Hub', score: null, url: 'sfl1.html' },
     { team: 'spl', label: 'AIA SPL', comp: 'The league resumes', h: ['JUR', 'FC Jurong', 'crests/JUR.png'], a: ['BKF', 'Balestier Khalsa', 'crests/BKF.png'], date: '2027-01-22', time: '19:30', venue: 'Jurong East Stadium', score: null, url: 'https://spl.sg/fixtures/' },
@@ -105,6 +116,10 @@ var TOP = {
 // ---- news: fas.org.sg/news and spl.sg, newest first. min = reading time from the article's own length ----------
 TOP.cats = { lions: 'Lions', lionesses: 'Lionesses', youth: 'Age-group', spl: 'AIA SPL', coach: 'Coaching', fas: 'FAS' };
 TOP.news = [
+  { cat: 'lions', date: '2026-12-06', min: 3, img: 'home/lions-dec-squad.jpg', pos: '50% 50%', hero: 1, t: 'Gavin Lee names 31-man squad for December centralised training camp', h: 'https://fas.org.sg/gavin-lee-names-31-man-squad-for-december-centralised-training-camp/' },
+  { cat: 'lionesses', date: '2026-12-06', min: 3, img: 'home/lionesses-draw.jpg', pos: '50% 55%', hero: 1, t: 'Lionesses fight back to hold Bangladesh in spirited performance', h: 'https://fas.org.sg/lionesses-fight-back-to-hold-bangladesh-in-spirited-performance/' },
+  { cat: 'fas', date: '2026-12-05', min: 1, img: 'home/fa-cup-final.jpg', pos: '45% 45%', t: 'Back-to-back finalists Police SA face Gymkhana Gaulois FC in FA Cup final', h: 'https://fas.org.sg/back-to-back-finalists-police-sa-face-gymkhana-gaulois-fc-in-fa-cup-final/' },
+  { cat: 'lionesses', date: '2026-12-04', min: 4, img: 'home/lila-tan.jpg', pos: '55% 40%', t: 'Lila Tan relishing return to Lionesses as Singapore prepare for Bangladesh rematch', h: 'https://fas.org.sg/lila-tan-relishing-return-to-lionesses-as-singapore-prepare-for-bangladesh-rematch/' },
   { cat: 'coach', date: '2026-12-02', min: 3, img: 'top/coaching.jpg', pos: '80% 45%', hero: 1, t: 'FAS/AFC ‘C’ Diploma Coaching Course', h: 'https://fas.org.sg/explainer-fas-afc-c-diploma-coaching-course/' },
   { cat: 'spl', date: '2026-11-30', min: null, img: 'home/spl-mw8.jpg', pos: '50% 40%', t: 'Matchweek 8 roundup: Sailors and Tampines stay unbeaten into the break', full: '2026/27 Singapore Premier League Matchweek 8: Roundup', h: 'https://spl.sg/news/2026-27-singapore-premier-league-matchweek-8-roundup/' },
   { cat: 'coach', date: '2026-11-30', min: 3, img: 'home/icc.jpg', pos: '50% 50%', t: 'FAS Introductory Coaching Course (ICC)', h: 'https://fas.org.sg/explainer-fas-introductory-coaching-course/' },
@@ -112,10 +127,10 @@ TOP.news = [
   { cat: 'coach', date: '2026-11-24', min: 3, img: 'home/gk.jpg', pos: '50% 50%', t: 'FAS Goalkeeping ‘C’ Certificate Course', h: 'https://fas.org.sg/registration-open-for-2025-fas-goalkeeping-c-certificate-course/' },
   { cat: 'youth', date: '2026-11-23', min: 7, img: 'home/u17.jpg', pos: '45% 45%', t: 'U17s conclude AFC Under-17 Asian Cup qualifiers', h: 'https://fas.org.sg/u17s-conclude-afc-under-17-asian-cup-qualifiers/' },
   { cat: 'spl', date: '2026-11-20', min: null, img: 'home/spl-restart.jpg', pos: '50% 40%', t: 'SPL restart moved up to 22 January 2027 after the Asian Cup is postponed', full: 'SPL 2026/27 restart moved up to 22 January 2027 following postponement of AFC Asian Cup', h: 'https://spl.sg/news/spl-2026-27-restart-moved-up-to-22-january-2027-following-postponement-of-afc-asian-cup/' },
-  { cat: 'lionesses', date: '2026-11-20', min: 6, img: 'home/squadlist.jpg', pos: '50% 50%', hero: 1, t: 'Umairah Hamdan named Lioness captain as squad announced for Bangladesh friendlies', h: 'https://fas.org.sg/umairah-hamdan-named-lioness-captain-as-squad-announced-for-bangladesh-friendlies/' },
+  { cat: 'lionesses', date: '2026-11-20', min: 6, img: 'home/squadlist.jpg', pos: '50% 50%', t: 'Umairah Hamdan named Lioness captain as squad announced for Bangladesh friendlies', h: 'https://fas.org.sg/umairah-hamdan-named-lioness-captain-as-squad-announced-for-bangladesh-friendlies/' },
   { cat: 'coach', date: '2026-11-20', min: 3, img: 'home/icc-women.jpg', pos: '50% 40%', t: 'FAS Introductory Coaching Course (ICC) Women’s', h: 'https://fas.org.sg/fas-introductory-coaching-course-icc-womens/' },
   { cat: 'fas', date: '2026-11-19', min: 4, img: 'home/aff-vp.jpg', pos: '40% 30%', t: 'FAS Deputy President Desmond Ong elected AFF Vice President', h: 'https://fas.org.sg/fas-deputy-president-desmond-ong-elected-aff-vice-president-strengthening-singapores-voice-in-regional-football/' },
-  { cat: 'lions', date: '2026-11-18', min: 3, img: 'top/lions-brazil.jpg', pos: '62% 40%', hero: 1, t: 'Lessons learnt as Lions fall short against Brazil', h: 'https://fas.org.sg/lessons-learnt-as-lions-fall-short-against-brazil/' },
+  { cat: 'lions', date: '2026-11-18', min: 3, img: 'top/lions-brazil.jpg', pos: '62% 40%', t: 'Lessons learnt as Lions fall short against Brazil', h: 'https://fas.org.sg/lessons-learnt-as-lions-fall-short-against-brazil/' },
   { cat: 'lions', date: '2026-11-16', min: 2, img: 'home/lions-training.jpg', pos: '45% 40%', t: 'Lions aim to build on Paraguay lessons against Brazil', h: 'https://fas.org.sg/lions-aim-to-build-on-paraguay-lessons-against-brazil/' },
   { cat: 'lions', date: '2026-11-14', min: 3, img: 'home/paraguay.jpg', pos: '50% 45%', t: 'Lions take valuable lessons from Paraguay test despite defeat', h: 'https://fas.org.sg/lions-take-valuable-lessons-from-paraguay-test-despite-defeat/' },
   { cat: 'lionesses', date: '2026-11-12', min: 2, img: 'home/sgpvban.jpg', pos: '50% 40%', t: 'Lionesses to host Bangladesh in two international ‘A’ friendlies at home', h: 'https://fas.org.sg/lionesses-to-host-bangladesh-in-two-international-a-friendlies-at-home/' },
@@ -237,7 +252,7 @@ TOP.coachCourses = [
 TOP.courseOpen = function (c) { try { var o = JSON.parse(localStorage.getItem('fas-courses') || '{}'); if (c.id in o) return !!o[c.id]; } catch (e) {} return !!c.open; };
 
 // ---- Lionesses: results in 2025 and 2026, as fas.org.sg/team/womens-national-team lists them (read 3 Dec 2026) ----
-TOP.lionessesRes = [["Jul 22, 2026", "Singapore", [1, 1], "Cambodia", "AFF Women's Cup 2026, third-place play-off (Singapore won 4-3 on penalties)"], ["Jul 19, 2026", "Singapore", [0, 2], "Indonesia", "AFF Women's Cup 2026, semi-final"], ["Jul 16, 2026", "Malaysia", [1, 3], "Singapore", "AFF Women's Cup 2026, group stage"], ["Jul 13, 2026", "Singapore", [1, 1], "Laos", "AFF Women's Cup 2026, group stage"], ["Jun 06, 2026", "Cambodia", [5, 0], "Singapore", "Women's 'A' International"], ["Jun 03, 2026", "Indonesia", [0, 2], "Singapore", "Women's 'A' International"], ["Dec 10, 2025", "Thailand", [2, 0], "Singapore", "33rd SEA Games 2025"], ["Dec 07, 2025", "Singapore", [1, 3], "Indonesia", "33rd SEA Games 2025"], ["Nov 28, 2025", "Singapore", [7, 0], "Seychelles", "Women's 'A' International"], ["Nov 25, 2025", "Singapore", [9, 0], "Seychelles", "Women's 'A' International"], ["Oct 29, 2025", "Saudi Arabia", [5, 0], "Singapore", "Women's 'A' International"], ["Oct 25, 2025", "Saudi Arabia", [1, 0], "Singapore", "Women's 'A' International"], ["Jul 19, 2025", "Singapore", [0, 1], "Lebanon", "AFC Women’s Asian Cup Australia 2026 qualifier"], ["Jul 13, 2025", "Jordan", [5, 0], "Singapore", "AFC Women’s Asian Cup Australia 2026 qualifier"], ["Jul 10, 2025", "Singapore", [0, 4], "Islamic Republic of Iran", "AFC Women’s Asian Cup Australia 2026 qualifier"], ["Jul 07, 2025", "Bhutan", [3, 2], "Singapore", "AFC Women’s Asian Cup Australia 2026 qualifier"]];
+TOP.lionessesRes = [["Dec 05, 2026", "Singapore", [1, 1], "Bangladesh", "International 'A' Friendly"], ["Dec 01, 2026", "Singapore", [1, 5], "Bangladesh", "International 'A' Friendly"], ["Jul 22, 2026", "Singapore", [1, 1], "Cambodia", "AFF Women's Cup 2026, third-place play-off (Singapore won 4-3 on penalties)"], ["Jul 19, 2026", "Singapore", [0, 2], "Indonesia", "AFF Women's Cup 2026, semi-final"], ["Jul 16, 2026", "Malaysia", [1, 3], "Singapore", "AFF Women's Cup 2026, group stage"], ["Jul 13, 2026", "Singapore", [1, 1], "Laos", "AFF Women's Cup 2026, group stage"], ["Jun 06, 2026", "Cambodia", [5, 0], "Singapore", "Women's 'A' International"], ["Jun 03, 2026", "Indonesia", [0, 2], "Singapore", "Women's 'A' International"], ["Dec 10, 2025", "Thailand", [2, 0], "Singapore", "33rd SEA Games 2025"], ["Dec 07, 2025", "Singapore", [1, 3], "Indonesia", "33rd SEA Games 2025"], ["Nov 28, 2025", "Singapore", [7, 0], "Seychelles", "Women's 'A' International"], ["Nov 25, 2025", "Singapore", [9, 0], "Seychelles", "Women's 'A' International"], ["Oct 29, 2025", "Saudi Arabia", [5, 0], "Singapore", "Women's 'A' International"], ["Oct 25, 2025", "Saudi Arabia", [1, 0], "Singapore", "Women's 'A' International"], ["Jul 19, 2025", "Singapore", [0, 1], "Lebanon", "AFC Women’s Asian Cup Australia 2026 qualifier"], ["Jul 13, 2025", "Jordan", [5, 0], "Singapore", "AFC Women’s Asian Cup Australia 2026 qualifier"], ["Jul 10, 2025", "Singapore", [0, 4], "Islamic Republic of Iran", "AFC Women’s Asian Cup Australia 2026 qualifier"], ["Jul 07, 2025", "Bhutan", [3, 2], "Singapore", "AFC Women’s Asian Cup Australia 2026 qualifier"]];
 // the referees' course, switched on from the admin when FAS sets the next intake
 TOP.refCourse = { id: 'rbc', t: 'Refereeing Basic Course', s: 'Eight sessions. $350, or $250 for under-21s.', st: '[NEXT INTAKE: FAS TO CONFIRM]', open: 0, h: 'https://fas.org.sg/referees/referees-basic-course/' };
 
