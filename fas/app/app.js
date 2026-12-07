@@ -68,7 +68,8 @@
     shop: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 8.500h13l1 11.500h-15z"/><path d="M9 8.500V7a3 3 0 016 0v1.500"/></svg>'
   };
   var flag = function (t) { return '<img class="fl" src="' + A + esc(t[2]) + '" alt="" width="160" height="107">'; };
-  var photo = function (src, pos) { return '<img src="' + A + esc(src) + '"' + (pos ? ' style="object-position:' + esc(pos) + '"' : '') + ' alt="" loading="lazy">'; };
+  var src = function (s) { return /^data:image\//.test(s) ? esc(s) : A + esc(s); };   // a picture posted from the dashboard is kept whole (fas-posts); the rest are files
+  var photo = function (s, pos) { return '<img src="' + src(s) + '"' + (pos ? ' style="object-position:' + esc(pos) + '"' : '') + ' alt="" loading="lazy">'; };
   var lower = function (s) { return s.charAt(0).toLowerCase() + s.slice(1); };
 
   // ================= the sections, top to bottom =================
@@ -117,17 +118,23 @@
       : '<a class="slim" href="../members.html"><b>A free supporter’s account</b><span class="lk">Sign up</span>' + I.go + '</a>';
   }
 
+  function allPosts() {
+    var saved = load('fas-posts');
+    saved = Array.isArray(saved) ? saved.filter(function (p) { return p && p.id && p.dest && p.dest.app && typeof p.at === 'string' && typeof p.img === 'string'; }) : [];
+    return saved.concat(TOP.posts || []);
+  }
   function news() {
     var L = TOP.news.filter(function (n) { return S.team === 'all' || CAT[S.team].indexOf(n.cat) >= 0; });   // newest first, as the desk keeps it
     var playing = matchdayTeam(), lead = (playing && L.filter(function (n) { return n.cat === playing; })[0]) || L[0];
-    // FAS's own social posts (TOP.social) sit in the row with the news, newest first, with no network mark (Hafiz, 6 December)
-    var posts = (TOP.social || []).filter(function (p) { return S.team === 'all' || CAT[S.team].indexOf(p.cat) >= 0; }).map(function (p) { return { so: 1, cat: p.cat, date: p.at.slice(0, 10), at: p.at, img: p.img, t: p.t, h: p.h }; });
+    // FAS's own social posts (TOP.posts) sit in the row with the news, newest first, with no network mark (Hafiz, 6 December)
+    // and the posts sent from the dashboard's Post page to the app (fas-posts), which come first when the times tie
+    var posts = allPosts().filter(function (p) { return S.team === 'all' || CAT[S.team].indexOf(p.cat) >= 0; }).map(function (p) { return { so: 1, key: p.id || p.at, cat: p.cat, date: p.at.slice(0, 10), at: p.at, img: p.img, t: p.t, h: p.h }; });
     var rest = L.filter(function (n) { return n !== lead; }).slice(0, 7).concat(posts).sort(function (x, y) { var a = x.at || x.date, b = y.at || y.date; return a < b ? 1 : a > b ? -1 : 0; });
     var meta = function (n) { return '<span class="meta">' + esc(TOP.cats[n.cat]) + ' · ' + dm(at(n.date)) + (n.min ? ' · ' + esc(n.min) + ' min read' : '') + '</span>'; };
     return '<section class="news"><div class="sh"><h2>Latest news</h2><a href="../news.html">All news</a></div>' +
       (lead ? '<a class="lead" href="' + esc(lead.h) + '">' + photo(lead.img, lead.pos) + '<span class="lead-t">' + meta(lead) + '<b>' + esc(lead.t) + '</b></span></a>'
         : '<p class="none pad">No news in this group yet.</p>') +
-      (rest.length ? '<div class="hs nrow">' + rest.map(function (n) { return n.so ? '<button class="n n-so" data-post="' + esc(n.at) + '">' + photo(n.img) + meta(n) + '<b>' + esc(n.t) + '</b></button>' : '<a class="n" href="' + esc(n.h) + '">' + photo(n.img, n.pos) + meta(n) + '<b>' + esc(n.t) + '</b></a>'; }).join('') + '</div>' : '') +
+      (rest.length ? '<div class="hs nrow">' + rest.map(function (n) { return n.so ? '<button class="n n-so" data-post="' + esc(n.key) + '">' + photo(n.img) + meta(n) + '<b>' + esc(n.t) + '</b></button>' : '<a class="n" href="' + esc(n.h) + '">' + photo(n.img, n.pos) + meta(n) + '<b>' + esc(n.t) + '</b></a>'; }).join('') + '</div>' : '') +
       '</section>';
   }
 
@@ -208,12 +215,12 @@
   // a social post opens here, in the app: a sheet from the foot of the screen (Hafiz, 7 December)
   var X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>', lastPost = null;
   function openPost(key, from) {
-    var p = (TOP.social || []).filter(function (x) { return x.at === key; })[0], el = $('#po'); if (!p) return;
+    var p = allPosts().filter(function (x) { return (x.id || x.at) === key; })[0], el = $('#po'); if (!p) return;
     var d = new Date(p.at + ':00+08:00');
     lastPost = from || null;
     el.innerHTML = '<div class="po-bg" data-shut></div><section class="po-s" role="dialog" aria-modal="true" aria-label="Post">' +
       '<button class="rb po-x" data-shut aria-label="Close">' + X + '</button>' +
-      '<img src="' + A + esc(p.img) + '" alt="">' +
+      '<img src="' + src(p.img) + '" alt="">' +
       '<div class="po-b"><span class="meta">' + esc(TOP.cats[p.cat] || 'FAS') + ' · ' + day(d) + ', ' + time(d) + '</span><p>' + esc(p.t) + '</p></div></section>';
     el.hidden = false; $('#home').inert = true; $('#bar').inert = true; document.documentElement.classList.add('lock');
     requestAnimationFrame(function () { el.classList.add('in'); });

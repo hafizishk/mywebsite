@@ -324,7 +324,7 @@ TOP.corp = {"intro": "The Football Association of Singapore is responsible for d
 // FAS's own posts, for the app's home. By hand for now (the dashboard's Social page, to come); automatic once FAS connects its
 // Facebook and Instagram. These seven are from Hafiz's capture of facebook.com/singaporefootball, 6 Dec 2026, 9.06am: pictures and
 // words are FAS's, cut where Facebook cut them. Newest first.
-TOP.social = [
+TOP.posts = [
   { net: 'Facebook', cat: 'lionesses', at: '2026-12-05T22:00', img: 'social/full-time.jpg', t: 'A hard-fought battle at Jalan Besar sees the Lionesses earn a 1-1 draw against Bangladesh. A commendable effort from the girls to fight back and get a result in front of the home crowd.', h: 'https://www.facebook.com/singaporefootball' },
   { net: 'Facebook', cat: 'lionesses', at: '2026-12-05T21:00', img: 'social/half-time.jpg', t: 'Half-time at Jalan Besar Stadium…', h: 'https://www.facebook.com/singaporefootball' },
   { net: 'Facebook', cat: 'lionesses', at: '2026-12-05T19:00', img: 'social/starting-xi.jpg', t: 'The XI taking the pitch tonight!', h: 'https://www.facebook.com/singaporefootball' },

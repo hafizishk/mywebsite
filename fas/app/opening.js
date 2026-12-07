@@ -22,11 +22,17 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var A = '../assets/';
 
+  // the dashboard's Post page can put another photograph here (fas-splash, kept whole); FAS's own is the file
+  function splash() {
+    try { var s = JSON.parse(localStorage.getItem('fas-splash') || 'null'); if (typeof s === 'string' && /^data:image\//.test(s)) return esc(s); } catch (e) {}
+    return A + 'app/splash.jpg';
+  }
+
   function play(done, hold) {
     if (!document.getElementById('op-css')) { var st = document.createElement('style'); st.id = 'op-css'; st.textContent = CSS; document.head.appendChild(st); }
     var keep = ['adidas', 'MSIG'].map(function (n) { return (TOP.partners || []).filter(function (p) { return p[0] === n; })[0]; }).filter(Boolean);
     var el = document.createElement('div'); el.className = 'op';
-    el.innerHTML = '<img class="op-bg" src="' + A + 'app/splash.jpg" alt="">' + '<i class="op-veil"></i><i class="op-sweep"></i>' +
+    el.innerHTML = '<img class="op-bg" src="' + splash() + '" alt="">' + '<i class="op-veil"></i><i class="op-sweep"></i>' +
       '<img class="op-crest" src="' + A + 'fas-crest.png" alt="Football Association of Singapore">' +
       '<div class="op-marks">' + keep.map(function (p) { return '<img src="' + A + 'partners/' + esc(p[1]) + '" alt="' + esc(p[0]) + '">'; }).join('') + '</div>';
     document.body.appendChild(el);
