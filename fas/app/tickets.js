@@ -96,7 +96,7 @@
   function header() {
     return '<header class="top"><a class="crest" href="../home.html" aria-label="Football Association of Singapore"><img src="' + A + 'fas-crest.png" alt="" width="48" height="48"></a>' +
       '<span class="top-b"><button class="rb" aria-label="Search">' + I.search + '</button><button class="rb" aria-label="Alerts">' + I.bell + '</button>' +
-      '<a class="rb' + (S.in ? ' me' : '') + '" href="../members.html" aria-label="' + (S.in ? 'Your account' : 'Sign in') + '">' + (S.in ? esc(S.initial) : I.me) + '</a></span></header>';
+      '<a class="rb' + (S.in ? ' me' : '') + '" href="me.html' + KEEP + '" aria-label="' + (S.in ? 'Your account' : 'Sign in') + '">' + (S.in ? esc(S.initial) : I.me) + '</a></span></header>';
   }
 
   // the 1 to 6 row: under the ticket, or in the stub on matchday
@@ -151,7 +151,7 @@
   // under the ticket: the one quiet thing for this state
   function under() {
     if (!m) return '';
-    if (!S.in) return '<p class="quiet un">With a supporter’s account the app remembers that you are going and checks you in at the ground. <a href="../members.html">Sign up</a></p>';
+    if (!S.in) return '<p class="quiet un">With a supporter’s account the app remembers that you are going and checks you in at the ground. <a href="me.html' + KEEP + '">Sign up</a></p>';
     if (S.ci) return '';
     if (!S.n && open()) return '';   // the stub is asking
     if (S.picking) return picker();

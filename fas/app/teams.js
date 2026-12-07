@@ -94,7 +94,7 @@
   function header() {
     return '<header class="top"><a class="crest" href="../home.html" aria-label="Football Association of Singapore"><img src="' + A + 'fas-crest.png" alt="" width="48" height="48"></a>' +
       '<span class="top-b"><button class="rb" data-nav="search" aria-label="Search">' + I.search + '</button><button class="rb" data-nav="alerts" aria-label="Alerts">' + I.bell + '</button>' +
-      '<a class="rb' + (S.in ? ' me' : '') + '" href="../members.html" aria-label="' + (S.in ? 'Your account' : 'Sign in') + '">' + (S.in ? esc(S.initial) : I.me) + '</a></span></header>';
+      '<a class="rb' + (S.in ? ' me' : '') + '" href="me.html' + keep(1) + '" aria-label="' + (S.in ? 'Your account' : 'Sign in') + '">' + (S.in ? esc(S.initial) : I.me) + '</a></span></header>';
   }
   function pills() {
     return TEAMS.map(function (t) {
