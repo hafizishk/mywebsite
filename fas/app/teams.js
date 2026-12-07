@@ -93,7 +93,7 @@
   var ALT = { lions: 'The Lions line up for the national anthem', lionesses: 'The Lionesses line up before a match', u23: 'The Under-23s', u17: 'The Under-17s', u15: 'The Under-15s' };
   function header() {
     return '<header class="top"><a class="crest" href="../home.html" aria-label="Football Association of Singapore"><img src="' + A + 'fas-crest.png" alt="" width="48" height="48"></a>' +
-      '<span class="top-b"><button class="rb" data-nav="search" aria-label="Search">' + I.search + '</button><a class="rb" href="alerts.html' + keep(1) + '" aria-label="Alerts">' + I.bell + '</a>' +
+      '<span class="top-b"><a class="rb" href="alerts.html' + keep(1) + '" aria-label="Alerts">' + I.bell + '</a>' +
       '<a class="rb' + (S.in ? ' me' : '') + '" href="me.html' + keep(1) + '" aria-label="' + (S.in ? 'Your account' : 'Sign in') + '">' + (S.in ? esc(S.initial) : I.me) + '</a></span></header>';
   }
   function pills() {
