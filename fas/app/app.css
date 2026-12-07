@@ -112,7 +112,7 @@ svg .f{fill:currentColor;stroke:none}
 .lead img{width:100%;aspect-ratio:1.42;object-fit:cover}
 .lead-t{display:block;padding:14px var(--pad) 0}
 .lead-t b{display:block;margin-top:5px;font:700 25px/1.14 var(--head);letter-spacing:-.02em;text-wrap:balance}
-.nrow{gap:14px;margin-top:26px}
+.nrow{gap:14px;margin-top:26px;align-items:flex-start}
 .n{width:208px}
 .n img{width:100%;aspect-ratio:1.36;object-fit:cover;border-radius:14px;margin-bottom:10px}
 .n b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:3px;font-weight:600;font-size:16px;line-height:1.24}
@@ -278,7 +278,7 @@ html.lock{overflow:hidden}
 #rd.in{transform:translate(-50%,0);opacity:1}
 .st-s{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;background:linear-gradient(180deg,#0A0C4A,#06072E 900px)}
 .st-x{position:absolute;z-index:2;left:14px;top:calc(12px + env(safe-area-inset-top));background:rgba(6,7,46,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.st-i img{display:block;width:100%;aspect-ratio:1.3;object-fit:cover}
+.st-i img{display:block;width:100%;height:auto}
 .st-b{padding:20px var(--pad) calc(60px + env(safe-area-inset-bottom))}
 .st-b h1{margin:6px 0 22px;font:700 30px/1.1 var(--head);letter-spacing:-.025em;text-wrap:balance}
 .st-b p{margin:0 0 18px;font-size:17.5px;line-height:1.55;color:rgba(255,255,255,.88)}
