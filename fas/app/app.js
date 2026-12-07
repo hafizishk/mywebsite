@@ -252,6 +252,8 @@
       '</div><p class="foot"><img src="' + A + 'fas-crest.png" alt="" width="28" height="28">Football Association of Singapore</p></section>';
   }
 
+  function foot() { return '<section class="inv"><p class="foot"><img src="' + A + 'fas-crest.png" alt="" width="28" height="28">Football Association of Singapore</p></section>'; }
+
   // the bar: Home · Matches · Tickets (raised) · Teams · Shop. Matches, Teams and Shop have no screen yet.
   function bar() {
     var item = function (label, icon) { return '<button class="nav" data-nav="' + lower(label) + '">' + icon + label + '</button>'; };
@@ -332,7 +334,7 @@
   // ================= draw =================
   function put(sel, html) { var el = $(sel); if (el && el.innerHTML !== html) el.innerHTML = html; }
   function render() {
-    put('#home', nextMatch() + account() + '<div id="by-team">' + byTeam() + '</div><section class="pred" id="predict">' + predict() + '</section>' + tv() + shop() + involve());
+    put('#home', nextMatch() + account() + '<div id="by-team">' + byTeam() + '</div><section class="pred" id="predict">' + predict() + '</section>' + tv() + shop() + foot());   // Get involved came off Home on 7 December (Hafiz): it only led to the website
     put('#bar', bar());
   }
 
