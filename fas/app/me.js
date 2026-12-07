@@ -113,11 +113,7 @@
       '<div class="who"><span class="ini" aria-hidden="true">' + esc(S.initial) + '</span><p><b>[NAME]</b><span>[EMAIL]</span></p></div>' +
       '<p class="fol">' + (n ? 'Following <b>' + esc(n) + '</b>' : 'No team followed yet. Choose yours below.') + '</p>' +
       '<a class="tix" href="tickets.html' + keep() + '"><b>Your tickets and card</b><span><strong>' + S.caps + '</strong> caps</span>' + I.go + '</a></section>';
-    return '<section class="card off" aria-labelledby="off-h"><div class="who"><span class="ini" aria-hidden="true">' + I.me + '</span><p><b id="off-h">A supporter’s account</b><span>For this app and the FAS website</span></p></div>' +
-      '<ul class="gives">' +
-      '<li>' + I.teams + '<span><b>Follow your teams</b>The Lions, the Lionesses and the age groups.</span></li>' +
-      '<li>' + I.bell + '<span><b>Get alerts</b>' + esc(TOP.alerts.map(function (a, i) { return i ? a[1].toLowerCase() : a[1]; }).join(', ').replace(/, ([^,]*)$/, ' and $1')) + ' for the teams you follow.</span></li>' +
-      '<li>' + I.ticket + '<span><b>Tickets and card in one place</b>Say you are going, check in at the ground and keep your caps.</span></li></ul>' +
+    return '<section class="card off" aria-labelledby="off-h"><div class="who"><span class="ini" aria-hidden="true">' + I.me + '</span><p><b id="off-h">Sign in</b><span>Or create an account with your email</span></p></div>' +
       '<form class="join" id="join" novalidate><label class="vh" for="email">Your email</label>' +
       '<input id="email" type="email" inputmode="email" autocomplete="off" placeholder="' + (S.bad ? 'Enter your email' : 'Your email') + '" value="' + esc(S.email) + '"' + (S.bad ? ' class="bad"' : '') + '>' +
       '<div class="two"><button class="pill" type="submit" value="new">Create account</button><button class="pill line" type="submit" value="in">Sign in</button></div>' +

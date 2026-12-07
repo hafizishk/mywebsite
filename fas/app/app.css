@@ -370,3 +370,7 @@ html.lock{overflow:hidden}
 
 /* a sideways row never takes an up-or-down swipe: the page scrolls wherever the finger starts */
 .hs,.pills,.nd-c{overflow-y:hidden;touch-action:pan-x pan-y;overscroll-behavior-y:auto}
+
+/* no next match: the header band keeps room under the pills */
+.hero:has(> .pills:last-child){padding-bottom:18px}
+#app[data-look=light] .hero:has(> .pills:last-child){padding-bottom:20px;border-radius:0 0 24px 24px}
