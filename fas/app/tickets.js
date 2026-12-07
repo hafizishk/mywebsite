@@ -1,12 +1,8 @@
-/* FAS supporters' app: Tickets.
-   The match is drawn as a ticket; its stub carries the count, and on matchday its tear line is the check-in.
-   Under it sit the supporter's card and, a swipe away, the Junior cards held on the same account.
-   The ticket itself stays in Ticketek: nothing here draws a barcode or a QR code.
-   Content is home-data.js (TOP); the account is the website's own (fas-acct).
-   Kept in the browser: fas-tix {match, n} · fas-checkin {match, who, at} · fas-tix-alert {name: true}.
-   Shape, as app.js: one IIFE, the state S, functions that return HTML strings, one render(), one click handler on data-*.
-   ?at=2026-12-05T18:45 pins the clock · ?in=1 signed in · ?look=light Daylight
-   ?going=5 five tickets · ?kids=0..4 Junior Members on the account (4) · ?checked=1 the checked-in stub. */
+/* FAS supporters' app: the combined tab (option B, picked 7 December). One tab named "Store" with a two-part switch at the top,
+   Tickets | Shop; each side is the screen as it is today. Tickets is the side that opens; ?tab=shop opens the other.
+   Tickets code is tickets.js; the Shop side is shop.js. Nothing new is kept in the browser.
+   The bar is Home · Matches · this tab (raised) · Leagues · Teams; Leagues is leagues.html.
+   ?at=2026-12-04T12:00 a match on sale · ?in=1 signed in · ?look=light Daylight · ?going= ?kids= ?checked= as tickets.js. */
 (function () {
   'use strict';
   var q = new URLSearchParams(location.search), app = document.getElementById('app');
@@ -33,8 +29,9 @@
   function ko(m) { return at(m.date, m.time); }
 
   // ---- the match on sale: the next national-team match with a ticket link, as the website's tickets page finds it ----
+  // (mock) a result already in the data does not take a match off sale while the pinned clock is still before its kick-off
   var NAT = { lions: 1, lionesses: 1 };
-  var m = TOP.matches.filter(function (x) { return NAT[x.team] && x.tickets && !x.score && ko(x).getTime() + 2 * 36e5 > now().getTime(); }).sort(function (a, b) { return ko(a) - ko(b); })[0];
+  var m = TOP.matches.filter(function (x) { return NAT[x.team] && x.tickets && (!x.score || ko(x) > now()) && ko(x).getTime() + 2 * 36e5 > now().getTime(); }).sort(function (a, b) { return ko(a) - ko(b); })[0];
   var k = m && ko(m), key = m ? m.date + '-' + m.a[0] : '', md = TOP.matchday, M = TOP.fanMember;
   var OPENS = 2 * 36e5;                 // check-in opens two hours before kick-off
   var WORD = ['no', 'one', 'two', 'three', 'four'];
@@ -50,6 +47,8 @@
     people: [],                         // the cards on the account: the supporter, then the Junior Members
     picking: false,                     // the 1 to 6 row is showing
     sheet: false, sel: [],              // "Who is with you?" and who is ticked
+    open: null,                         // the product showing in its sheet
+    tab: q.get('tab') === 'shop' ? 'shop' : 'tickets',
     torn: false                         // true for the one render in which the stub tears
   };
   (function () {
@@ -71,6 +70,9 @@
     arrow: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
     ext: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16L18 6M10 6h8v8"/></svg>',
     tick: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    out: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16L17 7M9.500 7H17v7.500"/></svg>',
+    x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/></svg>',
+    trophy: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.500h8v5.500a4 4 0 01-8 0z"/><path d="M8 6.500H5v1a3 3 0 003 3M16 6.500h3v1a3 3 0 01-3 3M12 14v3.500M8.500 20h7M9.500 17.500h5"/></svg>',
     home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5v8.5h-5.5V14h-5v5.5H4z"/></svg>',
     matches: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.500v4M15.500 3.500v4"/></svg>',
     ticket: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.500a2 2 0 012-2h14a2 2 0 012 2v1.400a2.100 2.100 0 000 4.200v1.400a2 2 0 01-2 2H5a2 2 0 01-2-2v-1.400a2.100 2.100 0 000-4.200z"/><path d="M14.500 9.200v1.300M14.500 13.500v1.300"/></svg>',
@@ -79,6 +81,53 @@
   };
   var flag = function (t) { return '<img class="fl" src="' + A + esc(t[2]) + '" alt="" width="160" height="107">'; };
   var lower = function (s) { return s.charAt(0).toLowerCase() + s.slice(1); };
+
+  // ---- the products: [id, name, price, the photograph's focal point], as the website reads them ----
+  // The groups are read from the names: this season's kits carry "26/27", the champions' jerseys "ASEAN Champions".
+  var SEASON = /\b\d\d\/\d\d\b/, CHAMP = /ASEAN Champions/;
+  // the shop a link belongs to, named from its own address
+  function shopName(u) { var h = String(u).replace(/^https?:\/\/(www\.)?/, '').split(/[./]/)[0]; return h === 'adidas' ? 'adidas' : h.charAt(0).toUpperCase() + h.slice(1); }
+  var P = (TOP.products || []).map(function (p, i) {
+    var kit = SEASON.test(p[1]), u = kit ? TOP.shopKits : TOP.shop;
+    return { i: i, id: p[0], name: p[1], price: /^\d/.test(String(p[2] || '')) ? '$' + p[2] : '', pos: p[3] || '50% 50%', img: A + 'shop/' + p[0] + '.jpg',
+      kit: kit, champ: !kit && CHAMP.test(p[1]), url: u, shop: shopName(u), season: kit ? p[1].match(SEASON)[0] : '' };
+  });
+  var KITS = P.filter(function (p) { return p.kit; }), CH = P.filter(function (p) { return p.champ; }), REST = P.filter(function (p) { return !p.kit && !p.champ; });
+  var find = function (k) { return P.filter(function (p) { return p.id === k || String(p.i) === String(k); })[0] || null; };
+  // what each photograph shows (looked at, one by one)
+  var ALT = { home: 'A model in the red home jersey, a ball under his arm', away: 'A model in the sky blue away jersey, a ball at his hip', third: 'A model in the black goalkeeper jersey',
+    asean2012: 'Two supporters in the 2012 jersey beside a goal', asean2004: 'A man in the 2004 jersey on the pitch at the National Stadium', cap: 'Two caps, maroon and black, on a red railing', keychain: 'Seven small figures in a line on the grass' };
+
+  var buy = function (p, cls, short) { return '<a class="btn ' + cls + '" href="' + esc(p.url) + '" target="_blank" rel="noopener"' + (short ? ' aria-label="Buy at ' + esc(p.shop) + ', opens the shop"' : '') + '>' + (short ? 'Buy' : 'Buy at ' + esc(p.shop)) + I.out + '</a>'; };
+  function tile(p, cls) {
+    return '<li><button class="pt ' + cls + '" data-item="' + esc(p.id) + '"><span class="pt-i"><img src="' + esc(p.img) + '" style="object-position:' + esc(cls === 'tall' ? '50% 50%' : p.pos) + '" alt="' + esc(ALT[p.id] || '') + '" loading="lazy"></span>' +
+      '<b>' + esc(p.name) + '</b>' + (p.price ? '<small>' + esc(p.price) + '</small>' : '') + '</button></li>';
+  }
+  // ================= a product: a sheet from the foot of the screen =================
+  function product(p) {
+    return '<div class="pd-bg" data-close></div><section class="pd-s" role="dialog" aria-modal="true" aria-labelledby="pd-n">' +
+      '<button class="rb pd-x" data-close aria-label="Close">' + I.x + '</button>' +
+      '<div class="pd-i' + (p.kit ? ' sq' : '') + '"><img src="' + esc(p.img) + '" alt="' + esc(ALT[p.id] || p.name) + '"></div>' +
+      '<div class="pd-b"><p class="pd-k">' + (p.kit ? 'The ' + esc(p.season) + ' kits' : p.champ ? 'ASEAN champions’ jerseys' : 'The official store') + '</p><h2 id="pd-n">' + esc(p.name) + '</h2>' +
+      (p.price ? '<p class="pd-p">' + esc(p.price) + '</p>' : '') + buy(p, 'sky wide') +
+      '<p class="quiet">Opens ' + esc(p.shop) + ', outside the app. Sizes, stock and delivery are shown there.</p></div></section>';
+  }
+  var from = null;
+  function openItem(k, el2) {
+    var p = find(k), el = $('#pd'); if (!p) return;
+    from = el2 || null; S.open = p.id;
+    el.innerHTML = product(p); el.hidden = false;
+    $('#tix').inert = true; $('#bar').inert = true; document.documentElement.classList.add('lock');
+    requestAnimationFrame(function () { el.classList.add('in'); });
+    $('.pd-x').focus();
+  }
+  function closeItem() {
+    var el = $('#pd'); if (el.hidden) return;
+    el.classList.remove('in'); el.hidden = true; el.innerHTML = ''; S.open = null;
+    $('#tix').inert = false; $('#bar').inert = false; document.documentElement.classList.remove('lock');
+    if (from && document.contains(from)) from.focus();
+  }
+
 
   function open() { return !!m && now().getTime() >= k.getTime() - OPENS; }   // from two hours before kick-off until the match drops off
   function going() { return S.in && S.n > 0; }
@@ -213,13 +262,43 @@
       '<p class="quiet note" id="up-n" aria-live="polite">' + alertNote() + '</p></section>';
   }
 
-  // the bar: Home · Matches · Tickets (raised, and where we are) · Teams · Shop
+  // the bar: Home · Matches · Store (raised, and where we are) · Competitions · Teams
   function bar() {
-    var item = function (label, icon) { return '<button class="nav" data-nav="' + lower(label) + '">' + icon + label + '</button>'; };
     return '<a class="nav" href="index.html' + KEEP + '" data-nav="home">' + I.home + 'Home</a>' +
       '<a class="nav" href="matches.html' + KEEP + '" data-nav="matches">' + I.matches + 'Matches</a>' +
-      '<a class="nav mid on" href="tickets.html' + KEEP + '" data-nav="tickets" aria-current="page"><span class="orb">' + I.ticket + '</span>Tickets</a>' +
-      '<a class="nav" href="teams.html' + KEEP + '" data-nav="teams">' + I.teams + 'Teams</a>' + '<a class="nav" href="shop.html' + KEEP + '" data-nav="shop">' + I.shop + 'Shop</a>';
+      '<a class="nav mid on" href="' + esc(location.pathname.split('/').pop()) + KEEP + '" data-nav="store" aria-current="page"><span class="orb">' + I.shop + '</span>Store</a>' +
+      '<a class="nav" href="leagues.html' + KEEP + '" data-nav="leagues">' + I.trophy + 'Leagues</a>' +
+      '<a class="nav" href="teams.html' + KEEP + '" data-nav="teams">' + I.teams + 'Teams</a>';
+  }
+
+  var head = function (t, n, where) { return '<h2 class="gh">' + t + '</h2><p class="gk">' + n + (where ? ' · sold at ' + esc(where) : '') + '</p>'; };
+  var count = function (n, one, many) { return n + ' ' + (n === 1 ? one : many); };
+  function shopSheet() {
+    if (!P.length) return '';
+    var h = '';
+    if (KITS.length) h += '<section class="g first">' + head('The ' + esc(KITS[0].season) + ' kits', count(KITS.length, 'jersey', 'jerseys'), KITS[0].shop) + '<ul class="kr hs">' + KITS.map(function (p) { return tile(p, 'tall'); }).join('') + '</ul></section>';
+    if (CH.length) h += '<section class="g">' + head('ASEAN champions’ jerseys', count(CH.length, 'jersey', 'jerseys'), CH[0].shop) + '<ul class="gr">' + CH.map(function (p) { return tile(p, 'port'); }).join('') + '</ul></section>';
+    if (REST.length) h += '<section class="g">' + head(CH.length || KITS.length ? 'More from the store' : 'From the store', count(REST.length, 'item', 'items'), REST[0].shop) + '<ul class="gr">' + REST.map(function (p) { return tile(p, 'land'); }).join('') + '</ul></section>';
+    // the membership proposal: one line, and only if it gives members something at the store
+    var m = ((TOP.fanMember || {}).rows || []).filter(function (r) { return /store|shop/i.test(r[0]); })[0];
+    h += '<div class="ft"><a class="btn line" href="' + esc(TOP.shop) + '" target="_blank" rel="noopener">Visit the official store on ' + esc(shopName(TOP.shop)) + I.out + '</a>' +
+      '<p class="quiet">The app does not sell. Buy opens the shop’s own page, where sizes, stock and delivery are shown.</p>' +
+      (m ? '<p class="quiet">Proposed, not yet approved by FAS: ' + esc(m[0].charAt(0).toLowerCase() + m[0].slice(1)) + (m[2] ? ' ' + esc(m[2]) : '') + '.</p>' : '') + '</div>';
+    return '<section class="sheet">' + h + '</section>';
+  }
+
+  // the switch: the two sides of the tab. A red dot on Tickets while a match is on sale.
+  function seg() {
+    var t = function (k, label) { return '<button role="tab" id="seg-' + k + '" aria-selected="' + (S.tab === k) + '" data-tab="' + k + '">' + label + (k === 'tickets' && m && S.tab !== k ? '<i aria-label="a match is on sale"></i>' : '') + '</button>'; };
+    return '<div class="seg" role="tablist" aria-label="Tickets or shop">' + t('tickets', 'Tickets') + t('shop', 'Shop') + '</div>';
+  }
+  // the Shop side's lead: the first product in the data, as shop.js draws it
+  function lead() {
+    var p = P[0];
+    if (!p) return '<section class="ld none">' + header() + seg() + '<div class="ld-t"><h1>Nothing is listed yet</h1></div></section>';
+    return '<section class="ld"><button class="ld-ph" data-item="' + esc(p.id) + '" aria-label="' + esc(p.name) + ', more"><img src="' + esc(p.img) + '" alt="' + esc(ALT[p.id] || '') + '" width="1100" height="1100"></button>' + header() + seg() +
+      '<div class="ld-t"><p class="ld-k">' + (p.kit ? 'The ' + esc(p.season) + ' kits' : 'The official store') + '</p><h1>' + esc(p.name) + '</h1>' +
+      '<div class="ld-r">' + (p.price ? '<b>' + esc(p.price) + '</b>' : '<b></b>') + buy(p, 'sky', 1) + '</div></div></section>';
   }
 
   // check-in: who is with you
@@ -237,8 +316,9 @@
   function put(sel, html) { var el = $(sel); if (el && el.innerHTML !== html) el.innerHTML = html; }
   function render() {
     var row = $('#row'), x = row ? row.scrollLeft : 0;
-    put('#tix', header() + '<h1>Tickets</h1>' + ticket() + '<div id="under">' + under() + '</div>' + cards() + before() + ahead() +
+    put('#tix', S.tab === 'shop' ? lead() + shopSheet() : header() + seg() + '<div role="tabpanel" aria-labelledby="seg-tickets">' + ticket() + '<div id="under">' + under() + '</div>' + cards() + before() + ahead() + '</div>' +
       '<p class="foot"><img src="' + A + 'fas-crest.png" alt="" width="28" height="28">Football Association of Singapore</p>');
+    app.dataset.tab = S.tab;
     put('#bar', bar());
     row = $('#row');
     if (row) { row.scrollLeft = x; row.onscroll = onRow; onRow(); }
@@ -298,7 +378,15 @@
       var el = $('#stub'), r = el && el.getBoundingClientRect();
       if (r && (r.top < 70 || r.bottom > innerHeight - 110)) window.scrollTo({ top: scrollY + r.top - 260, behavior: calm() });
     },
-    close: function () { closeSheet(); },
+    close: function () { if (S.open) closeItem(); else closeSheet(); },
+    item: function (el) { openItem(el.dataset.item, el); },
+    tab: function (el) {
+      if (S.tab === el.dataset.tab) return;
+      S.tab = el.dataset.tab; render(); window.scrollTo(0, 0);
+      var u = new URL(location.href); if (S.tab === 'shop') u.searchParams.set('tab', 'shop'); else u.searchParams.delete('tab');
+      history.replaceState(history.state, '', u);
+      var b = $('#seg-' + S.tab); if (b) b.focus({ preventScroll: true });
+    },
     undo: function () { S.ci = null; save('fas-checkin', null); render(); },
     alert: function (el) {
       var on = !alertOn();
@@ -308,22 +396,31 @@
     },
     go: function (el) { var row = $('#row'), c = row.children[+el.dataset.go]; row.scrollTo({ left: c.offsetLeft - row.children[0].offsetLeft, behavior: calm() }); },
     nav: function (el, e) {
-      if (el.dataset.nav !== 'tickets') return;   // already here: back to the top
+      if (el.dataset.nav === 'competitions') { e.preventDefault(); return; }   // nothing behind it yet
+      if (el.dataset.nav !== 'store') return;   // already here: back to the top
       e.preventDefault(); window.scrollTo({ top: 0, behavior: calm() });
     }
   };
   document.addEventListener('click', function (e) {
-    var el = e.target.closest('[data-pick],[data-n],[data-ci],[data-who],[data-tear],[data-close],[data-undo],[data-alert],[data-go],[data-nav]');
+    var el = e.target.closest('[data-pick],[data-n],[data-ci],[data-who],[data-tear],[data-close],[data-undo],[data-alert],[data-go],[data-nav],[data-item],[data-tab]');
     if (!el) return;
     for (var a in ACT) if (el.dataset[a] != null) { ACT[a](el, e); return; }
   });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.sheet) closeSheet(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && S.sheet) closeSheet();
+    if (!S.open) return;
+    if (e.key === 'Escape') closeItem();
+    if (e.key === 'Tab') {   // the product sheet has two controls: Close and Buy
+      var x = $('.pd-x'), b = $('.pd-b .btn'); e.preventDefault();
+      (document.activeElement === x ? b : x).focus();
+    }
+  });
 
   var last = '', wasOpen = open();
   render();
   // the clock moves the stub on: the countdown each minute, and check-in opening two hours before kick-off
   setInterval(function () {
-    if (!m || S.sheet || S.picking) return;
+    if (!m || S.sheet || S.picking || S.open || S.tab === 'shop') return;
     var o = open();
     if (o !== wasOpen) { wasOpen = o; render(); return; }
     var h = stub(); if (h !== last) { last = h; put('#stub', h); }

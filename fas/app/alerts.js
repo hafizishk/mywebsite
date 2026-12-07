@@ -125,6 +125,7 @@
     matches: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>',
     ticket: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5a2 2 0 012-2h14a2 2 0 012 2v1.4a2.1 2.1 0 000 4.2v1.4a2 2 0 01-2 2H5a2 2 0 01-2-2v-1.4a2.1 2.1 0 000-4.2z"/><path d="M14.5 9.2v1.3M14.5 13.5v1.3"/></svg>',
     teams: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7.5 2.5v6c0 4.3-3 7.3-7.5 8.8C7.5 19.3 4.5 16.3 4.5 12V6z"/></svg>',
+    trophy: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.500h8v5.500a4 4 0 01-8 0z"/><path d="M8 6.500H5v1a3 3 0 003 3M16 6.500h3v1a3 3 0 01-3 3M12 14v3.500M8.500 20h7M9.500 17.500h5"/></svg>',
     shop: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8.5h13l1 11.5h-15z"/><path d="M9 8.5V7a3 3 0 016 0v1.5"/></svg>'
   };
   var ICON = { match: I.matches, tickets: I.ticket, news: I.news };
@@ -134,7 +135,7 @@
 
   // the screen the supporter came from, if it is one of the app's; otherwise Home
   var BACK = (function () {
-    var m = /\/app\/(index|matches|tickets|teams|shop|me)\.html/.exec(document.referrer || ''), N = { index: 'Home', matches: 'Matches', tickets: 'Tickets', teams: 'Teams', shop: 'Shop', me: 'your account' };
+    var m = /\/app\/(index|matches|tickets|teams|leagues|me)\.html/.exec(document.referrer || ''), N = { index: 'Home', matches: 'Matches', tickets: 'Store', teams: 'Teams', leagues: 'Leagues', me: 'your account' };
     return [(m ? m[1] : 'index') + '.html' + keep(), m ? N[m[1]] : 'Home'];
   })();
   // whose alerts these are, and the one quiet line for a supporter who has not chosen
@@ -146,9 +147,9 @@
   function bar() {
     return '<a class="nav" href="index.html' + keep() + '">' + I.home + 'Home</a>' +
       '<a class="nav" href="matches.html' + keep() + '">' + I.matches + 'Matches</a>' +
-      '<a class="nav mid" href="tickets.html' + keep() + '"><span class="orb">' + I.ticket + '</span>Tickets</a>' +
-      '<a class="nav" href="teams.html' + keep() + '">' + I.teams + 'Teams</a>' +
-      '<a class="nav" href="shop.html' + keep() + '">' + I.shop + 'Shop</a>';
+      '<a class="nav mid" href="tickets.html' + keep() + '"><span class="orb">' + I.shop + '</span>Store</a>' +
+      '<a class="nav" href="leagues.html' + keep() + '" data-nav="leagues">' + I.trophy + 'Leagues</a>' +
+      '<a class="nav" href="teams.html' + keep() + '">' + I.teams + 'Teams</a>';
   }
   function put(sel, html) { var el = $(sel); if (el && el.innerHTML !== html) el.innerHTML = html; }
 

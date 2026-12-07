@@ -85,6 +85,7 @@
     matches: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4"/></svg>',
     ticket: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.500a2 2 0 012-2h14a2 2 0 012 2v1.400a2.100 2.100 0 000 4.200v1.400a2 2 0 01-2 2H5a2 2 0 01-2-2v-1.400a2.100 2.100 0 000-4.200z"/><path d="M14.500 9.200v1.300M14.500 13.500v1.300"/></svg>',
     teams: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500l7.500 2.500v6c0 4.300-3 7.300-7.500 8.800C7.500 19.300 4.500 16.300 4.500 12V6z"/></svg>',
+    trophy: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.500h8v5.500a4 4 0 01-8 0z"/><path d="M8 6.500H5v1a3 3 0 003 3M16 6.500h3v1a3 3 0 01-3 3M12 14v3.500M8.500 20h7M9.500 17.500h5"/></svg>',
     shop: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 8.500h13l1 11.500h-15z"/><path d="M9 8.500V7a3 3 0 016 0v1.500"/></svg>'
   };
 
@@ -220,9 +221,9 @@
   function bar() {
     return '<a class="nav" href="index.html' + keep(1) + '">' + I.home + 'Home</a>' +
       '<a class="nav" href="matches.html' + keep(1) + '">' + I.matches + 'Matches</a>' +
-      '<a class="nav mid" href="tickets.html' + keep(1) + '"><span class="orb">' + I.ticket + '</span>Tickets</a>' +
-      '<a class="nav on" href="' + esc(location.pathname.split('/').pop() || 'teams.html') + keep(1) + '" data-nav="teams" aria-current="page">' + I.teams + 'Teams</a>' +
-      '<a class="nav" href="shop.html' + keep(1) + '" data-nav="shop">' + I.shop + 'Shop</a>';
+      '<a class="nav mid" href="tickets.html' + keep(1) + '"><span class="orb">' + I.shop + '</span>Store</a>' +
+      '<a class="nav" href="leagues.html' + keep(1) + '" data-nav="leagues">' + I.trophy + 'Leagues</a>' +
+      '<a class="nav on" href="' + esc(location.pathname.split('/').pop() || 'teams.html') + keep(1) + '" data-nav="teams" aria-current="page">' + I.teams + 'Teams</a>';
   }
 
   // ================= draw =================

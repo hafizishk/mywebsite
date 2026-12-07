@@ -1,0 +1,139 @@
+/* FAS supporters' app: competitions, option A (a mock). Loaded after app.css; this screen's own rules only. */
+/* ---- pieces the three competition options share: crest chips, match rows, the table, the champions, a club's sheet ---- */
+#app{overflow:clip}
+#cx{position:relative;z-index:1}
+/* a crest: FAS's official file, whole, on a white chip so odd shapes sit the same */
+.cr{flex:none;display:grid;place-items:center;width:30px;height:30px;padding:3px;border-radius:8px;background:#fff}
+.cr img{width:100%;height:100%;object-fit:contain}
+.cr.xl{width:52px;height:52px;padding:5px;border-radius:13px}
+#app[data-look=light] .cr{box-shadow:0 0 0 1px rgba(11,12,60,.1)}
+
+.dh{margin-top:26px;padding-bottom:9px;font:700 17px/1 var(--head);letter-spacing:-.015em;border-bottom:1px solid var(--line)}
+.dh span{font:400 14px/1 'Source Sans 3',sans-serif;letter-spacing:0;color:var(--dim);margin-left:8px}
+.cms li{padding:13px 0 12px;border-bottom:1px solid var(--line)}
+.cms li:last-child{border-bottom:0}
+.cm-l{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:9px}
+.cm-t{display:flex;align-items:center;gap:8px;min-width:0;font-size:15px;line-height:1.14;font-weight:600;color:var(--ink);text-align:left}
+.cm-t.h{justify-content:flex-end;text-align:right}
+.cm-t em{font-style:normal;min-width:0;text-wrap:balance;overflow-wrap:anywhere}
+.cm-t.lo{font-weight:400;color:var(--soft)}
+.cm-s{min-width:54px;padding:7px 8px 6px;border-radius:9px;background:rgba(255,255,255,.09);text-align:center;font:700 19px/1 var(--head);letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cm-s.ko{background:none;box-shadow:inset 0 0 0 1px var(--edge);font-size:15px;padding:8px 6px 7px}
+.cm small{display:block;margin-top:7px;text-align:center;font-size:13px;line-height:1.3;color:var(--dim)}
+.cm.mk .cm-s{background:var(--sky);color:var(--navy)}
+#app[data-look=light] .cm-s{background:#fff;box-shadow:0 0 0 1px rgba(11,12,60,.08)}
+#app[data-look=light] .cm-s.ko{background:none;box-shadow:inset 0 0 0 1px rgba(11,12,60,.16)}
+#app[data-look=light] .cm.mk .cm-s{background:var(--navy);color:#fff;box-shadow:none}
+
+/* the table */
+.tb-h,.tb-r{display:grid;grid-template-columns:16px 28px minmax(0,1fr) 20px 20px 20px 20px 30px 28px;column-gap:4px;align-items:center;width:100%}
+.tb-h{padding:0 0 8px;font-size:12.5px;font-weight:600;color:var(--dim);text-align:center;border-bottom:1px solid var(--line)}
+.tb-h span:nth-child(3){text-align:left}
+.tb-r{padding:9px 0;min-height:50px;border-bottom:1px solid var(--line);font-size:15px;text-align:center;font-variant-numeric:tabular-nums;color:var(--soft)}
+.tb-r:last-child{border-bottom:0}
+.tb-r i{font-style:normal;font-weight:600;font-size:14px;color:var(--dim);text-align:left}
+.tb-r .cr{width:28px;height:28px}
+.tb-r em{font-style:normal;text-align:left;font-weight:600;font-size:15px;line-height:1.14;color:var(--ink);padding-left:3px;min-width:0;overflow-wrap:anywhere}
+.tb-r b{font:700 17px/1 var(--head);color:var(--ink)}
+.key{margin-top:16px;font-size:13px;line-height:1.45;color:var(--dim)}
+.key a{color:var(--link);font-weight:600}
+
+/* the champions */
+.ch{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start;padding:16px 16px 15px;border-radius:18px;background:linear-gradient(160deg,rgba(184,216,232,.2),rgba(255,255,255,.06) 62%);border:1px solid var(--edge)}
+.ch-k{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;color:var(--sky)}
+.ch-k svg{width:16px;height:16px;stroke-width:1.9}
+.ch h2{margin:5px 0 6px;font:700 24px/1.05 var(--head);letter-spacing:-.025em;text-wrap:balance}
+.ch-l{font-size:14.5px;line-height:1.36;color:var(--soft)}
+.ch-a{display:inline-flex;align-items:center;gap:2px;margin-top:8px;font-size:14.5px;font-weight:600;color:var(--link)}
+.ch-a svg{width:15px;height:15px;stroke-width:2.2}
+#app[data-look=light] .ch{background:#fff;border-color:transparent;box-shadow:0 1px 2px rgba(11,12,60,.05),0 12px 30px rgba(11,12,60,.08)}
+#app[data-look=light] .ch-k{color:var(--navy2)}
+
+/* a club's sheet */
+#pl{position:fixed;z-index:60;inset:0;display:flex;align-items:flex-end;justify-content:center;background:rgba(3,4,26,.62)}
+#pl[hidden]{display:none}
+.cl-s{position:relative;width:min(100%,430px);max-height:82vh;overflow-y:auto;padding:22px 20px calc(26px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0;background:#10136B;color:#fff;box-shadow:0 -1px 0 rgba(255,255,255,.16),0 -20px 50px rgba(0,0,10,.5)}
+.cl-x{position:absolute;right:14px;top:14px;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.1)}
+.cl-x svg{width:18px;height:18px;stroke-width:2}
+.cl-h{display:flex;align-items:center;gap:14px;padding-right:44px}
+.cl-h h2{font:700 23px/1.06 var(--head);letter-spacing:-.024em;text-wrap:balance}
+.cl-h p{margin-top:4px;font-size:14.5px;color:var(--soft)}
+.cl-s h3{margin-top:24px;padding-bottom:8px;font:700 16px/1 var(--head);border-bottom:1px solid var(--line)}
+.cl-r li{display:grid;grid-template-columns:74px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px;line-height:1.16}
+.cl-r li:last-child{border-bottom:0}
+.cl-r span{font-size:13px;color:var(--dim)}
+.cl-r em{display:flex;align-items:center;gap:8px;min-width:0;font-style:normal;font-weight:600}
+.cl-r em i{font-style:normal;font-weight:400;font-size:13px;color:var(--dim)}
+.cl-r .cr{width:24px;height:24px;padding:2px;border-radius:6px}
+.cl-r b{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cl-r b.ko{font-weight:600;color:var(--soft)}
+#app[data-look=light] .cl-s{background:#F3F5F8;color:#0B0C3C;box-shadow:0 -20px 50px rgba(6,7,46,.3)}
+#app[data-look=light] .cl-x{background:rgba(11,12,60,.07)}
+
+/* a plain navy head for screens with no photograph */
+.lh{position:relative;padding-top:env(safe-area-inset-top);color:#fff}
+.lh h1{padding:20px var(--pad) 0;font:700 39px/1.02 var(--head);letter-spacing:-.03em}
+#app[data-look=light] .lh{background:#0A0C4A;border-radius:0 0 24px 24px;--dim:rgba(255,255,255,.6);--soft:rgba(255,255,255,.76);--line:rgba(255,255,255,.14);--ink:#fff;--edge:rgba(255,255,255,.16)}
+.bd{padding:0 var(--pad)}
+
+/* ================= option A: the Leagues tab ================= */
+.sw{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:18px var(--pad) 0;padding:4px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+.sw button{height:42px;border-radius:999px;font:700 16.5px/1 var(--head);letter-spacing:-.01em;color:rgba(255,255,255,.72)}
+.sw button.on{background:var(--sky);color:var(--navy)}
+.ln{padding:22px var(--pad) 0}
+.ln h2{font:700 23px/1.08 var(--head);letter-spacing:-.022em}
+.ln p{margin-top:5px;font-size:14.5px;color:rgba(255,255,255,.74)}
+.tb2{display:flex;gap:26px;margin-top:10px;padding:0 var(--pad);box-shadow:inset 0 -1px 0 rgba(255,255,255,.14)}
+.tb2 button{position:relative;height:50px;font:700 18px/1 var(--head);letter-spacing:-.02em;color:rgba(255,255,255,.58)}
+.tb2 button.on{color:#fff}
+.tb2 button.on::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--sky)}
+#app[data-look=light] .tb2{box-shadow:none}
+#app[data-look=light] .lh:not(:has(.tb2)){padding-bottom:22px}
+.tbc{margin:18px -6px 0;padding:14px 12px 4px}
+.bd>.ch{margin:20px -6px 0}
+.rd-h{margin-top:30px;font:700 25px/1.05 var(--head);letter-spacing:-.022em}
+.rp{display:flex;gap:6px;margin:14px calc(-1 * var(--pad)) 0;padding:0 var(--pad);overflow-x:auto;scrollbar-width:none}
+.rp::-webkit-scrollbar{display:none}
+.rp button{flex:none;height:36px;padding:0 14px;border-radius:999px;font-weight:600;font-size:15px;background:var(--glass);border:1px solid var(--edge)}
+.rp button.on{background:var(--sky);border-color:var(--sky);color:var(--navy);font-weight:700}
+#app[data-look=light] .rp button{background:#fff;border-color:rgba(11,12,60,.1)}
+#app[data-look=light] .rp button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.rp+.dh{margin-top:20px}
+.key .dot{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px;background:var(--sky)}
+#app[data-look=light] .key .dot{background:var(--navy)}
+
+/* the FA Cup: the tree and the folded rounds (from option B) */
+.sec{margin-top:32px;font:700 25px/1.05 var(--head);letter-spacing:-.022em}
+.sec+.dh{margin-top:16px}
+/* the tree */
+.tr{margin-top:6px}
+.tr-k{margin:14px 0 8px;text-align:center;font-size:13.5px;color:var(--dim)}
+.tr-k b{font-weight:700;color:var(--ink);margin-right:4px}
+.tr-1{display:grid;grid-template-columns:minmax(0,236px);justify-content:center}
+.tr-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tr-4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tie{border-radius:13px;background:var(--glass);border:1px solid var(--edge);overflow:hidden}
+.tie button{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:6px 10px 6px 8px;text-align:left;font-size:14.5px;line-height:1.1}
+.tie button+button{border-top:1px solid var(--line)}
+.tie em{flex:1;min-width:0;font-style:normal;font-weight:700;overflow-wrap:anywhere}
+.tie b{margin-left:auto;font:700 18px/1 var(--head);font-variant-numeric:tabular-nums}
+.tie .lo em{font-weight:400;color:var(--soft)}.tie .lo b{color:var(--dim)}
+.tie.sm button{justify-content:center;gap:10px;padding:6px}
+.tie.sm b{margin-left:0}
+.tr-1 .tie{border-color:var(--sky)}
+.tr-j{display:grid;gap:8px;height:13px;margin-top:9px}
+.tr-j.j2{grid-template-columns:1fr}.tr-j.j4{grid-template-columns:1fr 1fr}
+.tr-j i{position:relative;margin:0 25%;border:1px solid var(--dim);border-bottom:0;border-radius:6px 6px 0 0;opacity:.6}
+.tr-j i::before{content:'';position:absolute;left:50%;top:-10px;height:9px;border-left:1px solid var(--dim)}
+.tr-j+.tr-k{margin-top:4px}
+#app[data-look=light] .tie{background:#fff;border-color:rgba(11,12,60,.08)}
+#app[data-look=light] .tr-1 .tie{border-color:var(--navy)}
+
+.er{border-bottom:1px solid var(--line)}
+.er summary{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:15px 0;cursor:pointer;list-style:none}
+.er summary::-webkit-details-marker{display:none}
+.er summary b{font:700 18px/1 var(--head);letter-spacing:-.015em}
+.er summary span{grid-column:1;margin-top:5px;font-size:14px;color:var(--dim)}
+.er summary svg{grid-column:2;grid-row:1/3;width:18px;height:18px;stroke-width:2;color:var(--dim);transform:rotate(90deg)}
+.er[open] summary svg{transform:rotate(-90deg)}
+.sec+.er{margin-top:8px}

@@ -1,24 +1,15 @@
 <!doctype html>
-<html lang="en-SG">
+<html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#06072E">
-<title>Shop: FAS supporters' app</title>
-<link rel="icon" href="../assets/fas-crest.png">
-<link rel="preload" href="../assets/fonts/libre-franklin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="../assets/fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="app.css">
-<link rel="stylesheet" href="shop.css">
+<title>FAS</title>
+<style>html,body{height:100%;margin:0;background:#06072E}</style>
+<script>
+// The shop is now one side of the Store tab (tickets.html). This page only passes old links on.
+(function () { var q = new URLSearchParams(location.search); q.set('tab', 'shop'); location.replace('tickets.html?' + q.toString()); })();
+</script>
 </head>
-<body>
-<div id="app">
-  <main id="sx"></main>
-  <nav class="bar" id="bar" aria-label="App sections"></nav>
-  <div id="pd" hidden></div>
-</div>
-<script src="../home-data.js"></script>
-<script src="shop.js"></script>
-<script src="nav.js"></script>
-</body>
+<body></body>
 </html>
