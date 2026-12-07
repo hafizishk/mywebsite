@@ -272,3 +272,45 @@ html.lock{overflow:hidden}
 #app[data-look=light] .po-s{background:#fff;color:#0A0C4A;box-shadow:0 -20px 50px rgba(6,7,46,.3)}
 #app[data-look=light] .po-x{color:#fff}
 @media (prefers-reduced-motion:reduce){.po-bg,.po-s{transition:none}}
+/* a news story, opened: the app's own reading screen */
+#rd{position:fixed;z-index:45;inset:0;left:50%;width:min(100%,430px);background:#06072E;transform:translate(-50%,24px);opacity:0;transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s ease}
+#rd[hidden]{display:none}
+#rd.in{transform:translate(-50%,0);opacity:1}
+.st-s{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;background:linear-gradient(180deg,#0A0C4A,#06072E 900px)}
+.st-x{position:absolute;z-index:2;left:14px;top:calc(12px + env(safe-area-inset-top));background:rgba(6,7,46,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.st-i img{display:block;width:100%;aspect-ratio:1.3;object-fit:cover}
+.st-b{padding:20px var(--pad) calc(60px + env(safe-area-inset-bottom))}
+.st-b h1{margin:6px 0 22px;font:700 30px/1.1 var(--head);letter-spacing:-.025em;text-wrap:balance}
+.st-b p{margin:0 0 18px;font-size:17.5px;line-height:1.55;color:rgba(255,255,255,.88)}
+.st-b h2{margin:28px 0 12px;font:700 21px/1.2 var(--head);letter-spacing:-.015em}
+.st-b img{display:block;width:calc(100% + var(--pad)*2);max-width:none;margin:26px calc(var(--pad)*-1);height:auto;object-fit:cover}
+.st-b ul{list-style:disc;margin:0 0 18px;padding-left:22px;font-size:17.5px;line-height:1.5;color:rgba(255,255,255,.88)}
+.st-b li{margin-bottom:8px}
+.st-b blockquote{margin:0 0 18px;padding-left:16px;border-left:3px solid var(--sky);font-size:18.5px;line-height:1.5}
+.st-b a{color:var(--sky);text-decoration:underline;text-underline-offset:3px}
+.st-t{margin:0 calc(var(--pad)*-1) 20px;padding:0 var(--pad);overflow-x:auto}
+.st-t table{border-collapse:collapse;font-size:14.5px;white-space:nowrap}
+.st-t th,.st-t td{padding:9px 14px 9px 0;text-align:left;border-bottom:1px solid var(--line)}
+.st-t th{font-weight:600;color:var(--dim)}
+.st-l{padding:calc(74px + env(safe-area-inset-top)) var(--pad) calc(40px + env(safe-area-inset-bottom))}
+.st-l h1{margin-bottom:10px;font:700 34px/1.05 var(--head);letter-spacing:-.03em}
+.st-r{display:flex;gap:14px;align-items:center;width:100%;padding:14px 0;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.st-r img{flex:none;width:104px;aspect-ratio:1.3;object-fit:cover;border-radius:12px}
+.st-r b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:3px;font-weight:600;font-size:16px;line-height:1.25}
+#app[data-look=light] #rd,#app[data-look=light] .st-s{background:#F3F5F8;color:#0A0C4A}
+#app[data-look=light] .st-b p,#app[data-look=light] .st-b ul{color:#1d2150}
+#app[data-look=light] .st-b a{color:#161A78}
+#app[data-look=light] .st-b blockquote{border-color:#161A78}
+#app[data-look=light] .st-t th,#app[data-look=light] .st-t td,#app[data-look=light] .st-r{border-color:rgba(10,12,74,.12)}
+#app[data-look=light] .st-x{color:#fff}
+@media (prefers-reduced-motion:reduce){#rd{transition:none}}
+/* an outside form or ticket page, in a panel over the story */
+#ex{position:fixed;z-index:50;inset:0;left:50%;width:min(100%,430px);display:flex;flex-direction:column;background:#fff;transform:translate(-50%,24px);opacity:0;transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s ease}
+#ex[hidden]{display:none}
+#ex.in{transform:translate(-50%,0);opacity:1}
+.ex-h{flex:none;display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:#0A0C4A;color:#fff}
+.ex-h b{flex:1;min-width:0;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ex-h a{flex:none;font-size:14px;font-weight:600;color:#B8D8E8}
+.ex-w{position:absolute;left:0;right:0;top:45%;text-align:center;color:#5b6088;font-size:15px}
+#ex iframe{position:relative;flex:1;width:100%;border:0;background:transparent}
+@media (prefers-reduced-motion:reduce){#ex{transition:none}}

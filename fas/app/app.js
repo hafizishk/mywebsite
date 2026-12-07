@@ -225,7 +225,53 @@
     $('#home').inert = false; $('#bar').inert = false; document.documentElement.classList.remove('lock');
     if (lastPost && document.contains(lastPost)) lastPost.focus();
   }
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') shutPost(); });
+  // a news story opens here too, as the app's own screen: its words and pictures are in news-data.js (TOP.stories), from
+  // FAS's pages. Never the website in a frame (Hafiz, 7 December). "All news" is a list in the same screen.
+  var lastRead = null, readY = 0;
+  function rich(t) { return esc(t).replace(/⟦([^|⟧]*)\|([^⟧]*)⟧/g, function (m, w, h) { return '<a href="' + h + '" target="_blank" rel="noopener">' + w + '</a>'; }); }
+  function nmeta(n) { return '<span class="meta">' + esc(TOP.cats[n.cat]) + ' · ' + day(at(n.date)) + (n.min ? ' · ' + esc(n.min) + ' min read' : '') + '</span>'; }
+  function story(n) {
+    var B = ((TOP.stories || {})[n.h] || []).slice(), hero = B.length && B[0][0] === 'img' ? B.shift() : null;
+    return '<div class="st-i">' + (hero ? '<img src="' + A + esc(hero[1]) + '" alt="">' : photo(n.img, n.pos)) + '</div>' +
+      '<article class="st-b">' + nmeta(n) + '<h1>' + esc(n.full || n.t) + '</h1>' +
+      (B.length ? B.map(function (b) {
+        return b[0] === 'p' ? '<p>' + rich(b[1]) + '</p>' : b[0] === 'h' ? '<h2>' + rich(b[1]) + '</h2>' : b[0] === 'q' ? '<blockquote>' + rich(b[1]) + '</blockquote>' :
+          b[0] === 'img' ? '<img src="' + A + esc(b[1]) + '" alt="" loading="lazy" style="aspect-ratio:' + (+b[2] || 1.5) + '">' :
+          b[0] === 'ul' ? '<ul>' + b[1].map(function (x) { return '<li>' + rich(x) + '</li>'; }).join('') + '</ul>' :
+          b[0] === 't' ? '<div class="st-t"><table>' + b[1].map(function (r, i) { return '<tr>' + r.map(function (c) { return (i ? '<td>' : '<th>') + rich(c) + (i ? '</td>' : '</th>'); }).join('') + '</tr>'; }).join('') + '</table></div>' : '';
+      }).join('') : '<p class="quiet">[STORY TEXT]</p>') + '</article>';
+  }
+  function allNews() {
+    return '<div class="st-l"><h1>News</h1>' + TOP.news.map(function (n, i) {
+      return '<button class="st-r" data-story="' + i + '">' + photo(n.img, n.pos) + '<span>' + nmeta(n) + '<b>' + esc(n.t) + '</b></span></button>'; }).join('') + '</div>';
+  }
+  function openRead(html, from, back) {
+    var el = $('#rd'), was = !el.hidden;
+    if (!was) lastRead = from || null;
+    el.innerHTML = '<button class="rb st-x" ' + (back ? 'data-list aria-label="Back to all news"' : 'data-shut aria-label="Close"') + '>' + (back ? BACK : X) + '</button><div class="st-s">' + html + '</div>';
+    el.hidden = false; $('#home').inert = true; $('#bar').inert = true; document.documentElement.classList.add('lock');
+    requestAnimationFrame(function () { el.classList.add('in'); });
+    el.querySelector('button').focus();
+  }
+  function shutRead() {
+    var el = $('#rd'); if (!el || el.hidden) return false;
+    el.classList.remove('in'); el.hidden = true; el.innerHTML = '';
+    $('#home').inert = false; $('#bar').inert = false; document.documentElement.classList.remove('lock');
+    if (lastRead && document.contains(lastRead)) lastRead.focus();
+    return true;
+  }
+  // a link inside a story (a sign-up form, a ticket page) belongs to another service: it opens in a panel over the story,
+  // with a close button back to the story and a way out to the browser if the service refuses to show in a panel
+  function openOut(a) {
+    var el = $('#ex'), u = new URL(a.href);
+    el.innerHTML = '<header class="ex-h"><button class="rb" data-out aria-label="Close">' + X + '</button><b>' + esc(u.hostname.replace(/^www\./, '')) + '</b>' +
+      '<a href="' + esc(u.href) + '" target="_blank" rel="noopener">Open in browser</a></header><p class="ex-w">Loading</p><iframe src="' + esc(u.href) + '" title="' + esc(a.textContent) + '" onload="this.style.background=\'#fff\'"></iframe>';
+    el.hidden = false; requestAnimationFrame(function () { el.classList.add('in'); });
+    el.querySelector('button').focus();
+  }
+  function shutOut() { var el = $('#ex'); if (!el || el.hidden) return false; el.classList.remove('in'); el.hidden = true; el.innerHTML = ''; return true; }
+  var BACK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>';
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { shutOut() || shutRead() || shutPost(); } });
 
   // ================= draw =================
   function put(sel, html) { var el = $(sel); if (el && el.innerHTML !== html) el.innerHTML = html; }
@@ -253,7 +299,10 @@
       put('#predict', predict());
     },
     post: function (el) { openPost(el.dataset.post, el); },
-    shut: function () { shutPost(); },
+    shut: function () { shutRead() || shutPost(); },
+    out: function () { shutOut(); },
+    story: function (el) { readY = $('.st-s').scrollTop; openRead(story(TOP.news[+el.dataset.story]), null, true); },
+    list: function () { openRead(allNews()); $('.st-s').scrollTop = readY; },
     nav: function (el, e) {
       if (el.dataset.nav !== 'home') return;   // already here: back to the top
       e.preventDefault();
@@ -261,7 +310,15 @@
     }
   };
   document.addEventListener('click', function (e) {
-    var el = e.target.closest('[data-team],[data-step],[data-pick],[data-nav],[data-post],[data-shut]');
+    var out = e.target.closest('.st-b a');
+    if (out) { e.preventDefault(); openOut(out); return; }
+    var link = e.target.closest('.news a');
+    if (link) {
+      e.preventDefault();
+      var hit = TOP.news.filter(function (n) { return n.h === link.getAttribute('href'); })[0];
+      openRead(hit ? story(hit) : allNews(), link); return;
+    }
+    var el = e.target.closest('[data-team],[data-step],[data-pick],[data-nav],[data-post],[data-shut],[data-story],[data-list],[data-out]');
     if (!el) return;
     for (var k in ACT) if (el.dataset[k] != null) { ACT[k](el, e); return; }
   });
