@@ -203,7 +203,7 @@
   var SOON = { sfl2: 1, iwl: 1 };   // on the switch, nothing beneath yet (Hafiz, 7 December)
   function head() {
     var l = LG[S.lg], soon = SOON[S.lg], done = soon ? 0 : played(l).length;
-    return header() + '<h1>Leagues</h1>' + seg('lg', [['sfl1', SFL.short], ['sfl2', LG.sfl2.short], ['iwl', LG.iwl.short], ['facup', CUP.short]], S.lg, 'sw', 'Competition') +
+    return header() + '<h1 class="hh"><span>Leagues</span><a href="intl.html' + KEEP + '">International</a></h1>' + seg('lg', [['sfl1', SFL.short], ['sfl2', LG.sfl2.short], ['iwl', LG.iwl.short], ['facup', CUP.short]], S.lg, 'sw', 'Competition') +
       '<div class="ln"><h2>' + esc(l.name) + '</h2><p>' + esc(l.season) + (soon ? '' : ' · ' + l.teams.length + ' clubs · ' +
       (l.status === 'finished' ? 'finished ' + day(l.to) : done + ' of ' + l.matches.length + ' matches played')) + '</p></div>' +
       (S.lg === 'sfl1' ? seg('tab', [['table', 'Table'], ['results', 'Results'], ['fixtures', 'Fixtures']], S.tab, 'tb2', 'Table, results or fixtures') : '');

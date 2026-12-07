@@ -1,0 +1,48 @@
+/* FAS supporters' app: international tournaments, option B (a mock): the tournament first, as tabs. After app.css and leagues.css. */
+.gh+.tbc{margin-top:12px}
+.dh.gh{border-bottom:0;padding-bottom:0}
+.dh.gh:first-child{margin-top:22px}
+.rp{margin-top:16px}
+.key.lead{margin-top:18px;font-size:14.5px;color:var(--soft)}
+.ch-f{display:grid;place-items:center;width:52px;height:52px}
+.ch-f .fl,.ch-f .cc{width:52px;border-radius:5px}
+.ch-f .cc{font-size:15px}
+.dh+.tw{margin-top:14px}
+.tw+.tw{margin-top:18px}
+.tw+.dh{margin-top:28px}
+/* ---- pieces the three international options share (leagues.css gives the match rows, the head, the switch, the ties) ---- */
+/* a nation with no flag file yet: its three-letter code in a plain chip, never a drawn flag */
+.cc{flex:none;display:grid;place-items:center;width:30px;aspect-ratio:3/2;border-radius:3px;box-shadow:inset 0 0 0 1px var(--edge);background:var(--glass);font:700 9.5px/1 'Source Sans 3',sans-serif;letter-spacing:.03em;color:var(--soft)}
+#app[data-look=light] .cc{background:#fff;box-shadow:inset 0 0 0 1px rgba(11,12,60,.2)}
+.cm-t .fl,.cm-t .cc{width:26px;flex:none}
+.cm-t.sg em{font-weight:700}
+.sw.two{grid-template-columns:1fr 1fr}
+/* the group table */
+.gt-h,.gt-r{display:grid;grid-template-columns:14px 26px minmax(0,1fr) 19px 19px 19px 19px 30px 28px;column-gap:4px;align-items:center}
+.gt-h{padding:0 8px 8px;font-size:12.5px;font-weight:600;color:var(--dim);text-align:center}
+.gt-h span:nth-child(3){text-align:left;padding-left:3px}
+.gt-r{position:relative;padding:0 8px;min-height:46px;border-top:1px solid var(--line);font-size:15px;text-align:center;font-variant-numeric:tabular-nums;color:var(--soft)}
+.gt-r i{font-style:normal;font-weight:600;font-size:14px;color:var(--dim);text-align:left}
+.gt-r .fl,.gt-r .cc{width:26px}
+.gt-r em{font-style:normal;text-align:left;font-weight:600;font-size:15px;line-height:1.12;color:var(--ink);padding-left:3px;min-width:0;overflow-wrap:anywhere}
+.gt-r b{font:700 17px/1 var(--head);color:var(--ink)}
+.gt-r.cut+.gt-r{border-top:2px solid var(--sky)}
+.gt-r.sg{border-radius:11px;border-top-color:transparent;background:rgba(184,216,232,.2);box-shadow:inset 3px 0 0 var(--sky);color:var(--ink)}
+.gt-r.sg+.gt-r{border-top-color:transparent}
+.gt-r.sg.cut+.gt-r{border-top-color:var(--sky)}
+.gt-r.sg em{font-weight:700}
+#app[data-look=light] .gt-r.cut+.gt-r{border-top-color:var(--navy2)}
+#app[data-look=light] .gt-r.sg{background:var(--sky2);box-shadow:inset 3px 0 0 var(--navy)}
+/* a tie with flags */
+.tie>div{display:flex;align-items:center;gap:9px;min-height:44px;padding:6px 12px 6px 10px;font-size:15px;line-height:1.1}
+.tie>div+div{border-top:1px solid var(--line)}
+.tie .fl,.tie .cc{width:26px}
+.tie small{font-size:12.5px;color:var(--dim);white-space:nowrap}
+.tw.mk .tie{border-color:var(--sky)}
+#app[data-look=light] .tw.mk .tie{border-color:var(--navy)}
+.tie-l{margin-top:8px;padding:0 2px}
+.tie-l li{padding:6px 0;font-size:14.5px;line-height:1.3;color:var(--ink)}
+.tie-l li+li{border-top:1px solid var(--line)}
+.tie-l span{display:block;font-size:13px;color:var(--dim)}
+.tie-s{margin-top:6px;text-align:center;font-size:13px;line-height:1.25;color:var(--dim)}
+.key+.key{margin-top:8px}

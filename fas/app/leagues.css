@@ -139,3 +139,8 @@
 .sec+.er{margin-top:8px}
 
 .key.soon{margin-top:28px;text-align:center}
+
+/* Leagues | International: the title is the switch between Singapore's competitions and the Lions' tournaments */
+.lh h1.hh{display:flex;align-items:baseline;gap:20px;font-size:30px;white-space:nowrap}
+.lh h1.hh a{color:rgba(255,255,255,.46);text-decoration:none}
+@media (max-width:374px){.lh h1.hh{font-size:27px;gap:16px}}
