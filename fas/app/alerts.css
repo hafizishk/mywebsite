@@ -1,0 +1,58 @@
+/* FAS supporters' app: Alerts (option B: a full screen, grouped by day).
+   app.css gives the looks, the round buttons and the bar; this file is the screen's own. */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#al{position:relative;z-index:1}
+#app::before{background:
+  radial-gradient(520px 420px at 112% 60px,rgba(184,216,232,.2),transparent 70%),
+  radial-gradient(620px 560px at -20% 620px,rgba(22,26,120,.95),transparent 72%),
+  radial-gradient(560px 520px at 115% 1400px,rgba(22,26,120,.9),transparent 70%),
+  radial-gradient(420px 380px at -12% 2100px,rgba(184,216,232,.12),transparent 70%)}
+
+.al-hd{padding:env(safe-area-inset-top) 0 22px;color:#fff}
+.al-top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 0}
+.al-hd h1{padding:22px var(--pad) 0;font:700 40px/1.04 var(--head);letter-spacing:-.028em}
+.al-for{padding:8px var(--pad) 0;font-size:15.5px;line-height:1.4;color:rgba(255,255,255,.76)}
+.al-for a{color:var(--sky);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+
+/* a day */
+.al-d{margin-top:26px}
+.al-hd+.al-d{margin-top:6px}
+.al-d h2{display:flex;align-items:baseline;gap:10px;padding:0 var(--pad);font:700 23px/1.05 var(--head);letter-spacing:-.022em}
+.al-d h2 span{font:400 14.5px/1 'Source Sans 3',sans-serif;letter-spacing:0;color:var(--dim)}
+.al-c{margin:12px 14px 0;padding:0 16px 0 0;border-radius:18px;background:var(--glass);border:1px solid var(--edge);
+  -webkit-backdrop-filter:blur(22px) saturate(130%);backdrop-filter:blur(22px) saturate(130%)}
+.al-r{display:grid;grid-template-columns:76px 1fr;align-items:start;padding:14px 0;border-bottom:1px solid var(--line)}
+.al-r.pic{grid-template-columns:76px 1fr 62px;column-gap:0}
+.al-c li:last-child .al-r{border-bottom:0}
+.al-e{display:flex;flex-direction:column;gap:8px;padding:1px 8px 0 16px;font-size:13.5px;line-height:1.25;font-weight:600;color:var(--soft)}
+.al-n{display:block;width:8px;height:8px;border-radius:50%;background:var(--sky)}
+.al-t{min-width:0;padding-right:10px}
+.al-t small{display:block;font-size:13.5px;line-height:1.3;color:var(--dim)}
+.al-t>b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:3px;font-weight:600;font-size:16.5px;line-height:1.26}
+.al-r>img{width:62px;height:62px;border-radius:12px;object-fit:cover}
+.al-sc{display:grid;gap:8px;margin-top:9px}
+.al-sc>span{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px;line-height:1}
+.al-sc em{font-style:normal;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.al-sc b{font:700 20px/1 var(--head);font-variant-numeric:tabular-nums}
+.al-sc .fl{width:26px}
+.al-sc .lo em{color:var(--soft);font-weight:400}.al-sc .lo b{color:var(--soft)}
+.al-none{padding:10px var(--pad) 0;font-size:15.5px;color:var(--dim)}
+/* what is coming: the sky-lit card the predictor uses */
+.up .al-c{background:linear-gradient(160deg,rgba(184,216,232,.16),rgba(255,255,255,.05) 60%)}
+.up .al-e{color:var(--ink)}
+
+.al-f{margin:30px 14px 0}
+.al-set{display:flex;align-items:center;gap:12px;height:58px;padding:0 14px 0 18px;border-radius:18px;background:var(--glass);border:1px solid var(--edge)}
+.al-set b{flex:1;font:700 17px/1.1 var(--head);letter-spacing:-.018em}
+.al-set svg:first-child{color:var(--link)}
+.al-set svg:last-child{width:18px;height:18px;stroke-width:2;color:var(--dim)}
+.al-fine{padding:14px 6px 0;font-size:13.5px;line-height:1.4;color:var(--dim)}
+
+/* Daylight: the navy band holds the header and the title; paper and white cards below */
+#app[data-look=light] .al-hd{background:#0A0C4A;padding-bottom:26px}
+#app[data-look=light] .al-hd+.al-d{margin-top:24px}
+#app[data-look=light] .al-c,#app[data-look=light] .al-set{-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 1px 2px rgba(11,12,60,.05),0 12px 30px rgba(11,12,60,.07)}
+#app[data-look=light] .up .al-c{background:linear-gradient(160deg,var(--sky2),#fff 62%)}
+#app[data-look=light] .al-n{background:var(--navy2)}
+#app[data-look=light] .al-hd :focus-visible{outline-color:#B8D8E8}
+@media (max-width:374px){.al-r{grid-template-columns:66px 1fr}.al-r.pic{grid-template-columns:66px 1fr 56px}.al-r>img{width:56px;height:56px}.al-e{padding-left:14px}.al-hd h1{font-size:37px}}

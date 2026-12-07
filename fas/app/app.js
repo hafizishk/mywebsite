@@ -78,7 +78,7 @@
 
   function header() {
     return '<header class="top"><a class="crest" href="../home.html" aria-label="Football Association of Singapore"><img src="' + A + 'fas-crest.png" alt="" width="48" height="48"></a>' +
-      '<span class="top-b"><button class="rb" data-nav="search" aria-label="Search">' + I.search + '</button><button class="rb" data-nav="alerts" aria-label="Alerts">' + I.bell + '</button>' +
+      '<span class="top-b"><button class="rb" data-nav="search" aria-label="Search">' + I.search + '</button><a class="rb" href="alerts.html' + KEEP + '" aria-label="Alerts">' + I.bell + '</a>' +
       '<a class="rb' + (S.in ? ' me' : '') + '" href="me.html' + KEEP + '" aria-label="' + (S.in ? 'Your account' : 'Sign in') + '">' + (S.in ? esc(S.initial) : I.me) + '</a></span></header>';
   }
 
@@ -331,5 +331,10 @@
   });
 
   render();
+  // an alert links straight to its story or post
+  (function () { var h = decodeURIComponent(location.hash.slice(1)), n;
+    if (h.indexOf('story-') === 0 && (n = TOP.news[+h.slice(6)])) openRead(story(n));
+    else if (h.indexOf('post-') === 0) openPost(h.slice(5));
+    if (h) history.replaceState(null, '', location.pathname + location.search); })();
   setInterval(function () { put('#cd', countdown()); }, 1000);
 })();
