@@ -127,7 +127,7 @@
     return '<section class="news"><div class="sh"><h2>Latest news</h2><a href="../news.html">All news</a></div>' +
       (lead ? '<a class="lead" href="' + esc(lead.h) + '">' + photo(lead.img, lead.pos) + '<span class="lead-t">' + meta(lead) + '<b>' + esc(lead.t) + '</b></span></a>'
         : '<p class="none pad">No news in this group yet.</p>') +
-      (rest.length ? '<div class="hs nrow">' + rest.map(function (n) { return '<a class="n' + (n.so ? ' n-so' : '') + '" href="' + esc(n.h) + '">' + photo(n.img, n.pos) + meta(n) + '<b>' + esc(n.t) + '</b></a>'; }).join('') + '</div>' : '') +
+      (rest.length ? '<div class="hs nrow">' + rest.map(function (n) { return n.so ? '<button class="n n-so" data-post="' + esc(n.at) + '">' + photo(n.img) + meta(n) + '<b>' + esc(n.t) + '</b></button>' : '<a class="n" href="' + esc(n.h) + '">' + photo(n.img, n.pos) + meta(n) + '<b>' + esc(n.t) + '</b></a>'; }).join('') + '</div>' : '') +
       '</section>';
   }
 
@@ -205,6 +205,28 @@
       '<a class="nav" href="teams.html' + KEEP + '" data-nav="teams">' + I.teams + 'Teams</a>' + '<a class="nav" href="shop.html' + KEEP + '" data-nav="shop">' + I.shop + 'Shop</a>';
   }
 
+  // a social post opens here, in the app: a sheet from the foot of the screen (Hafiz, 7 December)
+  var X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>', lastPost = null;
+  function openPost(key, from) {
+    var p = (TOP.social || []).filter(function (x) { return x.at === key; })[0], el = $('#po'); if (!p) return;
+    var d = new Date(p.at + ':00+08:00');
+    lastPost = from || null;
+    el.innerHTML = '<div class="po-bg" data-shut></div><section class="po-s" role="dialog" aria-modal="true" aria-label="Post">' +
+      '<button class="rb po-x" data-shut aria-label="Close">' + X + '</button>' +
+      '<img src="' + A + esc(p.img) + '" alt="">' +
+      '<div class="po-b"><span class="meta">' + esc(TOP.cats[p.cat] || 'FAS') + ' · ' + day(d) + ', ' + time(d) + '</span><p>' + esc(p.t) + '</p></div></section>';
+    el.hidden = false; $('#home').inert = true; $('#bar').inert = true; document.documentElement.classList.add('lock');
+    requestAnimationFrame(function () { el.classList.add('in'); });
+    $('.po-x').focus();
+  }
+  function shutPost() {
+    var el = $('#po'); if (!el || el.hidden) return;
+    el.classList.remove('in'); el.hidden = true; el.innerHTML = '';
+    $('#home').inert = false; $('#bar').inert = false; document.documentElement.classList.remove('lock');
+    if (lastPost && document.contains(lastPost)) lastPost.focus();
+  }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') shutPost(); });
+
   // ================= draw =================
   function put(sel, html) { var el = $(sel); if (el && el.innerHTML !== html) el.innerHTML = html; }
   function render() {
@@ -230,6 +252,8 @@
       save('fas-predict', S.picks);
       put('#predict', predict());
     },
+    post: function (el) { openPost(el.dataset.post, el); },
+    shut: function () { shutPost(); },
     nav: function (el, e) {
       if (el.dataset.nav !== 'home') return;   // already here: back to the top
       e.preventDefault();
@@ -237,7 +261,7 @@
     }
   };
   document.addEventListener('click', function (e) {
-    var el = e.target.closest('[data-team],[data-step],[data-pick],[data-nav]');
+    var el = e.target.closest('[data-team],[data-step],[data-pick],[data-nav],[data-post],[data-shut]');
     if (!el) return;
     for (var k in ACT) if (el.dataset[k] != null) { ACT[k](el, e); return; }
   });

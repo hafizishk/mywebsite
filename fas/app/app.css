@@ -255,3 +255,20 @@ svg .f{fill:currentColor;stroke:none}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
 .n-so img{object-position:50% 20%}
+button.n{display:block;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;flex:none}
+/* a social post, opened: a sheet from the foot of the screen, as a player opens on Teams */
+html.lock{overflow:hidden}
+#po{position:fixed;z-index:40;inset:0;left:50%;transform:translateX(-50%);width:min(100%,430px);display:flex;align-items:flex-end}
+#po[hidden]{display:none}
+.po-bg{position:absolute;inset:0;background:rgba(6,7,46,.66);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .25s ease}
+.po-s{position:relative;width:100%;max-height:calc(100vh - 36px - env(safe-area-inset-top));overflow:auto;border-radius:28px 28px 0 0;background:#10136B;color:var(--ink);
+  box-shadow:0 -1px 0 rgba(255,255,255,.16),0 -20px 50px rgba(0,0,10,.5);transform:translateY(40px);opacity:0;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .2s ease}
+#po.in .po-bg{opacity:1}
+#po.in .po-s{transform:none;opacity:1}
+.po-x{position:absolute;z-index:2;right:14px;top:14px;background:rgba(6,7,46,.62)}
+.po-s img{display:block;width:100%;height:auto}
+.po-b{padding:18px var(--pad) calc(30px + env(safe-area-inset-bottom))}
+.po-b p{margin-top:8px;font-size:18px;line-height:1.42;font-weight:500}
+#app[data-look=light] .po-s{background:#fff;color:#0A0C4A;box-shadow:0 -20px 50px rgba(6,7,46,.3)}
+#app[data-look=light] .po-x{color:#fff}
+@media (prefers-reduced-motion:reduce){.po-bg,.po-s{transition:none}}
