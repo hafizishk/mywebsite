@@ -63,7 +63,7 @@
     play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M9 6.5v11l9-5.5z"/></svg>',
     home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5v8.5h-5.5V14h-5v5.5H4z"/></svg>',
     matches: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.500v4M15.500 3.500v4"/></svg>',
-    ticket: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.500a2 2 0 012-2h14a2 2 0 012 2v1.400a2.100 2.100 0 000 4.200v1.400a2 2 0 01-2 2H5a2 2 0 01-2-2v-1.400a2.100 2.100 0 000-4.200z"/><path d="M14.500 9.200v1.300M14.500 13.500v1.300"/></svg>',
+    ticket: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.500a2 2 0 012-2h14a2 2 0 012 2v1.400a2.100 2.100 0 000 4.2v1.400a2 2 0 01-2 2H5a2 2 0 01-2-2v-1.400a2.100 2.100 0 000-4.2z"/><path d="M14.500 9.2v1.3M14.500 13.500v1.3"/></svg>',
     teams: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500l7.500 2.500v6c0 4.300-3 7.300-7.500 8.800C7.500 19.300 4.500 16.300 4.500 12V6z"/></svg>',
     shop: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 8.500h13l1 11.500h-15z"/><path d="M9 8.500V7a3 3 0 016 0v1.500"/></svg>'
   };
@@ -120,12 +120,14 @@
   function news() {
     var L = TOP.news.filter(function (n) { return S.team === 'all' || CAT[S.team].indexOf(n.cat) >= 0; });   // newest first, as the desk keeps it
     var playing = matchdayTeam(), lead = (playing && L.filter(function (n) { return n.cat === playing; })[0]) || L[0];
-    var rest = L.filter(function (n) { return n !== lead; }).slice(0, 7);
+    // FAS's own social posts (TOP.social) sit in the row with the news, newest first, with no network mark (Hafiz, 6 December)
+    var posts = (TOP.social || []).filter(function (p) { return S.team === 'all' || CAT[S.team].indexOf(p.cat) >= 0; }).map(function (p) { return { so: 1, cat: p.cat, date: p.at.slice(0, 10), at: p.at, img: p.img, t: p.t, h: p.h }; });
+    var rest = L.filter(function (n) { return n !== lead; }).slice(0, 7).concat(posts).sort(function (x, y) { var a = x.at || x.date, b = y.at || y.date; return a < b ? 1 : a > b ? -1 : 0; });
     var meta = function (n) { return '<span class="meta">' + esc(TOP.cats[n.cat]) + ' · ' + dm(at(n.date)) + (n.min ? ' · ' + esc(n.min) + ' min read' : '') + '</span>'; };
     return '<section class="news"><div class="sh"><h2>Latest news</h2><a href="../news.html">All news</a></div>' +
       (lead ? '<a class="lead" href="' + esc(lead.h) + '">' + photo(lead.img, lead.pos) + '<span class="lead-t">' + meta(lead) + '<b>' + esc(lead.t) + '</b></span></a>'
         : '<p class="none pad">No news in this group yet.</p>') +
-      (rest.length ? '<div class="hs nrow">' + rest.map(function (n) { return '<a class="n" href="' + esc(n.h) + '">' + photo(n.img, n.pos) + meta(n) + '<b>' + esc(n.t) + '</b></a>'; }).join('') + '</div>' : '') +
+      (rest.length ? '<div class="hs nrow">' + rest.map(function (n) { return '<a class="n' + (n.so ? ' n-so' : '') + '" href="' + esc(n.h) + '">' + photo(n.img, n.pos) + meta(n) + '<b>' + esc(n.t) + '</b></a>'; }).join('') + '</div>' : '') +
       '</section>';
   }
 

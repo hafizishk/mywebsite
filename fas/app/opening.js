@@ -1,5 +1,5 @@
-/* FAS supporters' app: the opening (every open, Hafiz 4 December; the collage replaces the anthem photograph, 5 December).
-   The Lions and Lionesses collage (assets/app/splash.jpg, made by docs/posters/splash.html) comes up out of the dark
+/* FAS supporters' app: the opening (every open, Hafiz 4 December; the Lions' huddle photograph Hafiz sent, 7 December).
+   The photograph, graded (assets/app/splash.jpg, made by docs/posters/splash.html?o=f), comes up out of the dark
    under a passing light, holds, then sinks into navy; the crest rises with adidas and MSIG beneath it. A tap skips it. Reduce-motion gets the still. Content is home-data.js (TOP).
    FASOpening.play(done, hold) covers the screen, plays, then calls done.
    FASOpening.fresh() is true once per app open: the first page of a session (sessionStorage), never a pinned-clock capture. */
