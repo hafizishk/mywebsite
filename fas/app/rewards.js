@@ -28,7 +28,7 @@
     var s = L.state(c), code = c.live && c.use === 'code';
     return '<div class="sc ' + s + (code ? ' code' : '') + '" role="dialog" aria-modal="true" aria-label="Coupon"><button class="sh-x" data-shut aria-label="Close">' + I.x + '</button>' +
       '<div class="sc-a"><small>' + ph(c.by) + ' · ' + esc(c.src) + '</small><b>' + ph(c.t) + '</b>' +
-        (c.live ? (c.gives ? '<p class="g">' + ph(c.gives) + '</p>' : '') + '<p>' + esc(c.why) + '. One use.</p>' : '<p>' + ph('[TERMS]') + '</p>') +
+        (c.live ? (c.gives ? '<p class="g">' + ph(c.gives) + '</p>' : '') + '<p>' + esc(c.why) + '. One use.</p>' : '<p>' + ph(c.terms || '[TERMS]') + '</p>') +
         '<p class="e">' + ph(L.line(c)) + '</p></div>' +
       '<div class="sc-b">' + (code ? '<p class="sc-k">Your code</p>' : L.qr()) + '<p class="sc-c">[CODE]</p>' + (s !== 'ready' ? '<em>' + WORD[s] + '</em>' : '') + '</div>' +
       (s === 'ready' ? '<button class="btn" data-use>Use now</button><p class="sc-f">' + (code ? 'Type the code in at checkout, then press Use now. A coupon is used once.' : c.live ? 'Show this at the counter. Staff scan it once.' : 'Press Use now in front of the staff. A coupon is used once.') + '</p>'
@@ -37,7 +37,7 @@
   function page() {
     var live = L.coupons.some(function (c) { return c.live; });
     return L.head('card.html', 'your card') + '<h1 class="h">Rewards</h1>' + coupons() + levels() +
-      '<p class="note">' + (live ? 'Coupons issued by FAS come first. Every other reward here' : 'Every reward here') + ' is a placeholder for FAS to fill, and the levels they sit at are examples. Nothing is offered by any partner. <button data-reset>Start the demonstration again</button></p>';
+      '<p class="note">' + (L.eg ? 'These offers are examples to show what the levels could hold. None is agreed with FAS or with any partner. <button data-reset>Start the demonstration again</button></p>' : '') + (L.eg ? '' : '<p class="note">' + (live ? 'Coupons issued by FAS come first. Every other reward here' : 'Every reward here') + ' is a placeholder for FAS to fill, and the levels they sit at are examples. Nothing is offered by any partner. <button data-reset>Start the demonstration again</button></p>');
   }
   function render() { document.getElementById('pg').innerHTML = L.signedIn ? page() : L.out('card.html', 'your card', 'Rewards', 'Sign in to see your rewards and coupons.'); }
   render();

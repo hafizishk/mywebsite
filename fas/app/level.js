@@ -16,7 +16,7 @@ window.FASL = (function () {
   var save = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 
   // the look, the sign-in state and the pinned clock travel between screens, as on Me
-  var K = {}; ['look', 'in', 'at'].forEach(function (n) { if (q.has(n)) K[n] = q.get(n); });
+  var K = {}; ['look', 'in', 'at', 'eg'].forEach(function (n) { if (q.has(n)) K[n] = q.get(n); });
   if (!q.has('look')) try { if (localStorage.getItem('fas-look') === 'light') K.look = 'light'; } catch (e) {}
   function keep() { var k = new URLSearchParams(K).toString(); return k ? '?' + esc(k) : ''; }
   if (K.look === 'light') { app.dataset.look = 'light'; var mt = document.querySelector('meta[name=theme-color]'); if (mt) mt.content = '#F3F5F8'; }
@@ -91,6 +91,26 @@ window.FASL = (function () {
     { id: 'c3', t: '[REWARD]', by: 'From FAS', src: 'Level 3', used: 1 },
     { id: 'm1', t: '[PARTNER OFFER]', by: 'From [PARTNER]', src: 'Matchday', ended: 1 }
   ];
+  // ?eg=1: example offers, a mock for Hafiz to show FAS what the ladder could hold (7 December). None is agreed with
+  // FAS or with any partner; a partner's slot keeps [PARTNER] in place of a name.
+  var EG = q.has('eg');
+  if (EG) {
+    RUNGS = [
+      { lv: 2, t: 'Gold rim on your card', by: 'From the app' },
+      { lv: 3, t: '10% off one ticket', by: 'From FAS', c: 'c3' },
+      { lv: 4, t: 'One-for-one drink at the ground', by: 'From [PARTNER]', c: 'c4' },
+      { lv: 5, t: 'Bring a friend: two tickets for one', by: 'From FAS', c: 'c5' },
+      { lv: 6, t: '15% off the 26/27 jersey', by: 'From [PARTNER]' },
+      { lv: 8, t: 'Matchday meal for two', by: 'From [PARTNER]' },
+      { lv: 10, t: 'Pitchside for the warm-up', by: 'From FAS' }
+    ];
+    HOLD = [
+      { id: 'c5', t: 'Bring a friend: two tickets for one', by: 'From FAS', src: 'Level 5', expires: '2027-03-31', terms: 'One home match of the Lions or the Lionesses. Subject to tickets being available.' },
+      { id: 'c4', t: 'One-for-one drink at the ground', by: 'From [PARTNER]', src: 'Level 4', expires: '2027-01-31', terms: 'At home matches. One per supporter.' },
+      { id: 'c3', t: '10% off one ticket', by: 'From FAS', src: 'Level 3', used: 1, terms: 'One ticket to one home match.' },
+      { id: 'm1', t: 'Half-time snack offer', by: 'From [PARTNER]', src: 'Matchday', ended: 1, expires: '2026-12-05', terms: 'On the day of the match only.' }
+    ];
+  }
   var LEVEL = 1 + Math.floor(TOTAL / PER), TIER = M.tiers[1];
   function sgDay(d) { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Singapore' }).format(d); }
   function dmy(iso) { var d = new Date(iso + 'T12:00:00+08:00'); return isNaN(d) ? '[DATE]' : new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Singapore', day: 'numeric', month: 'short', year: 'numeric' }).format(d); }
@@ -137,7 +157,7 @@ window.FASL = (function () {
 
   var lv = LEVEL, into = TOTAL % PER;
   return { esc: esc, keep: keep, I: I, bar: bar, head: head, from: from, out: out, signedIn: signedIn, initial: String(acct.initial || 'S').slice(0, 1),
-    M: M, tier: TIER, caps: CAPS, capNext: nx, per: PER, level: lv, into: into, toGo: PER - into, act: ACT, rungs: RUNGS, coupons: COUPONS,
+    M: M, tier: TIER, caps: CAPS, capNext: nx, per: PER, level: lv, into: into, toGo: PER - into, act: ACT, rungs: RUNGS, coupons: COUPONS, eg: EG,
     next: RUNGS.filter(function (r) { return r.lv > lv; })[0], state: state, line: line, usedAt: usedAt, when: when, qr: qr, wire: wire,
     ready: function () { return COUPONS.filter(function (c) { return state(c) === 'ready'; }).length; },
     lower: function (s) { return s.charAt(0).toLowerCase() + s.slice(1); } };
