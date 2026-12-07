@@ -123,20 +123,69 @@
     saved = Array.isArray(saved) ? saved.filter(function (p) { return p && p.id && p.dest && p.dest.app && typeof p.at === 'string' && typeof p.img === 'string'; }) : [];
     return saved.concat(TOP.posts || []);
   }
-  function news() {
-    var L = TOP.news.filter(function (n) { return S.team === 'all' || CAT[S.team].indexOf(n.cat) >= 0; });   // newest first, as the desk keeps it
-    var playing = matchdayTeam(), lead = (playing && L.filter(function (n) { return n.cat === playing; })[0]) || L[0];
-    // FAS's own social posts (TOP.posts) sit in the row with the news, newest first, with no network mark (Hafiz, 6 December)
-    // and the posts sent from the dashboard's Post page to the app (fas-posts), which come first when the times tie
-    var posts = allPosts().filter(function (p) { return S.team === 'all' || CAT[S.team].indexOf(p.cat) >= 0; }).map(function (p) { return { so: 1, key: p.id || p.at, cat: p.cat, date: p.at.slice(0, 10), at: p.at, img: p.img, t: p.t, h: p.h }; });
-    var rest = L.filter(function (n) { return n !== lead; }).slice(0, 7).concat(posts).sort(function (x, y) { var a = x.at || x.date, b = y.at || y.date; return a < b ? 1 : a > b ? -1 : 0; });
-    var meta = function (n) { return '<span class="meta">' + esc(TOP.cats[n.cat]) + ' · ' + dm(at(n.date)) + (n.min ? ' · ' + esc(n.min) + ' min read' : '') + '</span>'; };
-    return '<section class="news"><div class="sh"><h2>Latest news</h2><a href="../news.html">All news</a></div>' +
-      (lead ? '<a class="lead" href="' + esc(lead.h) + '">' + photo(lead.img, lead.pos) + '<span class="lead-t">' + meta(lead) + '<b>' + esc(lead.t) + '</b></span></a>'
-        : '<p class="none pad">No news in this group yet.</p>') +
-      (rest.length ? '<div class="hs nrow">' + rest.map(function (n) { return n.so ? '<button class="n n-so" data-post="' + esc(n.key) + '">' + photo(n.img) + meta(n) + '<b>' + esc(n.t) + '</b></button>' : '<a class="n" href="' + esc(n.h) + '">' + photo(n.img, n.pos) + meta(n) + '<b>' + esc(n.t) + '</b></a>'; }).join('') + '</div>' : '') +
-      '</section>';
+  // ---- Latest news: tall cards to swipe (option D, picked 7 December), then a list as Hafiz's reference has it ----
+  // each picture's own shape, width over height, measured from the files in assets/
+  var RATIO = { 'top/coaching.jpg': 1.33, 'home/spl-mw8.jpg': 1.5, 'home/icc.jpg': 1.78, 'home/rosnani.jpg': 1.78, 'home/gk.jpg': 1.33, 'home/u17.jpg': 1.5, 'home/spl-restart.jpg': 1.9,
+    'home/squadlist.jpg': 1.5, 'home/icc-women.jpg': 1.5, 'home/aff-vp.jpg': 1.5, 'top/lions-brazil.jpg': 1.5, 'home/lions-training.jpg': 1.5, 'home/paraguay.jpg': 1.5, 'home/sgpvban.jpg': 1.44,
+    'home/lions-pre.jpg': 1.5, 'social/full-time.jpg': .77, 'social/half-time.jpg': .81, 'social/starting-xi.jpg': .78, 'social/matchday.jpg': .79, 'social/training.jpg': 2.24,
+    'social/sold-out.jpg': .78, 'social/fan-advisory.jpg': .97 };
+  var ratio = function (n) { return RATIO[n.img] || (n.so ? .8 : 1.5); };
+  var clampR = function (r) { return Math.max(.8, Math.min(1.78, r)); };
+  // a picture in a frame of shape f: it fills the frame when its own shape is within a seventh of it (a gentle trim at most);
+  // otherwise it is shown whole, over a soft copy of itself
+  function pic(n, f) {
+    var fit = Math.abs(ratio(n) / f - 1) > .14, s = src(n.img);
+    return '<span class="ph' + (fit ? ' fit' : '') + '" style="aspect-ratio:' + f + '">' + (fit ? '<img class="bk" src="' + s + '" alt="" aria-hidden="true" loading="lazy">' : '') +
+      '<img src="' + s + '"' + (!fit && n.pos ? ' style="object-position:' + esc(n.pos) + '"' : '') + ' alt="" loading="lazy"></span>';
   }
+  // stories and FAS's own posts in one list, newest first; a post comes first when the times tie. On a matchday that team's newest item leads.
+  function feed() {
+    var ok = function (x) { return S.team === 'all' || CAT[S.team].indexOf(x.cat) >= 0; };
+    var st = TOP.news.filter(ok).slice(0, 8).map(function (n) { return { cat: n.cat, at: n.date, img: n.img, pos: n.pos, t: n.t, h: n.h, min: n.min }; });
+    var po = allPosts().filter(ok).map(function (p) { return { so: 1, key: p.id || p.at, cat: p.cat, at: p.at, img: p.img, t: p.t }; });
+    var F = po.concat(st).sort(function (x, y) { return x.at < y.at ? 1 : x.at > y.at ? -1 : 0; });
+    var playing = matchdayTeam(), i = -1;
+    if (playing) F.some(function (n, j) { if (n.cat === playing) { i = j; return true; } });
+    if (i > 0) F.unshift(F.splice(i, 1)[0]);
+    return F;
+  }
+  var stamp = function (n) { return new Date(n.at + ':00+08:00'); };
+  var when = function (n) { return n.so ? day(stamp(n)) + ', ' + time(stamp(n)) : dm(at(n.at)); };
+  var meta = function (n, long) { return '<span class="meta">' + esc(TOP.cats[n.cat] || 'FAS') + ' · ' + when(n) + (long && n.min ? ' · ' + esc(n.min) + ' min read' : '') + '</span>'; };
+  // a post has no headline: its first sentence, in FAS's words, stands in; the whole post is in the sheet
+  var head = function (n) { if (!n.so) return n.t; var m = String(n.t).match(/^[\s\S]*?[.!?…](?=\s|$)/); return (m ? m[0] : n.t).replace(/([^.])\.$/, '$1'); };
+  var item = function (n, cls, inner) { return n.so ? '<button class="' + cls + '" data-post="' + esc(n.key) + '">' + inner + '</button>' : '<a class="' + cls + '" href="' + esc(n.h) + '">' + inner + '</a>'; };
+  var SH = '<div class="sh"><h2>Latest news</h2><a href="../news.html">All news</a></div>', NONE = '<p class="none pad">No news in this group yet.</p>';
+  // D, the tall cards: a sideways run of tall rounded cards, the next one showing at the right edge. The picture takes the
+  // upper two thirds and fades into a solid base that carries the headline, the opening words, the label and a button.
+  // A picture with lettering on it (a squad list, a matchday poster) is shown whole; only a plain photograph is trimmed.
+  // FAS's posts are lettered graphics unless listed as plain; stories are plain unless listed as lettered. [THE DASHBOARD SHOULD HOLD THIS]
+  var LETTERED = { 'home/squadlist.jpg': 1, 'home/sgpvban.jpg': 1, 'home/rosnani.jpg': 1 }, PLAIN = { 'social/training.jpg': 1 };
+  function whole(n) { var r = ratio(n); return (n.so ? !PLAIN[n.img] : !!LETTERED[n.img]) || r < .85 || r > 1.55; }
+  // the opening words: a story's first paragraph, or what a post says after its first sentence
+  function opening(n) {
+    if (n.so) return String(n.t).slice(String(n.t).indexOf(head(n)) + head(n).length).replace(/^[.\s]+/, '');
+    var p = ((TOP.stories || {})[n.h] || []).filter(function (b) { return b[0] === 'p'; })[0];
+    return p ? p[1].replace(/⟦([^|⟧]*)\|[^⟧]*⟧/g, '$1') : '';
+  }
+  function news() {
+    var ALL = feed(), F = ALL.slice(0, 6), M = ALL.slice(6, 11);
+    return '<section class="news nd"><div class="sh"><h2>Latest news</h2></div>' + (F.length ? '<div class="nd-c">' + F.map(function (n) {
+      var w = whole(n), s = src(n.img);
+      return item(n, 'nd-s' + (w ? ' g' : ''), '<span class="nd-p">' + (w ? '<img class="bk" src="' + s + '" alt="" aria-hidden="true">' : '<img src="' + s + '"' + (n.pos ? ' style="object-position:' + esc(n.pos) + '"' : '') + ' alt="">') + '</span>' +
+        (w ? '<span class="nd-f"><img src="' + s + '" alt=""></span>' : '') +
+        '<span class="nd-t"><b>' + esc(head(n)) + '</b><span class="nd-o">' + (esc(opening(n)) || '&nbsp;') + '</span>' + meta(n) + '<span class="nd-b">' + (n.so ? 'See the post' : 'Read') + '</span></span>');
+    }).join('') + '<i class="nd-e" aria-hidden="true"></i></div>' : NONE) +
+      '<div class="nd-f2">' + (F.length > 1 ? '<span class="nd-d" aria-hidden="true">' + F.map(function (n, i) { return '<i' + (i ? '' : ' class="on"') + '></i>'; }).join('') + '</span>' : '<span></span>') + '<a href="../news.html">All news' + I.arrow + '</a></div>' +
+      (M.length ? '<div class="nl">' + M.map(function (n, i) {
+        return item(n, i ? 'nl-r' : 'nl-b', pic(n, i ? 1 : clampR(ratio(n))) + '<span class="nl-t"><b>' + esc(head(n)) + '</b>' + meta(n, 1) + '</span>'); }).join('') + '</div>' : '') + '</section>';
+  }
+  document.addEventListener('scroll', function (e) {
+    var c = e.target; if (!c.classList || !c.classList.contains('nd-c')) return;
+    var s = c.querySelectorAll('.nd-s'), best = 0, d = document.querySelectorAll('.nd-d i');
+    for (var i = 0; i < s.length; i++) if (Math.abs(s[i].offsetLeft - s[0].offsetLeft - c.scrollLeft) < Math.abs(s[best].offsetLeft - s[0].offsetLeft - c.scrollLeft)) best = i;
+    for (var j = 0; j < d.length; j++) d[j].classList.toggle('on', j === best);
+  }, true);
 
   function matchRow(m) {
     var k = ko(m), s = m.score, w = s ? (s[0] > s[1] ? 0 : s[1] > s[0] ? 1 : -1) : -1, ext = /^https?:/.test(m.url);
