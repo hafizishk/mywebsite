@@ -151,7 +151,7 @@
   // under the ticket: the one quiet thing for this state
   function under() {
     if (!m) return '';
-    if (!S.in) return '<p class="quiet un">With a free supporter’s account the app remembers that you are going and checks you in at the ground. <a href="../members.html">Sign up</a></p>';
+    if (!S.in) return '<p class="quiet un">With a supporter’s account the app remembers that you are going and checks you in at the ground. <a href="../members.html">Sign up</a></p>';
     if (S.ci) return '';
     if (!S.n && open()) return '';   // the stub is asking
     if (S.picking) return picker();
@@ -202,7 +202,7 @@
   // coming up: one switch for all of them, kept under each competition's name in fas-tix-alert
   function alertOn() { return TOP.ahead.length > 0 && TOP.ahead.every(function (a) { return S.alerts[a[1]]; }); }
   function alertNote() {
-    return alertOn() ? 'Kept on this phone. ' + (S.in ? 'You will be told when tickets go on sale.' : 'Sign up for a free account to get the alert.')
+    return alertOn() ? 'Kept on this phone. ' + (S.in ? 'You will be told when tickets go on sale.' : 'Sign up for an account to get the alert.')
       : 'Fixtures are not published yet. Tickets for every home international are sold on Ticketek.';
   }
   function ahead() {

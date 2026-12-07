@@ -115,7 +115,7 @@
   function account() {
     return S.in
       ? '<a class="slim" href="tickets.html' + KEEP + '"><b>Your tickets and card</b><span><strong>' + S.caps + '</strong> caps</span>' + I.go + '</a>'
-      : '<a class="slim" href="../members.html"><b>A free supporter’s account</b><span class="lk">Sign up</span>' + I.go + '</a>';
+      : '<a class="slim" href="../members.html"><b>A supporter’s account</b><span class="lk">Sign up</span>' + I.go + '</a>';
   }
 
   function allPosts() {
