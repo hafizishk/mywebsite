@@ -19,6 +19,8 @@
 
   // the look, the sign-in state and the pinned clock travel between screens; the look and the sign-in can change here
   var K = {}; ['look', 'in', 'at'].forEach(function (n) { if (q.has(n)) K[n] = q.get(n); });
+  var kept = !q.has('look');   // no ?look= in the address: the look is the one kept on this phone (fas-look)
+  if (kept) try { if (localStorage.getItem('fas-look') === 'light') K.look = 'light'; } catch (e) {}
   function keep() { var k = new URLSearchParams(K).toString(); return k ? '?' + esc(k) : ''; }
   function address() {
     var k = new URLSearchParams(K); if (q.has('teams')) k.set('teams', q.get('teams'));
@@ -193,6 +195,7 @@
       toggle(el.dataset.alert); el.setAttribute('aria-pressed', !!S.alerts[el.dataset.alert]);
     } else if (el.dataset.look != null) {
       if (el.dataset.look === 'light') K.look = 'light'; else delete K.look;
+      try { localStorage.setItem('fas-look', el.dataset.look === 'light' ? 'light' : 'glass'); } catch (e) {}
       address(); dress(); render();
       b = $('[data-look="' + el.dataset.look + '"]'); if (b) b.focus();
     } else if (el.dataset.out != null) {

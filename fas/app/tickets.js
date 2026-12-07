@@ -18,7 +18,7 @@
   var save = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   var num = function (name, lo, hi) { return Math.max(lo, Math.min(hi, parseInt(q.get(name), 10) || 0)); };
   var calm = function () { return matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'; };
-  if (q.get('look') === 'light') app.dataset.look = 'light';
+  if (q.has('look') ? q.get('look') === 'light' : (function () { try { return localStorage.getItem('fas-look') === 'light'; } catch (e) { return false; } })()) app.dataset.look = 'light';   // the look chosen on the Me screen is kept on this phone (fas-look); ?look= overrides it
 
   // ---- the clock: Singapore time, as app.js keeps it ----
   var SGT = 'Asia/Singapore', TODAY = new Date('2026-12-04T12:00:00+08:00'), t0 = Date.now();

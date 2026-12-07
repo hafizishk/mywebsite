@@ -13,7 +13,7 @@
   // the look, the sign-in state and the pinned clock travel between screens
   var KEEP = (function () { var k = new URLSearchParams(); ['look', 'in', 'at'].forEach(function (n) { if (q.has(n)) k.set(n, q.get(n)); }); var s = k.toString(); return s ? '?' + esc(s) : ''; })();
   var load = function (k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
-  if (q.get('look') === 'light') app.dataset.look = 'light';
+  if (q.has('look') ? q.get('look') === 'light' : (function () { try { return localStorage.getItem('fas-look') === 'light'; } catch (e) { return false; } })()) app.dataset.look = 'light';   // the look chosen on the Me screen is kept on this phone (fas-look); ?look= overrides it
 
   // ---- the clock: Singapore time, as app.js keeps it ----
   var SGT = 'Asia/Singapore', TODAY = new Date('2026-12-04T12:00:00+08:00'), t0 = Date.now();

@@ -15,7 +15,7 @@
   var KEEP = (function () { var k = new URLSearchParams(); ['look', 'in', 'at'].forEach(function (n) { if (q.has(n)) k.set(n, q.get(n)); }); return k.toString(); })();
   var keep = function () { return KEEP ? '?' + esc(KEEP) : ''; };
   var load = function (k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
-  if (q.get('look') === 'light') app.dataset.look = 'light';
+  if (q.has('look') ? q.get('look') === 'light' : (function () { try { return localStorage.getItem('fas-look') === 'light'; } catch (e) { return false; } })()) app.dataset.look = 'light';   // the look chosen on the Me screen is kept on this phone (fas-look); ?look= overrides it
 
   var S = { in: false, initial: 'S', open: null };
   (function () {

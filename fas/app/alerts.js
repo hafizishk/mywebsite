@@ -17,6 +17,7 @@
 
   // the look, the sign-in state and the pinned clock travel between screens
   var K = {}; ['look', 'in', 'at'].forEach(function (n) { if (q.has(n)) K[n] = q.get(n); });
+  if (!q.has('look')) try { if (localStorage.getItem('fas-look') === 'light') K.look = 'light'; } catch (e) {}
   function keep() { var k = new URLSearchParams(K).toString(); return k ? '?' + esc(k) : ''; }
   if (K.look === 'light') { app.dataset.look = 'light'; var tc = $('meta[name=theme-color]'); if (tc) tc.content = '#0A0C4A'; }
 
