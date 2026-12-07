@@ -160,7 +160,7 @@
   function foot() {
     return (S.in ? '<div class="so"><button class="pill line" data-out>Sign out</button><p class="fine">Your teams and alerts stay on this phone.</p></div>' : '') +
       '<div class="sp"><a href="../membership.html"><span><b>Membership</b><small>A proposal FAS has not approved</small></span>' + I.go + '</a>' +
-      '<a href="../home.html"><span><b>The FAS website</b><small>News, competitions and the association</small></span>' + I.out + '</a></div>' +
+      '<a href="../home.html" data-web><span><b>The FAS website</b><small>News, competitions and the association</small></span>' + I.out + '</a></div>' +
       '<p class="foot"><img src="' + A + 'fas-crest.png" alt="" width="28" height="28">Football Association of Singapore</p>';
   }
 
