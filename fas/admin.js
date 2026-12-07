@@ -31,13 +31,38 @@
     var todo = [];
     if (nw) todo.push(['', nw + ' new course application' + (nw > 1 ? 's' : '') + ' to screen', 'Coaching and Referees', 'coaching']);
     var rq = get('fas-refreq', []).filter(function (r) { return r.status === 'new'; }).length; if (rq) todo.push(['', rq + ' request' + (rq > 1 ? 's' : '') + ' for a referee', 'Referees', 'referees']);
+    var rr = get('fas-refrep', []).filter(function (r) { return r.status === 'new'; }); if (rr.length) todo.push(['', rr.length + ' referee match report' + (rr.length > 1 ? 's' : '') + ' to read', rr[0].match + ' · ' + rr[0].ref, 'referees']);
     op.forEach(function (c) { if (/closes|by /.test(c.st)) todo.push(['a', c.t, c.st, 'coaching']); });
     [['Gate times and parking for Saturday’s match', 'Matches'], ['Next Refereeing Basic Course date', 'Referees'], ['Kit size chart for the course form', 'Coaching']].forEach(function (x) { todo.push(['g', x[0], 'FAS to confirm · ' + x[1], null]); });
     return '<div class="stats"><button class="st g" data-page="coaching"><small>New applications</small><b>' + nw + '</b><span>' + L.length + ' in all</span></button><button class="st g" data-page="coaching" data-tab="courses"><small>Courses taking applications</small><b>' + op.length + '</b><span>of ' + C.length + ' courses</span></button>' +
       '<div class="st g"><small>Next match</small><b class="t">' + (nx ? E(nx.h[1] + ' v ' + nx.a[1]) : 'None listed') + '</b><span>' + (nx ? E(nx.label) + ' · ' + when(nx.date) + ' · ' + E(nx.venue) : '') + '</span></div><div class="st g"><small>Lead story</small><b class="t">' + E(lead.t) + '</b><span>' + when(lead.date) + '</span></div></div>' +
+      advCard() +
       '<div class="two"><div class="g pad">' + head('Needs attention') + '<ul class="todo">' + todo.map(function (t) { return '<li><i class="dot ' + t[0] + '"></i><span><b>' + E(t[1]) + '</b><small>' + E(t[2]) + '</small></span>' + (t[3] ? '<button class="btn line sm" data-page="' + t[3] + '">Open</button>' : '') + '</li>'; }).join('') + '</ul></div>' +
       '<div class="g pad">' + head('Modules', 'What this dashboard runs.') + '<div class="mods">' + [['coaching', 'Coaching', 'Courses and applications. Built.'], ['referees', 'Referees', 'Course and match requests. Built.'], ['news', 'News', 'Stories on the site. Listed.'], ['docs', 'Documents', 'The library. Listed.'], ['tickets', 'Tickets', 'Matches on sale. Next.'], ['fans', 'Supporters', 'Accounts and alerts. Next.']].map(function (m) { return '<button class="mod" data-page="' + m[0] + '"><b>' + m[1] + '</b><small>' + m[2] + '</small></button>'; }).join('') + '</div></div></div>';
   }
+
+  // ---- match advisory (7 Dec): one line from the office to every open page of the site and the app, over the live link ----
+  var ADVP = ['Gates open at 5.30pm. Come early: bag checks at every gate.', 'Heavy rain: kick-off is delayed by 30 minutes. Please stay under cover.', 'Stadium MRT is crowded. Use Gate 3 for the shortest queue.', 'Car park B is full. Kallang Wave Mall still has spaces.'];
+  var advD = '';
+  function advNow() { var a = get('fas-adv', null); return a && a.text && Date.now() - a.at < 3 * 3600e3 ? a : null; }
+  function advCard() {
+    var a = advNow(), ok = window.FASLIVE && FASLIVE.ok();
+    return '<div class="g pad adv">' + head('Match advisory', 'One line to every supporter with the site or the app open. It arrives in a second or two.') +
+      '<div class="adv-r"><input id="advT" maxlength="140" placeholder="Type the advisory, or pick one below" value="' + E(advD) + '"><button class="btn red" id="advGo">Send now</button></div>' +
+      '<div class="adv-p">' + ADVP.map(function (t, i) { return '<button class="chip" data-advp="' + i + '">' + E(t) + '</button>'; }).join('') + '</div>' +
+      '<p class="adv-s">' + (a ? '<i class="dot"></i><span><b>Showing now:</b> ' + E(a.text) + '</span><button class="btn line sm" id="advOff">Take it down</button>' : '<i class="dot g"></i><span>Nothing is showing.</span>') + '<em class="' + (ok ? 'ok' : '') + '" id="advL">' + (ok ? 'Live link on' : 'Connecting…') + '</em></p></div>';
+  }
+  if (window.FASLIVE) {
+    FASLIVE.on('up', function () { var l = $('#advL'); if (l) { l.textContent = 'Live link on'; l.className = 'ok'; } });
+    FASLIVE.on('adv?', function () { var a = advNow(); if (a) FASLIVE.send('adv', a); });
+  }
+  document.addEventListener('click', function (e) {
+    var p = e.target.closest('[data-advp]'); if (p) { advD = ADVP[+p.dataset.advp]; render(); return; }
+    if (e.target.id === 'advGo') { var t = (advD || '').trim(); if (!t) { $('#advT').focus(); return; } advD = ''; var a = { id: 'a' + Date.now().toString(36), text: t.slice(0, 140), at: Date.now() }; set('fas-adv', a); if (window.FASLIVE) FASLIVE.send('adv', { id: a.id, text: a.text, at: a.at, fresh: 1 }); render(); }
+    if (e.target.id === 'advOff') { set('fas-adv', null); if (window.FASLIVE) FASLIVE.send('adv', { clear: 1 }); render(); }
+  });
+  document.addEventListener('input', function (e) { if (e.target.id === 'advT') advD = e.target.value; });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'advT') $('#advGo').click(); });
 
   function people(dept) {
     var RF = dept === 'ref', TT = RF ? 'Referees' : 'Coaching', C = RF ? [TOP.refCourse] : TOP.coachCourses, L = apps().filter(function (a) { return (a.dept || 'coach') === dept; }), RQ = get('fas-refreq', []);

@@ -26,9 +26,9 @@
   // ask for the page's headers until the Date header ticks over to a new second, and keep the difference.
   var off = 0, now = function () { return (Date.now() + off) / 1000; };
   (function () { var prev = null, n = 0, step = function () { var t0 = Date.now(); fetch(location.pathname + '?_=' + t0 + n, { method: 'HEAD', cache: 'no-store' }).then(function (r) { var d = Date.parse(r.headers.get('date')), t1 = Date.now(); if (!d) return; if (prev !== null && d !== prev) { off = d - (t0 + t1) / 2; return; } if (prev === null) off = d + 500 - t1; prev = d; if (++n < 30) setTimeout(step, 50); }).catch(function () {}); }; step(); })();
-  // The mock's other players: 24 made-up supporters whose answers follow from the game's start time, so the screen and
+  // The mock's other players: 20 made-up supporters (Hafiz, 7 Dec: twenty average fans, then the room joins on its own phones) whose answers follow from the game's start time, so the screen and
   // every phone work out the same table. Live, these are the real phones.
-  var BOTS = ['Aisyah', 'Wei Jie', 'Kumar', 'Farhan', 'Mei Ling', 'Danial', 'Priya', 'Jun Hao', 'Nurul', 'Ethan', 'Siti', 'Arjun', 'Hui Min', 'Irfan', 'Chloe', 'Syafiq', 'Kavitha', 'Zhi Hao', 'Amirah', 'Ryan', 'Xin Yi', 'Haikal', 'Deepa', 'Marcus'];
+  var BOTS = ['Aisyah', 'Wei Jie', 'Kumar', 'Farhan', 'Mei Ling', 'Danial', 'Priya', 'Jun Hao', 'Nurul', 'Ethan', 'Siti', 'Arjun', 'Hui Min', 'Irfan', 'Chloe', 'Syafiq', 'Kavitha', 'Zhi Hao', 'Amirah', 'Ryan'];
   var rnd = function (a) { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   var bots = function (T, upto) { return BOTS.map(function (nm, b) { var skill = .35 + .55 * rnd(T + b * 7919), s = 0; for (var i = 0; i < upto; i++) if (rnd(T + b * 104729 + i * 31) < skill) s += Math.round(500 + 500 * rnd(T + b * 1299709 + i * 17)); return { id: 'bot' + b, name: nm, score: s }; }); };
   var revealed = function (w) { return w.s === 'end' ? Q.length : w.s === 'show' ? w.i + 1 : w.i || 0; };
@@ -38,7 +38,8 @@
   var timeOf = function (code) { var n = Math.round(now() / 10), base = n - (n % 10000) + (+code), best = base; [base - 10000, base + 10000].forEach(function (c) { if (Math.abs(c - n) < Math.abs(best - n)) best = c; }); return best * 10; };
   var where = function (T) { var d = now() - T; if (d < 0) return { s: 'lobby', left: -d }; if (d >= LEN) return { s: 'end', over: d - LEN }; var i = Math.floor(d / SLOT), p = d - i * SLOT; return p < READ ? { s: 'read', i: i, left: READ - p } : p < READ + ASK ? { s: 'ask', i: i, left: READ + ASK - p } : { s: 'show', i: i, left: SLOT - p }; };
   var mmss = function (s) { s = Math.ceil(s); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); };
-  var ch = null; try { ch = new BroadcastChannel('fas-quiz'); } catch (e) {}
+  // real phones reach the screen, and each other, over the live link (fas-live.js)
+  var LIVE = typeof FASLIVE !== 'undefined' ? FASLIVE : { on: function () {}, send: function () {} };
   var PART = ['Stackform Studios', 'assets/partners/stackform.png'], by = '<span class="qp">Sponsored by <i><img src="' + PART[1] + '" alt=""><b>' + PART[0] + '</b></i></span>'; // Hafiz, 5 Dec
   var crest = '<img class="qc" src="assets/fas-crest.png" alt="Football Association of Singapore">';
   var tiles = function (i, st, pick) { return '<div class="qa">' + Q[i][1].map(function (a, k) { var c = st === 'show' ? (k === Q[i][2] ? ' ok' : ' dim') : ''; return (SCREEN ? '<div' : '<button data-a="' + k + '"' + (pick != null || st === 'show' ? ' disabled' : '')) + ' class="qt' + c + (pick === k ? ' on' : '') + '"><b>' + L[k] + '</b><span>' + esc(a) + '</span>' + (SCREEN ? '</div>' : '</button>'); }).join('') + '</div>'; };
@@ -70,14 +71,15 @@
       else if (s === 'lobby') { if (sndOn && SND.crowd.paused) play('crowd'); } else { hush('crowd'); if (!lobbyA.paused) { if (s === 'idle') lobbyA.pause(); else fadeOut(lobbyA); } }
       if (s !== 'lobby' && s !== 'idle' && !introA.paused) fadeOut(introA);
       if (s === 'read' || s === 'ask' || s === 'show') { gameA.volume = s === 'show' ? .12 : .3; if (sndOn && gameA.paused) { var p = gameA.play(); if (p && p.catch) p.catch(function () {}); } } else gameA.pause(); if (s === 'read') play('whistle'); if (s === 'show') play('cheer'); if (s === 'end') play('fulltime'); };
-    var go = function (s) { T = Math.ceil((now() + s) / 10) * 10; players = {}; history.replaceState(null, '', '?screen&t=' + T); last = ''; draw(); };
-    bar.innerHTML = '<b>Mock</b><span>Stadium screen</span><button data-i="60">Countdown, then the intro</button><button data-i="0">Intro now</button><button data-s="90">Open the quiz, start in 90 seconds</button><button data-s="20">Start in 20 seconds</button><button data-s="0">New game</button><button data-f>Full screen</button><button data-m aria-pressed="true">Sound on</button><button data-u>Opening music: choose a file</button><input type="file" id="mFile" accept="audio/*" hidden><a href="quiz.html" target="_blank" rel="noopener">Open the phone view</a><i>Mock: 24 players are simulated. A phone on another device plays in step but is not on this table until the live build.</i>';
+    var go = function (s) { T = Math.ceil((now() + s) / 10) * 10; players = {}; history.replaceState(null, '', '?screen&t=' + T); last = ''; draw(); LIVE.send('quiz?', { t: T }); };
+    bar.innerHTML = '<b>Mock</b><span>Stadium screen</span><button data-i="60">Countdown, then the intro</button><button data-i="0">Intro now</button><button data-s="90">Open the quiz, start in 90 seconds</button><button data-s="20">Start in 20 seconds</button><button data-s="0">New game</button><button data-f>Full screen</button><button data-m aria-pressed="true">Sound on</button><button data-u>Opening music: choose a file</button><input type="file" id="mFile" accept="audio/*" hidden><a href="quiz.html" target="_blank" rel="noopener">Open the phone view</a><i>Mock: 20 supporters are simulated. Phones that join are real and appear on this table.</i>';
     mBtn = bar.querySelector('[data-u]'); if (hasLobby) mBtn.textContent = 'Opening music: set';
     document.getElementById('mFile').addEventListener('change', function (e) { var f = e.target.files[0]; if (!f) return; setLobby(URL.createObjectURL(f), f.name); idb(function (db) { db.transaction('music', 'readwrite').objectStore('music').put({ blob: f, name: f.name }, 'lobby'); }); });
     bar.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.u != null) { document.getElementById('mFile').click(); return; } if (b.dataset.i != null) { if (+b.dataset.i) countdown(+b.dataset.i); else intro(); return; } if (introOn) endIntro(true); if (b.dataset.m != null) { sndOn = !sndOn; b.textContent = sndOn ? 'Sound on' : 'Sound off'; b.setAttribute('aria-pressed', sndOn); if (!sndOn) { Object.keys(SND).forEach(hush); introA.pause(); gameA.pause(); lobbyA.pause(); } else if (T && where(T).s === 'lobby') play('crowd'); return; } if (b.dataset.f != null) { (document.documentElement.requestFullscreen || function () {}).call(document.documentElement); return; } if (b.dataset.s === '0') { T = 0; players = {}; history.replaceState(null, '', '?screen'); last = ''; Object.keys(SND).forEach(hush); draw(); } else { go(+b.dataset.s); play('horn'); } });
     if (q.has('intro')) setTimeout(function () { if (+q.get('intro')) countdown(+q.get('intro')); else intro(); }, 300);
     document.addEventListener('fullscreenchange', function () { bar.hidden = !!document.fullscreenElement; fit(); });
-    if (ch) ch.onmessage = function (e) { var m = e.data; if (m && m.t === T && m.id && QUIZNAME.ok(m.name)) { m.name = QUIZNAME.tidy(m.name); players[m.id] = m; last = ''; } };
+    LIVE.on('quiz', function (m) { if (m && m.t === T && m.id && QUIZNAME.ok(m.name)) { players[m.id] = { id: m.id, name: QUIZNAME.tidy(m.name), score: Math.max(0, Math.min(10000, +m.score || 0)) }; last = ''; } });
+    LIVE.on('up', function () { if (T) LIVE.send('quiz?', { t: T }); });
     var qr = function (url) { var c = qrcode(0, 'M'); c.addData(url); c.make(); return c.createSvgTag({ cellSize: 8, margin: 0, scalable: true }); };
     var link = function () { return location.origin + location.pathname + (T ? '?pin=' + codeOf(T) : ''); };
     var table = function (n) { var p = Object.keys(players).map(function (k) { return players[k]; }).concat(bots(T, revealed(where(T)))).sort(function (a, b) { return b.score - a.score; }).slice(0, n); return p.length ? '<ol class="qlb">' + p.map(function (x, i) { return '<li><i>' + (i + 1) + '</i><b>' + esc(x.name) + '</b><span>' + x.score + '</span></li>'; }).join('') + '</ol>' : '<p class="qph">[TOP ' + (n === 5 ? 'FIVE' : 'THREE') + ': NAMES AND POINTS, LIVE FROM THE PHONES]</p>'; };
@@ -138,9 +140,14 @@
   document.body.className = 'ph'; bar.hidden = true;
   var pin = (q.get('pin') || '').replace(/\D/g, '').slice(0, 4), T2 = pin.length === 4 ? timeOf(pin) : 0, me = null, lastK = '';
   var load = function () { try { me = JSON.parse(localStorage.getItem('fas-quiz-' + T2)); } catch (e) { me = null; } };
-  var save = function () { try { localStorage.setItem('fas-quiz-' + T2, JSON.stringify(me)); } catch (e) {} if (ch) ch.postMessage({ t: T2, id: me.id, name: me.name, score: me.score }); };
+  var save = function () { try { localStorage.setItem('fas-quiz-' + T2, JSON.stringify(me)); } catch (e) {} tell(); };
+  var others = {}, tell = function () { if (me) LIVE.send('quiz', { t: T2, id: me.id, name: me.name, score: me.score }); };
+  LIVE.on('quiz', function (m) { if (m && m.t === T2 && m.id && (!me || m.id !== me.id) && QUIZNAME.ok(m.name)) { others[m.id] = +m.score || 0; } });
+  LIVE.on('quiz?', function (m) { if (m && m.t === T2) tell(); });
+  LIVE.on('up', function () { tell(); if (T2) LIVE.send('quiz?', { t: T2 }); });
+  var field = function () { return BOTS.length + 1 + Object.keys(others).length; };
   var top = '<header class="ph-h">' + crest + '<b>Matchday quiz</b>' + by + '</header>';
-  var place = function (w) { return 1 + bots(T2, revealed(w)).filter(function (x) { return x.score > me.score; }).length; };
+  var place = function (w) { return 1 + bots(T2, revealed(w)).filter(function (x) { return x.score > me.score; }).length + Object.keys(others).filter(function (k) { return others[k] > me.score; }).length; };
   var right = function () { var n = 0; for (var k in me.ans) if (me.ans[k][1] > 0) n++; return n; };
   var drawP = function () {
     var w = T2 ? where(T2) : { s: 'code' };
@@ -154,8 +161,8 @@
       else if (w.s === 'lobby') h = top + '<div class="ph-b ph-w"><p class="ph-k">' + esc(me.name) + ', you’re in</p><h1>Starts in <span id="cd"></span></h1><p>Ten questions. Five seconds to read, twenty to answer. Faster answers score more.</p></div>';
       else if (w.s === 'read') h = top + '<div class="ph-b"><p class="ph-k">Question ' + (w.i + 1) + ' of ' + Q.length + '</p><h2>' + esc(Q[w.i][0]) + '</h2><p class="ph-lk">Answers in <span id="cd"></span></p></div>';
       else if (w.s === 'ask') h = top + '<div class="ph-b"><p class="ph-k">Question ' + (w.i + 1) + ' of ' + Q.length + ' · <span id="cd"></span></p><div class="ph-tb"><i id="tb"></i></div><h2>' + esc(Q[w.i][0]) + '</h2>' + tiles(w.i, 'ask', a ? a[0] : null) + (a ? '<p class="ph-lk">Answer in. Eyes on the big screen.</p>' : '') + '</div>';
-      else if (w.s === 'show') h = top + '<div class="ph-b"><p class="ph-k">Question ' + (w.i + 1) + ' of ' + Q.length + '</p><div class="ph-r ' + (a && a[1] ? 'y' : 'n') + '"><h1>' + (a ? (a[1] ? 'Correct' : 'Not this time') : 'Too slow') + '</h1><p>' + (a && a[1] ? '+' + a[1] + ' points' : esc(Q[w.i][3])) + '</p></div><dl class="ph-s"><div><dt>Score</dt><dd>' + me.score + '</dd></div><div><dt>Place</dt><dd>' + place(w) + '<small> of ' + (BOTS.length + 1) + '</small></dd></div><div><dt>Right so far</dt><dd>' + right() + '</dd></div></dl></div>';
-      else h = top + '<div class="ph-b ph-w"><p class="ph-k">Full time</p><h1>' + me.score + ' points</h1><p>' + esc(me.name) + ', you got ' + right() + ' of ' + Q.length + ' right and finished ' + place(w) + ' of ' + (BOTS.length + 1) + '.</p><p class="ph-pz">Prizes: a signed jersey for 1st, a S$50 adidas voucher for 2nd and 3rd. The top three are named on the big screen.</p><a class="ph-go" href="home.html">Back to FAS</a></div>';
+      else if (w.s === 'show') h = top + '<div class="ph-b"><p class="ph-k">Question ' + (w.i + 1) + ' of ' + Q.length + '</p><div class="ph-r ' + (a && a[1] ? 'y' : 'n') + '"><h1>' + (a ? (a[1] ? 'Correct' : 'Not this time') : 'Too slow') + '</h1><p>' + (a && a[1] ? '+' + a[1] + ' points' : esc(Q[w.i][3])) + '</p></div><dl class="ph-s"><div><dt>Score</dt><dd>' + me.score + '</dd></div><div><dt>Place</dt><dd>' + place(w) + '<small> of ' + field() + '</small></dd></div><div><dt>Right so far</dt><dd>' + right() + '</dd></div></dl></div>';
+      else h = top + '<div class="ph-b ph-w"><p class="ph-k">Full time</p><h1>' + me.score + ' points</h1><p>' + esc(me.name) + ', you got ' + right() + ' of ' + Q.length + ' right and finished ' + place(w) + ' of ' + field() + '.</p><p class="ph-pz">Prizes: a signed jersey for 1st, a S$50 adidas voucher for 2nd and 3rd. The top three are named on the big screen.</p><a class="ph-go" href="home.html">Back to FAS</a></div>';
       root.innerHTML = h;
       var f = document.getElementById('pin') || document.getElementById('nm'); if (f) f.focus();
     }
@@ -175,6 +182,6 @@
     me.ans[w.i] = [k, ok ? Math.round(500 + 500 * w.left / ASK) : 0]; me.score += me.ans[w.i][1]; save(); drawP();
   });
   if (T2) load();
-  if (me && ch) ch.postMessage({ t: T2, id: me.id, name: me.name, score: me.score });
+  tell();
   drawP(); setInterval(drawP, 200);
 })();

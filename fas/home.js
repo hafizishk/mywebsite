@@ -23,7 +23,7 @@
       $('#riyadh').insertAdjacentHTML('afterend', '<a class="film film-c" href="' + yt + '" target="_blank" rel="noopener"><span class="th"><img src="assets/yt/' + F.id + '.jpg" alt="" loading="lazy"><i>' + playI + '</i></span><img class="lg" src="assets/partners/msig.png" alt="MSIG"><b>' + esc(F.h) + '</b><span class="go">Watch the film ' + I.arrow + '</span></a>');
     }
   }   // the match band: option B, chosen 3 December
-  var PG = document.body.dataset.page || '', ART = !!PG, inner = function () { if (PG === 'article') article(); if (PG === 'tickets') tickets(); if (PG === 'lions' || PG === 'lionesses') teamPage(PG); if (PG === 'news') newsPage(); if (PG === 'shop') shopPage(); if (PG === 'getref') getrefPage(); if (PG === 'sfl1') compPage(); if (PG === 'referees') refPage(); if (PG === 'coaching') coachPage(); if (PG === 'apply') applyPage(); if (PG === 'course') coursePage(); if (PG === 'documents') docsPage(); if (PG === 'courses') datesPage(); if (PG === 'membership') memberPage(); if (PG === 'members') fanMemberPage(); if (PG === 'player') playerPage(); if (PG === 'about') aboutPage(); if (PG === 'competitions') compsPage(); if (PG === 'survey') surveyPage(); if (PG === 'report') reportPage(); };
+  var PG = document.body.dataset.page || '', ART = !!PG, inner = function () { if (PG === 'article') article(); if (PG === 'tickets') tickets(); if (PG === 'lions' || PG === 'lionesses') teamPage(PG); if (PG === 'news') newsPage(); if (PG === 'shop') shopPage(); if (PG === 'getref') getrefPage(); if (PG === 'sfl1') compPage(); if (PG === 'referees') refPage(); if (PG === 'coaching') coachPage(); if (PG === 'apply') applyPage(); if (PG === 'course') coursePage(); if (PG === 'documents') docsPage(); if (PG === 'courses') datesPage(); if (PG === 'membership') memberPage(); if (PG === 'members') fanMemberPage(); if (PG === 'player') playerPage(); if (PG === 'about') aboutPage(); if (PG === 'competitions') compsPage(); if (PG === 'survey') surveyPage(); if (PG === 'report') reportPage(); if (PG === 'refportal') refPortal(); };
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var phone = matchMedia('(max-width: 860px)');
 
@@ -802,7 +802,7 @@
 
   function refPage() {
     var el = $('#pg');
-    var ways = [['Become a referee', 'The Refereeing Basic Course is where everyone starts.', '#the-course'], ['Referee progression pathway', 'From grassroots matches to the FIFA list.', 'https://fas.org.sg/referees/referee-progression-pathway/'], ['Get a referee', 'Ask FAS for match officials for your game.', 'getref.html'], ['Registered referees for 2026', 'The list of referees registered with FAS this year.', 'https://fas.org.sg/referees/our-registered-referees/'], ['Laws of the Game 2026/27', 'The IFAB laws, as a PDF.', 'https://fas.org.sg/wp-content/uploads/2026/06/Laws-of-the-Game-2026_27.pdf'], ['Referee portal', 'Sign in for registered referees. [WHAT THE PORTAL HOLDS: FAS TO CONFIRM]', null]];
+    var ways = [['Become a referee', 'The Refereeing Basic Course is where everyone starts.', '#the-course'], ['Referee progression pathway', 'From grassroots matches to the FIFA list.', 'https://fas.org.sg/referees/referee-progression-pathway/'], ['Get a referee', 'Ask FAS for match officials for your game.', 'getref.html'], ['Registered referees for 2026', 'The list of referees registered with FAS this year.', 'https://fas.org.sg/referees/our-registered-referees/'], ['Laws of the Game 2026/27', 'The IFAB laws, as a PDF.', 'https://fas.org.sg/wp-content/uploads/2026/06/Laws-of-the-Game-2026_27.pdf'], ['Referee portal', 'For registered referees: appointments, availability, match reports and fees.', 'refportal.html']];
     var stage = [['1974', 'George Suppiah', 'Referee, FIFA World Cup, West Germany'], ['2002', 'K. Visvanathan', 'Assistant referee, FIFA World Cup, Korea/Japan'], ['2006', 'Shamsul Maidin', 'Referee, FIFA World Cup, Germany'], ['2010', 'Jeffrey Goh', 'Assistant referee, FIFA World Cup, South Africa'], ['2015', 'Abirami Naidu', 'Referee, FIFA Women’s World Cup, Canada'], ['2017', 'Muhammad Taqi, Ronnie Koh and Edwin Lee', 'FIFA Under-17 World Cup, India'], ['2018', 'Rohaidah Nasir', 'Assistant referee, Asian Games women’s football final'], ['2018', 'M. Ganesan', 'FIFA Fitness Instructor, preparing Asia’s match officials for the FIFA World Cup, Russia'], ['2019', 'Muhammad Taqi, Ronnie Koh and Edwin Lee', 'AFC Asian Cup, United Arab Emirates'], ['2019', 'Muhammad Taqi, Ronnie Koh and Abdul Hannan', 'FIFA Under-20 World Cup, Poland']];
     var news = [['30 Jan 2026', 'Referee Coach Seminar 2026: Building consistency, capacity and a stronger refereeing fraternity', 'https://fas.org.sg/referee-coach-seminar-2026-building-consistency-capacity-and-a-stronger-refereeing-fraternity/'], ['16 Jan 2026', 'Referees Connect 2026: strengthening community, professionalism and officiating standards in the Singapore refereeing fraternity', 'https://fas.org.sg/referees-connect-2026-strengthening-community-professionalism-and-officiating-standards-in-the-singapore-refereeing-fraternity/'], ['14 Jul 2024', '2nd Referees Basic Course of 2024 open for registration', 'https://fas.org.sg/referees-basic-course/'], ['2 Mar 2024', 'Registration for first Referees Basic Course of 2024 is now open till 15 March', 'https://fas.org.sg/registration-for-first-referees-basic-course-of-2024-is-now-open-till-15-march/'], ['11 Jan 2024', 'FAS Referees come together for the fourth annual Referees Connect', 'https://fas.org.sg/fas-referees-come-together-for-the-fourth-annual-referees-connect/'], ['26 Jun 2023', 'FAS hosts inaugural VAR study tour for FAM, MFL and Astro representatives', 'https://fas.org.sg/fas-hosts-inaugural-var-study-tour-for-fam-mfl-and-astro-representatives/']];
     el.innerHTML = '<div class="wrap">' + pgHead('Get Involved / Referee', 'Referees', null, ['Start here', 'The course', 'On the world stage', 'News']) +
@@ -1018,8 +1018,92 @@
 
   // ---- the mock's own controls ----------------------------------------------------------------------------------
   function opt(l, k, v) { return '<span class="sep"></span><span class="nm">' + l + '</span>' + ['a', 'b', 'c'].map(function (x) { return '<button class="ob' + (x === v ? ' on' : '') + '" data-k="' + k + '" data-v="' + x + '">' + x.toUpperCase() + '</button>'; }).join(''); }
+  // ---- the referee portal (7 Dec): what a registered referee sees after signing in. Fixtures are real; the appointments on them are examples ----
+  function refPortal() {
+    var el = $('#pg'), LS = function (k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }, SV = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+    var up = TOP.matches.filter(function (m) { return !m.score && (m.team === 'sfl' || m.team === 'spl'); }).slice(0, 3), roles = ['Referee', 'Fourth official', 'Assistant referee 1'];
+    var ans = LS('fas-refappt', {}), off = LS('fas-refoff', {}), sent = LS('fas-refrep', []), rep = null, key = function (m) { return m.date + m.h[0]; };
+    var day = function (m) { var p = parts(ko(m)); return p.weekday + ' ' + p.day + ' ' + p.month; };
+    var appts = function () {
+      return '<ul class="rp-a">' + up.map(function (m, i) { var k = key(m), a = ans[k];
+        return '<li><div class="rp-d"><b>' + day(m) + '</b><span>' + esc(m.time) + '</span></div><div class="rp-m"><b>' + esc(m.h[1]) + ' v ' + esc(m.a[1]) + '</b><span>' + esc(m.label) + ' · ' + (m.venue ? esc(m.venue) : '[GROUND]') + '</span><span class="rp-r">' + roles[i] + ' · Crew: [NAMES]</span></div>' +
+          '<div class="rp-b">' + (a ? '<span class="rp-st ' + (a === 'yes' ? 'ok' : 'no') + '">' + (a === 'yes' ? 'Accepted' : 'Declined') + '</span><button class="lk" data-rpa="' + k + '" data-v="">Change</button>' : '<button class="btn navy sm" data-rpa="' + k + '" data-v="yes">Accept</button><button class="btn ghost dk sm" data-rpa="' + k + '" data-v="no">Decline</button>') + '</div></li>'; }).join('') + '</ul>';
+    };
+    var cal = function (y, mo) {
+      var first = new Date(Date.UTC(y, mo, 1)), n = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate(), pad = (first.getUTCDay() + 6) % 7, h = '<div class="rp-c"><b>' + ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][mo] + ' ' + y + '</b><div class="rp-g">' + ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(function (d) { return '<i>' + d + '</i>'; }).join('');
+      for (var i = 0; i < pad; i++) h += '<span></span>';
+      for (var d = 1; d <= n; d++) { var iso = y + '-' + ('0' + (mo + 1)).slice(-2) + '-' + ('0' + d).slice(-2), ap = up.some(function (m) { return m.date === iso; });
+        h += ap ? '<span class="rp-ap" title="Appointment">' + d + '</span>' : '<button type="button" data-rpd="' + iso + '" aria-pressed="' + !!off[iso] + '" aria-label="' + d + (off[iso] ? ', not available' : ', available') + '">' + d + '</button>'; }
+      return h + '</div></div>';
+    };
+    var form = function () {
+      if (rep) return '<div class="ap-done"><p class="big">Report sent. Reference ' + esc(rep.ref) + '.</p><p class="lead">The Referees Department reads it with the match commissioner’s report. Your fee for this match is released once it is in.</p><p style="margin-top:22px"><button class="btn navy" id="rpNew">Write another</button></p></div>';
+      var num = function (id, l) { return '<label class="fl" for="' + id + '"><span>' + l + '</span><input id="' + id + '" type="number" inputmode="numeric" min="0" max="30" value="0"></label>'; };
+      return '<form class="rp-f" id="rpF" novalidate><label class="fl wide" for="rpM"><span>Match</span><select id="rpM">' + up.map(function (m) { return '<option value="' + key(m) + '">' + esc(m.h[1]) + ' v ' + esc(m.a[1]) + ' · ' + day(m) + '</option>'; }).join('') + '</select></label>' +
+        '<div class="rp-4">' + num('rpH', 'Home goals') + num('rpA', 'Away goals') + num('rpY', 'Cautions') + num('rpR', 'Send-offs') + '</div>' +
+        '<label class="fl wide" for="rpT"><span>Send-offs and serious incidents <i>who, which minute, what happened</i></span><textarea id="rpT" rows="4" maxlength="1200"></textarea></label>' +
+        '<label class="fl wide" for="rpI"><span>Injuries and stoppages <i>optional</i></span><textarea id="rpI" rows="2" maxlength="600"></textarea></label>' +
+        '<label class="fl wide" for="rpP"><span>Pitch and facilities</span><select id="rpP"><option>Good</option><option>Fair</option><option>Poor</option></select></label>' +
+        '<p class="ap-err" id="rpE" hidden>A send-off needs a line on what happened.</p><div class="ap-nav"><span></span><button class="btn navy">Send the report</button></div><p class="fine"><b>This is a mock.</b> The report stays on this device and shows in the admin’s Needs attention list.</p></form>';
+    };
+    var fees = function () {
+      return '<div class="tbl rp-t"><table><thead><tr><th class="l">Match</th><th class="l">Role</th><th>Fee</th><th class="l">Status</th></tr></thead><tbody>' + up.map(function (m, i) { var k = key(m), got = sent.some(function (r) { return r.k === k; });
+        return '<tr><td class="l">' + esc(m.h[0]) + ' v ' + esc(m.a[0]) + ' · ' + day(m) + '</td><td class="l" style="font:500 16px/1 var(--text)">' + roles[i] + '</td><td>[FEE]</td><td class="l" style="font:500 16px/1 var(--text)">' + (got ? 'Report in: paid by [DATE]' : ans[k] === 'no' ? 'Declined' : 'After the match report') + '</td></tr>'; }).join('') + '</tbody></table></div>';
+    };
+    var draw = function () {
+      el.innerHTML = '<div class="wrap rp">' + pgHead('Get Involved / <a href="referees.html">Referees</a>', 'Referee portal', 'For referees registered with FAS. Shown as a referee who has signed in.', ['Appointments', 'Availability', 'Match report', 'Fees', 'Registration']) +
+        '<div class="rp-me"><span class="av">R</span><div><b>[REFEREE NAME]</b><span>[GRADE] · Registered for 2026</span></div><em>Example account</em></div>' +
+        '<section id="appointments"><h2>Appointments</h2>' + appts() + '<p class="pg-note">The fixtures are real. The appointments on them are examples: FAS makes the real ones. An appointment is offered here and by alert; accept or decline within [HOURS].</p></section>' +
+        '<section id="availability"><h2>Availability</h2><p class="lead">Tap the days you cannot take a match. The appointments team sees this before they assign.</p><div class="rp-cs">' + cal(2026, 11) + cal(2027, 0) + '</div><p class="rp-k"><i class="a"></i>Appointment<i class="o"></i>Not available</p></section>' +
+        '<section id="match-report"><h2>Match report</h2><p class="lead">Sent from your phone at the ground, in place of the paper form.</p>' + form() + '</section>' +
+        '<section id="fees"><h2>Fees</h2>' + fees() + '<p class="pg-note">Match fees go to the bank account on your registration. Nothing is paid on this site. [RATES AND PAY DATES: FAS TO CONFIRM]</p></section>' +
+        '<section id="registration"><h2>Registration</h2><dl class="pg-facts"><div><dt>Registration 2026</dt><dd>[STATUS]</dd><p>Renewal for 2027 opens [DATE].</p></div><div><dt>Fitness test</dt><dd>[DATE]</dd><p>[RESULT AND NEXT TEST]</p></div><div><dt>Laws of the Game</dt><dd><a href="https://fas.org.sg/wp-content/uploads/2026/06/Laws-of-the-Game-2026_27.pdf" target="_blank" rel="noopener">2026/27</a></dd><p>The IFAB laws, as a PDF.</p></div><div><dt>Training</dt><dd>[NEXT SESSION]</dd><p>Fitness and analysis sessions from the Referees Department.</p></div></dl></section></div>';
+    };
+    el.addEventListener('click', function (e) {
+      var a = e.target.closest('[data-rpa]'), d = e.target.closest('[data-rpd]');
+      if (a) { if (a.dataset.v) ans[a.dataset.rpa] = a.dataset.v; else delete ans[a.dataset.rpa]; SV('fas-refappt', ans); draw(); }
+      if (d) { if (off[d.dataset.rpd]) delete off[d.dataset.rpd]; else off[d.dataset.rpd] = 1; SV('fas-refoff', off); d.setAttribute('aria-pressed', !!off[d.dataset.rpd]); }
+      if (e.target.id === 'rpNew') { rep = null; draw(); }
+    });
+    el.addEventListener('submit', function (e) {
+      if (e.target.id !== 'rpF') return; e.preventDefault();
+      if (+$('#rpR').value > 0 && !$('#rpT').value.trim()) { $('#rpE').hidden = false; $('#rpT').focus(); return; }
+      var k = $('#rpM').value, m = up.filter(function (x) { return key(x) === k; })[0];
+      rep = { ref: 'RR-' + m.date.slice(0, 4) + '-' + String(Date.now()).slice(-4), k: k, match: m.h[1] + ' v ' + m.a[1], score: [+$('#rpH').value || 0, +$('#rpA').value || 0], y: +$('#rpY').value || 0, r: +$('#rpR').value || 0, text: $('#rpT').value.trim().slice(0, 1200), at: Date.now(), status: 'new' };
+      sent.unshift(rep); SV('fas-refrep', sent); draw(); var s = $('#match-report'); if (s) s.scrollIntoView();
+    });
+    draw();
+  }
+
+  // ---- Follow a supporter (7 Dec): the supporter journey from FAS's strategy, walked through the mock in six steps ----
+  var TOUR = [
+    ['One sign-up', 'A supporter signs up once, picks the Lions and turns on ticket alerts. The same account works for tickets, the shop and the app.', 'home.html#join', 0, 1],
+    ['Tickets are on sale', 'The alert opens the match. Seats are bought on Ticketek, and the account remembers which match.', 'tickets.html', 1, 1],
+    ['Match week', 'The home page turns to the match: kick-off, gates, how to get there and where to park.', 'home.html#matchday', 1, 1],
+    ['At the ground', 'The quiz runs on the big screen before kick-off. During the match the control room reaches every phone, and a supporter can report a problem from their seat.', 'report.html', 1, 1, 1],
+    ['Full time', 'Five questions, under a minute, sent at the final whistle.', 'survey.html', 1, 0],
+    ['The next day', 'The home page leads with their team: the report, the highlights and the next match.', 'home.html', 1, 0]];
+  function tourGo(i) {
+    try {
+      if (i == null || i < 0 || i >= TOUR.length) { localStorage.removeItem('fas-tour'); localStorage.removeItem('fas-at'); location.href = 'home.html'; return; }
+      var s = TOUR[i]; localStorage.setItem('fas-tour', String(i)); acct.in = !!s[3]; save();
+      if (s[4]) localStorage.setItem('fas-at', '2026-12-04T12:00'); else localStorage.removeItem('fas-at');
+      var file = location.pathname.split('/').pop() || 'home.html'; location.href = s[2]; if (s[2].split('#')[0] === file) location.reload();
+    } catch (e) {}
+  }
+  function tour() {
+    var i = null; try { i = localStorage.getItem('fas-tour'); } catch (e) {} if (i == null || !TOUR[+i]) return; i = +i; var s = TOUR[i];
+    var el = document.createElement('div'); el.id = 'tour'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Supporter journey');
+    el.innerHTML = '<div class="tr-h"><span>Supporter journey</span><span class="tr-n">' + TOUR.map(function (x, j) { return '<i class="' + (j <= i ? 'on' : '') + '"></i>'; }).join('') + '</span><button id="trX" aria-label="End the journey">×</button></div><b>' + (i + 1) + '. ' + s[0] + '</b><p>' + s[1] + '</p>' +
+      '<div class="tr-b">' + (s[5] ? '<a class="tr-l" href="quiz.html" target="_blank" rel="noopener">Open the quiz</a><button class="tr-l" id="trA">Show an advisory</button>' : '') + '<span></span>' + (i ? '<button class="tr-k" id="trP">Back</button>' : '') + '<button class="tr-g" id="trN">' + (i === TOUR.length - 1 ? 'Finish' : 'Next') + '</button></div>';
+    document.body.appendChild(el);
+    $('#trX').onclick = function () { tourGo(null); }; $('#trN').onclick = function () { tourGo(i + 1); }; if (i) $('#trP').onclick = function () { tourGo(i - 1); };
+    if (s[5]) $('#trA').onclick = function () { if (window.FASLIVE) FASLIVE.advisory({ id: 'tour', text: 'Heavy rain: kick-off is delayed by 30 minutes. Please stay under cover.', at: Date.now() }); };
+  }
+  document.addEventListener('click', function (e) { if (e.target.id !== 'mkTour') return; e.preventDefault(); tourGo(0); });
+
   function mockbar() {
-    $('#mockbar').innerHTML = '<span class="l">Mock</span>' + [['', 'Home', 'home.html'], ['article', 'Article', 'article.html'], ['tickets', 'Tickets', 'tickets.html'], ['news', 'News', 'news.html'], ['lions', 'Team', 'lions.html'], ['shop', 'Shop', 'shop.html'], ['sfl1', 'Competition', 'sfl1.html'], ['referees', 'Referees', 'referees.html'], ['coaching', 'Coaching', 'coaching.html'], ['courses', 'Course dates', 'courses.html'], ['apply', 'Course form', 'apply.html'], ['members', 'Membership', 'members.html'], ['membership', 'Club membership', 'membership.html'], ['documents', 'Documents', 'documents.html'], ['quiz', 'Quiz screen', 'quiz.html?screen'], ['admin', 'Admin', 'admin.html']].map(function (p) { return p[0] === PG ? '<b class="nm">' + p[1] + '</b>' : '<a class="nm" href="' + p[2] + '">' + p[1] + '</a>'; }).join('') + '<span class="sep"></span><a class="nm" href="#" id="mkAt">' + (pin ? 'Match week (4 Dec): back to today' : 'Match week view') + '</a><span class="sep"></span><span class="nm">See the page as a supporter</span><span class="sep"></span><button class="si" id="siBtn" aria-pressed="' + acct.in + '"><span class="sw"></span>Signed in</button>';
+    $('#mockbar').innerHTML = '<span class="l">Mock</span>' + [['', 'Home', 'home.html'], ['article', 'Article', 'article.html'], ['tickets', 'Tickets', 'tickets.html'], ['news', 'News', 'news.html'], ['lions', 'Team', 'lions.html'], ['shop', 'Shop', 'shop.html'], ['sfl1', 'Competition', 'sfl1.html'], ['referees', 'Referees', 'referees.html'], ['refportal', 'Ref portal', 'refportal.html'], ['coaching', 'Coaching', 'coaching.html'], ['courses', 'Dates', 'courses.html'], ['apply', 'Form', 'apply.html'], ['members', 'Membership', 'members.html'], ['membership', 'Clubs', 'membership.html'], ['documents', 'Docs', 'documents.html'], ['quiz', 'Quiz', 'quiz.html?screen'], ['admin', 'Admin', 'admin.html']].map(function (p) { return p[0] === PG ? '<b class="nm">' + p[1] + '</b>' : '<a class="nm" href="' + p[2] + '">' + p[1] + '</a>'; }).join('') + '<span class="sep"></span><a class="nm" href="#" id="mkAt">' + (pin ? 'Match week: back to today' : 'Match week') + '</a><span class="sep"></span><a class="nm" href="#" id="mkTour">Follow a supporter</a><span class="sep"></span><button class="si" id="siBtn" aria-pressed="' + acct.in + '"><span class="sw"></span>Signed in</button>';
     $$('#mockbar .ob').forEach(function (b) { b.addEventListener('click', function () { localStorage.setItem('fas-' + b.dataset.k, b.dataset.v); var u = new URL(location.href); u.searchParams.set(b.dataset.k, b.dataset.v); location.href = u; }); });
     $('#siBtn').addEventListener('click', function () {
       acct.in = !acct.in; if (acct.in && !acct.teams.length) acct.teams = ['lionesses', 'lions'];
@@ -1032,7 +1116,7 @@
   function toast(m) { var t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(function () { t.classList.remove('on'); }, 3600); }
 
   // ---- go -------------------------------------------------------------------------------------------------------
-  header(); mockbar();
+  header(); mockbar(); tour();
   if (ART) { inner(); join(); foot(); footMore(); } else { stage(); strip(); page(); }
   addEventListener('resize', measure);
   document.addEventListener('visibilitychange', function () { if (!openId) hold(document.hidden); });
