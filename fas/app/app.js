@@ -208,7 +208,7 @@
       '</div></section>';
   }
 
-  function byTeam() { return news() + matches(); }
+  function byTeam() { return news(); }   // Coming up and Results came off Home on 7 December (Hafiz); they live on Matches
 
   function predict() {
     if (!next) return '';
