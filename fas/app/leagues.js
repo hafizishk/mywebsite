@@ -51,7 +51,7 @@
 
   // ---- the competitions: comps-data.js (TOP.leagues), read from FAS's own pages ----
   var LG = {};
-  TOP.leagues.forEach(function (l) { if (l.id === 'sfl1' || l.id === 'facup') { LG[l.id] = l; l.T = {}; l.teams.forEach(function (t) { l.T[t.id] = t; }); } });
+  TOP.leagues.forEach(function (l) { if ({ sfl1: 1, sfl2: 1, iwl: 1, facup: 1 }[l.id]) { LG[l.id] = l; l.T = {}; l.teams.forEach(function (t) { l.T[t.id] = t; }); } });
   var SFL = LG.sfl1, CUP = LG.facup;
   var READ = 'Read from fas.org.sg on 7 December 2026';
   // a crest is FAS's official file, shown whole on a white chip; a club with no file shows its name alone
@@ -194,17 +194,18 @@
 
   // ================= option A: a Leagues tab. A switch between the two competitions; the league as
   // Table | Results | Fixtures; the cup as a road to the final, one round at a time. ?lg=facup · ?tab=results|fixtures · ?round=0..6
-  var S = { lg: q.get('lg') === 'facup' ? 'facup' : 'sfl1', tab: { results: 1, fixtures: 1 }[q.get('tab')] ? q.get('tab') : 'table',
+  var S = { lg: { facup: 1, sfl2: 1, iwl: 1 }[q.get('lg')] ? q.get('lg') : 'sfl1', tab: { results: 1, fixtures: 1 }[q.get('tab')] ? q.get('tab') : 'table',
     round: q.has('round') && ROUNDS[+q.get('round')] ? +q.get('round') : ROUNDS.length - 1 };
   var seg = function (act, list, cur, cls, label) {
     return '<div class="' + cls + '" role="tablist" aria-label="' + label + '">' + list.map(function (x) { var on = String(x[0]) === String(cur);
       return '<button role="tab" data-act="' + act + '" data-v="' + x[0] + '" aria-selected="' + on + '"' + (on ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>';
   };
+  var SOON = { sfl2: 1, iwl: 1 };   // on the switch, nothing beneath yet (Hafiz, 7 December)
   function head() {
-    var l = LG[S.lg], done = played(l).length;
-    return header() + '<h1>Leagues</h1>' + seg('lg', [['sfl1', SFL.short], ['facup', CUP.short]], S.lg, 'sw', 'Competition') +
-      '<div class="ln"><h2>' + esc(l.name) + '</h2><p>' + esc(l.season) + ' · ' + l.teams.length + ' clubs · ' +
-      (l.status === 'finished' ? 'finished ' + day(l.to) : done + ' of ' + l.matches.length + ' matches played') + '</p></div>' +
+    var l = LG[S.lg], soon = SOON[S.lg], done = soon ? 0 : played(l).length;
+    return header() + '<h1>Leagues</h1>' + seg('lg', [['sfl1', SFL.short], ['sfl2', LG.sfl2.short], ['iwl', LG.iwl.short], ['facup', CUP.short]], S.lg, 'sw', 'Competition') +
+      '<div class="ln"><h2>' + esc(l.name) + '</h2><p>' + esc(l.season) + (soon ? '' : ' · ' + l.teams.length + ' clubs · ' +
+      (l.status === 'finished' ? 'finished ' + day(l.to) : done + ' of ' + l.matches.length + ' matches played')) + '</p></div>' +
       (S.lg === 'sfl1' ? seg('tab', [['table', 'Table'], ['results', 'Results'], ['fixtures', 'Fixtures']], S.tab, 'tb2', 'Table, results or fixtures') : '');
   }
   function tie(m, small) {
@@ -223,6 +224,7 @@
       '<div class="tr-4">' + qs.map(function (m) { return tie(m, true); }).join('') + '</div></div>';
   }
   function panel() {
+    if (SOON[S.lg]) return '<p class="key soon">Table, results and fixtures to come.</p>';
     if (S.lg === 'sfl1') {
       if (S.tab === 'results') return days(SFL, played(SFL).reverse());
       if (S.tab === 'fixtures') return fixtures(SFL);

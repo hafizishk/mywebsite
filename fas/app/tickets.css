@@ -345,3 +345,9 @@ button.nav{padding:0}
 @media (max-width:374px){.bar .nav{font-size:11.5px;letter-spacing:-.025em}}
 #tix .sh+.gk{padding:0 var(--pad);margin-top:-8px}
 html.lock{overflow:hidden}
+
+/* the switch sat over the model's face: the picture starts lower, clear of it (Hafiz, 7 December) */
+#app[data-tab=shop] .ld{height:calc(var(--w) + 284px + env(safe-area-inset-top))}
+#app[data-tab=shop] .ld-ph{top:calc(122px + env(safe-area-inset-top))}
+#app[data-tab=shop] .ld::before{background:linear-gradient(180deg,rgba(6,7,46,.94) 0,rgba(6,7,46,.62) 120px,rgba(6,7,46,0) 200px,rgba(6,7,46,0) calc(var(--w) + 18px),rgba(6,7,46,.82) calc(var(--w) + 84px),#06072E calc(var(--w) + 118px))}
+#app[data-look=light][data-tab=shop] .ld::before{background:linear-gradient(180deg,rgba(10,12,74,.94) 0,rgba(10,12,74,.62) 120px,rgba(10,12,74,0) 200px,rgba(10,12,74,0) calc(var(--w) + 18px),rgba(10,12,74,.82) calc(var(--w) + 84px),#0A0C4A calc(var(--w) + 118px))}
