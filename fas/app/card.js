@@ -1,0 +1,40 @@
+/* FAS supporters' app: your card. One tall card in three parts, top to bottom: tier (what you pay for), caps (home
+   matches attended), level (taking part in the app, shown as a ring), then what earned the points lately as a timeline.
+   The level's points are called "Points". The example supporter, the header and the bar are level.js.
+   Back goes to the screen the supporter came from (Me, Home or the Store), otherwise Me. */
+(function () {
+  'use strict';
+  var L = FASL, esc = L.esc, I = L.I, U = 'Points', BACK = L.from(['me', 'index', 'tickets'], 'me.html', 'your account');
+  var ph = function (s) { return esc(s).replace(/\[[^\]]+\]/g, '<span class="fill">$&</span>'); };
+  function ring(pc) {
+    var r = 46, c = 2 * Math.PI * r;
+    return '<svg class="ring" viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="' + r + '"/><circle class="on" cx="52" cy="52" r="' + r + '" stroke-dasharray="' + (c * pc).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 52 52)"/></svg>';
+  }
+  function card() {
+    var n = L.capNext;
+    return '<article class="tc" aria-label="Your card">' +
+      '<section class="tc-s tier"><img class="tc-w" src="../assets/fas-crest.png" alt="">' +
+        '<p class="tc-k">Tier</p><p class="tc-t"><img src="../assets/fas-crest.png" alt="" width="36" height="36">' + esc(L.tier[0]) + '<span>' + ph(L.tier[1]) + '</span></p>' +
+        '<p class="tc-n">[NAME]</p><p class="tc-no">No. [NUMBER]</p></section>' +
+      '<section class="tc-s caps"><p class="tc-k">Caps <span>for home matches attended</span></p>' +
+        '<div class="cp"><b>' + L.caps + '</b><p>' + (n ? '<strong>' + (n[0] - L.caps) + ' more to ' + esc(L.lower(n[1])) + '</strong>' + esc(n[2]) : '') + '</p></div>' +
+        '<ol aria-label="Caps milestones">' + L.M.caps.map(function (x) { return '<li class="' + (x[0] <= L.caps ? 'got' : x === n ? 'nx' : '') + '"><i></i>' + x[0] + '</li>'; }).join('') + '</ol></section>' +
+      '<section class="tc-s lvl"><p class="tc-k">Level <span>for taking part in the app</span></p>' +
+        '<div class="lv"><span class="lv-r">' + ring(L.into / L.per) + '<b>' + L.level + '</b></span>' +
+        '<p><strong>' + L.into + ' of ' + L.per + ' ' + U + '</strong>' + L.toGo + ' ' + U + ' to level ' + (L.level + 1) +
+        (L.next ? '<a href="rewards.html' + L.keep() + '">Level ' + L.next.lv + ' unlocks ' + ph(L.next.t) + I.go + '</a>' : '') + '</p></div>' +
+        '<h2>What earned your ' + U + ' <span>Proposed values</span></h2>' +
+        '<ol class="tl">' + L.act.map(function (a) {
+          return '<li><i></i><span class="tl-t"><b>' + esc(a[1]) + '</b><small>' + esc(a[0]) + (a[2] ? ' · ' + esc(a[2]) : '') + '</small></span>' +
+            '<em' + (a[3] == null ? ' class="tbd"' : '') + '>+' + (a[3] == null ? '[POINTS]' : a[3]) + '</em></li>';
+        }).join('') + '</ol></section></article>';
+  }
+  function page() {
+    var r = L.ready();
+    return L.head(BACK[0], BACK[1]) + '<h1 class="h">Your card</h1>' + card() +
+      '<a class="rw" href="rewards.html' + L.keep() + '"><b>Rewards</b><span>' + r + ' ready to use</span>' + I.go + '</a>' +
+      '<p class="note">The card is an example. Membership, caps and levels are a proposal FAS has not approved; a check-in earns a cap as well as ' + U + '.</p>';
+  }
+  document.getElementById('pg').innerHTML = L.signedIn ? page() : L.out(BACK[0], BACK[1], 'Your card', 'Sign in to see your card, your caps and your level.');
+  document.getElementById('bar').innerHTML = L.bar();
+})();

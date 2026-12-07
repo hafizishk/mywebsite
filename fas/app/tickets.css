@@ -143,6 +143,7 @@ body.lock{overflow:hidden}
 .pg-d .on i{width:20px;background:var(--ink);opacity:1}
 /* the next milestone */
 .ms{padding:20px var(--pad) 0}
+.more{padding:18px var(--pad) 0}
 .ms p{font-size:15.5px;color:var(--soft)}
 .ms p b{display:block;font:700 21px/1.2 var(--head);letter-spacing:-.02em;color:var(--ink);margin-bottom:2px}
 .ms ol{position:relative;display:flex;justify-content:space-between;margin-top:16px;font:700 13px/1 var(--head);color:var(--dim)}

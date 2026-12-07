@@ -1,0 +1,98 @@
+/* FAS supporters' app: rewards: a wallet. Coupons are white cards in a row to swipe; levels are tiles.
+   Gold is the colour of rewards, as the level is gold on the card (card.css): lettering and thin rules, not fills.
+   --gold is card.css's own, for lettering on navy and glass; --gold2 is the card's Daylight rim, for rules on white;
+   --amber is the darker lettering that reads on white (7:1) and on Daylight's page. */
+#app{--gold:#E2BD63;--gold2:#C79A33;--amber:#7A4E05;--au:var(--gold)}
+#app[data-look=light]{--au:var(--amber)}
+.h{padding:18px var(--pad) 0;font:700 36px/1.04 var(--head);letter-spacing:-.028em}
+.cs,.lv{margin-top:26px}
+.sh{margin-bottom:14px}
+.sh h2{font-size:23px}
+.sh .cnt{font-size:15px;color:var(--soft);white-space:nowrap}
+.cs .sh .cnt{font-weight:600;color:var(--au)}
+.fill{color:var(--au)}
+.note button{color:var(--au)}
+
+/* the coupons: a row to swipe */
+.cr{gap:10px;padding-bottom:26px;margin-bottom:-26px;scroll-snap-type:x mandatory}
+.cr::after{content:'';flex:none;width:10px}
+.cp{position:relative;display:flex;flex-direction:column;width:236px;min-height:158px;padding:16px 18px;border-radius:20px;text-align:left;overflow:hidden}
+.cp-k{display:flex;align-items:center;justify-content:space-between;font-size:13.5px;font-weight:700}
+.cp-k em{font:700 12.5px/1 var(--head);font-style:normal;padding:6px 9px;border-radius:999px}
+.cp b{margin-top:12px;font:700 23px/1.1 var(--head);letter-spacing:-.02em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.cp-g{margin:5px 0 12px;font-size:14.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cp-f{margin-top:auto;display:flex;justify-content:space-between;gap:8px;padding-top:11px;border-top:2px dashed;font-size:13.5px;white-space:nowrap}
+.cp-f small{font-size:inherit;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.cp-f small:last-child{flex:none}
+.cp.ready{background:#fff;color:#0A0C4A;box-shadow:inset 0 3px 0 var(--gold2),0 14px 26px rgba(0,0,10,.3)}
+.cp.ready .cp-k,.cp.ready .fill{color:var(--amber)}
+.cp.ready .cp-k em{color:var(--amber);box-shadow:inset 0 0 0 1.5px var(--gold2)}
+.cp.ready .cp-g{color:rgba(10,12,74,.76)}
+.cp.ready .cp-f{border-color:rgba(10,12,74,.2);color:rgba(10,12,74,.72)}
+.cp.ready .cp-f .fill{color:inherit}
+.cp.ready:focus-visible{outline-offset:-4px;outline-color:#161A78}
+.cp.used,.cp.expired{background:var(--glass);border:1px solid var(--edge);color:var(--soft)}
+.cp.used .cp-k,.cp.expired .cp-k{color:var(--dim)}
+.cp.used .fill,.cp.expired .fill{color:inherit}
+.cp.used .cp-k em,.cp.expired .cp-k em{box-shadow:inset 0 0 0 1.5px var(--line);color:var(--soft)}
+.cp.used .cp-f,.cp.expired .cp-f{border-color:var(--line);color:var(--dim)}
+.cp.expired b{text-decoration:line-through;text-decoration-thickness:1.5px}
+
+/* the levels: tiles, two across. Reached: a thin gold rule and gold lettering. Next: the white card, as a coupon. */
+.lv ol{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 14px}
+.lv li{display:flex;flex-direction:column;min-height:112px;padding:14px 16px 15px;border-radius:18px;background:var(--glass);border:1px solid var(--edge)}
+.lv-k{display:flex;align-items:center;justify-content:space-between;font-size:13.5px;font-weight:700;color:var(--dim)}
+.lv-k svg{width:17px;height:17px;stroke-width:2.2}
+.lv li b{margin-top:10px;font:700 18px/1.15 var(--head);letter-spacing:-.018em}
+.lv li small{margin-top:4px;font-size:14px;color:var(--soft)}
+.lv li small .fill{color:inherit}
+.lv .got{border-color:rgba(226,189,99,.55)}
+.lv .got .lv-k{color:var(--gold)}.lv .got .lv-k svg{stroke-width:2.6}
+.lv .lock b,.lv .lock .fill{color:var(--soft)}
+.lv .nx{grid-column:1/-1;min-height:0;background:#fff;border-color:#fff;color:#0A0C4A;box-shadow:inset 0 3px 0 var(--gold2)}
+.lv .nx .lv-k,.lv .nx .fill{color:var(--amber)}.lv .nx small{color:rgba(10,12,74,.72)}
+.lv .nx b{font-size:22px}
+.lv-b{display:flex;gap:4px;margin-top:14px}
+.lv-b i{flex:1;height:6px;border-radius:3px;background:rgba(10,12,74,.12)}
+.lv-b i.on{background:var(--gold2)}
+.lv .nx small.go{margin-top:9px;font-weight:600;color:var(--amber)}
+
+/* a coupon, opened: a card in the middle of the screen; the lower half tears off when it is used */
+.sc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(calc(100% - 44px),350px);max-height:96vh;color:#0A0C4A;animation:pop .26s cubic-bezier(.2,.9,.3,1) both}
+@keyframes pop{from{transform:translate(-50%,-46%);opacity:0}}
+.sc .sh-x{position:absolute;right:12px;top:14px;z-index:1;background:rgba(10,12,74,.08);color:#0A0C4A}
+.sc :focus-visible{outline-color:#161A78}
+.sc .fill{color:var(--amber)}
+.sc-a{padding:22px 22px 20px;border-radius:24px 24px 14px 14px;background:#fff;box-shadow:inset 0 3px 0 var(--gold2)}
+.sc-a small{display:block;padding-right:44px;font-size:14px;font-weight:700;color:var(--amber)}
+.sc-a b{display:block;margin-top:8px;padding-right:30px;font:700 29px/1.06 var(--head);letter-spacing:-.024em;overflow-wrap:anywhere}
+.sc-a p{margin-top:8px;font-size:15px;color:rgba(10,12,74,.74)}
+.sc-a p.g{font-size:17px;font-weight:600;color:#0A0C4A}
+.sc-a p.e{margin-top:2px}
+.sc-a p.e .fill{color:inherit}
+.sc-b{position:relative;padding:22px 22px 18px;border-radius:14px 14px 24px 24px;background:#fff;border-top:2px dashed rgba(10,12,74,.26);transform-origin:0 0;transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
+.sc-b .qr{box-shadow:inset 0 0 0 12px #fff,0 0 0 1.5px rgba(10,12,74,.14)}
+.sc-k{text-align:center;font-size:14px;font-weight:700;color:var(--amber)}
+.sc-c{margin-top:14px;text-align:center;font:700 20px/1 var(--head);letter-spacing:.02em}
+.sc.code .sc-b{padding-top:20px;padding-bottom:24px}
+.sc.code .sc-c{margin-top:12px;padding:20px 10px;border-radius:14px;font-size:30px;box-shadow:inset 0 0 0 1.5px var(--gold2)}
+.sc-b em{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-9deg);padding:9px 18px;border-radius:10px;background:#0A0C4A;color:#fff;font:700 24px/1 var(--head);font-style:normal;letter-spacing:-.02em}
+.sc.code .sc-b em{top:60%}
+.sc:not(.ready) .sc-b{margin-top:10px;transform:rotate(2.2deg);border-top-color:transparent;background:#DDEBF3}
+.sc:not(.ready) .qr{opacity:.3;box-shadow:none;background-color:transparent}
+.sc:not(.ready) .qr i,.sc:not(.ready) .qr b{background:#DDEBF3}
+.sc:not(.ready) .sc-c{text-decoration:line-through;color:rgba(10,12,74,.5);box-shadow:inset 0 0 0 1.5px rgba(10,12,74,.16)}
+.sc:not(.ready) .sc-k{color:rgba(10,12,74,.6)}
+.sc .btn,#app[data-look=light] .sc .btn{width:100%;height:52px;margin-top:14px;background:var(--sky);color:#0A0C4A;font-size:16.5px}
+.sc-f{margin-top:12px;font-size:13.5px;text-align:center;color:rgba(255,255,255,.78)}
+.sc-f.done{margin-top:32px;font-size:15.5px;font-weight:600;color:#fff}
+
+#app[data-look=light] .cp.ready{box-shadow:inset 0 3px 0 var(--gold2),0 1px 2px rgba(11,12,60,.06),0 12px 26px rgba(11,12,60,.12)}
+#app[data-look=light] .cp.used,#app[data-look=light] .cp.expired{background:none;border:1.5px dashed rgba(11,12,60,.2)}
+#app[data-look=light] .lv li{box-shadow:0 1px 2px rgba(11,12,60,.05),0 10px 26px rgba(11,12,60,.07)}
+#app[data-look=light] .lv .got{border-color:var(--gold2);box-shadow:0 1px 2px rgba(11,12,60,.05),0 10px 26px rgba(11,12,60,.07)}
+#app[data-look=light] .lv .got .lv-k{color:var(--amber)}
+#app[data-look=light] .lv .nx{box-shadow:inset 0 3px 0 var(--gold2),0 1px 2px rgba(11,12,60,.05),0 10px 26px rgba(11,12,60,.07)}
+#app[data-look=light] .lv .lock{background:none;border:1.5px dashed rgba(11,12,60,.2);box-shadow:none}
+@media (max-width:374px){.h{font-size:33px}.cp{width:220px}.lv li{padding:13px 13px 14px}.lv li b{font-size:16.5px}.sc-a,.sc-b{padding-left:18px;padding-right:18px}.sc-a b{font-size:26px}}
+@media (max-height:700px){.qr{width:140px}}

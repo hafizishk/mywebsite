@@ -20,9 +20,9 @@
   var saveApp = function (ref, fn) { var L = apps(); L.forEach(function (a) { if (a.ref === ref) fn(a); }); set('fas-apps', L); };
   var isOpen = TOP.courseOpen, when = function (s) { var d = new Date(s); return d.getDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()] + ' ' + d.getFullYear(); };
 
-  var IC = { squads: '<circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.400"/><path d="M2.500 19c.7-3.200 2.800-4.800 5.500-4.800s4.800 1.600 5.500 4.800M15 14.300c2.600-.3 5 1.100 6 4.200"/>', overview: '<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 7h6V4h-6z"/>', news: '<path d="M5 5h11v14H5zM16 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5"/>', matches: '<circle cx="12" cy="12" r="8.5"/><path d="M12 8.2l3.6 2.6-1.4 4.2H9.800l-1.400-4.200z"/>', home: '<path d="M4 11l8-6.500 8 6.500v8.500H4zM10 19.500v-5h4v5"/>', docs: '<path d="M7 3.500h7l4 4v13H7zM14 3.500v4h4M10 12h5M10 16h5"/>', partners: '<path d="M8 12l3 3 5-6M4 6h16v12H4z"/>', coaching: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>', referees: '<circle cx="9" cy="14" r="5"/><path d="M13.500 10.500L20 8v4l-5.500 1.500"/>', clubs: '<path d="M12 3.500l7 2.500v6c0 4-3 7-7 8.500-4-1.500-7-4.500-7-8.500V6z"/>', comps: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M9 20h6"/>', fans: '<circle cx="9" cy="9" r="3.200"/><path d="M3.500 19c.8-3 2.800-4.500 5.500-4.500s4.700 1.500 5.500 4.500M16 6.200a3 3 0 0 1 0 5.600M17.500 14.800c1.600.6 2.600 2 3 4.200"/>', tickets: '<path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/>', alerts: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 20.500h4"/>', settings: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M5.600 18.400l2.100-2.100M16.300 7.700l2.100-2.100"/>' };
+  var IC = { squads: '<circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.400"/><path d="M2.500 19c.7-3.200 2.800-4.800 5.500-4.800s4.800 1.600 5.500 4.800M15 14.300c2.600-.3 5 1.100 6 4.200"/>', overview: '<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 7h6V4h-6z"/>', news: '<path d="M5 5h11v14H5zM16 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5"/>', matches: '<circle cx="12" cy="12" r="8.5"/><path d="M12 8.2l3.6 2.6-1.4 4.2H9.800l-1.400-4.200z"/>', home: '<path d="M4 11l8-6.500 8 6.500v8.500H4zM10 19.500v-5h4v5"/>', docs: '<path d="M7 3.500h7l4 4v13H7zM14 3.500v4h4M10 12h5M10 16h5"/>', partners: '<path d="M8 12l3 3 5-6M4 6h16v12H4z"/>', coaching: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>', referees: '<circle cx="9" cy="14" r="5"/><path d="M13.500 10.500L20 8v4l-5.500 1.500"/>', clubs: '<path d="M12 3.500l7 2.500v6c0 4-3 7-7 8.500-4-1.500-7-4.500-7-8.500V6z"/>', comps: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M9 20h6"/>', post: '<path d="M20.500 3.500L3.500 10.500l6.500 3 3 6.500zM10 13.500l4.500-4.500"/>', rewards: '<path d="M4.500 11h15v9h-15zM3.500 7.500h17V11h-17zM12 7.500V20M12 7.500C10.500 4 6.500 4.200 7 7.500M12 7.500c1.500-3.500 5.500-3.300 5 0"/>', fans: '<circle cx="9" cy="9" r="3.200"/><path d="M3.500 19c.8-3 2.800-4.500 5.500-4.500s4.700 1.500 5.500 4.500M16 6.200a3 3 0 0 1 0 5.600M17.500 14.800c1.600.6 2.600 2 3 4.200"/>', tickets: '<path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/>', alerts: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 20.500h4"/>', settings: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M5.600 18.400l2.100-2.100M16.300 7.700l2.100-2.100"/>' };
   var icon = function (k) { return '<svg viewBox="0 0 24 24">' + IC[k] + '</svg>'; };
-  var NAV = [['', ['overview']], ['Website', ['home', 'news', 'matches', 'docs', 'partners']], ['Football', ['squads', 'coaching', 'referees', 'comps', 'clubs']], ['Supporters', ['fans', 'tickets', 'alerts']], ['Office', ['settings']]];
+  var NAV = [['', ['overview']], ['Website', ['home', 'news', 'matches', 'docs', 'partners']], ['Football', ['squads', 'coaching', 'referees', 'comps', 'clubs']], ['Supporters', ['post', 'rewards', 'fans', 'tickets', 'alerts']], ['Office', ['settings']]];
   var head = function (t, p, right) { return '<div class="h"><div><h2>' + t + '</h2>' + (p ? '<p>' + p + '</p>' : '') + '</div>' + (right || '') + '</div>'; };
 
   // ---- pages ----
@@ -31,38 +31,13 @@
     var todo = [];
     if (nw) todo.push(['', nw + ' new course application' + (nw > 1 ? 's' : '') + ' to screen', 'Coaching and Referees', 'coaching']);
     var rq = get('fas-refreq', []).filter(function (r) { return r.status === 'new'; }).length; if (rq) todo.push(['', rq + ' request' + (rq > 1 ? 's' : '') + ' for a referee', 'Referees', 'referees']);
-    var rr = get('fas-refrep', []).filter(function (r) { return r.status === 'new'; }); if (rr.length) todo.push(['', rr.length + ' referee match report' + (rr.length > 1 ? 's' : '') + ' to read', rr[0].match + ' · ' + rr[0].ref, 'referees']);
     op.forEach(function (c) { if (/closes|by /.test(c.st)) todo.push(['a', c.t, c.st, 'coaching']); });
     [['Gate times and parking for Saturday’s match', 'Matches'], ['Next Refereeing Basic Course date', 'Referees'], ['Kit size chart for the course form', 'Coaching']].forEach(function (x) { todo.push(['g', x[0], 'FAS to confirm · ' + x[1], null]); });
     return '<div class="stats"><button class="st g" data-page="coaching"><small>New applications</small><b>' + nw + '</b><span>' + L.length + ' in all</span></button><button class="st g" data-page="coaching" data-tab="courses"><small>Courses taking applications</small><b>' + op.length + '</b><span>of ' + C.length + ' courses</span></button>' +
       '<div class="st g"><small>Next match</small><b class="t">' + (nx ? E(nx.h[1] + ' v ' + nx.a[1]) : 'None listed') + '</b><span>' + (nx ? E(nx.label) + ' · ' + when(nx.date) + ' · ' + E(nx.venue) : '') + '</span></div><div class="st g"><small>Lead story</small><b class="t">' + E(lead.t) + '</b><span>' + when(lead.date) + '</span></div></div>' +
-      advCard() +
       '<div class="two"><div class="g pad">' + head('Needs attention') + '<ul class="todo">' + todo.map(function (t) { return '<li><i class="dot ' + t[0] + '"></i><span><b>' + E(t[1]) + '</b><small>' + E(t[2]) + '</small></span>' + (t[3] ? '<button class="btn line sm" data-page="' + t[3] + '">Open</button>' : '') + '</li>'; }).join('') + '</ul></div>' +
       '<div class="g pad">' + head('Modules', 'What this dashboard runs.') + '<div class="mods">' + [['coaching', 'Coaching', 'Courses and applications. Built.'], ['referees', 'Referees', 'Course and match requests. Built.'], ['news', 'News', 'Stories on the site. Listed.'], ['docs', 'Documents', 'The library. Listed.'], ['tickets', 'Tickets', 'Matches on sale. Next.'], ['fans', 'Supporters', 'Accounts and alerts. Next.']].map(function (m) { return '<button class="mod" data-page="' + m[0] + '"><b>' + m[1] + '</b><small>' + m[2] + '</small></button>'; }).join('') + '</div></div></div>';
   }
-
-  // ---- match advisory (7 Dec): one line from the office to every open page of the site and the app, over the live link ----
-  var ADVP = ['Gates open at 5.30pm. Come early: bag checks at every gate.', 'Heavy rain: kick-off is delayed by 30 minutes. Please stay under cover.', 'Stadium MRT is crowded. Use Gate 3 for the shortest queue.', 'Car park B is full. Kallang Wave Mall still has spaces.'];
-  var advD = '';
-  function advNow() { var a = get('fas-adv', null); return a && a.text && Date.now() - a.at < 3 * 3600e3 ? a : null; }
-  function advCard() {
-    var a = advNow(), ok = window.FASLIVE && FASLIVE.ok();
-    return '<div class="g pad adv">' + head('Match advisory', 'One line to every supporter with the site or the app open. It arrives in a second or two.') +
-      '<div class="adv-r"><input id="advT" maxlength="140" placeholder="Type the advisory, or pick one below" value="' + E(advD) + '"><button class="btn red" id="advGo">Send now</button></div>' +
-      '<div class="adv-p">' + ADVP.map(function (t, i) { return '<button class="chip" data-advp="' + i + '">' + E(t) + '</button>'; }).join('') + '</div>' +
-      '<p class="adv-s">' + (a ? '<i class="dot"></i><span><b>Showing now:</b> ' + E(a.text) + '</span><button class="btn line sm" id="advOff">Take it down</button>' : '<i class="dot g"></i><span>Nothing is showing.</span>') + '<em class="' + (ok ? 'ok' : '') + '" id="advL">' + (ok ? 'Live link on' : 'Connecting…') + '</em></p></div>';
-  }
-  if (window.FASLIVE) {
-    FASLIVE.on('up', function () { var l = $('#advL'); if (l) { l.textContent = 'Live link on'; l.className = 'ok'; } });
-    FASLIVE.on('adv?', function () { var a = advNow(); if (a) FASLIVE.send('adv', a); });
-  }
-  document.addEventListener('click', function (e) {
-    var p = e.target.closest('[data-advp]'); if (p) { advD = ADVP[+p.dataset.advp]; render(); return; }
-    if (e.target.id === 'advGo') { var t = (advD || '').trim(); if (!t) { $('#advT').focus(); return; } advD = ''; var a = { id: 'a' + Date.now().toString(36), text: t.slice(0, 140), at: Date.now() }; set('fas-adv', a); if (window.FASLIVE) FASLIVE.send('adv', { id: a.id, text: a.text, at: a.at, fresh: 1 }); render(); }
-    if (e.target.id === 'advOff') { set('fas-adv', null); if (window.FASLIVE) FASLIVE.send('adv', { clear: 1 }); render(); }
-  });
-  document.addEventListener('input', function (e) { if (e.target.id === 'advT') advD = e.target.value; });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'advT') $('#advGo').click(); });
 
   function people(dept) {
     var RF = dept === 'ref', TT = RF ? 'Referees' : 'Coaching', C = RF ? [TOP.refCourse] : TOP.coachCourses, L = apps().filter(function (a) { return (a.dept || 'coach') === dept; }), RQ = get('fas-refreq', []);
@@ -102,8 +77,39 @@
   }
 
   function news() { return '<div class="g pad">' + head('News', 'The stories on the website now. Writing and editing here comes in the next phase.') + '<table><thead><tr><th>Date</th><th>Story</th><th>Category</th><th></th></tr></thead><tbody>' + TOP.news.map(function (n, i) { return '<tr><td>' + when(n.date) + '</td><td><b>' + E(n.t) + '</b></td><td>' + E(TOP.cats[n.cat] || n.cat) + '</td><td>' + (i === 0 ? '<span class="tag offer">Lead story</span>' : '') + '</td></tr>'; }).join('') + '</tbody></table></div>'; }
-  function docs() { var D = TOP.docList; return '<div class="g pad">' + head('Documents', D.length + ' documents in the website’s library. Uploading and replacing files comes in the next phase.') + '<table><thead><tr><th>Document</th><th>Category</th><th></th></tr></thead><tbody>' + D.map(function (d) { return '<tr><td><b>' + E(d[0]) + '</b></td><td>' + E(d[1]) + '</td><td><a class="btn line sm" href="' + E(d[2]) + '" target="_blank" rel="noopener">Open PDF</a></td></tr>'; }).join('') + '</tbody></table></div>'; }
-  function partners() { return '<div class="g pad">' + head('Partners', 'The logos in the website’s partner band, in order.') + '<div class="logos">' + TOP.partners.map(function (p) { return '<div><img src="assets/partners/' + E(p[1]) + '" alt="' + E(p[0]) + '"></div>'; }).join('') + '</div></div>'; }
+  // Documents: the website's library, plus what the office adds here (kept in this browser until the database is in)
+  var CATS = TOP.docList.map(function (d) { return d[1]; }).filter(function (c, i, L) { return L.indexOf(c) === i; }), DOCMAX = 2 * 1024 * 1024;
+  var added = function () { return get('fas-docs', []); };
+  function docs() {
+    var D = TOP.docList, M = added(), F = A.doc;
+    var form = !F ? '' : '<div class="docf"><div class="docf-g"><label class="fl"><span>Title</span><input class="in" id="docT" value="' + E(F.t) + '" placeholder="e.g. FAS Constitution"></label>' +
+      '<label class="fl"><span>Category</span><select class="in" id="docC">' + CATS.map(function (c) { return '<option' + (c === F.cat ? ' selected' : '') + '>' + E(c) + '</option>'; }).join('') + '</select></label></div>' +
+      '<div class="docf-g"><label class="fl"><span>PDF from this computer, up to 2 MB</span><input class="in" id="docF" type="file" accept="application/pdf"></label>' +
+      '<label class="fl"><span>Or a link to the PDF</span><input class="in" id="docU" value="' + E(F.url) + '" placeholder="https://"></label></div>' +
+      (F.err ? '<p class="docf-e">' + E(F.err) + '</p>' : '') +
+      '<div class="docf-b"><button class="btn" data-doc="save">Add to the library</button><button class="btn line" data-doc="cancel">Cancel</button><small>Kept in this browser until the database is in. A larger file goes in as a link.</small></div></div>';
+    var row = function (d, i, mine) { return '<tr><td><b>' + E(d[0]) + '</b>' + (mine ? ' <span class="tag">Added ' + E(when(d[3])) + '</span>' : '') + '</td><td>' + E(d[1]) + '</td><td class="docs-a"><a class="btn line sm" href="' + E(d[2]) + '" target="_blank" rel="noopener"' + (mine && d[4] ? ' download="' + E(d[4]) + '"' : '') + '>Open PDF</a>' + (mine ? '<button class="btn line sm" data-doc="rm:' + i + '">Remove</button>' : '') + '</td></tr>'; };
+    return '<div class="g pad">' + head('Documents', (D.length + M.length) + ' documents in the website’s library' + (M.length ? ', ' + M.length + ' added here.' : '.'), F ? '' : '<button class="btn" data-doc="new">Add a document</button>') + form +
+      '<table><thead><tr><th>Document</th><th>Category</th><th></th></tr></thead><tbody>' + M.map(function (d, i) { return row(d, i, 1); }).join('') + D.map(function (d, i) { return row(d, i, 0); }).join('') + '</tbody></table></div>';
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-doc]'); if (!t) return; var k = t.dataset.doc;
+    if (k === 'new') { A.doc = { t: '', cat: CATS[0], url: '', err: '' }; render(); $('#docT').focus(); return; }
+    if (k === 'cancel') { A.doc = null; render(); return; }
+    if (k.indexOf('rm:') === 0) { var L = added(); L.splice(+k.slice(3), 1); set('fas-docs', L); render(); return; }
+    var F = A.doc, file = $('#docF').files[0]; F.t = $('#docT').value.trim(); F.cat = $('#docC').value; F.url = $('#docU').value.trim();
+    var fail = function (m) { F.err = m; render(); };
+    var done = function (href, name) { var L = added(); L.unshift([F.t, F.cat, href, new Date().toISOString(), name || '']); try { localStorage.setItem('fas-docs', JSON.stringify(L)); } catch (x) { return fail('This browser has no room left for the file. Add it as a link.'); } A.doc = null; render(); };
+    if (!F.t) return fail('Give the document a title.');
+    if (file) {
+      if (file.type !== 'application/pdf') return fail('The file must be a PDF.');
+      if (file.size > DOCMAX) return fail('That PDF is ' + (file.size / 1048576).toFixed(1) + ' MB. Up to 2 MB can be kept here for now; add it as a link.');
+      var r = new FileReader(); r.onload = function () { done(r.result, file.name); }; r.onerror = function () { fail('The file could not be read.'); }; r.readAsDataURL(file); return;
+    }
+    if (!/^https?:\/\/\S+$/.test(F.url)) return fail('Choose a PDF or paste a link that starts with https://');
+    done(F.url);
+  });
+  function partners() { return '<div class="g pad">' + head('Partners', 'The logos in the website’s partner band, in order.') + '<div class="logos">' + TOP.partners.map(function (p, i) { return '<figure><div><img src="assets/partners/' + E(p[1]) + '" alt=""></div><figcaption>' + (i + 1) + '. ' + E(p[0]) + '</figcaption></figure>'; }).join('') + '</div></div>'; }
   var SOON = {
     home: ['Homepage', 'Choose the stories in the top panels, the match in the band and the banners.', ['Order of the hero panels', 'Which match the band shows', 'Banners: Unleash The Roar, the shop, partner film']],
     matches: ['Matches', 'National team fixtures and results as the website shows them.', ['Add or move a fixture', 'Enter a result', 'Gate times, parking and advisories per match']],
@@ -137,7 +143,7 @@
     return '<div class="split">' + list + '<aside class="g pad det"><div class="h"><div><h3>' + E(sel.name || 'New player') + '</h3><p class="note" style="margin:4px 0 0">' + E(T[1]) + ' · ' + POS1[sel.pos] + '</p></div><button class="ib x" data-sq="x" aria-label="Close">×</button></div>' +
       '<div class="swrow"><span><b>Show on the website</b><small>' + (sel.show ? 'In the squad on the ' + E(T[1]) + ' page.' : 'Kept here, hidden from the website.') + '</small></span><button class="sw' + (sel.show ? ' on' : '') + '" data-sq="show:' + E(sel.id) + '" aria-label="Show on the website"></button></div>' +
       '<h4>Details</h4><div class="ff">' + f('name', 'Name') + f('num', 'Shirt number', ' inputmode="numeric" maxlength="3"') + '<label class="fl"><span>Position</span><select class="in" data-f="pos">' + POS.map(function (g) { return '<option value="' + g + '"' + (sel.pos === g ? ' selected' : '') + '>' + POS1[g] + '</option>'; }).join('') + '</select></label>' + f('club', 'Club') + '</div>' +
-      '<h4>On the card</h4><div class="ff f3">' + f('caps', 'Caps', ' inputmode="numeric" maxlength="3"') + f('goals', 'Goals', ' inputmode="numeric" maxlength="3"') + f('debut', 'Debut', ' placeholder="e.g. 12 Jun 2019"') + '</div><p class="note">Shown when a supporter hovers over or taps the card. Left empty, the card shows a bracketed placeholder.</p>' +
+      '<h4>On the card</h4><div class="ff f3">' + f('caps', 'Caps', ' inputmode="numeric" maxlength="3"') + f('goals', 'Goals', ' inputmode="numeric" maxlength="3"') + f('debut', 'Debut', ' placeholder="e.g. 12 Jun 2019"') + '</div><div class="ff f3">' + f('dob', 'Date of birth', ' placeholder="e.g. 19 Nov 1990"') + '</div><p class="note">Shown when a supporter hovers over or taps the card. Left empty, the card shows a bracketed placeholder. The app works out the age from the date of birth.</p>' +
       '<h4>Photos</h4><div class="slots">' + slot('photo', 'Card photo', 'Front on, home kit') + slot('pose', 'Pose', 'Shown on hover or tap') + '</div><p class="note">Any size works. Photos are cropped to 4 by 5, centred near the top.</p>' +
       '<div class="acts"><button class="btn line" data-sq="del">Remove from the squad</button></div></aside></div>';
   }
@@ -160,7 +166,222 @@
     if (t.dataset && t.dataset.up && A.pl && t.files[0]) { var slot = t.dataset.up; cropPhoto(t.files[0], function (u) { if (!u) { toast('That file is not a photo this browser can read.'); return; } var ok = sqEdit(A.pl, function (p) { p[slot] = u; }); render(); toast(ok ? 'Photo added.' : 'This browser’s storage is full. In the live system photos go to the server.'); }); }
   });
 
-  var PAGES = { overview: ['Overview', overview], home: ['Homepage'], news: ['News', news], matches: ['Matches'], docs: ['Documents', docs], partners: ['Partners', partners], coaching: ['Coaching', function () { return people('coach'); }], referees: ['Referees', function () { return people('ref'); }], squads: ['Squads', squads], comps: ['Competitions'], clubs: ['Clubs and academies'], fans: ['Supporters'], tickets: ['Tickets'], alerts: ['Alerts'], settings: ['Settings'] };
+  // ---- Post: one picture and caption, sent to the website, the app, Facebook and Instagram; and the app's opening photo ----
+  // Saved posts live in fas-posts (newest first) and the app's Latest news row reads them. Facebook and Instagram wait for
+  // Meta's approval: until then their switches are off, or shown as connected for a demonstration (fas-meta-demo). Nothing is
+  // ever sent to Meta from here. Account names: FAS's own pages, as home-data.js lists them (facebook.com/singaporefootball,
+  // instagram.com/fasingapore).
+  var handle = function (n) { var s = TOP.social.filter(function (x) { return x[0] === n; })[0]; return s ? s[1].replace(/\/+$/, '').replace(/^.*\//, '') : ''; }, FBP = handle('Facebook'), IGA = handle('Instagram'), CAPMAX = 2200;
+  var DEST = [['web', 'Website', 'Latest news', 'website'], ['app', 'App', 'Latest news row, at once', 'app'], ['fb', 'Facebook', 'Page: ' + FBP, 'Facebook'], ['ig', 'Instagram', 'Account: ' + IGA, 'Instagram']];
+  var PCATS = ['lions', 'lionesses', 'youth', 'fas'], MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var blank = function () { return { img: '', name: '', w: 0, h: 0, t: '', cat: 'fas', dest: { web: 1, app: 1, fb: 0, ig: 0 }, note: false, done: '' }; };
+  A.np = blank();
+  var demo = function () { return !!get('fas-meta-demo', 0); }, avail = function (k) { return k === 'web' || k === 'app' || demo(); };
+  if (demo()) { A.np.dest.fb = 1; A.np.dest.ig = 1; }
+  var chosen = function () { return DEST.filter(function (d) { return avail(d[0]) && A.np.dest[d[0]]; }).map(function (d) { return d[0]; }); };
+  var places = function (K) { if (K.length === 4) return 'all four'; var n = K.map(function (k) { return DEST.filter(function (d) { return d[0] === k; })[0][3]; });
+    return (/^(web|app)$/.test(K[0]) ? 'the ' : '') + (n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' : '') + n[n.length - 1]; };
+  var posts = function () { var L = get('fas-posts', []); return Array.isArray(L) ? L.filter(function (p) { return p && p.id && p.dest; }) : []; };
+  var store = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+  var sgNow = function () { var p = {}; new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Singapore', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; }); return p.year + '-' + p.month + '-' + p.day + 'T' + (p.hour === '24' ? '00' : p.hour) + ':' + p.minute; };
+  // '2026-12-05T22:00' as "5 Dec 2026, 10pm" (the list) or "Sat 5 Dec, 10pm" (the app's own wording)
+  var atWords = function (at, app) { var m = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(at); if (!m) return ''; var h = +m[4], tm = (h % 12 || 12) + (m[5] === '00' ? '' : '.' + m[5]) + (h >= 12 ? 'pm' : 'am'), d = +m[3] + ' ' + MON[+m[2] - 1];
+    return (app ? WD[new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay()] + ' ' + d : d + ' ' + m[1]) + ', ' + tm; };
+  var shrink = function (file, max, q, done) { var r = new FileReader(); r.onerror = function () { done(null); }; r.onload = function () { var im = new Image(); im.onerror = function () { done(null); };
+    im.onload = function () { var s = Math.min(1, max / im.width), w = Math.round(im.width * s), h = Math.round(im.height * s), c = document.createElement('canvas'); c.width = w; c.height = h; var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(im, 0, 0, w, h); done(c.toDataURL('image/jpeg', q), w, h); }; im.src = r.result; }; r.readAsDataURL(file); };
+  var NOCAP = 'The caption shows here as you type.';
+  var capOut = function (tag) { return '<' + tag + ' data-c' + (A.np.t ? '' : ' class="nocap"') + '>' + E(A.np.t || NOCAP) + '</' + tag + '>'; };
+  var pvImg = function (cls, style) { return A.np.img ? '<img class="' + cls + '" src="' + E(A.np.img) + '" alt=""' + (style ? ' style="' + style + '"' : '') + '>' : '<span class="' + cls + ' noimg"' + (style ? ' style="' + style + '"' : '') + '>No picture yet</span>'; };
+  function sendBox() {
+    var N = A.np, K = chosen(), ready = N.img && N.t.trim() && K.length, dm = demo() && (N.dest.fb || N.dest.ig);
+    return '<button class="btn go" data-np="go"' + (ready ? '' : ' disabled') + '>' + (K.length ? 'Post to ' + places(K) : 'Choose where it goes') + '</button>' +
+      (N.done ? '<p class="ok" role="status">' + E(N.done) + '</p>' : '<p>' + (!K.length ? 'Every switch is off.' : !N.img || !N.t.trim() ? 'Add a picture and a caption first.' : 'Goes out now to ' + places(K) + '.') + '</p>') +
+      (dm && !N.done ? '<p>Demonstration: nothing is sent to Instagram or Facebook.</p>' : '');
+  }
+  function post() {
+    var N = A.np, dm = demo(), K = chosen(), all = DEST.every(function (d) { return !avail(d[0]) || N.dest[d[0]]; }), L = posts(), now = sgNow(), ratio = N.w ? N.h / N.w : 0;
+    var on = function (k) { return avail(k) && N.dest[k]; };
+    var tag = function (k) { return !avail(k) ? '<span class="tag short">Not connected yet</span>' : !N.dest[k] ? '<span class="tag">Off</span>' : k === 'fb' || k === 'ig' ? '<span class="tag short">Demo</span>' : '<span class="tag offer">Ready</span>'; };
+    var cell = function (k, body) { return '<div class="pvc' + (on(k) ? '' : ' off') + '"><div class="pvh"><b>' + DEST.filter(function (d) { return d[0] === k; })[0][1] + '</b>' + tag(k) + '</div>' + body + '</div>'; };
+    var cmp = '<section class="g pad cmp">' + head('New post', 'Write it once and choose where it goes.') +
+      '<span class="lab f">Picture</span>' +
+      (N.img ? '<div class="pic"><img src="' + E(N.img) + '" alt=""><span><b>' + E(N.name) + '</b><small>' + N.w + ' by ' + N.h + '</small></span><label class="btn line sm">Replace<input type="file" accept="image/*" data-pf="post" hidden></label></div>'
+        : '<div class="pic none"><span><b>No picture yet</b><small>A photograph or a match graphic.</small></span><label class="btn sm">Choose a picture<input type="file" accept="image/*" data-pf="post" hidden></label></div>') +
+      '<label class="lab" for="npCap">Caption</label><div class="cap"><textarea class="in" id="npCap" rows="4" maxlength="' + CAPMAX + '" placeholder="What happened, in FAS’s own words.">' + E(N.t) + '</textarea><small><span id="npN">' + N.t.length + '</span> of 2,200</small></div>' +
+      '<span class="lab">Team</span><div class="tabs sm">' + PCATS.map(function (c) { return '<button class="tab' + (N.cat === c ? ' on' : '') + '" data-np="cat:' + c + '">' + E(TOP.cats[c]) + '</button>'; }).join('') + '</div>' +
+      '<span class="lab">Goes to</span><div class="dest"><div class="dr all"><span><b>All four</b><small>' + (dm ? 'Every place at once' : 'The website and the app, until Meta is connected') + '</small></span><button class="sw' + (all ? ' on' : '') + '" data-np="all" aria-pressed="' + all + '" aria-label="All four"></button></div>' +
+      DEST.map(function (d) { var k = d[0], a = avail(k), meta = k === 'fb' || k === 'ig';
+        return '<div class="dr"><span><b>' + d[1] + '</b><small>' + E(d[2]) + '</small></span>' + (meta ? '<span class="tag short">' + (a ? 'Demo' : 'Not connected yet') + '</span>' : '') +
+          '<button class="sw' + (on(k) ? ' on' : '') + '" data-np="to:' + k + '" aria-pressed="' + !!on(k) + '" aria-label="' + d[1] + '"' + (a ? '' : ' disabled') + '></button></div>'; }).join('') + '</div>' +
+      '<div class="meta-off">' + (dm ? '<b>Demonstration</b>Shown as it will be once FAS has signed in to Meta. Nothing is sent to Instagram or Facebook.'
+        : '<b>Instagram and Facebook are not connected yet</b>Meta has to approve the link first. Until then a post goes to the website and the app.<br><button class="btn sm" data-np="note" aria-expanded="' + N.note + '">Connect Instagram and Facebook</button>' +
+          (N.note ? '<p class="mnote">FAS signs in to Meta once, with the account that runs its Facebook page and Instagram. Stackform sets this up with FAS when Meta’s approval is through. There is nothing to sign in to here yet.</p>' : '')) +
+        '<div class="dm"><span>Show as connected, for demonstration</span><button class="sw' + (dm ? ' on' : '') + '" data-np="demo" aria-pressed="' + dm + '" aria-label="Show as connected, for demonstration"></button></div></div>' +
+      '<div class="send" id="npSend">' + sendBox() + '</div></section>';
+    var igr = !ratio ? '4/5' : ratio > 1.25 ? '4/5' : ratio < 1 / 1.91 ? '1.91/1' : N.w + '/' + N.h;
+    var pv = '<section class="g pad">' + head('How it will look', 'The same post in each place. Each one follows the picture and the caption as you type.') + '<div class="pv4"><div class="pvcol">' +
+      cell('web', '<div class="wcard">' + pvImg('ph') + '<span class="wtx"><i>' + E(TOP.cats[N.cat]) + '</i>' + capOut('b') + '<small>' + atWords(now).split(',')[0] + '</small></span></div><p class="pvn">A card among the news on the website.</p>') +
+      cell('app', '<div class="appv"><figure><div class="nbox"><div class="ncard">' + pvImg('ph') + '<span class="ameta">' + E(TOP.cats[N.cat]) + ' · ' + atWords(now, 1).split(',')[0].replace(/^\w+ /, '') + '</span>' + capOut('b') + '</div></div><figcaption>In the Latest news row</figcaption></figure>' +
+        '<figure><div class="phone"><div class="ph-under"></div><div class="po-s"><span class="po-x"><svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></span>' + pvImg('ph') + '<div class="po-b"><span class="ameta">' + E(TOP.cats[N.cat]) + ' · ' + atWords(now, 1) + '</span>' + capOut('p') + '</div></div></div><figcaption>Opened</figcaption></figure></div>') + '</div>' +
+      cell('ig', '<div class="cardw ig"><div class="who"><img src="assets/fas-crest.png" alt=""><span><b>' + IGA + '</b></span></div>' + pvImg('ph', 'aspect-ratio:' + igr) + '<p><b>' + IGA + '</b> ' + capOut('span') + '</p></div>' +
+        '<p class="pvn">' + (ratio > 1.25 ? 'Instagram trims tall pictures to 4 by 5. A little comes off the top and bottom of this one.' : ratio && ratio < 1 / 1.91 ? 'Instagram trims wide pictures. A little comes off the sides of this one.' : ratio ? 'Instagram shows the whole of this picture.' : 'Instagram trims tall pictures to 4 by 5.') + '</p>') +
+      cell('fb', '<div class="cardw fbk"><div class="who"><img src="assets/fas-crest.png" alt=""><span><b>Football Association of Singapore</b><small>Just now</small></span></div>' + capOut('p') + pvImg('ph') + '</div><p class="pvn">Facebook shows the whole picture, with the caption above it.</p>') +
+      '</div></section>';
+    var went = function (p) { return DEST.filter(function (d) { return p.dest[d[0]]; }).map(function (d) { var m = d[0] === 'fb' || d[0] === 'ig'; return '<span class="tag' + (m && p.demo ? ' short' : '') + '">' + d[1] + (m && p.demo ? ', demo' : '') + '</span>'; }).join(' '); };
+    var prow = function (img, t, cat, at, tags, rm) { return '<tr><td class="pth"><img src="' + E(img) + '" alt="" loading="lazy"></td><td><b class="pcap">' + E(t) + '</b><small>' + E(TOP.cats[cat] || 'FAS') + ' · ' + atWords(at) + '</small></td><td class="pto">' + tags + '</td><td class="prm">' + rm + '</td></tr>'; };
+    var list = '<section class="g pad">' + head('Posted', L.length ? L.length + ' from this page, then the seven FAS put on Facebook on 4 and 5 December.' : 'Nothing from this page yet. These seven are FAS’s own Facebook posts of 4 and 5 December, entered by hand for the app.') +
+      '<table class="plist"><thead><tr><th></th><th>Post</th><th>Went to</th><th></th></tr></thead><tbody>' +
+      L.map(function (p) { return prow(p.img, p.t, p.cat, p.at, went(p), '<button class="btn line sm" data-np="rm:' + E(p.id) + '">Remove</button>'); }).join('') +
+      TOP.posts.map(function (p) { return prow('assets/' + p.img, p.t, p.cat, p.at, '<span class="tag">Facebook, added by hand</span> <span class="tag">App</span>', ''); }).join('') + '</tbody></table></section>';
+    var sp = get('fas-splash', ''), si = get('fas-splash-info', null), src = sp || 'assets/app/splash.jpg', marks = ['adidas', 'MSIG'].map(function (n) { return TOP.partners.filter(function (p) { return p[0] === n; })[0]; }).filter(Boolean);
+    var open = '<section class="g pad"><div class="opn"><div>' + head('Opening photo', 'The photograph supporters see each time the app opens. Change it for a match week, a tournament or a new kit.') +
+      '<div class="cur"><img src="' + E(src) + '" alt=""><span><b>In use now</b><small>' + (sp ? E((si && si.name) || 'Your photograph') + (si && si.w ? ' · ' + si.w + ' by ' + si.h : '') : 'splash.jpg · 1170 by 2532') + '</small>' +
+      (sp && si && si.w > si.h ? '<small>Wider than it is tall, so a phone cuts off the sides.</small>' : '') + '</span>' +
+      '<span class="curb"><label class="btn">Change the photograph<input type="file" accept="image/*" data-pf="splash" hidden></label>' + (sp ? '<button class="lk" data-np="own">Use FAS’s own again</button>' : '') + '</span></div>' +
+      '<ul class="steps"><li><span>What changes</span><b>The photograph only.</b></li><li><span>What stays the same</span><b>The animation, the FAS crest, and the adidas and MSIG marks.</b></li>' +
+      '<li><span>Best picture</span><b>Upright, 1170 by 2532 or larger, with the players in the middle third.</b></li><li><span>When it shows</span><b>From the next time a supporter opens the app.</b></li></ul></div>' +
+      '<div class="shots"><figure class="shot"><div class="phone s spl"><img class="bg" src="' + E(src) + '" alt=""></div><figcaption>The photograph comes up</figcaption></figure>' +
+      '<figure class="shot"><div class="phone s spl"><img class="bg" src="' + E(src) + '" alt=""><i class="veil"></i><img class="crest" src="assets/fas-crest.png" alt=""><div class="marks">' + marks.map(function (p) { return '<img src="assets/partners/' + E(p[1]) + '" alt="' + E(p[0]) + '">'; }).join('') + '</div></div><figcaption>Then the crest and the partners</figcaption></figure></div></div></section>';
+    return '<div class="post">' + cmp + pv + '</div>' + list + open;
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-np]'); if (!t || t.disabled) return; var a = t.dataset.np.split(':'), k = a[0], v = a[1], N = A.np, msg;
+    if (k !== 'go') N.done = '';
+    if (k === 'cat') N.cat = v;
+    else if (k === 'to') N.dest[v] = N.dest[v] ? 0 : 1;
+    else if (k === 'all') { var on = !DEST.every(function (d) { return !avail(d[0]) || N.dest[d[0]]; }); DEST.forEach(function (d) { if (avail(d[0])) N.dest[d[0]] = on ? 1 : 0; }); }
+    else if (k === 'note') N.note = !N.note;
+    else if (k === 'demo') { var d = !demo(); set('fas-meta-demo', d ? 1 : 0); N.dest.fb = N.dest.ig = d ? 1 : 0; N.note = false; }
+    else if (k === 'go') { var K = chosen(); if (!N.img || !N.t.trim() || !K.length) return;
+      var p = { id: 'p' + Date.now().toString(36), at: sgNow(), cat: N.cat, img: N.img, t: N.t.trim(), dest: {}, demo: false }; DEST.forEach(function (x) { p.dest[x[0]] = K.indexOf(x[0]) >= 0; }); p.demo = !!(p.dest.fb || p.dest.ig);
+      if (!store('fas-posts', [p].concat(posts()))) { toast('This browser’s storage is full. Remove an older post first. In the live system pictures go to the server.'); return; }
+      A.np = blank(); if (demo()) { A.np.dest.fb = 1; A.np.dest.ig = 1; }
+      A.np.done = 'Posted to ' + places(K) + '.' + (p.demo ? ' Demonstration: nothing was sent to Instagram or Facebook.' : ''); }
+    else if (k === 'rm') { set('fas-posts', posts().filter(function (x) { return x.id !== v; })); msg = 'Post removed. It is off the app.'; }
+    else if (k === 'own') { try { localStorage.removeItem('fas-splash'); localStorage.removeItem('fas-splash-info'); } catch (er) {} msg = 'Back to FAS’s own photograph.'; }
+    render(); if (msg) toast(msg);
+  });
+  document.addEventListener('input', function (e) { if (e.target.id !== 'npCap') return; var N = A.np; N.t = e.target.value; N.done = '';
+    [].forEach.call(document.querySelectorAll('[data-c]'), function (el) { el.textContent = N.t || NOCAP; el.classList.toggle('nocap', !N.t); });
+    $('#npN').textContent = N.t.length; $('#npSend').innerHTML = sendBox(); });
+  document.addEventListener('change', function (e) { var t = e.target, k = t.dataset && t.dataset.pf, f = k && t.files[0]; if (!f) return;
+    if (k === 'post') shrink(f, 1000, .82, function (u, w, h) { if (!u) { toast('That file is not a picture this browser can read.'); return; } A.np.img = u; A.np.name = f.name; A.np.w = w; A.np.h = h; A.np.done = ''; render(); });
+    else shrink(f, 1170, .8, function (u, w, h) { if (!u) { toast('That file is not a picture this browser can read.'); return; }
+      var ok = store('fas-splash', u); if (ok) store('fas-splash-info', { name: f.name, w: w, h: h }); render(); toast(ok ? 'The app opens on this photograph from now on.' : 'This browser’s storage is full. In the live system photographs go to the server.'); });
+  });
+
+  // ---- Rewards (option A, picked 7 Dec): one page. The coupon is written on the left with the phone beside it; what has
+  // been issued, then points and levels, sit below. Coupons go to fas-coupons (newest first; the app's rewards screen reads
+  // them), points and levels to fas-levels. The app writes fas-coupons-demo {coupon id: time used} when Use now is pressed.
+  var RNOW = (function () { var m = (location.search.match(/[?&]at=([^&]+)/) || [])[1], d = m ? new Date(decodeURIComponent(m)) : new Date(); return isNaN(d) ? new Date() : d; })();
+  var rIso = function (d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }, RTODAY = rIso(RNOW);
+  var rDay = function (s, year) { var p = String(s).split('-'), d = new Date(+p[0], p[1] - 1, +p[2]); return isNaN(d) ? '[DATE]' : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()] + ' ' + d.getDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()] + (year === false ? '' : ' ' + d.getFullYear()); };
+  var rNum = function (n) { return String(n).replace(/\B(?=(\d{3})+$)/g, ','); };
+  // the real home internationals and the proposed tiers, both from home-data.js
+  var RHOME = TOP.matches.filter(function (m) { return m.h[0] === 'SGP' && m.team !== 'spl' && m.team !== 'sfl'; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; }).map(function (m) { return { date: m.date, label: m.label, opp: m.a[1], venue: m.venue }; });
+  var rMatch = function (m) { return m.label + ' v ' + m.opp; }, RTIERS = TOP.fanMember.tiers;
+  var coupons = function () { var L = get('fas-coupons', []); return Array.isArray(L) ? L.filter(function (c) { return c && c.id; }) : []; };
+  var LV0 = { per: 200,
+    acts: [['Open the app, once a day', 10, 'spl'], ['Vote', 50, 'spl'], ['Follow a team', 20, 'spl'], ['Turn on a match’s alerts', 15, 'spl'], ['Add a match to the calendar', 15, 'spl'],
+      ['Check in at the ground', '', 'new'], ['Lock in a prediction', '', 'new'], ['Guess the crowd', '', 'new'], ['Finish the quiz', '', 'new'], ['Answer a poll', '', 'new']].map(function (a) { return { t: a[0], pts: a[1], on: 1, src: a[2] }; }),
+    rungs: [[2, 'Gold rim on the card and a level badge', 'FAS'], [6, '[REWARD]', '[FAS OR PARTNER]'], [10, '[REWARD]', '[FAS OR PARTNER]'], [15, '[REWARD]', '[FAS OR PARTNER]']].map(function (r) { return { lv: r[0], reward: r[1], from: r[2] }; }) };
+  var LV = get('fas-levels', null); if (!LV || !Array.isArray(LV.acts) || !Array.isArray(LV.rungs)) LV = JSON.parse(JSON.stringify(LV0));
+  var saveLV = function () { LV.rungs.sort(function (a, b) { return a.lv - b.lv; }); set('fas-levels', LV); };
+  var RFROMS = ['FAS', '[PARTNER]', '[FAS OR PARTNER]'], RGIVES = { discount: '[DISCOUNT] off one order', reward: '[REWARD]' };
+  A.cp = (function () { var d = new Date(RNOW); d.setDate(d.getDate() + 30); return { title: 'Official store offer', from: 'FAS', kind: 'discount', gives: RGIVES.discount, who: 'level', level: LV.rungs.length ? LV.rungs[0].lv : 2, tier: 'Member', match: 0, limit: '', expires: rIso(d), use: 'code', err: '', fresh: null }; })();
+  var cpMatch = function (c) { return c.matchInfo || RHOME[c.match]; };
+  var cpWho = function (c) { var m; return c.who === 'level' ? 'Level ' + c.level + ' and above' : c.who === 'tier' ? 'Every ' + c.tier : (m = cpMatch(c)) ? 'Everyone at ' + rMatch(m) + ', ' + rDay(m.date, false) : 'Everyone at a match'; };
+  var cpLim = function (c) { return c.limit ? 'The first ' + rNum(c.limit) : 'Everyone who qualifies'; };
+  var cpOver = function (c) { return c.expires < RTODAY; };
+  // used: what the record holds, plus one if the supporter pressed Use now in the app on this browser
+  var cpUsed = function (c) { var u = get('fas-coupons-demo', {}); return (+c.used || 0) + (u && u[c.id] ? 1 : 0); };
+  // the coupon as the app shows it opened (app/rewards-b): the white card, then the half that is torn off when it is used.
+  // The level's label is gold, as on the card; a tier is white and a match is sky.
+  function cpPhone(c) {
+    var ph = function (v, p) { return v ? E(v) : '<span class="ph0">' + p + '</span>'; };
+    var src = c.who === 'level' ? '<em class="lv">Level ' + E(c.level) + '</em>' : c.who === 'tier' ? '<em>' + E(c.tier) + '</em>' : '<em class="md">Matchday</em>';
+    return '<div class="rwph"><div class="rwph-h"><i><svg viewBox="0 0 24 24"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg></i><img src="assets/fas-crest.png" alt=""></div><b class="rwph-t">Rewards</b><div class="rwph-v"></div>' +
+      '<div class="rwc"><div class="rwc-a"><span class="rwc-k"><small>From ' + E(c.from) + '</small>' + src + '</span><b>' + ph(c.title.trim(), '[TITLE]') + '</b><p class="gv">' + ph(c.gives.trim(), '[REWARD]') + '</p><p>[TERMS]</p><p class="e">Ends ' + E(rDay(c.expires)) + '</p></div>' +
+      '<div class="rwc-b">' + (c.use === 'scan' ? '<div class="rwqr"><i></i><i></i><i></i><b>[QR]</b></div><p class="rwc-c">[CODE]</p>' : '<p class="rwc-c big">[CODE]</p>') + '</div>' +
+      '<span class="rwc-u">Use now</span><p class="rwc-f">' + (c.use === 'scan' ? 'Press Use now in front of the staff. ' : '') + 'A coupon is used once.</p></div></div>';
+  }
+  var cpSum = function () { var F = A.cp; return 'Goes to ' + cpWho(F).replace(/^E/, 'e').replace(/^L/, 'l') + '. ' + cpLim(F) + ', until ' + rDay(F.expires) + '.'; };
+  var cpLive = function () { var p = $('#rwPv'), s = $('#rwSum'); if (p) p.innerHTML = cpPhone(A.cp); if (s) s.textContent = cpSum(); };
+  function cpIssue() {
+    var F = A.cp; F.title = F.title.trim(); F.gives = F.gives.trim(); F.limit = String(F.limit).trim();
+    F.err = !F.title ? 'Give the coupon a title.' : !F.gives ? 'Say what the coupon gives.' : F.limit && !/^[1-9]\d*$/.test(F.limit) ? 'How many must be a whole number, or empty for everyone.' : !/^\d{4}-\d\d-\d\d$/.test(F.expires) ? 'Choose the day it expires.' : F.expires < RTODAY ? 'The expiry date has passed.' : F.who === 'match' && !RHOME[F.match] ? 'Choose a match.' : '';
+    if (F.err) return false;
+    var c = { id: 'cp' + Date.now().toString(36), title: F.title, gives: F.gives, from: F.from, who: F.who, limit: F.limit ? +F.limit : null, expires: F.expires, use: F.use, issued: RNOW.toISOString(), sent: 0, used: 0 };
+    if (F.who === 'level') c.level = +F.level; else if (F.who === 'tier') c.tier = F.tier; else c.matchInfo = RHOME[F.match];
+    set('fas-coupons', [c].concat(coupons())); F.fresh = c.id; return true;
+  }
+  function rewards() {
+    var F = A.cp, L = coupons(), PROP = '<span class="tag short">Proposed</span>';
+    var opt = function (v, t, sel) { return '<option value="' + E(v) + '"' + (String(v) === String(sel) ? ' selected' : '') + '>' + E(t) + '</option>'; };
+    var lvs = []; for (var i = 2; i <= 20; i++) lvs.push(i);
+    var who = F.who === 'level' ? '<span>Everyone at</span><select class="in" data-rwf="level" aria-label="Level">' + lvs.map(function (n) { return opt(n, 'Level ' + n + ' and above', F.level); }).join('') + '</select>'
+      : F.who === 'tier' ? '<span>Every</span><select class="in" data-rwf="tier" aria-label="Tier">' + RTIERS.map(function (t) { return opt(t[0], t[0] + ' · ' + t[1], F.tier); }).join('') + '</select>'
+      : '<span>Everyone at</span><select class="in" data-rwf="match" aria-label="Match">' + RHOME.map(function (m, i) { return opt(i, rMatch(m) + ' · ' + rDay(m.date) + ' · ' + m.venue, F.match); }).join('') + '</select>';
+    var cmp = '<section class="g pad">' + head('New coupon', 'Fill it in here. The phone follows as you type.') +
+      '<div class="rw-fg"><label class="fl"><span>Title</span><input class="in" data-rwf="title" maxlength="40" value="' + E(F.title) + '"></label><label class="fl"><span>From</span><select class="in" data-rwf="from">' + ['FAS', '[PARTNER]'].map(function (x) { return opt(x, x, F.from); }).join('') + '</select></label></div>' +
+      '<span class="lab">What it gives</span><div class="tabs sm">' + [['discount', 'A discount'], ['reward', 'A reward']].map(function (k) { return '<button class="tab' + (F.kind === k[0] ? ' on' : '') + '" data-rw="kind:' + k[0] + '">' + k[1] + '</button>'; }).join('') + '</div><input class="in rw-w" data-rwf="gives" maxlength="40" value="' + E(F.gives) + '" aria-label="What it gives">' +
+      '<span class="lab">Who gets it</span><div class="tabs sm">' + [['level', 'A level and above'], ['tier', 'A tier'], ['match', 'A match attended']].map(function (w) { return '<button class="tab' + (F.who === w[0] ? ' on' : '') + '" data-rw="who:' + w[0] + '">' + w[1] + '</button>'; }).join('') + '</div><div class="rw-who">' + who + '</div>' +
+      '<div class="rw-fg eq"><label class="fl"><span>How many</span><input class="in" data-rwf="limit" inputmode="numeric" maxlength="7" placeholder="Everyone who qualifies" value="' + E(F.limit) + '"><small>Leave empty for everyone, or type a number for the first to claim.</small></label>' +
+      '<label class="fl"><span>Expires</span><input class="in" type="date" data-rwf="expires" min="' + RTODAY + '" value="' + E(F.expires) + '"><small>The last day it can be used.</small></label></div>' +
+      '<span class="lab">How it is used</span><div class="rw-chs">' + [['code', 'Shown as a code', 'The supporter copies a code and types it in at checkout.'], ['scan', 'Scanned at a counter', 'The supporter shows the coupon; staff scan it once.']].map(function (u) { return '<button class="rw-ch' + (F.use === u[0] ? ' on' : '') + '" data-rw="use:' + u[0] + '"><b>' + u[1] + '</b><small>' + u[2] + '</small></button>'; }).join('') + '</div>' +
+      (F.err ? '<p class="rw-err">' + E(F.err) + '</p>' : '') +
+      '<div class="rw-send"><button class="btn" data-rw="issue">Issue the coupon</button><p id="rwSum">' + E(cpSum()) + '</p></div></section>';
+    var pv = '<section class="g pad rw-pvs">' + head('As the supporter sees it') + '<div id="rwPv">' + cpPhone(F) + '</div><p class="pvn">The coupon opened in the app’s Rewards screen.</p></section>';
+    var sum = function (f) { return L.reduce(function (n, c) { return n + f(c); }, 0); };
+    var nums = [[L.length, 'Coupons issued'], [sum(function (c) { return +c.sent || 0; }), 'Sent to supporters'], [sum(cpUsed), 'Used'], [L.filter(cpOver).length, 'Expired']];
+    var issued = '<section class="g pad">' + head('Coupons issued', 'Each coupon issued from this page, newest first.') + '<div class="rw-nums">' + nums.map(function (k) { return '<div><b>' + k[0] + '</b><small>' + k[1] + '</small></div>'; }).join('') + '</div>' +
+      (L.length ? '<table class="rw-iss"><thead><tr><th>Coupon</th><th>Who gets it</th><th>How many</th><th>Use by</th><th class="n">Sent</th><th class="n">Used</th><th></th></tr></thead><tbody>' + L.map(function (c) {
+        return '<tr' + (c.id === F.fresh ? ' class="fresh"' : '') + '><td><b>' + E(c.title) + '</b><small>' + E(c.gives) + ' · from ' + E(c.from) + '</small></td><td>' + E(cpWho(c)) + '<small>' + (c.use === 'scan' ? 'Scanned at a counter' : 'Shown as a code') + '</small></td><td>' + cpLim(c) + '</td><td>' + rDay(c.expires) + '</td><td class="n">' + (+c.sent || 0) + '</td><td class="n">' + cpUsed(c) + '</td>' +
+          '<td class="a">' + (cpOver(c) ? '<span class="tag no">Expired</span>' : '<span class="tag offer">Live</span>') + '<button class="lk" data-rw="rm:' + E(c.id) + '">Withdraw</button></td></tr>'; }).join('') + '</tbody></table>'
+        : '<p class="empty">No coupon has been issued yet.</p>') + '</section>';
+    var th = function (lv) { return rNum((lv - 1) * (+LV.per || 0)); };
+    var points = '<section class="g pad">' + head('Points', 'What each action in the app earns. Caps are separate: they come only from being at a match.') + '<table class="rw-acts"><tbody>' + LV.acts.map(function (a, i) {
+      return '<tr' + (a.on ? '' : ' class="off"') + '><td>' + E(a.t) + '</td><td class="p"><input class="in rw-pt" data-rwl="pts:' + i + '" inputmode="numeric" maxlength="4" placeholder="[POINTS]" value="' + E(a.pts) + '" aria-label="Points"></td><td class="g2">' + (a.src === 'spl' ? PROP : '<span class="tag no">To be set</span>') + '</td><td class="s"><button class="sw' + (a.on ? ' on' : '') + '" data-rw="on:' + i + '" aria-label="On or off"></button></td></tr>'; }).join('') + '</tbody></table></section>';
+    var levels = '<section class="g pad">' + head('Levels', 'What a supporter unlocks on the way up.', '<button class="btn line sm" data-rw="radd">Add a level</button>') +
+      '<div class="rw-per"><span><b>Points for each level</b><small>Every level costs the same. Levels are numbered and never reset.</small></span>' + PROP + '<input class="in rw-pt" data-rwl="per" inputmode="numeric" maxlength="5" value="' + E(LV.per) + '" aria-label="Points for each level"></div>' +
+      LV.rungs.map(function (r, i) { var n = L.filter(function (c) { return c.who === 'level' && c.level === r.lv; }).length;
+        return '<div class="rw-rr"><div class="rw-rr1"><label>Level<input class="in" data-rwl="rl:' + i + '" inputmode="numeric" maxlength="3" value="' + E(r.lv) + '" aria-label="Level"></label><span class="th">Reached at <span data-th="' + E(r.lv) + '">' + th(r.lv) + '</span> points</span><span class="cn">' + (n ? n + (n > 1 ? ' coupons' : ' coupon') + ' issued' : 'No coupon yet') + '</span><button class="lk" data-rw="rdel:' + i + '">Remove</button></div>' +
+          '<div class="rw-rr2"><input class="in" data-rwl="rr:' + i + '" maxlength="60" value="' + E(r.reward) + '" aria-label="What it unlocks"><select class="in" data-rwl="rf:' + i + '" aria-label="From">' + RFROMS.map(function (x) { return opt(x, x, r.from); }).join('') + '</select></div></div>'; }).join('') + '</section>';
+    return '<div class="rw">' + cmp + pv + '</div>' + issued + '<div class="rw-lv2">' + points + levels + '</div>' +
+      '<p class="rw-demo">In this demo, a coupon you issue and any change to the levels are kept in this browser, where the supporters’ app can read them. The database is needed to send a coupon to every supporter who qualifies, to count sent and used across all of them, to hold a partner’s list of one-off codes and to record the scan at a counter. The points and levels are the SPL app’s figures, proposed; FAS has approved none of them.</p>';
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-rw]'); if (!t) return; var a = t.dataset.rw.split(':'), k = a[0], v = a[1], F = A.cp, msg;
+    if (k === 'kind') { F.kind = v; F.gives = RGIVES[v]; }
+    else if (k === 'who') F.who = v;
+    else if (k === 'use') F.use = v;
+    else if (k === 'rm') { set('fas-coupons', coupons().filter(function (c) { return c.id !== v; })); msg = 'Withdrawn. It is off the app.'; }
+    else if (k === 'on') { LV.acts[+v].on = LV.acts[+v].on ? 0 : 1; saveLV(); }
+    else if (k === 'radd') { LV.rungs.push({ lv: (LV.rungs.length ? LV.rungs[LV.rungs.length - 1].lv : 1) + 1, reward: '[REWARD]', from: '[FAS OR PARTNER]' }); saveLV(); }
+    else if (k === 'rdel') { LV.rungs.splice(+v, 1); saveLV(); }
+    else if (k === 'issue' && cpIssue()) msg = 'Issued. It is kept in this browser for the app to read.';
+    render(); if (msg) toast(msg);
+  });
+  document.addEventListener('input', function (e) {
+    var t = e.target, d = t.dataset || {};
+    if (d.rwf) { A.cp[d.rwf] = t.value; cpLive(); return; }
+    if (!d.rwl) return; var a = d.rwl.split(':'), k = a[0], i = +a[1];
+    if (k === 'per') { LV.per = t.value.replace(/\D/g, ''); [].forEach.call(document.querySelectorAll('[data-th]'), function (s) { s.textContent = rNum((+s.dataset.th - 1) * (+LV.per || 0)); }); }
+    else if (k === 'pts') LV.acts[i].pts = t.value.replace(/\D/g, '');
+    else if (k === 'rr') LV.rungs[i].reward = t.value;
+    else return;
+    set('fas-levels', LV);
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target, d = t.dataset || {}; if (!d.rwl) return; var a = d.rwl.split(':'), k = a[0], i = +a[1];
+    if (k === 'per' || k === 'pts') { t.value = t.value.replace(/\D/g, ''); toast('Saved in this browser.'); }
+    else if (k === 'rf') { LV.rungs[i].from = t.value; saveLV(); }
+    else if (k === 'rl') { var n = parseInt(t.value, 10), r = LV.rungs[i];
+      if (!(n >= 2 && n <= 99) || LV.rungs.some(function (x) { return x !== r && x.lv === n; })) { t.value = r.lv; toast('Choose a level from 2 to 99 that is not already on the list.'); return; }
+      r.lv = n; saveLV(); render(); }
+  });
+
+  var PAGES = { overview: ['Overview', overview], home: ['Homepage'], news: ['News', news], matches: ['Matches'], docs: ['Documents', docs], partners: ['Partners', partners], coaching: ['Coaching', function () { return people('coach'); }], referees: ['Referees', function () { return people('ref'); }], squads: ['Squads', squads], comps: ['Competitions'], clubs: ['Clubs and academies'], post: ['Post', post], rewards: ['Rewards', rewards], fans: ['Supporters'], tickets: ['Tickets'], alerts: ['Alerts'], settings: ['Settings'] };
 
   function render() {
     if (!PAGES[A.page]) A.page = 'overview';
@@ -169,7 +390,7 @@
     $('#adm').innerHTML = '<div class="glow"></div><aside class="side g"><div class="brand"><img src="assets/fas-crest.png" alt=""><span><b>FAS Admin</b><small>Football Association of Singapore</small></span></div><nav>' +
       NAV.map(function (g) { return (g[0] ? '<div class="sec">' + g[0] + '</div>' : '') + g[1].map(function (k) { return '<button class="nv' + (A.page === k ? ' on' : '') + '" data-page="' + k + '">' + icon(k) + '<span>' + PAGES[k][0] + '</span>' + (k === 'coaching' && nw ? '<b>' + nw + '</b>' : k === 'referees' && nr ? '<b>' + nr + '</b>' : PAGES[k][1] ? '' : '<i>Next</i>') + '</button>'; }).join(''); }).join('') +
       '</nav><div class="sfoot">A mock by Stackform Studios. Data stays in this browser until the database is connected.<br><a href="home.html">Open the website</a></div></aside>' +
-      '<div class="col"><header class="top g"><div class="tt"><b>' + P[0] + '</b><span>Thursday 3 December 2026</span></div><label class="srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="M20 20l-4.200-4.200"/></svg><input id="srch" placeholder="Search applicants" value="' + E(A.q) + '"></label>' +
+      '<div class="col"><header class="top g"><div class="tt"><b>' + P[0] + '</b><span>' + new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Singapore', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date()).replace(',', '') + '</span></div><label class="srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="M20 20l-4.200-4.200"/></svg><input id="srch" placeholder="Search applicants" value="' + E(A.q) + '"></label>' +
       '<button class="ib" data-look aria-label="Light or dark"><svg viewBox="0 0 24 24"><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600l1.400 1.400M17 17l1.400 1.400M5.600 18.400L7 17M17 7l1.400-1.400"/><circle cx="12" cy="12" r="4"/></svg></button><a class="btn" href="apply.html" target="_blank">Course form</a><span class="me" title="Signed in as staff">F</span></header>' +
       '<main class="main">' + (P[1] ? P[1]() : soon(A.page)) + '</main></div><div class="toast" id="toast"></div>';
     scrollTo(0, y);

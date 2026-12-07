@@ -32,6 +32,8 @@
 .tix span{font-size:15px;color:rgba(255,255,255,.76);white-space:nowrap}
 .tix strong{font:700 23px/1 var(--head);letter-spacing:-.03em;color:#fff;margin-right:3px}
 .tix svg{width:18px;height:18px;stroke-width:2;color:rgba(255,255,255,.6)}
+.tix.yc strong{font-size:17px;letter-spacing:-.01em;margin-right:0}
+.tix.yc+.tix{height:52px}
 
 /* signed out: what an account gives, and the way in */
 .card.off .who b{font-size:22px;white-space:normal}

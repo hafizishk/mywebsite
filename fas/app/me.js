@@ -1,6 +1,6 @@
 /* FAS supporters' app: Me, the supporter's account (option A: the supporter's card at the top).
    The photographs of the teams followed fill the top; a frosted card over them carries the initial, who is signed in
-   and the way through to tickets and the card. Beneath it, calm grouped rows: teams, alerts, the look, predictions.
+   and the way through to the card (card.html; tier, caps and level are level.js's example) and to tickets. Beneath it, calm grouped rows: teams, alerts, the look, predictions.
    Everything is read from the stores the other screens keep:
      fas-acct {in, initial, teams, alerts}  the website's account (onboard.js, teams.js)
      fas-predict {match day: [home, away]}  the score picks (app.js predict())
@@ -115,7 +115,8 @@
     if (S.in) return '<section class="card" aria-label="Your account">' +
       '<div class="who"><span class="ini" aria-hidden="true">' + esc(S.initial) + '</span><p><b>[NAME]</b><span>[EMAIL]</span></p></div>' +
       '<p class="fol">' + (n ? 'Following <b>' + esc(n) + '</b>' : 'No team followed yet. Choose yours below.') + '</p>' +
-      '<a class="tix" href="tickets.html' + keep() + '"><b>Your tickets and card</b><span><strong>' + S.caps + '</strong> caps</span>' + I.go + '</a></section>';
+      '<a class="tix yc" href="card.html' + keep() + '"><b>Your card</b><span>' + esc(FASL.tier[0]) + ' · <strong>' + S.caps + '</strong> caps · Level <strong>' + FASL.level + '</strong></span>' + I.go + '</a>' +
+      '<a class="tix" href="tickets.html' + keep() + '"><b>Your tickets</b>' + I.go + '</a></section>';
     return '<section class="card off" aria-labelledby="off-h"><div class="who"><span class="ini" aria-hidden="true">' + I.me + '</span><p><b id="off-h">Sign in</b><span>Or create an account with your email</span></p></div>' +
       '<form class="join" id="join" novalidate><label class="vh" for="email">Your email</label>' +
       '<input id="email" type="email" inputmode="email" autocomplete="off" placeholder="' + (S.bad ? 'Enter your email' : 'Your email') + '" value="' + esc(S.email) + '"' + (S.bad ? ' class="bad"' : '') + '>' +

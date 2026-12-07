@@ -236,6 +236,7 @@
       '<div class="hs crow' + (many ? '' : ' one') + '" id="row"' + (many ? ' tabindex="0" aria-label="Your card and the Junior cards on your account"' : '') + '>' + P.map(cardOf).join('') + '</div>' +
       (many ? '<div class="pg"><span class="pg-d">' + P.map(function (p, i) { return '<button data-go="' + i + '"' + (i === 0 ? ' class="on"' : '') + ' aria-label="' + esc(p.tier + ' card, ' + p.name) + '"><i></i></button>'; }).join('') + '</span><span id="pgl">' + pagerLabel(0) + '</span></div>' : '') +
       milestone() +
+      '<p class="quiet more"><a href="card.html' + esc((function () { var q = new URLSearchParams(location.search), k = new URLSearchParams(); ['look', 'in', 'at'].forEach(function (n) { if (q.has(n)) k.set(n, q.get(n)); }); k = k.toString(); return k ? '?' + k : ''; })()) + '">Your card in full, with your level and rewards</a></p>' +
       '<p class="quiet note">' + esc(M.rows[2][0]) + '. The card' + (many ? 's are examples' : ' is an example') + ': membership is a proposal FAS has not approved.</p></section>';
   }
 
