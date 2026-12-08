@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en-SG">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06072E">
+<title>FAS supporters' app</title>
+<link rel="icon" href="../assets/fas-crest.png">
+<link rel="preload" href="../assets/fonts/libre-franklin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="reel.css">
+<style>
+/* Mock, 8 December: Home with a carousel of story cards on FAS's colours, story circles beneath, partners as plain logos in two sizes. */
+#reel{height:auto;min-height:0}
+#reel .rl{display:none}
+.hc{position:relative;overflow:hidden;padding:calc(84px + env(safe-area-inset-top)) 0 54px;background:#0A0C4A;isolation:isolate}
+.hc>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.hc-row{display:flex;gap:32px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0 16px;scroll-padding:0 16px}
+.hc-row::-webkit-scrollbar{display:none}
+.hc-c{position:relative;flex:0 0 calc(100% - 0px);height:min(520px,62svh);border:0;padding:0;border-radius:22px;overflow:hidden;scroll-snap-align:center;background:#06072E;color:#fff;text-align:center;box-shadow:0 18px 40px rgba(0,0,20,.45)}
+.hc-c img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hc-c::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,7,46,0) 38%,rgba(6,7,46,.62) 66%,rgba(6,7,46,.94))}
+.hc-t{position:absolute;z-index:1;left:22px;right:22px;bottom:26px}
+.hc-t b{display:block;font:700 30px/1.06 var(--head);letter-spacing:-.024em;text-wrap:balance}
+.hc-t span{display:block;margin-top:14px;font:500 14.5px/1 var(--body,inherit);opacity:.86}
+.hc-t span i{font-style:normal;color:#B8D8E8;padding:0 7px}
+.hc-d{display:flex;justify-content:center;gap:7px;margin-top:16px}
+.hc-d i{width:8px;height:8px;border-radius:8px;background:rgba(255,255,255,.42);transition:width .25s,background .25s}
+.hc-d i.on{width:22px;background:#fff}
+.sc{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;padding:22px var(--pad) 4px}
+.sc::-webkit-scrollbar{display:none}
+.sc a{flex:0 0 78px;text-align:center;color:inherit;text-decoration:none;font:600 12px/1.25 var(--body,inherit)}
+.sc a span{display:block;width:78px;height:78px;border-radius:50%;padding:3px;border:2px solid #B8D8E8;margin-bottom:7px}
+#app[data-look=light] .sc a span{border-color:#161A78}
+.sc img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.tp .pills{padding-top:14px}
+.pt{margin:38px 0 0;padding:34px 26px 30px;background:#fff}
+.pt ul{display:grid;margin:0;padding:0;list-style:none;align-items:center;justify-items:center}
+.pt .p1{grid-template-columns:repeat(2,1fr);gap:8px 30px;padding:0 34px 26px;border-bottom:1px solid rgba(11,12,60,.14)}
+.pt .p1 img{width:100%;height:74px;object-fit:contain}
+.pt .p2{grid-template-columns:repeat(4,1fr);gap:26px 18px;padding-top:28px}
+.pt .p2 img{width:100%;height:44px;object-fit:contain}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="reel"></div>
+  <main id="home"></main>
+  <div id="po" hidden></div>
+  <div id="rd" hidden></div>
+  <div id="ex" hidden></div>
+  <nav class="bar" id="bar" aria-label="App sections"></nav>
+</div>
+<script src="../home-data.js"></script>
+<script src="../news-data.js"></script>
+<script src="reel.js"></script>
+<script src="app.js"></script>
+<script src="opening.js"></script>
+<script>if (FASOpening.fresh()) { FASReel.wait(true); FASOpening.play(function () { FASReel.wait(false); }); }</script>
+<script>(function(){var P=TOP.partners,A='../assets/partners/',home=document.getElementById('home'),reel=document.getElementById('reel');
+function li(p){return '<li><img src="'+A+p[1]+'" alt="'+p[0]+'" loading="lazy"></li>';}
+function esc(x){return String(x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function src(x){return /^(https?:|\.\.\/)/.test(x)?x:'../assets/'+x;}
+var BG='<svg viewBox="0 0 390 700" preserveAspectRatio="none" aria-hidden="true"><rect width="390" height="700" fill="#0A0C4A"/><path d="M-20 0h430v150C300 130 220 190 150 290 90 370 30 400-20 400z" fill="#161A78"/><path d="M410 170v250c-60 60-130 90-210 80 100-50 170-170 210-330z" fill="#B8D8E8"/><path d="M410 330v170c-50 30-100 40-150 30 70-40 120-110 150-200z" fill="#fff"/><path d="M-20 470c90-40 180-20 250 50 50 50 110 70 180 60v140H-20z" fill="#06072E"/><path d="M-20 560c60-10 110 20 140 80 10 20 14 40 14 60H-20z" fill="#161A78"/></svg>';
+function add(){
+  var f=home.querySelector('.inv');
+  if(f&&!home.querySelector('.pt'))f.insertAdjacentHTML('beforebegin','<section class="pt" aria-label="Partners"><ul class="p1">'+P.slice(0,2).map(li).join('')+'</ul><ul class="p2">'+P.slice(2).map(li).join('')+'</ul></section>');
+  var rl=reel.querySelector('.rl');
+  if(rl&&!reel.querySelector('.hc')){
+    var L=rl.querySelector('[data-read]'),L0=L?TOP.news[+L.dataset.read]:null,N=TOP.news.filter(function(n){return n.img&&!n.so&&n!==L0;});if(L0)N.unshift(L0);N=N.slice(0,4);
+    reel.insertAdjacentHTML('beforeend','<section class="hc" aria-label="Top stories">'+BG+'<div class="hc-row">'+N.map(function(n){return '<button type="button" class="hc-c" data-read="'+TOP.news.indexOf(n)+'"><img src="'+src(n.img)+'" alt=""><span class="hc-t"><b>'+esc(n.t)+'</b><span>'+esc(TOP.cats[n.cat]||'FAS')+(n.min?'<i>•</i>'+esc(n.min)+' min read':'')+'</span></span></button>';}).join('')+'</div><div class="hc-d" aria-hidden="true">'+N.map(function(_,i){return '<i'+(i?'':' class="on"')+'></i>';}).join('')+'</div></section>');
+    var row=reel.querySelector('.hc-row'),d=reel.querySelectorAll('.hc-d i');
+    row.addEventListener('scroll',function(){var k=Math.round(row.scrollLeft/(row.firstChild.offsetWidth+32));for(var j=0;j<d.length;j++)d[j].classList.toggle('on',j===k);},{passive:true});
+    var k=+(new URLSearchParams(location.search).get('card')||0);if(k)row.scrollLeft=k*(row.firstChild.offsetWidth+32);
+  }
+  if(rl&&!home.querySelector('.sc')&&home.firstChild){
+    var S=[].slice.call(rl.querySelectorAll('.rl-s'));
+    home.insertAdjacentHTML('afterbegin','<nav class="sc" aria-label="Stories">'+S.map(function(s,i){var im=s.querySelector('.rl-ph');return '<a href="index.html?slide='+i+'"><span><img src="'+im.getAttribute('src')+'" style="object-position:'+im.style.objectPosition+'" alt=""></span>'+esc((s.getAttribute('aria-label')||'').replace(/^.*?: /,''))+'</a>';}).join('')+'</nav>');
+  }
+}
+add();new MutationObserver(add).observe(document.getElementById('app'),{childList:true,subtree:true});})();</script>
+<script src="nav.js"></script>
+</body>
+</html>
