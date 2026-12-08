@@ -117,6 +117,7 @@ var TOP = {
 // ---- news: fas.org.sg/news and spl.sg, newest first. min = reading time from the article's own length ----------
 TOP.cats = { lions: 'Lions', lionesses: 'Lionesses', youth: 'Age-group', spl: 'AIA SPL', coach: 'Coaching', referees: 'Referees', fas: 'FAS' };
 TOP.news = [
+  { cat: 'fas', date: '2026-12-07', min: 2, img: 'home/fa-cup-champions.jpg', pos: '50% 42%', t: 'Gymkhana Gaulois FC crowned 2026 FA Cup champions', h: 'https://fas.org.sg/gymkhana-gaulois-fc-crowned-2026-fa-cup-champions/' },
   { cat: 'lionesses', date: '2026-12-06', min: 3, img: 'home/lionesses-draw.jpg', pos: '50% 55%', hero: 1, t: 'Lionesses fight back to hold Bangladesh in spirited performance', h: 'https://fas.org.sg/lionesses-fight-back-to-hold-bangladesh-in-spirited-performance/' },
   { cat: 'lions', date: '2026-12-06', min: 3, img: 'home/lions-dec-squad.jpg', pos: '50% 50%', hero: 1, t: 'Gavin Lee names 31-man squad for December centralised training camp', h: 'https://fas.org.sg/gavin-lee-names-31-man-squad-for-december-centralised-training-camp/' },
   { cat: 'fas', date: '2026-12-05', min: 1, img: 'home/fa-cup-final.jpg', pos: '45% 45%', t: 'Back-to-back finalists Police SA face Gymkhana Gaulois FC in FA Cup final', h: 'https://fas.org.sg/back-to-back-finalists-police-sa-face-gymkhana-gaulois-fc-in-fa-cup-final/' },
