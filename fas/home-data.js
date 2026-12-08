@@ -425,6 +425,16 @@ TOP.applyResults = function () {
 TOP.applyResults();
 
 // A Latest news story as a top panel (the dashboard's Homepage page can add any story to the top of the home page).
+// Referee appointments (Hafiz, 9 Dec). The matches that need officials: every league and cup fixture still to play, and the
+// Get a referee requests the office has confirmed. The dashboard assigns referees to them (fas-refasg: {match key: {r, a1, a2, f4,
+// sent: {role: referee id}}}, referees in fas-refs) and the referee portal shows a referee the ones sent to them.
+TOP.refRoles = [['r', 'Referee'], ['a1', 'Assistant referee 1'], ['a2', 'Assistant referee 2'], ['f4', 'Fourth official']];
+TOP.refFixtures = function () { var today = new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10), L = [], RQ = [];
+  Object.keys(TOP.lgs || {}).forEach(function (lg) { var C = TOP.lgs[lg]; if (!C || !Array.isArray(C.games)) return; C.games.forEach(function (g) { if (g.s || g.d < today) return;
+    L.push({ k: TOP.resKey(lg, g), lg: lg, comp: C.name, date: g.d, time: g.t || '', h: [g.h, C.clubs[g.h] || g.h], a: [g.a, C.clubs[g.a] || g.a], venue: g.v || '' }); }); });
+  try { RQ = JSON.parse(localStorage.getItem('fas-refreq')) || []; } catch (e) {}
+  (Array.isArray(RQ) ? RQ : []).forEach(function (r) { if (!r || r.status !== 'ok' || !r.date || r.date < today) return; L.push({ k: 'rq|' + r.ref, lg: 'rq', comp: 'Get a referee request', date: r.date, time: r.time || '', h: ['', String(r.teamA || '')], a: ['', String(r.teamB || '')], venue: String(r.venue || ''), n: +r.officials || 1 }); });
+  return L.sort(function (x, y) { return x.date < y.date ? -1 : x.date > y.date ? 1 : x.time < y.time ? -1 : x.time > y.time ? 1 : 0; }); };
 // Stories the office wrote in the dashboard (fas-posts, newest first), shaped like Latest news items. The home page adds them to its news;
 // the dashboard reads them here so they can be put on the top panels too.
 TOP.ownNews = function () { try { var L = JSON.parse(localStorage.getItem('fas-posts')) || []; return (Array.isArray(L) ? L : []).filter(function (p) { return p && p.id && p.dest && p.dest.web && typeof p.img === 'string' && /^data:image\//.test(p.img) && typeof p.t === 'string' && typeof p.at === 'string'; }).map(function (p) { return { cat: TOP.cats[p.cat] ? p.cat : 'fas', date: p.at.slice(0, 10), img: p.img, t: p.blocks ? p.t : (p.t.length > 110 ? p.t.slice(0, 108).replace(/\s+\S*$/, '') + '…' : p.t), h: 'story.html?id=' + encodeURIComponent(p.id), own: 1 }; }); } catch (e) { return []; } };

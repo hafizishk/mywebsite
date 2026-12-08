@@ -1057,11 +1057,16 @@
   function refPortal() {
     var el = $('#pg'), LS = function (k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }, SV = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
     var up = TOP.matches.filter(function (m) { return !m.score && (m.team === 'sfl' || m.team === 'spl'); }).slice(0, 3), roles = ['Referee', 'Fourth official', 'Assistant referee 1'];
-    var ans = LS('fas-refappt', {}), off = LS('fas-refoff', {}), sent = LS('fas-refrep', []), rep = null, key = function (m) { return m.date + m.h[0]; };
-    var day = function (m) { var p = parts(ko(m)); return p.weekday + ' ' + p.day + ' ' + p.month; };
+    // appointments the office sent to this account from the dashboard's Referees page (fas-refasg); until there is one, three examples
+    var ASG = LS('fas-refasg', {}), REFS = LS('fas-refs', []), mine = [], rname = function (id) { var r = (Array.isArray(REFS) ? REFS : []).filter(function (x) { return x && x.id === id; })[0]; return r ? String(r.name || '') : ''; };
+    TOP.refFixtures().forEach(function (m) { var a = ASG[m.k]; if (!a || !a.sent) return; TOP.refRoles.forEach(function (r) { if (a[r[0]] === 'me' && a.sent[r[0]] === 'me') mine.push({ k: m.k, date: m.date, time: m.time || '[TIME]', h: m.h, a: m.a, label: m.comp, venue: m.venue, role: r[1], crew: TOP.refRoles.filter(function (x) { return x[0] !== r[0] && a[x[0]] && a.sent[x[0]] === a[x[0]]; }).map(function (x) { return rname(a[x[0]]) + ' (' + x[1].toLowerCase() + ')'; }).join(', ') }); }); });
+    var real = mine.length > 0; if (real) up = mine;
+    var ans = LS('fas-refappt', {}), off = LS('fas-refoff', {}), sent = LS('fas-refrep', []), rep = null, key = function (m) { return m.k || m.date + m.h[0]; };
+    var day = function (m) { if (!m.k) return day0(m); var x = new Date(m.date + 'T00:00:00Z'); return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][x.getUTCDay()] + ' ' + x.getUTCDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][x.getUTCMonth()]; };
+    var day0 = function (m) { var p = parts(ko(m)); return p.weekday + ' ' + p.day + ' ' + p.month; };
     var appts = function () {
       return '<ul class="rp-a">' + up.map(function (m, i) { var k = key(m), a = ans[k];
-        return '<li><div class="rp-d"><b>' + day(m) + '</b><span>' + esc(m.time) + '</span></div><div class="rp-m"><b>' + esc(m.h[1]) + ' v ' + esc(m.a[1]) + '</b><span>' + esc(m.label) + ' · ' + (m.venue ? esc(m.venue) : '[GROUND]') + '</span><span class="rp-r">' + roles[i] + ' · Crew: [NAMES]</span></div>' +
+        return '<li><div class="rp-d"><b>' + day(m) + '</b><span>' + esc(m.time) + '</span></div><div class="rp-m"><b>' + esc(m.h[1]) + ' v ' + esc(m.a[1]) + '</b><span>' + esc(m.label) + ' · ' + (m.venue ? esc(m.venue) : '[GROUND]') + '</span><span class="rp-r">' + esc(m.role || roles[i]) + ' · Crew: ' + (m.k ? esc(m.crew) || 'to be named' : '[NAMES]') + '</span></div>' +
           '<div class="rp-b">' + (a ? '<span class="rp-st ' + (a === 'yes' ? 'ok' : 'no') + '">' + (a === 'yes' ? 'Accepted' : 'Declined') + '</span><button class="lk" data-rpa="' + k + '" data-v="">Change</button>' : '<button class="btn navy sm" data-rpa="' + k + '" data-v="yes">Accept</button><button class="btn ghost dk sm" data-rpa="' + k + '" data-v="no">Decline</button>') + '</div></li>'; }).join('') + '</ul>';
     };
     var cal = function (y, mo) {
@@ -1083,12 +1088,12 @@
     };
     var fees = function () {
       return '<div class="tbl rp-t"><table><thead><tr><th class="l">Match</th><th class="l">Role</th><th>Fee</th><th class="l">Status</th></tr></thead><tbody>' + up.map(function (m, i) { var k = key(m), got = sent.some(function (r) { return r.k === k; });
-        return '<tr><td class="l">' + esc(m.h[0]) + ' v ' + esc(m.a[0]) + ' · ' + day(m) + '</td><td class="l" style="font:500 16px/1 var(--text)">' + roles[i] + '</td><td>[FEE]</td><td class="l" style="font:500 16px/1 var(--text)">' + (got ? 'Report in: paid by [DATE]' : ans[k] === 'no' ? 'Declined' : 'After the match report') + '</td></tr>'; }).join('') + '</tbody></table></div>';
+        return '<tr><td class="l">' + esc(m.h[0] || m.h[1]) + ' v ' + esc(m.a[0] || m.a[1]) + ' · ' + day(m) + '</td><td class="l" style="font:500 16px/1 var(--text)">' + esc(m.role || roles[i]) + '</td><td>[FEE]</td><td class="l" style="font:500 16px/1 var(--text)">' + (got ? 'Report in: paid by [DATE]' : ans[k] === 'no' ? 'Declined' : 'After the match report') + '</td></tr>'; }).join('') + '</tbody></table></div>';
     };
     var draw = function () {
       el.innerHTML = '<div class="wrap rp">' + pgHead('Get Involved / <a href="referees.html">Referees</a>', 'Referee portal', 'For referees registered with FAS. Shown as a referee who has signed in.', ['Appointments', 'Availability', 'Match report', 'Fees', 'Registration']) +
         '<div class="rp-me"><span class="av">R</span><div><b>[REFEREE NAME]</b><span>[GRADE] · Registered for 2026</span></div><em>Example account</em></div>' +
-        '<section id="appointments"><h2>Appointments</h2>' + appts() + '<p class="pg-note">The fixtures are real. The appointments on them are examples: FAS makes the real ones. An appointment is offered here and by alert; accept or decline within [HOURS].</p></section>' +
+        '<section id="appointments"><h2>Appointments</h2>' + appts() + '<p class="pg-note">' + (real ? 'Sent to this account by the Referees Department from the dashboard. Your answer shows there straight away.' : 'The fixtures are real. The appointments on them are examples: the Referees Department makes the real ones from the dashboard.') + ' An appointment is offered here and by alert; accept or decline within [HOURS].</p></section>' +
         '<section id="availability"><h2>Availability</h2><p class="lead">Tap the days you cannot take a match. The appointments team sees this before they assign.</p><div class="rp-cs">' + cal(2026, 11) + cal(2027, 0) + '</div><p class="rp-k"><i class="a"></i>Appointment<i class="o"></i>Not available</p></section>' +
         '<section id="match-report"><h2>Match report</h2><p class="lead">Sent from your phone at the ground, in place of the paper form.</p>' + form() + '</section>' +
         '<section id="fees"><h2>Fees</h2>' + fees() + '<p class="pg-note">Match fees go to the bank account on your registration. Nothing is paid on this site. [RATES AND PAY DATES: FAS TO CONFIRM]</p></section>' +
