@@ -23,8 +23,7 @@ window.FASsign = (function () {
       '<form class="si-f" data-step="create" novalidate hidden>' + fd('si-name', 'Name', 'text', 'name', 'Enter your name') + fd('si-email2', 'Email', 'email', 'email', 'Enter your email') + fd('si-pass2', 'Password', 'password', 'new-password', 'Choose a password') +
         '<label class="si-tk" for="si-terms"><input id="si-terms" type="checkbox" data-need="Tick the box to carry on"><span>[TERMS FAS WILL SET]</span></label><p class="si-er" id="si-terms-er" role="alert" hidden></p>' +
         '<button class="si-btn" type="submit">Create account</button></form>' +
-      '<p class="si-or">or</p><button class="si-g" type="button"><img src="../assets/brands/google-g.png" alt="">Continue with Google</button>' +
-      '<p class="si-mock" style="padding:12px var(--pad) 0">A demonstration. Nothing you type is sent.</p>';
+      '<p class="si-or">or</p><button class="si-g" type="button"><img src="../assets/brands/google-g.png" alt="">Continue with Google</button>';
     app.appendChild(dim); app.appendChild(sheet);
 
     function line(i) { return document.getElementById(i.id + '-er'); }
