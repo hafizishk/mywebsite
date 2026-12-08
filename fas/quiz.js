@@ -19,7 +19,7 @@
     ['Hariss Harun became the most-capped Lion here in May. Whose record did he pass?', ['Daniel Bennett', 'Shahril Ishak', 'Baihakki Khaizan', 'Aide Iskandar'], 0, 'Daniel Bennett’s. Hariss won his 148th cap against Mongolia at Jalan Besar.'],
     ['Who made his Lions debut against Bangladesh in March 2026?', ['Jacob Mahler', 'Kyoga Nakamura', 'Nathan Mao', 'Harhys Stewart'], 2, 'Nathan Mao, on 31 March 2026.']
   ];
-  var READ = 5, ASK = 20, SHOW = 10, SLOT = READ + ASK + SHOW, LEN = Q.length * SLOT, L = 'ABCD';
+  var READ = 5, ASK = 15, SHOW = 6, BOARD = 8, SLOT = READ + ASK + SHOW + BOARD, LEN = Q.length * SLOT, L = 'ABCD';
   var q = new URLSearchParams(location.search), SCREEN = q.has('screen'), root = document.getElementById('q'), bar = document.getElementById('qbar');
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
   // Phones and the screen do not agree on the time (a laptop can be seconds out), so both take the server's clock:
@@ -31,12 +31,12 @@
   var BOTS = ['Aisyah', 'Wei Jie', 'Kumar', 'Farhan', 'Mei Ling', 'Danial', 'Priya', 'Jun Hao', 'Nurul', 'Ethan', 'Siti', 'Arjun', 'Hui Min', 'Irfan', 'Chloe', 'Syafiq', 'Kavitha', 'Zhi Hao', 'Amirah', 'Ryan'];
   var rnd = function (a) { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   var bots = function (T, upto) { return BOTS.map(function (nm, b) { var skill = .35 + .55 * rnd(T + b * 7919), s = 0; for (var i = 0; i < upto; i++) if (rnd(T + b * 104729 + i * 31) < skill) s += Math.round(500 + 500 * rnd(T + b * 1299709 + i * 17)); return { id: 'bot' + b, name: nm, score: s }; }); };
-  var revealed = function (w) { return w.s === 'end' ? Q.length : w.s === 'show' ? w.i + 1 : w.i || 0; };
+  var revealed = function (w) { return w.s === 'end' ? Q.length : w.s === 'show' || w.s === 'board' ? w.i + 1 : w.i || 0; };
   var pad = function (n) { return ('000' + n).slice(-4); };
   // the code is the start time in ten-second steps, last four digits; a phone finds the start nearest to now
   var codeOf = function (t) { return pad(Math.round(t / 10) % 10000); };
   var timeOf = function (code) { var n = Math.round(now() / 10), base = n - (n % 10000) + (+code), best = base; [base - 10000, base + 10000].forEach(function (c) { if (Math.abs(c - n) < Math.abs(best - n)) best = c; }); return best * 10; };
-  var where = function (T) { var d = now() - T; if (d < 0) return { s: 'lobby', left: -d }; if (d >= LEN) return { s: 'end', over: d - LEN }; var i = Math.floor(d / SLOT), p = d - i * SLOT; return p < READ ? { s: 'read', i: i, left: READ - p } : p < READ + ASK ? { s: 'ask', i: i, left: READ + ASK - p } : { s: 'show', i: i, left: SLOT - p }; };
+  var where = function (T) { var d = now() - T; if (d < 0) return { s: 'lobby', left: -d }; if (d >= LEN) return { s: 'end', over: d - LEN }; var i = Math.floor(d / SLOT), p = d - i * SLOT; return p < READ ? { s: 'read', i: i, left: READ - p } : p < READ + ASK ? { s: 'ask', i: i, left: READ + ASK - p } : p < READ + ASK + SHOW ? { s: 'show', i: i, left: READ + ASK + SHOW - p } : { s: 'board', i: i, left: SLOT - p }; };
   var mmss = function (s) { s = Math.ceil(s); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); };
   // real phones reach the screen, and each other, over the live link (fas-live.js)
   var LIVE = typeof FASLIVE !== 'undefined' ? FASLIVE : { on: function () {}, send: function () {} };
@@ -70,7 +70,7 @@
       if (s === 'lobby' && hasLobby) { hush('crowd'); if (sndOn && lobbyA.paused) { try { lobbyA.currentTime = 0; lobbyA.volume = 1; var lp = lobbyA.play(); if (lp && lp.catch) lp.catch(function () {}); } catch (e) {} } }
       else if (s === 'lobby') { if (sndOn && SND.crowd.paused) play('crowd'); } else { hush('crowd'); if (!lobbyA.paused) { if (s === 'idle') lobbyA.pause(); else fadeOut(lobbyA); } }
       if (s !== 'lobby' && s !== 'idle' && !introA.paused) fadeOut(introA);
-      if (s === 'read' || s === 'ask' || s === 'show') { gameA.volume = s === 'show' ? .12 : .3; if (sndOn && gameA.paused) { var p = gameA.play(); if (p && p.catch) p.catch(function () {}); } } else gameA.pause(); if (s === 'read') play('whistle'); if (s === 'show') play('cheer'); if (s === 'end') play('fulltime'); };
+      if (s === 'read' || s === 'ask' || s === 'show' || s === 'board') { gameA.volume = s === 'show' || s === 'board' ? .12 : .3; if (sndOn && gameA.paused) { var p = gameA.play(); if (p && p.catch) p.catch(function () {}); } } else gameA.pause(); if (s === 'read') play('whistle'); if (s === 'show') play('cheer'); if (s === 'end') play('fulltime'); };
     var go = function (s) { T = Math.ceil((now() + s) / 10) * 10; players = {}; history.replaceState(null, '', '?screen&t=' + T); last = ''; draw(); LIVE.send('quiz?', { t: T }); };
     bar.innerHTML = '<b>Mock</b><span>Stadium screen</span><button data-i="60">Countdown, then the intro</button><button data-i="0">Intro now</button><button data-s="90">Open the quiz, start in 90 seconds</button><button data-s="20">Start in 20 seconds</button><button data-s="0">New game</button><button data-f>Full screen</button><button data-m aria-pressed="true">Sound on</button><button data-u>Opening music: choose a file</button><input type="file" id="mFile" accept="audio/*" hidden><a href="quiz.html" target="_blank" rel="noopener">Open the phone view</a><i>Mock: 20 supporters are simulated. Phones that join are real and appear on this table.</i>';
     mBtn = bar.querySelector('[data-u]'); if (hasLobby) mBtn.textContent = 'Opening music: set';
@@ -82,7 +82,7 @@
     LIVE.on('up', function () { if (T) LIVE.send('quiz?', { t: T }); });
     var qr = function (url) { var c = qrcode(0, 'M'); c.addData(url); c.make(); return c.createSvgTag({ cellSize: 8, margin: 0, scalable: true }); };
     var link = function () { return location.origin + location.pathname + (T ? '?pin=' + codeOf(T) : ''); };
-    var table = function (n) { var p = Object.keys(players).map(function (k) { return players[k]; }).concat(bots(T, revealed(where(T)))).sort(function (a, b) { return b.score - a.score; }).slice(0, n); return p.length ? '<ol class="qlb">' + p.map(function (x, i) { return '<li><i>' + (i + 1) + '</i><b>' + esc(x.name) + '</b><span>' + x.score + '</span></li>'; }).join('') + '</ol>' : '<p class="qph">[TOP ' + (n === 5 ? 'FIVE' : 'THREE') + ': NAMES AND POINTS, LIVE FROM THE PHONES]</p>'; };
+    var table = function (n) { var p = Object.keys(players).map(function (k) { return players[k]; }).concat(bots(T, revealed(where(T)))).sort(function (a, b) { return b.score - a.score; }).slice(0, n); return p.length ? '<ol class="qlb">' + p.map(function (x, i) { return '<li><i>' + (i + 1) + '</i><b>' + esc(x.name) + '</b><span>' + x.score + '</span></li>'; }).join('') + '</ol>' : '<p class="qph">[TOP ' + (n === 10 ? 'TEN' : 'FIVE') + ': NAMES AND POINTS, LIVE FROM THE PHONES]</p>'; };
     var count = function () { var n = Object.keys(players).length + BOTS.length; return n ? n + (n === 1 ? ' supporter' : ' supporters') + ' in' : '[NUMBER] supporters in'; };
     var head = function (r) { return '<header class="qh">' + crest + '<b>Matchday quiz</b>' + by + '<span>' + r + '</span></header>'; };
     // The intro: 45 seconds on the big screen before the quiz opens, then the lobby with 90 seconds to join.
@@ -123,7 +123,8 @@
         last = key;
         if (w.s === 'idle' || w.s === 'lobby') h = head('Jalan Besar Stadium') + '<div class="ql"><div><p class="qk">Before kick-off</p><h1>Ten questions on the Lions.<br>Six minutes.<br>Play from your seat.</h1><p class="qs">' + (T ? 'Starts in <b id="cd"></b> · ' + count() : 'The quiz opens 15 minutes before kick-off. Scan the code to be ready.') + '</p><p class="qpz">1st: a signed jersey · 2nd and 3rd: a S$50 adidas voucher</p></div><div class="qj"><div class="qq">' + qr(link()) + '</div>' + (T ? '<p>or go to <b>fas.org.sg/quiz</b> and enter</p><strong>' + codeOf(T).split('').join(' ') + '</strong>' : '<p>The game code appears here when the quiz opens</p>') + '</div></div>';
         else if (w.s === 'read') h = head('Question ' + (w.i + 1) + ' of ' + Q.length) + '<div class="qm qrd"><h2>' + esc(Q[w.i][0]) + '</h2><p class="qs">Answers in <b id="cd"></b></p></div>';
-        else if (w.s === 'ask' || w.s === 'show') h = head('Question ' + (w.i + 1) + ' of ' + Q.length) + '<div class="qm"><h2>' + esc(Q[w.i][0]) + '</h2>' + tiles(w.i, w.s) + (w.s === 'ask' ? '<div class="qtm"><b id="cd"></b><div><i id="tb"></i></div></div>' : '<div class="qf"><p>' + esc(Q[w.i][3]) + '</p>' + (w.i % 3 === 2 || w.i === Q.length - 1 ? table(3) : '') + '</div>') + '</div>';
+        else if (w.s === 'ask' || w.s === 'show') h = head('Question ' + (w.i + 1) + ' of ' + Q.length) + '<div class="qm"><h2>' + esc(Q[w.i][0]) + '</h2>' + tiles(w.i, w.s) + (w.s === 'ask' ? '<div class="qtm"><b id="cd"></b><div><i id="tb"></i></div></div>' : '<div class="qf"><p>' + esc(Q[w.i][3]) + '</p></div>') + '</div>';
+        else if (w.s === 'board') h = head('After question ' + (w.i + 1) + ' of ' + Q.length) + '<div class="qb"><h2>Top ten</h2>' + table(10) + '</div>';
         else h = head('Full time') + '<div class="qe"><div><p class="qk">That’s the quiz</p><h1>Well played,<br>Jalan Besar.</h1><p class="qpz">1st: a signed jersey · 2nd and 3rd: a S$50 adidas voucher</p><p class="qs">Your score is on your phone. Kick-off is next.</p></div>' + table(5) + '</div>';
         root.innerHTML = h; fit(); cue(w.s);
       }
@@ -151,6 +152,7 @@
   var right = function () { var n = 0; for (var k in me.ans) if (me.ans[k][1] > 0) n++; return n; };
   var drawP = function () {
     var w = T2 ? where(T2) : { s: 'code' };
+    if (w.s === 'board') w.s = 'show';
     if (w.s === 'end' && w.over > 1800 && !me) w = { s: 'code', old: 1 };
     else if (T2 && !me && w.s !== 'code') w = { s: 'name', w: w };
     var a = me && w.i != null ? me.ans[w.i] : null, key = w.s + (w.i == null ? '' : w.i) + (a ? 'x' : ''), h;
@@ -158,7 +160,7 @@
       lastK = key;
       if (w.s === 'code') h = top + '<form class="ph-b" id="fc"><h1>Enter the game code</h1><p>' + (w.old ? 'That game has finished. ' : '') + 'It is on the big screen, under the QR code.</p><input id="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000" aria-label="Game code"><button class="ph-go">Join</button><p class="ph-n">Mock: <a href="quiz.html?screen" target="_blank" rel="noopener">open the stadium screen</a> in another window to start a game.</p></form>';
       else if (w.s === 'name') h = top + '<form class="ph-b" id="fn"><h1>You’re in.</h1><p>What should the big screen call you?</p><input id="nm" maxlength="14" autocomplete="nickname" placeholder="Your name" aria-label="Your name"><p class="ph-e" id="nmE" role="alert" hidden>That name can’t go on the big screen. Try another.</p><button class="ph-go">Play</button><p class="ph-n">Letters only, up to 14. Names are checked before they reach the screen.</p></form>';
-      else if (w.s === 'lobby') h = top + '<div class="ph-b ph-w"><p class="ph-k">' + esc(me.name) + ', you’re in</p><h1>Starts in <span id="cd"></span></h1><p>Ten questions. Five seconds to read, twenty to answer. Faster answers score more.</p></div>';
+      else if (w.s === 'lobby') h = top + '<div class="ph-b ph-w"><p class="ph-k">' + esc(me.name) + ', you’re in</p><h1>Starts in <span id="cd"></span></h1><p>Ten questions. Five seconds to read, fifteen to answer. Faster answers score more.</p></div>';
       else if (w.s === 'read') h = top + '<div class="ph-b"><p class="ph-k">Question ' + (w.i + 1) + ' of ' + Q.length + '</p><h2>' + esc(Q[w.i][0]) + '</h2><p class="ph-lk">Answers in <span id="cd"></span></p></div>';
       else if (w.s === 'ask') h = top + '<div class="ph-b"><p class="ph-k">Question ' + (w.i + 1) + ' of ' + Q.length + ' · <span id="cd"></span></p><div class="ph-tb"><i id="tb"></i></div><h2>' + esc(Q[w.i][0]) + '</h2>' + tiles(w.i, 'ask', a ? a[0] : null) + (a ? '<p class="ph-lk">Answer in. Eyes on the big screen.</p>' : '') + '</div>';
       else if (w.s === 'show') h = top + '<div class="ph-b"><p class="ph-k">Question ' + (w.i + 1) + ' of ' + Q.length + '</p><div class="ph-r ' + (a && a[1] ? 'y' : 'n') + '"><h1>' + (a ? (a[1] ? 'Correct' : 'Not this time') : 'Too slow') + '</h1><p>' + (a && a[1] ? '+' + a[1] + ' points' : esc(Q[w.i][3])) + '</p></div><dl class="ph-s"><div><dt>Score</dt><dd>' + me.score + '</dd></div><div><dt>Place</dt><dd>' + place(w) + '<small> of ' + field() + '</small></dd></div><div><dt>Right so far</dt><dd>' + right() + '</dd></div></dl></div>';

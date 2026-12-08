@@ -134,3 +134,9 @@ button,input{font:inherit;color:inherit}
 /* the minute before the intro */
 .in-t .qc{margin-bottom:34px}.in-t h1{font-size:120px}.in-k{display:block;font:700 330px/1 var(--head);letter-spacing:-.04em;font-variant-numeric:tabular-nums;margin:26px 0 0}.in-t .in-e{margin-top:16px}.in-t .qp{margin-top:44px}
 .in-x h1{font-size:200px;white-space:nowrap}.in-k{font-size:270px}.in-t .qc{width:120px;height:120px}
+/* the top ten, on its own slide after every answer (Hafiz, 8 Dec) */
+.qb{flex:1;display:flex;flex-direction:column;padding-top:44px}
+.qb h2{font:700 76px/1 var(--head);letter-spacing:-.02em}
+.qb .qlb{margin-top:36px;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,auto);grid-auto-flow:column;gap:14px 28px}
+.qb .qph{margin-top:36px}
+.qb .qlb i{width:64px}
