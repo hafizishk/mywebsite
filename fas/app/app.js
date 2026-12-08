@@ -132,7 +132,17 @@
     'home/squadlist.jpg': 1.5, 'home/icc-women.jpg': 1.5, 'home/aff-vp.jpg': 1.5, 'top/lions-brazil.jpg': 1.5, 'home/lions-training.jpg': 1.5, 'home/paraguay.jpg': 1.5, 'home/sgpvban.jpg': 1.44,
     'home/lions-pre.jpg': 1.5, 'social/full-time.jpg': .77, 'social/half-time.jpg': .81, 'social/starting-xi.jpg': .78, 'social/matchday.jpg': .79, 'social/training.jpg': 2.24,
     'social/sold-out.jpg': .78, 'social/fan-advisory.jpg': .97 };
-  var ratio = function (n) { return RATIO[n.img] || (n.so ? .8 : 1.5); };
+  // a story's picture keeps the shape recorded with the story itself (TOP.stories: ['img', file, width / height])
+  var lead = function (n) { var b = ((TOP.stories || {})[n.h] || []).filter(function (b) { return b[0] === 'img' && b[1] === n.img; })[0]; return b ? +b[2] : 0; };
+  var ratio = function (n) { return RATIO[n.img] || lead(n) || (n.so ? .8 : 1.5); };
+  // a picture whose shape is not recorded is measured once it has loaded; if that changes how it should sit, Home is drawn again
+  var asked = {};
+  function measure(n) {
+    if (RATIO[n.img] || asked[n.img] || /^data:/.test(n.img)) return; asked[n.img] = 1;
+    var was = whole(n), im = new Image();
+    im.onload = function () { if (!im.naturalHeight) return; RATIO[n.img] = im.naturalWidth / im.naturalHeight; if (whole(n) !== was) render(); };
+    im.src = A + n.img;
+  }
   var clampR = function (r) { return Math.max(.8, Math.min(1.78, r)); };
   // a picture in a frame of shape f: it fills the frame when its own shape is within a seventh of it (a gentle trim at most);
   // otherwise it is shown whole, over a soft copy of itself
@@ -169,11 +179,12 @@
   function opening(n) {
     if (n.so) return String(n.t).slice(String(n.t).indexOf(head(n)) + head(n).length).replace(/^[.\s]+/, '');
     var p = ((TOP.stories || {})[n.h] || []).filter(function (b) { return b[0] === 'p'; })[0];
-    return p ? p[1].replace(/⟦([^|⟧]*)\|[^⟧]*⟧/g, '$1') : '';
+    return p ? p[1].replace(/⟦([^|⟧]*)\|[^⟧]*⟧/g, '$1').replace(/^[A-Z][A-Z ]+, \d{1,2} [A-Z]+ \d{4}\s*[–—-]\s*/, '') : '';   // without the dateline
   }
   function news() {
     var ALL = feed(), F = ALL.slice(0, 6), M = ALL.slice(6, 11);
     return '<section class="news nd"><div class="sh"><h2>Latest news</h2></div>' + (F.length ? '<div class="nd-c">' + F.map(function (n) {
+      measure(n);
       var w = whole(n), s = src(n.img);
       return item(n, 'nd-s' + (w ? ' g' : ''), '<span class="nd-p">' + (w ? '<img class="bk" src="' + s + '" alt="" aria-hidden="true">' : '<img src="' + s + '"' + (n.pos ? ' style="object-position:' + esc(n.pos) + '"' : '') + ' alt="">') + '</span>' +
         (w ? '<span class="nd-f"><img src="' + s + '" alt=""></span>' : '') +
