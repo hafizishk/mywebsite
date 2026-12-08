@@ -70,6 +70,7 @@ window.FASL = (function () {
   var ACT = [
     ['Mon 7 Dec', 'Opened the app', '', 10],
     ['Sat 5 Dec', 'Checked in at the ground', match.venue, 100, 1],
+    ['Sat 5 Dec', 'Got the score right', fx + ', ' + match.score.join('-'), 100],
     ['Sat 5 Dec', 'Locked in a score', fx, 25],
     ['Tue 1 Dec', 'Turned match alerts on', 'Lionesses', 15],
     ['Tue 1 Dec', 'Followed a team', 'Lionesses', 20]

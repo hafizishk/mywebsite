@@ -71,6 +71,7 @@
     { t: 'Vote for player of the match', d: 'From the 75th minute', pts: 50, w: 'home' },
     { t: 'Read the match report', d: 'After the final whistle', pts: 10, w: 'home' },
     { t: 'Predict the score', d: 'Before kick-off', pts: 25, w: 'home', done: 1, href: 'index.html', at: '#predict' },
+    { t: 'Get the score right', d: 'Added at full time', pts: 100, w: 'home', done: 1, href: 'index.html', at: '#predict' },
     { t: 'Follow a team', d: 'Five teams at most', pts: 20, w: 'home', done: 1, href: 'me.html', at: '#m-teams' },
     { t: 'Turn match alerts on', d: 'For a team you follow', pts: 15, w: 'home', done: 1, href: 'me.html', at: '#m-alerts' },
     { t: 'Check in at the ground', d: 'Home matches, from two hours before kick-off', pts: 100, w: 'ground', done: 1, cap: 1, href: 'tickets.html' }
