@@ -69,3 +69,5 @@
   IDS.forEach(function (id) { var x = el(id); if (x) mo.observe(x, { attributes: true, attributeFilter: ['hidden'] }); });
   sync();
 })();
+// the alert banner (push.js): what the dashboard sends drops in at the top of every screen that has the bar
+(function () { if (window.FASPush || document.querySelector('script[src^="push.js"]')) return; var s = document.createElement('script'); s.src = 'push.js'; document.body.appendChild(s); })();

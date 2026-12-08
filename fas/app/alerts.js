@@ -90,6 +90,8 @@
         L.push({ kind: 'news', sub: 'post', when: new Date(p.at + ':00+08:00'), clock: 1, team: TOP.cats[p.cat], k: 'Post', t: p.t, l: '', img: p.img, href: 'index.html' + keep() + '#post-' + encodeURIComponent(p.id || p.at) });
       });
     }
+    // what the office sent from the dashboard's Alerts page (fas-alerts), to everyone or to one of this supporter's teams
+    (function () { var A = load('fas-alerts'); if (Array.isArray(A)) A.forEach(function (x) { if (!x || !x.title || !+x.at || (x.aud && x.aud !== 'all' && MINE.indexOf(x.aud) < 0)) return; L.push({ kind: 'match', sub: 'alert', when: new Date(+x.at), clock: 1, team: 'FAS', k: 'From FAS', t: String(x.title), l: String(x.body || ''), href: 'alerts.html' + keep() }); }); })();
     L = L.filter(function (x) { return x.when <= NOW && ago(x.when) <= 30; }).sort(function (a, b) { return b.when - a.when; });
     L.forEach(function (x) { x.fresh = seen ? x.when > seen : NOW - x.when < DAY; });
     return L;
