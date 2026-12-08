@@ -1833,3 +1833,6 @@ body[data-page=story] .tk{padding:0}
 @media (max-width:860px){.apb{grid-template-columns:minmax(0,1fr)}.apb-t{padding-bottom:8px}.apb-ph{margin-top:18px}.apb-ph .phone:nth-child(1),.apb-ph .phone:nth-child(3){display:none}.apb-ph .phone:nth-child(2){max-width:260px;aspect-ratio:390/560}}
 /* the app band is asked for and shows on the page (Hafiz, 8 December) */
 html:not([data-all]) #strip~#app{display:block}
+
+/* scorers under a result the office entered */
+.gsc{display:block;margin-top:3px;font-size:13px;color:var(--muted,#5B5E7A)}.gsc i{font-style:normal;opacity:.6;font-size:11px;letter-spacing:.04em}

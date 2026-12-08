@@ -650,15 +650,177 @@
   function mlInput(e) { var k = e.target.dataset && e.target.dataset.mlf; if (!k) return; ML[k] = e.target.value; if (k === 'team') { render(); return; } var p = $('#mlPv'); if (p) p.innerHTML = mlPv(); }
   document.addEventListener('input', mlInput); document.addEventListener('change', function (e) { if (e.target.dataset && e.target.dataset.mlf === 'team') mlInput(e); });
 
-  var PAGES = { overview: ['Overview', overview], home: ['Homepage', function () { return homePage(); }], news: ['News', news], matches: ['Matches', function () { return matchesPage(); }], docs: ['Documents', docs], partners: ['Partners', partners], coaching: ['Coaching', function () { return people('coach'); }], referees: ['Referees', function () { return people('ref'); }], squads: ['Squads', squads], comps: ['Competitions'], clubs: ['Clubs and academies'], post: ['Post', post], rewards: ['Rewards', rewards], fans: ['Supporters', fans], tickets: ['Tickets', function () { return ticketsPage(); }], alerts: ['Alerts', function () { return alertsPage(); }], settings: ['Settings'] };
+  // ---- Competitions (Hafiz, 8 Dec): SFL 1 and SFL 2. Sub-modules: Manage scores (every fixture, a result entered by hand or read
+  // from a pasted referee's report, as X-League does), Table, Club squads (clubs submit, the office approves, as D2D does).
+  // Results: fas-results (see home-data.js). Squads: fas-club-squads = { 'sfl1|TEN': [{id, num, name, pos, st}] }. ----
+  A.cm = { lg: 'sfl1', tab: 'scores', f: 'all', club: '', open: null, rep: '', d: null, sq: '', as: 'office' };
+  var CPL = [['sfl1', 'SFL 1'], ['sfl2', 'SFL 2']], CPT = [['scores', 'Manage scores'], ['table', 'Table'], ['squads', 'Club squads']], EVT = { goal: 'Goal', yellow: 'Yellow card', red: 'Red card' };
+  var cmToday = function () { return new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10); };
+  var cmDay = function (d) { var x = new Date(d + 'T00:00:00Z'); return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][x.getUTCDay()] + ' ' + x.getUTCDate() + ' ' + MON[x.getUTCMonth()] + (d.slice(0, 4) !== cmToday().slice(0, 4) ? ' ' + d.slice(0, 4) : ''); };
+  var cmTime = function (t) { if (!t) return ''; var h = +t.slice(0, 2), m = t.slice(3); return (h % 12 || 12) + (m === '00' ? '' : '.' + m) + (h >= 12 ? 'pm' : 'am'); };
+  var cmSq = function () { return get('fas-club-squads', {}); }, cmSqOf = function (lg, c) { var L = cmSq()[lg + '|' + c]; return Array.isArray(L) ? L : []; };
+  var cmRx = function (s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
+  // the mock's reader for a typed report. The live system reads it with AI, typed or photographed, as X-League does.
+  function cmRead(txt, C, g) {
+    var hn = C.clubs[g.h], an = C.clubs[g.a], out = { hs: null, as: null, ev: [], warn: [] }, side = null, type = null, last = null;
+    var has = function (l, name, code, word) { return l.indexOf(name.toLowerCase()) >= 0 || new RegExp('\\b' + code.toLowerCase() + '\\b').test(l) || new RegExp('\\b' + word + '\\b').test(l) || l.indexOf(name.toLowerCase().split(' ')[0] + ' ') === 0; };
+    var strip = new RegExp('(' + [hn, an].map(cmRx).join('|') + '|\\b(' + g.h + '|' + g.a + ')\\b|goal ?scorers?|goals?|scorers?|scored|yellow cards?|red cards?|cautions?|cautioned|booked|sent off|dismissed|dismissals?|home|away|team|none|nil|n\\/a)', 'gi');
+    String(txt).split(/\r?\n+/).forEach(function (raw) {
+      var line = raw.trim(), l = line.toLowerCase(); if (!line) return;
+      var h = has(l, hn, g.h, 'home'), a = has(l, an, g.a, 'away'), m = line.match(/(\d{1,2})\s*[-–—:]\s*(\d{1,2})/);
+      if (m && out.hs == null && !/kick|k\.o\.|\bko\b|\b(am|pm)\b|date/.test(l) && ((h && a) || /score|full[ -]?time|\bft\b|result/.test(l))) { out.hs = +m[1]; out.as = +m[2]; return; }
+      var t = /goal|scor/.test(l) ? 'goal' : /red card|sent off|dismiss|\breds?\b/.test(l) ? 'red' : /yellow|caution|booked/.test(l) ? 'yellow' : null;
+      if (t) { type = t; side = null; last = null; }
+      else if (/^[A-Za-z' ]{2,28}:/.test(line) && !h && !a) { type = null; return; }
+      if (h !== a) side = h ? 'home' : 'away';
+      if (!type) return;
+      var body = line.replace(/^[^:]*:/, function (x) { return /\d/.test(x) ? x : ''; });
+      body.split(/[,;]|\band\b|\s[-–—]\s/).forEach(function (part) {
+        var og = /\(?\bo\.?g\.?\b\)?|own goal/i.test(part), mm = part.match(/(\d{1,3}(?:\s*\+\s*\d{1,2})?)\s*(?:'|’|′|mins?\b|m\b)?/), min = mm ? mm[1].replace(/\s/g, '') : '';
+        var name = part.replace(/\(?\bo\.?g\.?\b\)?|own goal|\(?\bpen(alty)?\.?\b\)?/gi, ' ').replace(/\d{1,3}(\s*\+\s*\d{1,2})?\s*('|’|′|mins?\b|m\b)?/g, ' ').replace(strip, ' ').replace(/[()\[\]:#*•.]/g, ' ').replace(/\s+/g, ' ').replace(/^[-–\s]+|[-–\s]+$/g, '');
+        if (!/[A-Za-z]{2}/.test(name)) { if (min && last) out.ev.push([type, last[1], last[2], min, last[4]]); return; }
+        if (!side) { out.warn.push('Could not tell which club "' + name + '" plays for.'); return; }
+        last = [type, side, name, min, og ? 1 : 0]; out.ev.push(last);
+      });
+    });
+    var gh = out.ev.filter(function (x) { return x[0] === 'goal' && ((x[1] === 'home') !== !!x[4]); }).length, ga = out.ev.filter(function (x) { return x[0] === 'goal' && ((x[1] === 'away') !== !!x[4]); }).length;
+    if (out.hs == null && (gh || ga)) { out.hs = gh; out.as = ga; out.warn.push('No score line found, so the score is counted from the goals.'); }
+    else if (out.hs != null && (gh || ga) && (gh !== out.hs || ga !== out.as)) out.warn.push('The report gives ' + out.hs + '–' + out.as + ' but lists ' + gh + ' and ' + ga + ' scorers. Check before saving.');
+    if (out.hs == null) out.warn.push('No score found. Type it in the boxes.');
+    return out;
+  }
+  function cmInSquad(lg, g, e) { var L = cmSqOf(lg, e[1] === 'home' ? g.h : g.a); if (!L.length) return ''; var n = String(e[2]).toLowerCase(); return L.some(function (p) { var q = p.name.toLowerCase(); return p.st !== 'pending' && (q === n || q.indexOf(n) >= 0 || n.indexOf(q) >= 0 || q.split(' ').pop() === n.split(' ').pop()); }) ? '<span class="tag offer">In the squad</span>' : '<span class="tag short">Not in the squad list</span>'; }
+  function cmPanel(C, g, key) {
+    var D = A.cm.d, R = get('fas-results', {})[key], hn = C.clubs[g.h], an = C.clubs[g.a];
+    return '<div class="cp-p"><div class="cp-sc"><label><span>' + E(hn) + '</span><input class="in" inputmode="numeric" maxlength="2" data-cpi="hs" value="' + E(D.hs == null ? '' : D.hs) + '"></label><i>–</i><label><input class="in" inputmode="numeric" maxlength="2" data-cpi="as" value="' + E(D.as == null ? '' : D.as) + '"><span>' + E(an) + '</span></label></div>' +
+      '<div class="cp-2"><div><span class="lab">Referee’s report</span><textarea class="in" rows="9" data-cpi="rep" placeholder="Paste the referee’s report here. For example:&#10;&#10;' + E(hn) + ' 2-1 ' + E(an) + '&#10;Goals: ' + E(hn) + ' - [PLAYER] 23\', [PLAYER] 67\'&#10;' + E(an) + ' - [PLAYER] 80\'&#10;Yellow cards: ' + E(an) + ' - [PLAYER] 55\'">' + E(A.cm.rep) + '</textarea>' +
+      '<p class="cp-n"><button class="btn sm" data-cp="read">Read the report</button><span>It fills the score, scorers and cards for you to check. In the live system it is read by AI, typed or photographed, and matched to both clubs’ squads.</span></p>' +
+      (D.warn.length ? '<ul class="cp-w">' + D.warn.map(function (w) { return '<li>' + E(w) + '</li>'; }).join('') + '</ul>' : '') + '</div>' +
+      '<div><span class="lab">Scorers and cards</span>' + (D.ev.length ? D.ev.map(function (e, i) { return '<div class="cp-e"><select class="in" data-cpi="k:' + i + '">' + Object.keys(EVT).map(function (k) { return '<option value="' + k + '"' + (e[0] === k ? ' selected' : '') + '>' + EVT[k] + '</option>'; }).join('') + '</select>' +
+        '<select class="in" data-cpi="s:' + i + '"><option value="home"' + (e[1] === 'home' ? ' selected' : '') + '>' + E(g.h) + '</option><option value="away"' + (e[1] === 'away' ? ' selected' : '') + '>' + E(g.a) + '</option></select>' +
+        '<input class="in" data-cpi="n:' + i + '" placeholder="Player" value="' + E(e[2]) + '"><input class="in m" data-cpi="m:' + i + '" placeholder="Min" value="' + E(e[3]) + '">' +
+        '<label class="cp-og" title="Own goal"><input type="checkbox" data-cpi="o:' + i + '"' + (e[4] ? ' checked' : '') + (e[0] !== 'goal' ? ' disabled' : '') + '>OG</label><button class="btn line sm" data-cp="evrm:' + i + '" aria-label="Remove">×</button>' + (e[2] ? cmInSquad(A.cm.lg, g, e) : '') + '</div>'; }).join('') : '<p class="cp-n"><span>None yet. Read a report, or add them by hand.</span></p>') +
+      '<p><button class="btn line sm" data-cp="evadd">Add a row</button></p></div></div>' +
+      '<div class="cp-f"><button class="btn red" data-cp="save">Save result</button><button class="btn line" data-cp="close">Cancel</button>' + (R ? '<button class="btn line" data-cp="clear">Remove this result</button>' : '') + '<span>' + (R ? 'Entered here' + (R.by ? ' by ' + E(R.by) : '') + ' on ' + when(R.at) + '.' : g.s0 ? 'This score is as FAS published it. Saving replaces it.' : 'Saving puts the score on the website and the app, and updates the table.') + '</span></div></div>';
+  }
+  function compsPage() {
+    var S = A.cm, C = TOP.lgs[S.lg], today = cmToday(), G = C.games.slice().sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : (a.t || '') < (b.t || '') ? -1 : 1; });
+    var miss = G.filter(function (g) { return !g.s && g.d < today; }), done = G.filter(function (g) { return g.s; }), up = G.filter(function (g) { return !g.s && g.d >= today; });
+    var bar = '<div class="fx-bar"><div class="tabs">' + CPL.map(function (l) { return '<button class="tab' + (S.lg === l[0] ? ' on' : '') + '" data-cp="lg:' + l[0] + '">' + l[1] + '</button>'; }).join('') + '</div><div class="tabs sm">' + CPT.map(function (t) { return '<button class="tab' + (S.tab === t[0] ? ' on' : '') + '" data-cp="tab:' + t[0] + '">' + t[1] + (t[0] === 'scores' && miss.length ? '<span>' + miss.length + '</span>' : '') + '</button>'; }).join('') + '</div></div>';
+    var hd = head(E(C.name), E(C.season || '2026/27') + ' season · ' + Object.keys(C.clubs).length + ' clubs · ' + G.length + ' fixtures listed by FAS', '<a class="btn line sm" href="sfl1.html' + (S.lg === 'sfl1' ? '' : '?c=' + S.lg) + '" target="_blank" rel="noopener">See it on the website</a>');
+    if (S.tab === 'table') return '<section class="g pad">' + hd + bar + '<table class="cp-t"><thead><tr><th></th><th>Club</th><th>P</th><th>W</th><th>D</th><th>L</th><th>F</th><th>A</th><th>GD</th><th>Pts</th></tr></thead><tbody>' + C.table.map(function (r, i) { return '<tr><td>' + (i + 1) + '</td><td><b>' + E(C.clubs[r[0]]) + '</b></td>' + r.slice(1).map(function (v, j) { return '<td>' + (j === 6 && v > 0 ? '+' : '') + v + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>' +
+      '<p class="cp-n"><span>FAS’s table as fas.org.sg showed it' + (C.entered ? ', plus ' + C.entered + (C.entered === 1 ? ' result' : ' results') + ' entered here' : '') + '. It recalculates each time a result is saved.</span></p></section>';
+    if (S.tab === 'squads') return '<section class="g pad">' + hd + bar + cmSquads(C) + '</section>';
+    var L = (S.f === 'miss' ? miss : S.f === 'res' ? done.slice().reverse() : S.f === 'up' ? up : G).filter(function (g) { return !S.club || g.h === S.club || g.a === S.club; }), R = get('fas-results', {}), lastD = '';
+    return '<div class="stats"><div class="st g"><small>Results in</small><b>' + done.length + '</b><span>of ' + G.length + ' fixtures</span></div><button class="st g" data-cp="f:miss"><small>Results missing</small><b' + (miss.length ? ' style="color:var(--red)"' : '') + '>' + miss.length + '</b><span>played, no score on the website</span></button><div class="st g"><small>Still to play</small><b>' + up.length + '</b><span>' + (up[0] ? 'next ' + cmDay(up[0].d) : 'season complete') + '</span></div><div class="st g"><small>Entered here</small><b>' + (C.entered || 0) + '</b><span>by the office</span></div></div>' +
+      '<section class="g pad">' + hd + bar + '<div class="fx-bar"><div class="tabs sm">' + [['all', 'All'], ['miss', 'Missing'], ['res', 'Results'], ['up', 'Upcoming']].map(function (f) { return '<button class="tab' + (S.f === f[0] ? ' on' : '') + '" data-cp="f:' + f[0] + '">' + f[1] + '</button>'; }).join('') + '</div><select class="in" data-cpi="club"><option value="">All clubs</option>' + Object.keys(C.clubs).sort(function (a, b) { return C.clubs[a] < C.clubs[b] ? -1 : 1; }).map(function (k) { return '<option value="' + k + '"' + (S.club === k ? ' selected' : '') + '>' + E(C.clubs[k]) + '</option>'; }).join('') + '</select></div>' +
+      (L.length ? L.map(function (g) { var key = TOP.resKey(S.lg, g), op = S.open === key, own = R[key], st = g.s ? '<b class="fx-sc">' + g.s[0] + '–' + g.s[1] + '</b>' : g.d < today ? '<span class="tag new">No result</span>' : '<span class="fx-ko">' + (cmTime(g.t) || 'TBC') + '</span>';
+        var gl = (g.ev || []).filter(function (x) { return x[0] === 'goal'; }).map(function (x) { return E(x[2]) + (x[3] ? ' ' + E(x[3]) + '’' : ''); }).join(', ');
+        return '<div class="fx-row cp-r' + (op ? ' on' : '') + '"><span class="fx-d">' + cmDay(g.d) + '</span><span class="fx-t r">' + E(C.clubs[g.h]) + '</span>' + st + '<span class="fx-t">' + E(C.clubs[g.a]) + '</span><span class="fx-v">' + E(g.v || '') + (own ? '<b>Entered here' + (gl ? ' · ' + gl : '') + '</b>' : '') + '</span><span class="fx-a"><button class="btn ' + (g.s ? 'line' : '') + ' sm" data-cp="open:' + E(key) + '"' + (g.d > today && !g.s ? ' disabled title="Not played yet"' : '') + '>' + (g.s ? 'Edit' : 'Enter result') + '</button></span></div>' + (op ? cmPanel(C, g, key) : ''); }).join('') : '<p class="cp-n"><span>' + (S.f === 'miss' ? 'Every played match has its result.' : 'Nothing to show.') + '</span></p>') + '</section>';
+  }
+  function cmSquads(C) {
+    var S = A.cm, K = Object.keys(C.clubs).sort(function (a, b) { return C.clubs[a] < C.clubs[b] ? -1 : 1; });
+    if (!S.sq || !C.clubs[S.sq]) return '<div class="cp-cl">' + K.map(function (k) { var L = cmSqOf(S.lg, k), pn = L.filter(function (p) { return p.st === 'pending'; }).length; return '<button data-cp="sq:' + k + '"><b>' + E(C.clubs[k]) + '</b><span>' + (L.length ? L.length + (L.length === 1 ? ' player' : ' players') : 'No squad submitted') + '</span>' + (pn ? '<i class="tag new">' + pn + ' to approve</i>' : '') + '</button>'; }).join('') + '</div>' +
+      '<p class="cp-n"><span>Each club gets its own sign-in to submit and update its squad; new players wait here for the office to approve. Scorers in a referee’s report are checked against these lists.</span></p>';
+    var L = cmSqOf(S.lg, S.sq);
+    return '<div class="fx-bar"><button class="btn line sm" data-cp="sq:">All clubs</button><b class="cp-cn">' + E(C.clubs[S.sq]) + '</b><div class="tabs sm" style="margin-left:auto"><button class="tab' + (S.as === 'office' ? ' on' : '') + '" data-cp="as:office">Entering as the office</button><button class="tab' + (S.as === 'club' ? ' on' : '') + '" data-cp="as:club">As the club</button></div></div>' +
+      (L.length ? '<table class="cp-t sq"><thead><tr><th>No.</th><th>Player</th><th>Position</th><th>Status</th><th></th></tr></thead><tbody>' + L.slice().sort(function (a, b) { return (+a.num || 999) - (+b.num || 999); }).map(function (p) { return '<tr><td>' + E(p.num) + '</td><td><b>' + E(p.name) + '</b></td><td>' + E(p.pos) + '</td><td>' + (p.st === 'pending' ? '<span class="tag short">Waiting for approval</span>' : '<span class="tag offer">Registered</span>') + '</td><td class="r">' + (p.st === 'pending' ? '<button class="btn sm" data-cp="pok:' + p.id + '">Approve</button> ' : '') + '<button class="btn line sm" data-cp="prm:' + p.id + '">Remove</button></td></tr>'; }).join('') + '</tbody></table>' : '<p class="cp-n"><span>No squad submitted yet.</span></p>') +
+      '<div class="cp-add"><input class="in m" id="cmNum" placeholder="No." maxlength="3" inputmode="numeric"><input class="in" id="cmName" placeholder="Player’s name"><select class="in" id="cmPos"><option>Goalkeeper</option><option>Defender</option><option selected>Midfielder</option><option>Forward</option></select><button class="btn" data-cp="padd">Add player</button></div>' +
+      '<span class="lab">Or paste the squad list, one player a line</span><textarea class="in" rows="5" id="cmList" placeholder="1 [PLAYER] GK&#10;4 [PLAYER] DF&#10;10 [PLAYER] MF"></textarea><p class="cp-n"><button class="btn line sm" data-cp="plist">Add the list</button><span>' + (S.as === 'club' ? 'As the club: players wait for the office to approve.' : 'As the office: players are registered straight away.') + '</span></p>';
+  }
+  var cmSave = function (fn) { var S = A.cm, all = cmSq(), k = S.lg + '|' + S.sq, L = Array.isArray(all[k]) ? all[k] : []; all[k] = fn(L) || L; set('fas-club-squads', all); };
+  var cmNew = function (num, name, pos) { return { id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), num: String(num || '').slice(0, 3), name: String(name).trim().slice(0, 60), pos: pos, st: A.cm.as === 'club' ? 'pending' : 'ok' }; };
+  var cmField = function (el) { var S = A.cm, d = el.dataset.cpi, i = d.indexOf(':'), k = i < 0 ? d : d.slice(0, i), n = +d.slice(i + 1), D = S.d;
+    if (k === 'club') { S.club = el.value; S.open = null; return true; }
+    if (!D) return false;
+    if (k === 'hs' || k === 'as') { var v = el.value.replace(/\D/g, ''); D[k] = v === '' ? null : +v; }
+    else if (k === 'rep') S.rep = el.value;
+    else if (D.ev[n]) { if (k === 'k') { D.ev[n][0] = el.value; return true; } if (k === 's') { D.ev[n][1] = el.value; return true; } if (k === 'n') D.ev[n][2] = el.value; if (k === 'm') D.ev[n][3] = el.value.replace(/[^\d+]/g, ''); if (k === 'o') D.ev[n][4] = el.checked ? 1 : 0; }
+    return false; };
+  document.addEventListener('input', function (e) { if (e.target.dataset && e.target.dataset.cpi && e.target.tagName !== 'SELECT') cmField(e.target); });
+  document.addEventListener('change', function (e) { if (e.target.dataset && e.target.dataset.cpi && cmField(e.target)) render(); else if (e.target.dataset && /^n:/.test(e.target.dataset.cpi || '')) render(); });
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-cp]'); if (!t || t.disabled) return; var S = A.cm, d = t.dataset.cp, i = d.indexOf(':'), k = i < 0 ? d : d.slice(0, i), v = i < 0 ? '' : d.slice(i + 1), C = TOP.lgs[S.lg], msg;
+    var g = S.open && C.games.filter(function (x) { return TOP.resKey(S.lg, x) === S.open; })[0];
+    if (k === 'lg') { S.lg = v; S.open = null; S.club = ''; S.sq = ''; }
+    else if (k === 'tab') { S.tab = v; S.open = null; }
+    else if (k === 'f') { S.f = v; S.open = null; S.tab = 'scores'; }
+    else if (k === 'open') { if (S.open === v) S.open = null; else { S.open = v; var x = C.games.filter(function (y) { return TOP.resKey(S.lg, y) === v; })[0]; S.rep = ''; S.d = { hs: x.s ? x.s[0] : null, as: x.s ? x.s[1] : null, ev: (x.ev || []).map(function (z) { return z.slice(); }), warn: [] }; } }
+    else if (k === 'close') S.open = null;
+    else if (k === 'read' && g) { if (S.rep.trim().length < 5) msg = 'Paste the referee’s report first.'; else { var r = cmRead(S.rep, C, g); S.d = { hs: r.hs, as: r.as, ev: r.ev, warn: r.warn }; msg = 'Read: ' + (r.hs == null ? 'no score' : r.hs + '–' + r.as) + ', ' + r.ev.length + (r.ev.length === 1 ? ' entry' : ' entries') + '. Check it, then save.'; } }
+    else if (k === 'evadd') S.d.ev.push(['goal', 'home', '', '', 0]);
+    else if (k === 'evrm') S.d.ev.splice(+v, 1);
+    else if (k === 'save' && g) { if (S.d.hs == null || S.d.as == null) msg = 'Type both scores first.'; else { var R = get('fas-results', {}); R[S.open] = { s: [S.d.hs, S.d.as], ev: S.d.ev.filter(function (z) { return String(z[2]).trim(); }), at: Date.now(), by: (window.FASWHO || {}).name || '' }; set('fas-results', R); TOP.applyResults(); msg = C.clubs[g.h] + ' ' + S.d.hs + '–' + S.d.as + ' ' + C.clubs[g.a] + ' saved. It is on the website and the table is updated.'; S.open = null; } }
+    else if (k === 'clear') { var R2 = get('fas-results', {}); delete R2[S.open]; set('fas-results', R2); TOP.applyResults(); S.open = null; msg = 'Result removed.'; }
+    else if (k === 'sq') S.sq = v;
+    else if (k === 'as') S.as = v;
+    else if (k === 'padd') { var nm = ($('#cmName') || {}).value || ''; if (nm.trim().length < 2) msg = 'Type the player’s name.'; else { var nu = $('#cmNum').value, po = $('#cmPos').value; cmSave(function (L) { L.push(cmNew(nu, nm, po)); }); msg = S.as === 'club' ? nm.trim() + ' sent for approval.' : nm.trim() + ' registered.'; } }
+    else if (k === 'plist') { var PM = { gk: 'Goalkeeper', df: 'Defender', mf: 'Midfielder', fw: 'Forward', goalkeeper: 'Goalkeeper', defender: 'Defender', midfielder: 'Midfielder', forward: 'Forward', striker: 'Forward' }, n = 0;
+      var rows = (($('#cmList') || {}).value || '').split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean);
+      cmSave(function (L) { rows.forEach(function (x) { var m = x.match(/^#?(\d{1,3})?[\s.)-]*(.*?)[\s,;-]*\b(gk|df|mf|fw|goalkeeper|defender|midfielder|forward|striker)?\.?$/i); if (!m || m[2].trim().length < 2) return; L.push(cmNew(m[1], m[2].replace(/[,;]+$/, ''), PM[(m[3] || 'mf').toLowerCase()])); n++; }); });
+      msg = n ? n + (n === 1 ? ' player' : ' players') + (S.as === 'club' ? ' sent for approval.' : ' registered.') : 'Nothing to add. One player a line, for example: 10 Name MF'; }
+    else if (k === 'pok') { cmSave(function (L) { L.forEach(function (p) { if (p.id === v) p.st = 'ok'; }); }); msg = 'Approved.'; }
+    else if (k === 'prm') { cmSave(function (L) { return L.filter(function (p) { return p.id !== v; }); }); msg = 'Removed.'; }
+    render(); if (msg) toast(msg);
+  });
+
+  var PAGES = { overview: ['Overview', overview], home: ['Homepage', function () { return homePage(); }], news: ['News', news], matches: ['Matches', function () { return matchesPage(); }], docs: ['Documents', docs], partners: ['Partners', partners], coaching: ['Coaching', function () { return people('coach'); }], referees: ['Referees', function () { return people('ref'); }], squads: ['Squads', squads], comps: ['Competitions', function () { return compsPage(); }], clubs: ['Clubs and academies'], post: ['Post', post], rewards: ['Rewards', rewards], fans: ['Supporters', fans], tickets: ['Tickets', function () { return ticketsPage(); }], alerts: ['Alerts', function () { return alertsPage(); }], settings: ['Settings', function () { return settingsPage(); }] };
+
+  // ---- sign-in and access (Hafiz, 8 Dec: as the SPL admin signs in; the access table as Flair's, seen by administrators only).
+  // fas-staff = [{id, name, email, admin, mods: {group: 1}}]; fas-admin-who = the email signed in on this browser.
+  // A mock: there is no password check until the database is in. The live system signs staff in against the database. ----
+  var ACG = [['home', 'Homepage', ['home']], ['news', 'News and posts', ['news', 'post']], ['matches', 'Matches and tickets', ['matches', 'tickets']], ['alerts', 'Alerts', ['alerts']], ['squads', 'Squads', ['squads']], ['comps', 'Competitions', ['comps', 'clubs']], ['coaching', 'Coaching', ['coaching']], ['referees', 'Referees', ['referees']], ['docs', 'Documents', ['docs']], ['partners', 'Partners', ['partners']], ['fans', 'Supporters and rewards', ['fans', 'rewards']]];
+  var ACP = { all: ['Everything', ACG.map(function (g) { return g[0]; })], media: ['Media: homepage, news, alerts', ['home', 'news', 'alerts', 'partners']], comps: ['Competitions: scores, squads, referees', ['matches', 'comps', 'squads', 'referees']], coach: ['Coaching', ['coaching']], none: ['Nothing yet', []] };
+  var staff = function () { var L = get('fas-staff', null); if (!Array.isArray(L) || !L.some(function (s) { return s && s.admin; })) { L = [{ id: 's1', name: 'Admin', email: 'admin@fas.org.sg', admin: 1, mods: {} }]; set('fas-staff', L); } return L; };
+  var who = function () { var e = get('fas-admin-who', ''), L = staff(); return L.filter(function (s) { return s.email === e; })[0] || null; };
+  var can = function (page) { var w = who(); if (!w) return false; if (w.admin || page === 'overview') return true; if (page === 'settings') return false; var g = ACG.filter(function (x) { return x[2].indexOf(page) >= 0; })[0]; return !!(g && w.mods && w.mods[g[0]]); };
+  var siErr = '', siMail = '';
+  function signIn() {
+    document.body.dataset.look = A.look;
+    $('#adm').innerHTML = '<div class="glow"></div><form class="si g" id="siF" novalidate><div class="si-b"><img src="assets/fas-crest.png" alt=""><span><b>Football Association of Singapore</b><small>Admin</small></span></div><h1>Sign in</h1>' +
+      '<label><span>Email</span><input class="in" type="email" id="siE" autocomplete="username" value="' + E(siMail) + '"></label><label><span>Password</span><input class="in" type="password" id="siP" autocomplete="current-password"></label>' +
+      (siErr ? '<p class="si-e">' + E(siErr) + '</p>' : '') + '<button class="btn red" type="submit">Sign in</button>' +
+      '<p class="si-n">For Football Association of Singapore staff. Every change you save goes live on the website and the app.</p><p class="si-n d">Mock: sign in as admin@fas.org.sg with any password. Passwords are checked once the database is connected.</p></form><div class="toast" id="toast"></div>';
+    var f = $(siMail ? '#siP' : '#siE'); if (f) f.focus();
+  }
+  document.addEventListener('submit', function (e) {
+    if (e.target.id !== 'siF') return; e.preventDefault(); siMail = $('#siE').value.trim().toLowerCase(); var pw = $('#siP').value;
+    var s = staff().filter(function (x) { return x.email === siMail; })[0];
+    siErr = !siMail ? 'Type your email.' : !s ? 'That email has no access to this dashboard. Ask an administrator to add you.' : !pw ? 'Type your password.' : '';
+    if (!siErr) { set('fas-admin-who', siMail); siMail = ''; if (!can(A.page)) A.page = 'overview'; }
+    render();
+  });
+  function settingsPage() {
+    var L = staff(), me = who();
+    return '<section class="g pad">' + head('Sign-in and access', 'Who can sign in to this dashboard, and which modules each person sees. Only administrators see this page.') +
+      '<div class="ac-w"><table class="ac"><thead><tr><th>Name</th>' + ACG.map(function (g) { return '<th>' + E(g[1]) + '</th>'; }).join('') + '<th></th></tr></thead><tbody>' +
+      L.map(function (s) { return '<tr><td><b>' + E(s.name) + '</b><small>' + E(s.email) + '</small></td>' + ACG.map(function (g) { return '<td><input type="checkbox" data-ac="' + E(s.id) + ':' + g[0] + '"' + (s.admin || (s.mods && s.mods[g[0]]) ? ' checked' : '') + (s.admin ? ' disabled' : '') + ' aria-label="' + E(s.name + ': ' + g[1]) + '"></td>'; }).join('') +
+        '<td class="r">' + (s.admin ? '<span class="ac-m">Manages access</span>' + (L.filter(function (x) { return x.admin; }).length > 1 && s.id !== me.id ? ' <button class="btn line sm" data-acx="unadmin:' + E(s.id) + '">Make staff</button>' : '') : '<button class="btn line sm" data-acx="admin:' + E(s.id) + '">Make admin</button> <button class="btn line sm" data-acx="rm:' + E(s.id) + '">Remove</button>') + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+      '<div class="cp-add ac-add"><input class="in" id="acN" placeholder="Name"><input class="in" id="acE" type="email" placeholder="Email"><select class="in" id="acP">' + Object.keys(ACP).map(function (k) { return '<option value="' + k + '">' + E(ACP[k][0]) + '</option>'; }).join('') + '</select><button class="btn red" data-acx="add">Give access</button></div>' +
+      '<p class="cp-n"><span>Everyone sees the Overview. A person without a tick does not see that module in the menu. To try it: give someone access, sign out, and sign in with their email.</span></p></section>';
+  }
+  document.addEventListener('change', function (e) { var d = e.target.dataset && e.target.dataset.ac; if (!d || !(who() || {}).admin) return; var p = d.split(':'), L = staff(); L.forEach(function (s) { if (s.id === p[0] && !s.admin) { s.mods = s.mods || {}; if (e.target.checked) s.mods[p[1]] = 1; else delete s.mods[p[1]]; } }); set('fas-staff', L); });
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-acx],[data-signout]'); if (!t) return; var msg;
+    if ('signout' in t.dataset) { set('fas-admin-who', ''); siErr = ''; render(); return; }
+    if (!(who() || {}).admin) return; var p = t.dataset.acx.split(':'), L = staff();
+    if (p[0] === 'add') { var n = $('#acN').value.trim(), m = $('#acE').value.trim().toLowerCase(), pr = ACP[$('#acP').value];
+      if (n.length < 2) msg = 'Type their name.'; else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) msg = 'Type a full email address.'; else if (L.some(function (s) { return s.email === m; })) msg = 'That email already has access.';
+      else { var mods = {}; pr[1].forEach(function (g) { mods[g] = 1; }); L.push({ id: 's' + Date.now().toString(36), name: n.slice(0, 60), email: m, admin: 0, mods: mods }); msg = n + ' can now sign in. In the live system they get an email to set a password.'; } }
+    else if (p[0] === 'rm') { L = L.filter(function (s) { return s.id !== p[1] || s.admin; }); msg = 'Access removed.'; }
+    else if (p[0] === 'admin') { L.forEach(function (s) { if (s.id === p[1]) s.admin = 1; }); msg = 'Now an administrator.'; }
+    else if (p[0] === 'unadmin') { L.forEach(function (s) { if (s.id === p[1] && s.id !== who().id) { s.admin = 0; s.mods = s.mods || {}; ACG.forEach(function (g) { s.mods[g[0]] = 1; }); } }); msg = 'Now staff, with every module ticked.'; }
+    set('fas-staff', L); render(); if (msg) toast(msg);
+  });
 
   function render() {
-    if (!PAGES[A.page]) A.page = 'overview';
+    var ME = who(); window.FASWHO = ME; if (!ME) return signIn();
+    if (!PAGES[A.page] || !can(A.page)) A.page = 'overview';
     document.body.dataset.look = A.look;
     var nw = apps().filter(function (a) { return a.status === 'new' && a.dept !== 'ref'; }).length, nr = apps().filter(function (a) { return a.status === 'new' && a.dept === 'ref'; }).length + get('fas-refreq', []).filter(function (r) { return r.status === 'new'; }).length, P = PAGES[A.page], y = scrollY;
     $('#adm').innerHTML = '<div class="glow"></div><aside class="side g"><div class="brand"><img src="assets/fas-crest.png" alt=""><span><b>FAS Admin</b><small>Football Association of Singapore</small></span></div><nav>' +
-      NAV.map(function (g) { return (g[0] ? '<div class="sec">' + g[0] + '</div>' : '') + g[1].map(function (k) { return '<button class="nv' + (A.page === k ? ' on' : '') + '" data-page="' + k + '">' + icon(k) + '<span>' + PAGES[k][0] + '</span>' + (k === 'coaching' && nw ? '<b>' + nw + '</b>' : k === 'referees' && nr ? '<b>' + nr + '</b>' : PAGES[k][1] ? '' : '<i>Next</i>') + '</button>'; }).join(''); }).join('') +
-      '</nav><div class="sfoot">A mock by Stackform Studios. Data stays in this browser until the database is connected.<br><a href="home.html" target="_blank" rel="noopener">Open the website</a> · <a href="app/index.html" target="_blank" rel="noopener">Open the app</a></div></aside>' +
+      NAV.map(function (g) { return [g[0], g[1].filter(can)]; }).filter(function (g) { return g[1].length; }).map(function (g) { return (g[0] ? '<div class="sec">' + g[0] + '</div>' : '') + g[1].map(function (k) { return '<button class="nv' + (A.page === k ? ' on' : '') + '" data-page="' + k + '">' + icon(k) + '<span>' + PAGES[k][0] + '</span>' + (k === 'coaching' && nw ? '<b>' + nw + '</b>' : k === 'referees' && nr ? '<b>' + nr + '</b>' : PAGES[k][1] ? '' : '<i>Next</i>') + '</button>'; }).join(''); }).join('') +
+      '</nav><div class="sfoot"><span class="sf-w"><b>' + E(ME.name) + '</b>' + (ME.admin ? ' · Administrator' : '') + '<button data-signout>Sign out</button></span>A mock by Stackform Studios. Data stays in this browser until the database is connected.<br><a href="home.html" target="_blank" rel="noopener">Open the website</a> · <a href="app/index.html" target="_blank" rel="noopener">Open the app</a></div></aside>' +
       '<div class="col"><header class="top g"><div class="tt"><b>' + P[0] + '</b><span>' + new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Singapore', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date()).replace(',', '') + '</span></div><label class="srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="M20 20l-4.200-4.200"/></svg><input id="srch" placeholder="Search applicants" value="' + E(A.q) + '"></label>' +
       '<button class="ib" data-look aria-label="Light or dark"><svg viewBox="0 0 24 24"><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600l1.400 1.400M17 17l1.400 1.400M5.600 18.400L7 17M17 7l1.400-1.400"/><circle cx="12" cy="12" r="4"/></svg></button><a class="btn" href="apply.html" target="_blank">Course form</a><span class="me" title="Signed in as staff">F</span></header>' +
       '<main class="main">' + (P[1] ? P[1]() : soon(A.page)) + '</main></div><div class="toast" id="toast"></div>';
@@ -667,7 +829,7 @@
   var tt, toast = function (m) { var t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(function () { t.classList.remove('on'); }, 3800); };
 
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-page],[data-tab],[data-status],[data-app],[data-set],[data-sw],[data-course],[data-close],[data-csv],[data-clear],[data-look],[data-rq]'); if (!t) return; var d = t.dataset, msg;
+    var t = e.target.closest('[data-page],[data-tab],[data-status],[data-app],[data-set],[data-sw],[data-course],[data-close],[data-csv],[data-clear],[data-look],[data-rq]'); if (!t || t === document.body || t === document.documentElement) return; var d = t.dataset, msg;
     if (d.rq) { var RQ = get('fas-refreq', []); RQ.forEach(function (r) { if (r.ref === d.rq) r.status = d.to; }); set('fas-refreq', RQ); msg = d.to === 'ok' ? 'Confirmed. In the live system the requester gets an email and the referees get the appointment.' : 'Declined. In the live system the requester gets an email.'; render(); toast(msg); return; }
     if ('look' in d) { A.look = A.look === 'light' ? 'dark' : 'light'; set('fas-admin-look', A.look); }
     else if (d.page) { A.page = d.page; A.sel = null; A.tab = d.tab || 'apps'; A.status = 'all'; A.course = ''; history.replaceState(null, '', '#' + A.page); scrollTo(0, 0); }
@@ -687,6 +849,7 @@
   document.addEventListener('change', function (e) { if (e.target.id === 'fCourse') { A.course = e.target.value; A.sel = null; render(); } if (e.target.id === 'appNote') saveApp(A.sel, function (a) { a.note = e.target.value; }); });
   document.addEventListener('input', function (e) { if (e.target.id === 'srch') { A.q = e.target.value.trim().toLowerCase(); if (A.page !== 'coaching') A.page = 'coaching'; A.tab = 'apps'; render(); var s = $('#srch'); s.focus(); s.setSelectionRange(s.value.length, s.value.length); } });
   document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.matches && e.target.matches('tr.row')) { A.sel = e.target.dataset.app; render(); } });
-  addEventListener('storage', function (e) { if (A.page === 'home' && e.key !== 'fas-home') return; render(); });   // the Homepage page frames the website, which keeps its own notes: those must not redraw it addEventListener('hashchange', function () { A.page = location.hash.slice(1); render(); });
+  addEventListener('storage', function (e) { if (A.page === 'home' && e.key !== 'fas-home') return; if (A.page === 'comps' && A.cm.open) return; if (e.key === 'fas-results') TOP.applyResults(); render(); });   // the Homepage page frames the website, which keeps its own notes: those must not redraw it
+  addEventListener('hashchange', function () { A.page = location.hash.slice(1); render(); });
   render();
 })();

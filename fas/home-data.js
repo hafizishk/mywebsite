@@ -395,3 +395,29 @@ TOP.tixKey = function (m) { return m.date + '|' + m.h[0] + '|' + m.a[0]; };
   if (x.on && /^https:\/\/\S+$/.test(x.url || '')) { var n = [x.conc, x.adult].map(function (v) { return parseFloat(String(v || '').replace(/[^0-9.]/g, '')); }).filter(function (v) { return v > 0; }).sort(function (a, b) { return a - b; })[0];
     m.tickets = x.url; m.adult = String(x.adult || ''); m.conc = String(x.conc || ''); m.price = n ? 'From $' + (n % 1 ? n.toFixed(2) : n) : ''; m.set = 1; }
   else if (x.on === false) { m.tickets = null; m.price = ''; } }); } catch (e) {} })();
+
+// ---- results the office enters (dashboard: Competitions, Manage scores). Until the database is in they live in this
+// browser: fas-results = { 'sfl1|2026-11-29|TEN|SAS': { s: [home, away], ev: [[type, side, name, minute, ownGoal]], at, by } }.
+// Each one is laid over FAS's published fixtures and added to the table; applyResults can be run again after a save. ----
+TOP.sfl.name = 'Singapore Football League 1';
+TOP.lgs = { sfl1: TOP.sfl, sfl2: TOP.leagues.sfl2 };
+TOP.resKey = function (lg, g) { return lg + '|' + g.d + '|' + g.h + '|' + g.a; };
+TOP.applyResults = function () {
+  var R = {}; try { R = JSON.parse(localStorage.getItem('fas-results')) || {}; } catch (e) {}
+  Object.keys(TOP.lgs).forEach(function (lg) {
+    var C = TOP.lgs[lg], n = 0, T = {}; if (!C) return;
+    if (!C.table0) { C.table0 = JSON.stringify(C.table); C.games.forEach(function (g) { g.s0 = g.s || null; }); }
+    C.table = JSON.parse(C.table0); C.table.forEach(function (r) { T[r[0]] = r; });
+    var add = function (g, s, k) { var h = T[g.h], a = T[g.a]; if (!h || !a) return;
+      h[1] += k; a[1] += k; h[5] += k * s[0]; h[6] += k * s[1]; a[5] += k * s[1]; a[6] += k * s[0];
+      var o = s[0] > s[1] ? [2, 4, 3, 0] : s[0] < s[1] ? [4, 2, 0, 3] : [3, 3, 1, 1]; h[o[0]] += k; a[o[1]] += k; h[8] += k * o[2]; a[8] += k * o[3]; h[7] = h[5] - h[6]; a[7] = a[5] - a[6]; };
+    C.games.forEach(function (g) {
+      var r = R[TOP.resKey(lg, g)]; g.s = g.s0 || undefined; g.ev = undefined; g.own = 0; if (!g.s) delete g.s;
+      if (!r || !Array.isArray(r.s)) return; var hs = parseInt(r.s[0], 10), as = parseInt(r.s[1], 10); if (!(hs >= 0 && as >= 0)) return;
+      if (g.s0) add(g, g.s0, -1);
+      add(g, [hs, as], 1); g.s = [hs, as]; g.ev = Array.isArray(r.ev) ? r.ev : []; g.own = 1; n++;
+    });
+    C.table.sort(function (a, b) { return b[8] - a[8] || b[7] - a[7] || b[5] - a[5]; }); C.entered = n;
+  });
+};
+TOP.applyResults();
