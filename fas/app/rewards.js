@@ -91,9 +91,9 @@
   function mine() {
     var n = L.capNext, m = L.coupons.filter(function (c) { return L.state(c) === 'ready'; });
     return '<section class="cm">' +
-      '<div class="cm-p"><p>Points</p><strong>' + ((L.level - 1) * L.per + L.into) + '</strong>' +
+      '<a class="cm-p" href="points.html' + L.keep() + '" aria-label="Points history"><p>Points<span>History' + I.go + '</span></p><strong>' + ((L.level - 1) * L.per + L.into) + '</strong>' +
         '<div class="cm-b"><i style="width:' + Math.round(L.into / L.per * 100) + '%"></i></div>' +
-        '<p class="cm-l"><span>Level ' + L.level + '</span><span>' + L.toGo + ' Points to level ' + (L.level + 1) + '</span></p></div>' +
+        '<p class="cm-l"><span>Level ' + L.level + '</span><span>' + L.toGo + ' Points to level ' + (L.level + 1) + '</span></p></a>' +
       '<div class="cm-3">' +
         '<a class="lv" href="card.html' + L.keep() + '"><strong>' + L.level + '</strong><b>Level</b><small>From home or the ground</small></a>' +
         '<a href="card.html' + L.keep() + '"><strong>' + L.caps + '</strong><b>Caps</b><small>' + (!FASwho.tier ? Math.max(0, 10 - L.caps) + ' more to a year as a Member' : n ? (n[0] - L.caps) + ' more to ' + esc(L.lower(n[1])) : 'For the stadium') + '</small></a>' +

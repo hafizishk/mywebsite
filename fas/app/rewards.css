@@ -176,3 +176,9 @@
 .cm-j span{flex:1;min-width:0;font-size:14px;line-height:1.2}
 .cm-j svg{flex:none;width:18px;height:18px;stroke-width:2.2}
 .sc.mem .btn{display:grid;place-items:center;text-decoration:none}
+
+/* the Points card opens the history */
+a.cm-p{display:block}
+.cm-p>p:first-child{display:flex;align-items:center;justify-content:space-between}
+.cm-p>p:first-child span{display:inline-flex;align-items:center;gap:2px;font:600 14.5px/1 'Source Sans 3',sans-serif;letter-spacing:0;color:#161A78}
+.cm-p>p:first-child svg{width:15px;height:15px;stroke-width:2.3}

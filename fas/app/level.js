@@ -50,7 +50,7 @@ window.FASL = (function () {
   }
   // the way back: the screen the supporter came from when it is one of these, otherwise the one given
   function from(list, href, label) {
-    var m = /\/app\/([a-z]+)\.html/.exec(document.referrer || ''), N = { index: 'Home', tickets: 'the Store', me: 'your account', card: 'your card' };
+    var m = /\/app\/([a-z]+)\.html/.exec(document.referrer || ''), N = { index: 'Home', tickets: 'the Store', me: 'your account', card: 'your card', rewards: 'Rewards' };
     return m && list.indexOf(m[1]) >= 0 ? [m[1] + '.html', N[m[1]]] : [href, label];
   }
   function head(href, label) {
