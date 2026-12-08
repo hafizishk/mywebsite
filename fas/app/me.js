@@ -118,10 +118,7 @@
       '<a class="tix yc" href="card.html' + keep() + '"><b>Your card</b><span>' + esc(FASL.tier[0]) + ' · <strong>' + S.caps + '</strong> caps · Level <strong>' + FASL.level + '</strong></span>' + I.go + '</a>' +
       '<a class="tix" href="tickets.html' + keep() + '"><b>Your tickets</b>' + I.go + '</a></section>';
     return '<section class="card off" aria-labelledby="off-h"><div class="who"><span class="ini" aria-hidden="true">' + I.me + '</span><p><b id="off-h">Sign in</b><span>Or create an account with your email</span></p></div>' +
-      '<form class="join" id="join" novalidate><label class="vh" for="email">Your email</label>' +
-      '<input id="email" type="email" inputmode="email" autocomplete="off" placeholder="' + (S.bad ? 'Enter your email' : 'Your email') + '" value="' + esc(S.email) + '"' + (S.bad ? ' class="bad"' : '') + '>' +
-      '<div class="two"><button class="pill" type="submit" value="new">Create account</button><button class="pill line" type="submit" value="in">Sign in</button></div>' +
-      '<p class="fine">A demonstration. No password is asked for, and nothing you type is sent.</p></form></section>';
+      '<div class="join"><div class="two"><button class="pill" type="button" data-sign="create">Create account</button><button class="pill line" type="button" data-sign="in">Sign in</button></div></div></section>';
   }
   function top() { return '<section class="mh">' + photos() + header() + '<h1>Your account</h1></section>' + card(); }
 
@@ -187,8 +184,9 @@
   }
 
   document.addEventListener('click', function (e) {
-    var el = e.target.closest('[data-follow],[data-alert],button[data-look],[data-out]'), b;
+    var el = e.target.closest('[data-follow],[data-alert],button[data-look],[data-out],[data-sign]'), b;
     if (!el) return;
+    if (el.dataset.sign != null) { FASsign.open(el.dataset.sign, el, function (initial) { sign(true, initial); render(); window.scrollTo(0, 0); }); return; }
     if (el.dataset.follow != null) {
       var id = el.dataset.follow; follow(id, S.follows.indexOf(id) < 0);
       put('#m-top', top()); put('#m-teams', teams()); put('#m-alerts', alerts());
@@ -209,14 +207,7 @@
     if (!el || ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].indexOf(e.key) < 0) return;
     e.preventDefault(); $('[data-look="' + (el.dataset.look === 'light' ? 'glass' : 'light') + '"]').click();
   });
-  document.addEventListener('input', function (e) { if (e.target.id === 'email') { S.email = e.target.value; S.bad = false; e.target.classList.remove('bad'); } });
-  // the mock sign-in, as onboard.js: an email is asked for, nothing is checked and nothing is sent
-  document.addEventListener('submit', function (e) {
-    if (e.target.id !== 'join') return;
-    e.preventDefault(); var i = $('#email'), v = i.value.trim();
-    if (!/\S+@\S+/.test(v)) { S.bad = true; i.classList.add('bad'); i.placeholder = 'Enter your email'; i.focus(); return; }
-    S.email = ''; sign(true, (v.match(/[a-z]/i) || ['S'])[0]); render(); window.scrollTo(0, 0);
-  });
-
   render();
+  var ask = new URLSearchParams(location.search).get('sign');   // ?sign=in|create opens the sheet (for captures)
+  if (ask && !S.in) $('[data-sign="' + (ask === 'create' ? 'create' : 'in') + '"]').click();
 })();
