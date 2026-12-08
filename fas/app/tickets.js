@@ -50,7 +50,7 @@
     n: 0,                               // tickets the supporter says they bought for this match
     ci: null,                           // the check-in: {match, who: [ids], at}
     alerts: load('fas-tix-alert') || {},
-    kids: q.has('kids') ? num('kids', 0, 4) : 4,
+    kids: q.has('kids') ? num('kids', 0, 4) : FASwho.fam().jr,   // the Junior cards bought in the join flow (who.js)
     people: [],                         // the cards on the account: the supporter, then the Junior Members
     picking: false,                     // the 1 to 6 row is showing
     sheet: false, sel: [],              // "Who is with you?" and who is ticked
@@ -67,7 +67,8 @@
     if (q.has('going')) S.n = num('going', 0, 6);
     if (c && c.match === key && Array.isArray(c.who)) S.ci = c;
     S.people = [{ id: 'me', name: FASwho.name, tier: M.tiers[FASwho.tier][0] }];
-    for (var i = 1; i <= S.kids; i++) S.people.push({ id: 'c' + i, name: '[CHILD ' + i + ']', tier: M.tiers[2][0] });
+    if (FASwho.fam().ad) S.people.push({ id: 'a2', name: '[ADULT 2]', tier: M.tiers[1][0], ad: 1 });
+    for (var i = 1; i <= S.kids; i++) S.people.push({ id: 'c' + i, name: '[CHILD ' + i + ']', tier: M.tiers[2][0], jr: 1 });
     if (q.get('checked') === '1' && m && S.in) { S.n = S.n || 1; S.ci = { match: key, who: S.people.slice(0, S.n).map(function (p) { return p.id; }), at: now().toISOString() }; }
   })();
 
@@ -371,17 +372,19 @@
 
   // the cards: the supporter's, and a swipe away the Junior cards held on the same account
   function cardOf(p, i) {
-    var kid = i > 0, plus = isIn(p.id) ? '<em' + (S.torn ? ' class="bump"' : '') + '>+1 today</em>' : '';
+    var kid = !!p.jr, held = i > 0, plus = isIn(p.id) ? '<em' + (S.torn ? ' class="bump"' : '') + '>+1 today</em>' : '';
     return '<article class="mc' + (kid ? ' jr' : '') + '" aria-label="' + esc(p.tier) + ' card, ' + esc(p.name) + '">' +
       '<img class="mc-w" src="' + A + 'fas-crest.png" alt="">' +
       '<span class="mc-t"><img src="' + A + 'fas-crest.png" alt="" width="40" height="40">' + esc(p.tier) + '</span>' +
-      '<span class="mc-r"><span class="mc-id"><span class="mc-n">' + esc(p.name) + '</span><span class="mc-no">' + (kid ? 'On ' + esc(FASwho.first) + '’s account' : 'No. [000000]') + '</span></span>' +
-      (kid ? '<span class="mc-c ph">' + plus + '<b>[CAPS]</b></span>'
+      '<span class="mc-r"><span class="mc-id"><span class="mc-n">' + esc(p.name) + '</span><span class="mc-no">' + (held ? 'On ' + esc(FASwho.first) + '’s account' : 'No. [000000]') + '</span></span>' +
+      (held ? '<span class="mc-c ph">' + plus + '<b>[CAPS]</b></span>'
         : '<span class="mc-c">' + plus + '<b' + (S.torn && plus ? ' class="bump"' : '') + '>' + caps() + '</b>caps</span>') +
       '</span></article>';
   }
   function pagerLabel(i) {
-    return i === 0 ? 'Your card · swipe for ' + (S.kids === 1 ? 'the Junior card' : 'the ' + WORD[S.kids] + ' Junior cards') : 'Junior card ' + i + ' of ' + S.kids;
+    var ad = FASwho.fam().ad, n = S.people.length - 1;
+    if (i === 0) return 'Your card · swipe for ' + (ad ? 'the ' + WORD[n] + ' other' + (n === 1 ? '' : 's') + ' on your account' : S.kids === 1 ? 'the Junior card' : 'the ' + WORD[S.kids] + ' Junior cards');
+    return S.people[i] && S.people[i].ad ? 'The second adult' : 'Junior card ' + (i - ad) + ' of ' + S.kids;
   }
   function milestone() {
     var c = caps(), nx = M.caps.filter(function (x) { return x[0] > c; })[0];
@@ -395,7 +398,7 @@
     if (!S.in) return '';
     var P = S.people, many = P.length > 1;
     return '<section class="mine"><div class="sh"><h2>Your card' + (many ? 's' : '') + '</h2><a href="../members.html">Membership</a></div>' +
-      '<div class="hs crow' + (many ? '' : ' one') + '" id="row"' + (many ? ' tabindex="0" aria-label="Your card and the Junior cards on your account"' : '') + '>' + P.map(cardOf).join('') + '</div>' +
+      '<div class="hs crow' + (many ? '' : ' one') + '" id="row"' + (many ? ' tabindex="0" aria-label="The cards on your account"' : '') + '>' + P.map(cardOf).join('') + '</div>' +
       (many ? '<div class="pg"><span class="pg-d">' + P.map(function (p, i) { return '<button data-go="' + i + '"' + (i === 0 ? ' class="on"' : '') + ' aria-label="' + esc(p.tier + ' card, ' + p.name) + '"><i></i></button>'; }).join('') + '</span><span id="pgl">' + pagerLabel(0) + '</span></div>' : '') +
       milestone() +
       '<p class="quiet more"><a href="card.html' + esc((function () { var q = new URLSearchParams(location.search), k = new URLSearchParams(); ['look', 'in', 'at'].forEach(function (n) { if (q.has(n)) k.set(n, q.get(n)); }); k = k.toString(); return k ? '?' + k : ''; })()) + '">Your card in full, with your level and rewards</a></p>' +

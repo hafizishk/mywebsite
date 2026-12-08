@@ -77,6 +77,7 @@
     { t: 'Turn match alerts on', d: 'For a team you follow', pts: 15, w: 'home', done: 1, href: 'me.html', at: '#m-alerts' },
     { t: 'Check in at the ground', d: 'Home matches, from two hours before kick-off', pts: 100, w: 'ground', done: 1, cap: 1, href: 'tickets.html' }
   ];
+  if (window.FASwho && !FASwho.pts) QUESTS.forEach(function (x) { x.done = 0; });
   var NUM = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
 
   // ---- the screen ----

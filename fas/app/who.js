@@ -1,11 +1,11 @@
 /* FAS supporters' app: the two example supporters for the demonstration (Hafiz, 8 December).
-   Hafiz holds the Supporter tier, the account as it is today; Navin holds the paid Member tier.
+   Navin holds the Supporter tier at level 5, to show what a Supporter is missing; Hafiz holds the paid Member tier (Hafiz, 8 December).
    The one in use is kept in fas-acct.who; ?who=hafiz or ?who=navin sets it; a [data-who-switch] control swaps them.
    Loaded first on every screen, so the initial in the round button follows on all of them. */
 window.FASwho = (function () {
   'use strict';
-  var P = { hafiz: { id: 'hafiz', name: 'Hafiz', first: 'Hafiz', email: 'hafiz@example.com', initial: 'H', tier: 0, caps: 3, pts: 570 },
-            navin: { id: 'navin', name: 'Navin Nambiar', first: 'Navin', email: 'navin.nambiar@example.com', initial: 'N', tier: 1, caps: 7, pts: 1470 } };
+  var P = { hafiz: { id: 'hafiz', name: 'Hafiz', first: 'Hafiz', email: 'hafiz@example.com', initial: 'H', tier: 1, caps: 5, pts: 870 },
+            navin: { id: 'navin', name: 'Navin Nambiar', first: 'Navin', email: 'navin.nambiar@example.com', initial: 'N', tier: 0, caps: 7, pts: 1470 } };
   function read() { try { var a = JSON.parse(localStorage.getItem('fas-acct')); return a && typeof a === 'object' ? a : {}; } catch (e) { return {}; } }
   function keep(id) { var a = read(); a.who = id; a.initial = P[id].initial; try { localStorage.setItem('fas-acct', JSON.stringify(a)); } catch (e) {} }
   var a = read(), q = new URLSearchParams(location.search).get('who');
@@ -20,6 +20,10 @@ window.FASwho = (function () {
   function held() { try { var t = JSON.parse(sessionStorage.getItem('fas-tier')); return t && typeof t === 'object' ? t : {}; } catch (e) { return {}; } }
   w.base = w.tier; if (held()[id] != null) w.tier = +held()[id];
   w.join = function (t, pid) { pid = pid || id; if (pid === 'me') { var x = read(); if (x.me) { x.me.tier = t; try { localStorage.setItem('fas-acct', JSON.stringify(x)); } catch (e) {} } w.tier = t; return; } var h = held(); h[pid] = t; try { sessionStorage.setItem('fas-tier', JSON.stringify(h)); } catch (e) {} w.tier = t; };
+  // the other cards bought in the join flow (a Junior Member, or a Family's second adult and two juniors): this visit only, as the tier
+  function fams() { try { var t = JSON.parse(sessionStorage.getItem('fas-fam')); return t && typeof t === 'object' ? t : {}; } catch (e) { return {}; } }
+  w.fam = function (pid) { var f = fams()[pid || id] || {}; return { jr: Math.min(4, +f.jr || 0), ad: f.ad ? 1 : 0 }; };
+  w.addFam = function (pid, jr, ad) { var all = fams(), f = w.fam(pid); f.jr = Math.min(4, f.jr + (jr || 0)); if (ad) f.ad = 1; all[pid || id] = f; try { sessionStorage.setItem('fas-fam', JSON.stringify(all)); } catch (e) {} };
   w.swap = function () { keep(w.other.id); var u = new URL(location.href); u.searchParams.delete('who'); location.replace(u.href); };
   w.set = function (id) { if (P[id]) keep(id); };
   // installing: the manifest and the (empty) service worker a phone needs before it offers the app; FASwho.install() asks, where the phone allows
