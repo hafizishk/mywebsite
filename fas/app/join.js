@@ -68,7 +68,7 @@
       '<dl class="jn-rc">' + (paid ? '<div><dt>Paid</dt><dd>' + esc(price) + ' by ' + (S.how === 'card' ? 'card' : 'PayNow') + '</dd></div>' : '') +
         '<div><dt>' + (paid ? 'Receipt' : 'Confirmation') + '</dt><dd>' + esc(S.f.email) + '</dd></div>' +
         (paid ? '<div><dt>Next payment</dt><dd>' + day(until) + '</dd></div>' : '') + '</dl>' +
-      (junior || fam ? '<a class="jn-btn" href="tickets.html' + esc(keep) + '">See your cards</a>' : '<a class="jn-btn" href="card.html' + esc(keep) + '">See your card</a>') +
+      (junior || fam ? '<a class="jn-btn" href="tickets.html' + esc(keep) + '">See your cards</a>' : renew ? '<a class="jn-btn" href="card.html' + esc(keep) + '">See your card</a>' : '<a class="jn-btn" href="guide.html' + esc(keep) + '">How it works</a>') +
       '<a class="jn-btn two" href="index.html' + esc(keep) + '">Go to Home</a>';
   }
   function draw() {

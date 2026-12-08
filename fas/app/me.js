@@ -158,7 +158,7 @@
   }
   function foot() {
     return (S.in ? '<div class="so"><button class="pill line" data-out>Sign out</button><p class="fine">Your teams stay on this phone.</p></div>' : '') +
-      '<div class="sp"><a href="settings.html' + keep() + '"><span><b>Settings</b><small>Notifications and the look</small></span>' + I.go + '</a><a href="#" data-who-switch><span><b>Switch profile</b><small>To ' + esc(FASwho.other.name) + '</small></span>' + I.go + '</a><a href="../members.html"><span><b>Membership</b><small>A proposal FAS has not approved</small></span>' + I.go + '</a>' +
+      '<div class="sp"><a href="settings.html' + keep() + '"><span><b>Settings</b><small>Notifications and the look</small></span>' + I.go + '</a><a href="#" data-who-switch><span><b>Switch profile</b><small>To ' + esc(FASwho.other.name) + '</small></span>' + I.go + '</a><a href="guide.html' + keep() + '"><span><b>How it works</b><small>Points, caps and rewards</small></span>' + I.go + '</a><a href="../members.html"><span><b>Membership</b><small>A proposal FAS has not approved</small></span>' + I.go + '</a>' +
       '<a href="../home.html" data-web><span><b>The FAS website</b><small>News, competitions and the association</small></span>' + I.out + '</a></div>' +
       '<p class="foot"><img src="' + A + 'fas-crest.png" alt="" width="28" height="28">Football Association of Singapore</p>';
   }

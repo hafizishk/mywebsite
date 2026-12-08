@@ -1,0 +1,71 @@
+/* FAS app: how it works (guide.js). After app.css. Every class starts gd-. */
+#app:has(#gd)::after{display:none}
+#gd{position:relative;z-index:1;display:flex;flex-direction:column;height:100vh;height:100dvh;--gold:#E2BD63}
+.gd-top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:calc(14px + env(safe-area-inset-top)) var(--pad) 6px}
+.gd-d{display:flex;gap:6px;flex:1;max-width:190px}
+.gd-d li{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.2);transition:background .2s}
+.gd-d .on{background:#fff}.gd-d .did{background:var(--sky)}
+.gd-x{display:flex;align-items:center;height:44px;padding:0 4px;font:600 16px/1 var(--head);color:var(--soft)}
+.gd-row{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;outline:0}
+.gd-row::-webkit-scrollbar{display:none}
+.gd-p{flex:none;width:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;padding:14px var(--pad) 24px}
+.gd-k{font:600 14.5px/1 var(--head);color:var(--sky)}
+.gd-p h1{margin-top:10px;font:700 40px/1.02 var(--head);letter-spacing:-.03em}
+.gd-l{margin:12px 0 22px;font-size:18px;line-height:1.36;color:var(--soft);max-width:330px}
+.gd-s{margin-top:14px;font-size:16px;line-height:1.38;color:var(--soft)}
+
+/* 1: the card in small */
+.gd-card{padding:18px 18px 16px;border-radius:22px;color:#fff;background:linear-gradient(168deg,#262B6E 0,#1A1E5C 60%,#12154A 100%);box-shadow:0 0 0 1.5px rgba(255,255,255,.3),0 18px 34px rgba(0,0,10,.36)}
+.gd-card.mem{background:linear-gradient(168deg,#2A30A8 0,#161A78 46%,#0A0C4A 100%);box-shadow:0 0 0 1.5px var(--gold),0 18px 34px rgba(0,0,10,.36)}
+.gd-t{display:flex;align-items:center;gap:9px;font:700 18px/1 var(--head);letter-spacing:-.016em}
+.gd-n{margin-top:18px;font:700 25px/1.1 var(--head);letter-spacing:-.022em}
+.gd-2{display:flex;align-items:flex-end;justify-content:space-between;margin-top:14px}
+.gd-2>span:first-child{font-size:15px;color:rgba(255,255,255,.76)}
+.gd-2>span:first-child b{margin-right:7px;font:700 62px/.8 var(--head);letter-spacing:-.045em;color:var(--sky)}
+.gd-r{position:relative;width:72px;height:72px}
+.gd-r svg{width:72px;height:72px;fill:none;stroke-width:6;stroke-linecap:round}
+.gd-r circle{stroke:rgba(255,255,255,.16)}.gd-r .on{stroke:#E9EEF6}.mem .gd-r .on{stroke:var(--gold)}
+.gd-r b{position:absolute;inset:0;display:grid;place-items:center;font:700 30px/1 var(--head);letter-spacing:-.03em}
+.gd-dl{margin-top:18px}
+.gd-dl div{display:flex;gap:14px;padding:13px 2px;border-top:1px solid var(--line,rgba(255,255,255,.14))}
+.gd-dl dt{flex:none;width:56px;font:700 16px/1.3 var(--head)}
+.gd-dl dd{font-size:16.5px;line-height:1.3;color:var(--soft)}
+
+/* 2 and 3: what earns */
+.gd-q li{display:flex;align-items:center;gap:12px;min-height:66px;padding:10px 16px 10px 18px;border-radius:18px;background:var(--glass);border:1px solid var(--edge)}
+.gd-q li+li{margin-top:8px}
+.gd-q span{flex:1;min-width:0}
+.gd-q b{display:block;font-weight:600;font-size:17.5px;line-height:1.2}
+.gd-q small{display:block;margin-top:2px;font-size:14.5px;color:var(--dim)}
+.gd-q em{flex:none;font:700 21px/1 var(--head);font-style:normal;letter-spacing:-.02em;text-align:right;color:var(--gold)}
+.gd-q em u{display:block;margin-top:5px;font:600 13.5px/1 'Source Sans 3',sans-serif;letter-spacing:0;text-decoration:none;color:var(--sky)}
+.gd-a{display:inline-flex;align-items:center;gap:4px;margin-top:16px;min-height:44px;font:600 16.5px/1 var(--head);color:var(--sky)}
+.gd-a svg,.gd-j svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.gd-caps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px;text-align:center}
+.gd-caps span{display:grid;place-items:center;aspect-ratio:1/.86;border-radius:14px;background:linear-gradient(160deg,#F4F6FA,#DDE3EC)}
+.gd-caps img{width:88%;height:auto;display:block}
+.gd-caps b{display:block;margin-top:8px;font:700 14.5px/1 var(--head)}
+.gd-ten{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-top:22px}
+.gd-ten i{height:10px;border-radius:8px;background:rgba(255,255,255,.18)}
+.gd-ten i.on{background:var(--sky)}
+
+/* 4: two rewards */
+.gd-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gd-tile{display:flex;flex-direction:column;align-items:flex-start;min-height:206px;padding:16px 14px 16px 16px;border-radius:18px;background:#161A78;color:#fff}
+.gd-tile.sky{background:#B8D8E8;color:#0A0C4A}
+.gd-tile b{margin-top:12px;font:700 18.5px/1.18 var(--head);letter-spacing:-.018em}
+.gd-tile span{margin:5px 0 14px;font-size:14.5px;line-height:1.25;opacity:.84}
+.gd-tile i{display:inline-flex;align-items:center;gap:5px;margin-top:auto;height:26px;padding:0 11px;border-radius:999px;background:#06072E;color:var(--gold);font:700 13.5px/1 'Source Sans 3',sans-serif;font-style:normal;white-space:nowrap}
+.gd-tile i svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.gd-j{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:6px;height:50px;border-radius:999px;background:var(--gold);color:#0A0C4A;font:700 16.5px/1 var(--head)}
+
+.gd-f{flex:none;padding:10px 14px calc(18px + env(safe-area-inset-bottom))}
+.gd-btn{display:block;width:100%;height:56px;border-radius:999px;background:var(--sky);color:var(--navy);font:700 18px/1 var(--head);letter-spacing:-.01em}
+#app[data-look=light] .gd-d li{background:rgba(11,12,60,.16)}
+#app[data-look=light] .gd-d .on{background:#0A0C4A}#app[data-look=light] .gd-d .did{background:#161A78}
+#app[data-look=light] .gd-k,#app[data-look=light] .gd-a{color:#161A78}
+#app[data-look=light] .gd-q em{color:#8A5A00}#app[data-look=light] .gd-q em u{color:#161A78}
+#app[data-look=light] .gd-ten i{background:rgba(11,12,60,.14)}#app[data-look=light] .gd-ten i.on{background:#161A78}
+#app[data-look=light] .gd-btn{background:#0A0C4A;color:#fff}
+#app[data-look=light] .gd-dl div{border-color:rgba(11,12,60,.12)}
+@media (max-height:700px){.gd-p h1{font-size:34px}.gd-l{margin-bottom:16px}.gd-tile{min-height:180px}}
