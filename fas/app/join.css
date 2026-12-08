@@ -97,3 +97,15 @@ a.jn-bk{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16)}
 #app[data-look=light] .jn-ts button{background:#fff;border-color:rgba(11,12,60,.1)}
 #app[data-look=light] .jn-ts [aria-checked=true]{border-color:var(--navy);background:#fff;box-shadow:0 10px 26px rgba(11,12,60,.1)}
 #app[data-look=light] .jn-ts [aria-checked=true] i{background:var(--navy);color:#fff}
+/* what each tier gives, shown in every tier's card */
+.jn-ts button{flex-wrap:wrap}
+.jn-gv{flex:1 0 100%;display:grid;gap:7px;margin-top:4px;padding:12px 0 2px 38px;border-top:1px solid var(--line);font-size:14.5px;line-height:1.3;color:var(--soft)}
+.jn-gv li{display:flex;gap:9px;align-items:flex-start}
+.jn-gv svg{flex:none;width:15px;height:15px;margin-top:2px;color:var(--sky)}
+#app[data-look=light] .jn-gv svg{color:var(--navy2)}
+.jn-gv small{font-size:12.5px;color:var(--dim)}
+.jn-ts [aria-checked=true] .jn-gv{color:var(--ink)}
+.jn-ts [aria-checked=false] .jn-gv{display:none}
+.jn-f.t .jn-btn{position:sticky;bottom:calc(14px + env(safe-area-inset-bottom));box-shadow:0 10px 26px rgba(6,7,46,.45)}
+.jn-f.t{padding-bottom:84px}
+.jn-f.t .jn-btn{position:fixed;z-index:5;left:50%;transform:translateX(-50%);width:min(calc(100% - 40px),390px);margin:0}
