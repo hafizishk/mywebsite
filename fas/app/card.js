@@ -33,6 +33,7 @@
   function page() {
     var r = L.ready();
     return L.head(BACK[0], BACK[1]) + '<h1 class="h">Your card</h1>' + card() +
+      '<a class="rw how" href="rewards.html' + L.keep() + (L.keep() ? '&' : '?') + 'tab=quests"><b>How to earn ' + U + '</b><span>Nine ways</span>' + I.go + '</a>' +
       '<a class="rw" href="rewards.html' + L.keep() + '"><b>Rewards</b><span>' + r + ' ready to use</span>' + I.go + '</a>' +
       '<p class="note">The card is an example. Membership, caps and levels are a proposal FAS has not approved; a check-in earns a cap as well as ' + U + '.</p>';
   }
