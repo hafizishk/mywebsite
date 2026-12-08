@@ -62,7 +62,7 @@ window.FASL = (function () {
   }
 
   // ---- the example supporter ----
-  var M = TOP.fanMember, CAPS = 7 /* the example in the membership proposal, as app.js, me.js and tickets.js */, PER = 200, TOTAL = 930;
+  var M = TOP.fanMember, CAPS = 7 /* the example in the membership proposal, as app.js, me.js and tickets.js */, PER = 300, TOTAL = 1470;   // level 5 with 270 into it: the six things listed below add up to the 270 (Hafiz, 8 December)
   var nx = M.caps.filter(function (x) { return x[0] > CAPS; })[0];
   var match = TOP.matches.filter(function (m) { return m.date === '2026-12-05' && m.team === 'lionesses'; })[0] || { h: [0, 'Singapore'], a: [0, 'Bangladesh'], venue: 'Jalan Besar Stadium', score: [1, 1] };
   var fx = match.h[1] + ' v ' + match.a[1];
