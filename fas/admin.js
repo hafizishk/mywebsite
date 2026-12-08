@@ -299,7 +299,7 @@
   // ---- News: write a story (Hafiz, 8 Dec). A headline, the words, and as many photographs as the story needs, each one
   // placed at the top or after the paragraph it belongs to. A published story is a post with blocks (fas-posts:
   // blocks [['p', text] | ['img', picture, caption]]); the website's news and story.html and the app's Latest news read it.
-  var blankStory = function () { return { t: '', cat: 'fas', body: '', pics: [], done: '', id: '', dest: { web: 1, app: 1, fb: 0, ig: 0 }, top: false }; };
+  var blankStory = function () { return { t: '', cat: 'fas', body: '', pics: [], done: '', id: '', dest: { web: 1, app: 1, fb: 0, ig: 0 }, top: true }; };   // a new story goes first in Top stories unless the switch is turned off
   var nsTo = function () { return DEST.filter(function (d) { return d[0] === 'web' || (avail(d[0]) && A.ns.dest[d[0]]); }).map(function (d) { return d[0]; }); };
   A.ns = blankStory();
   var paras = function () { return A.ns.body.split(/\n\s*\n/).map(function (x) { return x.replace(/\s+/g, ' ').trim(); }).filter(Boolean); };
