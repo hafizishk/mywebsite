@@ -13,7 +13,7 @@
       var s = L.state(c);
       return '<button class="cp ' + s + '" data-c="' + esc(c.id) + '"><span class="cp-k">' + esc(c.src) + '<em>' + WORD[s] + '</em></span><b>' + ph(c.t) + '</b>' +
         (c.gives ? '<span class="cp-g">' + ph(c.gives) + '</span>' : '') +
-        '<span class="cp-f"><small>' + ph(c.by) + '</small><small>' + ph(L.line(c)) + '</small></span></button>';
+        '<span class="cp-f"><small>' + ph(c.at || c.by) + '</small><small>' + ph(L.line(c)) + '</small></span></button>';
     }).join('') + '</div></section>';
   }
   function levels() {
@@ -25,13 +25,13 @@
     }).join('') + '</ol></section>';
   }
   function panel(c) {
-    var s = L.state(c), code = c.live && c.use === 'code';
+    var s = L.state(c), code = c.use === 'code';
     return '<div class="sc ' + s + (code ? ' code' : '') + '" role="dialog" aria-modal="true" aria-label="Coupon"><button class="sh-x" data-shut aria-label="Close">' + I.x + '</button>' +
       '<div class="sc-a"><small>' + ph(c.by) + ' · ' + esc(c.src) + '</small><b>' + ph(c.t) + '</b>' +
         (c.live ? (c.gives ? '<p class="g">' + ph(c.gives) + '</p>' : '') + '<p>' + esc(c.why) + '. One use.</p>' : '<p>' + ph(c.terms || '[TERMS]') + '</p>') +
         '<p class="e">' + ph(L.line(c)) + '</p></div>' +
       '<div class="sc-b">' + (code ? '<p class="sc-k">Your code</p>' : L.qr()) + '<p class="sc-c">[CODE]</p>' + (s !== 'ready' ? '<em>' + WORD[s] + '</em>' : '') + '</div>' +
-      (s === 'ready' ? '<button class="btn" data-use>Use now</button><p class="sc-f">' + (code ? 'Type the code in at checkout, then press Use now. A coupon is used once.' : c.live ? 'Show this at the counter. Staff scan it once.' : 'Press Use now in front of the staff. A coupon is used once.') + '</p>'
+      (s === 'ready' ? '<button class="btn" data-use>Use now</button><p class="sc-f">' + (code ? 'Type the code in when you order, then press Use now. A coupon is used once.' : c.live ? 'Show this at the counter. Staff scan it once.' : 'Press Use now in front of the staff. A coupon is used once.') + '</p>'
         : '<p class="sc-f done">' + (s === 'used' ? esc(L.line(c)) + '. It cannot be used again.' : 'This coupon ended before it was used.') + '</p>') + '</div>';
   }
   function page() {

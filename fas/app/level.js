@@ -95,20 +95,21 @@ window.FASL = (function () {
   // FAS or with any partner; a partner's slot keeps [PARTNER] in place of a name.
   var EG = q.has('eg');
   if (EG) {
+    // rethought 8 December: most supporters follow from home, so most rewards must work there. Each says where it is used.
     RUNGS = [
       { lv: 2, t: 'Gold rim on your card', by: 'From the app' },
-      { lv: 3, t: '10% off one ticket', by: 'From FAS', c: 'c3' },
-      { lv: 4, t: 'One-for-one drink at the ground', by: 'From [PARTNER]', c: 'c4' },
-      { lv: 5, t: 'Bring a friend: two tickets for one', by: 'From FAS', c: 'c5' },
-      { lv: 6, t: '15% off the 26/27 jersey', by: 'From [PARTNER]' },
-      { lv: 8, t: 'Matchday meal for two', by: 'From [PARTNER]' },
-      { lv: 10, t: 'Pitchside for the warm-up', by: 'From FAS' }
+      { lv: 3, t: '10% off one ticket', by: 'From FAS · online', c: 'c3' },
+      { lv: 4, t: 'Matchday meal deal, delivered', by: 'From [PARTNER] · at home', c: 'c4' },
+      { lv: 5, t: 'Bring a friend: two tickets for one', by: 'From FAS · at the ground', c: 'c5' },
+      { lv: 6, t: '15% off the 26/27 jersey', by: 'From [PARTNER] · online or in store' },
+      { lv: 8, t: 'Entry to the draw for a signed jersey', by: 'From FAS · anywhere' },
+      { lv: 10, t: 'Pitchside for the warm-up', by: 'From FAS · at the ground' }
     ];
     HOLD = [
-      { id: 'c5', t: 'Bring a friend: two tickets for one', by: 'From FAS', src: 'Level 5', expires: '2027-03-31', terms: 'One home match of the Lions or the Lionesses. Subject to tickets being available.' },
-      { id: 'c4', t: 'One-for-one drink at the ground', by: 'From [PARTNER]', src: 'Level 4', expires: '2027-01-31', terms: 'At home matches. One per supporter.' },
-      { id: 'c3', t: '10% off one ticket', by: 'From FAS', src: 'Level 3', used: 1, terms: 'One ticket to one home match.' },
-      { id: 'm1', t: 'Half-time snack offer', by: 'From [PARTNER]', src: 'Matchday', ended: 1, expires: '2026-12-05', terms: 'On the day of the match only.' }
+      { id: 'c4', t: 'Matchday meal deal, delivered', by: 'From [PARTNER] · at home', at: 'At home', use: 'code', src: 'Level 4', expires: '2027-01-31', terms: 'A code to type in when you order. One use.' },
+      { id: 'c5', t: 'Bring a friend: two tickets for one', by: 'From FAS · at the ground', at: 'At the ground', src: 'Level 5', expires: '2027-03-31', terms: 'One home match of the Lions or the Lionesses. Subject to tickets being available.' },
+      { id: 'c3', t: '10% off one ticket', by: 'From FAS · online', at: 'Online', use: 'code', src: 'Level 3', used: 1, terms: 'One ticket to one home match.' },
+      { id: 'm1', t: 'Half-time quiz prize', by: 'From [PARTNER] · at home', at: 'At home', use: 'code', src: 'Matchday', ended: 1, expires: '2026-12-05', terms: 'For the day of the match only.' }
     ];
   }
   var LEVEL = 1 + Math.floor(TOTAL / PER), TIER = M.tiers[1];
