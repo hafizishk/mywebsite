@@ -68,7 +68,7 @@
   var cur = 0, DUR = 7000;
   var acct = { in: false, initial: 'S', teams: [], alerts: { match: true, tickets: true, news: false, email: true, app: false, cal: false }, step: 1 };
   try { var saved = JSON.parse(localStorage.getItem('fas-acct') || 'null'); if (saved && typeof saved === 'object') { acct.in = !!saved.in; acct.initial = String(saved.initial || 'S').slice(0, 1); acct.teams = Array.isArray(saved.teams) ? saved.teams.map(String) : []; if (saved.alerts) ['match', 'tickets', 'news', 'email', 'app', 'cal'].forEach(function (k) { if (!(k in saved.alerts)) saved.alerts[k] = acct.alerts[k]; }), ['match', 'tickets', 'news', 'email', 'app', 'cal'].forEach(function (k) { acct.alerts[k] = !!saved.alerts[k]; }); } } catch (e) {}
-  try { acct.email = sessionStorage.getItem('fas-email') || ''; } catch (e) {}
+  try { acct.email = sessionStorage.getItem('fas-email') || ''; acct.name = sessionStorage.getItem('fas-name') || ''; } catch (e) {}
   function save() { try { localStorage.setItem('fas-acct', JSON.stringify({ in: acct.in, initial: acct.initial, teams: acct.teams, alerts: acct.alerts })); } catch (e) {} }
 
   // ---- matches --------------------------------------------------------------------------------------------------
@@ -107,7 +107,7 @@
 
     $('#swBtn').addEventListener('click', function () { sheet(openId === 'sheetSites' ? null : 'sheetSites'); });
     $('#acctBtn').addEventListener('click', function () { sheet(openId === 'sheetAcct' ? null : 'sheetAcct'); });
-    $('#signupBtn').addEventListener('click', function () { acct.step = 1; acct.email = ''; sheet('sheetAcct'); });
+    $('#signupBtn').addEventListener('click', function () { acct.step = 1; acct.mode = 'create'; sheet('sheetAcct'); });
     $('#menuBtn').addEventListener('click', function () { sheet(openId === 'sheetMenu' ? null : 'sheetMenu'); });
     $('#scrim').addEventListener('click', function () { sheet(null); });
     $$('[data-close]').forEach(function (b) { b.addEventListener('click', function () { sheet(null); }); });
@@ -171,19 +171,15 @@
       '<li><i>' + I.ticket + '</i><div><b>Ticket reminders</b><span>Know when sales open, and before they close.</span></div></li>' +
       '<li><i>' + I.news + '</i><div><b>News that is yours</b><span>Stories about your teams first.</span></div></li></ul>' +
       '<p class="later">Next phase: membership, on the same account. <a class="tlink" href="members.html">See the proposal</a></p></div>';
-    if (!acct.in && acct.step === 1) {
+    if (!acct.in && acct.step !== 2) {
+      var cr = acct.mode !== 'in', fl = function (id, label, type, auto, v) { return '<label class="fl" for="' + id + '"><span>' + label + '</span><input id="' + id + '" type="' + type + '" autocomplete="' + auto + '"' + (type === 'email' ? ' inputmode="email"' : '') + ' value="' + esc(v || '') + '"></label>'; };
       left = pitch;
-      right = '<form class="form" id="f1" novalidate><h3>Sign up</h3><p>One account for the FAS, the AIA Singapore Premier League and the Singapore Cup.</p>' +
-        '<div class="field"><input id="email" type="email" inputmode="email" autocomplete="off" placeholder="Your email" aria-label="Your email"><button class="btn navy sm" type="submit">Continue ' + I.arrow + '</button></div>' +
-        '<p class="alt">Already have an account? <button type="submit" class="linkbtn" id="signin">Sign in</button></p>' +
-        '<p class="fine"><b>This is a mock.</b> Nothing you type leaves this browser. The live form will carry FAS’s consent wording under the Personal Data Protection Act.</p></form>';
-    } else if (!acct.in && acct.step === 'code') {
-      left = pitch;
-      right = '<form class="form" id="f2" novalidate><h3>Check your email</h3><p>We sent a six-digit code to <b>' + esc(acct.email || 'your email') + '</b>. It works for 10 minutes. There is no password to remember.</p>' +
-        '<div class="field"><input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" aria-label="6-digit code"><button class="btn navy sm" type="submit">Continue ' + I.arrow + '</button></div>' +
-        '<p class="ap-err" id="codeE" hidden>Type the six digits from the email.</p>' +
-        '<p class="alt"><button type="button" class="linkbtn" id="resend">Send it again</button> &nbsp; <button type="button" class="linkbtn" id="back">Use another email</button></p>' +
-        '<p class="fine"><b>This is a mock.</b> No email is sent. Any six digits work.</p></form>';
+      right = '<div class="form si"><div class="si-seg" role="tablist"><button type="button" role="tab" data-seg="in" aria-selected="' + !cr + '">Sign in</button><button type="button" role="tab" data-seg="create" aria-selected="' + cr + '">Create account</button></div>' +
+        '<form id="f1" novalidate>' + (cr ? fl('siName', 'Name', 'text', 'name', acct.name) : '') + fl('email', 'Email', 'email', 'email', acct.email) + fl('siPass', 'Password', 'password', cr ? 'new-password' : 'current-password') +
+        (cr ? '<label class="si-tk"><input id="siTerms" type="checkbox"><span>I agree to the <a href="app/terms.html" target="_blank" rel="noopener">Terms of use</a> and FAS’s <a href="' + esc(TOP.member.privacy) + '" target="_blank" rel="noopener">Personal Data Protection Policy</a></span></label>' : '<p class="si-fg"><button type="button" class="linkbtn" id="forgot">Forgot your password?</button></p>') +
+        '<p class="ap-err" id="siE" hidden></p><button class="btn navy si-go" type="submit">' + (cr ? 'Create account' : 'Sign in') + '</button></form>' +
+        '<p class="si-or"><span>or</span></p><button type="button" class="btn line si-go" id="siG"><img src="assets/brands/google-g.png" alt="" width="18" height="18">Continue with Google</button>' +
+        '<p class="fine"><b>This is a mock.</b> Nothing is checked, kept or sent. Continue with Google is for show; FAS has not agreed it.</p></div>';
     } else if (!acct.in) {
       left = pitch;
       right = '<div class="form"><h3>Who do you follow?</h3><p>' + (acct.email ? 'Signing up as <b>' + esc(acct.email) + '</b>. ' : '') + 'Pick any. You can change this later.</p>' + teamChips() + '<div class="sub">Send me</div>' + alertTogs() + chanTogs() +
@@ -198,9 +194,14 @@
       right = '<div class="form"><h3>Your teams</h3>' + teamChips() + '<div class="sub">Send me</div>' + alertTogs() + chanTogs() + '<div class="row">' + (acct.alerts.cal ? '<button class="btn navy sm" id="calBtn">Add my matches to my calendar</button>' : '') + '<button class="linkbtn" id="out">Sign out</button></div><p class="fine"><b>This is a mock.</b> Your choices stay in this browser and go nowhere.</p></div>';
     }
     box.innerHTML = left + right;
-    var f1 = $('#f1'); if (f1) f1.addEventListener('submit', function (e) { e.preventDefault(); var v = $('#email').value.trim(); if (!/^\S+@\S+\.\S+$/.test(v)) { $('#email').focus(); toast('Type your email address first.'); return; } acct.email = v; try { sessionStorage.setItem('fas-email', v); } catch (x) {} acct.initial = (v.match(/[a-z]/i) || ['S'])[0]; acct.ret = e.submitter && e.submitter.id === 'signin'; acct.step = 'code'; acctView(); var c = $('#code'); if (c) c.focus(); });
-    var f2 = $('#f2'); if (f2) f2.addEventListener('submit', function (e) { e.preventDefault(); if (!/^\d{6}$/.test($('#code').value.trim())) { $('#codeE').hidden = false; $('#code').focus(); return; } if (acct.ret) { acct.in = true; if (!acct.teams.length) acct.teams = ['lionesses', 'lions']; save(); location.href = 'my.html'; return; } acct.step = 2; acctView(); });
-    var rs = $('#resend'); if (rs) rs.addEventListener('click', function () { toast('A new code is on its way to ' + (acct.email || 'your email') + '.'); });
+    var keepF = function () { var e = $('#email'), n = $('#siName'); if (e) acct.email = e.value.trim(); if (n) acct.name = n.value.trim(); };
+    var enter = function () { try { sessionStorage.setItem('fas-email', acct.email || ''); sessionStorage.setItem('fas-name', acct.name || ''); } catch (x) {} acct.initial = ((acct.name || acct.email || 'S').match(/[a-z]/i) || ['S'])[0]; };
+    $$('[data-seg]', box).forEach(function (b) { b.addEventListener('click', function () { keepF(); acct.mode = b.dataset.seg; acctView(); }); });
+    var f1 = $('#f1'); if (f1) f1.addEventListener('submit', function (e) { e.preventDefault(); keepF(); var cr = acct.mode !== 'in', E = $('#siE'), bad = function (m, i) { E.textContent = m; E.hidden = false; if (i) i.focus(); };
+      if (cr && !acct.name) return bad('Enter your name', $('#siName')); if (!/^\S+@\S+\.\S+$/.test(acct.email)) return bad('Enter your email', $('#email')); if (!$('#siPass').value) return bad(cr ? 'Choose a password' : 'Enter your password', $('#siPass')); if (cr && !$('#siTerms').checked) return bad('Tick the box to carry on', $('#siTerms'));
+      enter(); if (cr) { acct.step = 2; acctView(); return; } acct.in = true; if (!acct.teams.length) acct.teams = ['lionesses', 'lions']; save(); location.href = 'my.html'; });
+    var sg = $('#siG'); if (sg) sg.addEventListener('click', function () { acct.in = true; if (!acct.teams.length) acct.teams = ['lionesses', 'lions']; save(); location.href = 'my.html'; });
+    var fg = $('#forgot'); if (fg) fg.addEventListener('click', function () { toast('In the live site: a link to choose a new password goes to your email.'); });
     var fin = $('#finish'); if (fin) fin.addEventListener('click', function () { acct.in = true; save(); location.href = 'my.html'; });
     var cb = $('#calBtn'); if (cb) cb.addEventListener('click', calFile);
     var back = $('#back'); if (back) back.addEventListener('click', function () { acct.step = 1; acctView(); });
@@ -509,7 +510,7 @@
     else if (jv === 'b') el.innerHTML = '<div class="wrap jb"><div><p class="eyebrow">Your FAS account</p><h2>' + h + '</h2><p>' + p + '</p>' + form(false) + '<p class="fine">Free to join. Membership and loyalty come next, on the same account.</p></div>' +
       (m ? '<div class="yours"><span class="lbl">Upcoming match' + (rel(k) ? ' · ' + rel(k) : '') + '</span><div class="vs">' + pic(m.h) + esc(m.h[1]) + ' <em>v</em> ' + pic(m.a) + esc(m.a[1]) + '</div><p>' + esc(m.label) + ' · ' + esc(m.comp) + '<br>' + day(k) + ', ' + time(k) + ' · ' + esc(m.venue) + '</p><div class="row"><a class="btn red sm" href="tickets.html">Buy tickets' + (m.price ? ' · ' + esc(m.price.toLowerCase()) : '') + '</a></div></div>' : '') + '</div>';
     else el.innerHTML = '<div class="wrap jc"><div><h2>' + h + '</h2><p>' + p + '</p></div>' + form(true) + '</div>';
-    var f = $('#joinF'); if (f) f.addEventListener('submit', function (e) { e.preventDefault(); var v = $('#joinE').value.trim(); if (/^\S+@\S+\.\S+$/.test(v)) { acct.email = v; try { sessionStorage.setItem('fas-email', v); } catch (x) {} acct.initial = (v.match(/[a-z]/i) || ['S'])[0]; acct.ret = false; acct.step = 'code'; } else acct.step = 1; sheet('sheetAcct'); if (!v) setTimeout(function () { var i = $('#email'); if (i) i.focus(); }, 400); });
+    var f = $('#joinF'); if (f) f.addEventListener('submit', function (e) { e.preventDefault(); var v = $('#joinE').value.trim(); if (/^\S+@\S+\.\S+$/.test(v)) { acct.email = v; try { sessionStorage.setItem('fas-email', v); } catch (x) {} acct.mode = 'create'; } acct.step = 1; sheet('sheetAcct'); if (!v) setTimeout(function () { var i = $('#email'); if (i) i.focus(); }, 400); });
     $$('#join [data-acct]').forEach(function (b) { b.addEventListener('click', function () { sheet('sheetAcct'); }); });
   }
   var fv = 'b'; // signed off: moving partner strip, full site map footer
@@ -1085,97 +1086,153 @@
   }
 
   // ---- Follow a supporter (7 Dec): the supporter journey from FAS's strategy, walked through the mock in six steps ----
-  // ---- My FAS: what a supporter has once they sign in, and what FAS sends them ----
+  // ---- My FAS (9 Dec): the supporter's account, in the order of the app's Me, Your card and Rewards screens.
+  // The example supporter, the coupons and the quests are the app's (fas/app/level.js, rewards.js), copied here so the two
+  // agree: 930 Points, a level every 200, 7 caps. It reads the app's stores: fas-coupons (issued from the admin),
+  // fas-coupons-demo (used on this device), fas-predict (score picks). Nothing is agreed with any partner.
   function myPage() {
-    var el = $('#pg'), LS = function (k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }, SV = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, sure = false, buy = null, bt = 0;
-    // the example supporter, the same one the app's card and rewards show: 930 points, a level every 200, 7 caps
-    var FM = TOP.fanMember, CAPS = 7, PER = 200, TOTAL = 930, LEVEL = 1 + Math.floor(TOTAL / PER), TOGO = LEVEL * PER - TOTAL, EXM = '2026-12-05';
+    var el = $('#pg'), LS = function (k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }, SV = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, sure = false, buy = null, bt = 0, tab = 'mine';
+    var FM = TOP.fanMember, CAPS = 7, PER = 200, TOTAL = 930, LEVEL = 1 + Math.floor(TOTAL / PER), INTO = TOTAL % PER, TOGO = PER - INTO, EXM = '2026-12-05', NX = FM.caps.filter(function (x) { return x[0] > CAPS; })[0];
+    var ph = function (s) { return esc(s).replace(/\[[^\]]+\]/g, '<span class="fill">$&</span>'); }, low = function (s) { return s.charAt(0).toLowerCase() + s.slice(1); };
     var BUY = [['Member', 'S$40', 'a year', 'For supporters aged 16 and over'], ['Junior Member', 'S$15', 'a year', 'Under 16, held on a parent’s account']];
     var ACT = [['Mon 7 Dec', 'Opened the app', '', 10], ['Sat 5 Dec', 'Checked in at the ground', 'Jalan Besar Stadium', null, 1], ['Sat 5 Dec', 'Locked in a score', 'Singapore v Bangladesh', null], ['Fri 4 Dec', 'Said “I’m going”', 'Singapore v Bangladesh', null], ['Tue 1 Dec', 'Turned match alerts on', 'Lionesses', 15], ['Tue 1 Dec', 'Followed a team', 'Lionesses', 20]];
-    var HOLD = [{ id: 'c5', t: '[DISCOUNT]', by: 'FAS', src: 'Level 5' }, { id: 'c4', t: '[PARTNER OFFER]', by: '[PARTNER]', src: 'Level 4' }, { id: 'c3', t: '[REWARD]', by: 'FAS', src: 'Level 3', used: 1 }];
-    var mem = function () { var m = LS('fas-mem', null); return m && m.tier ? m : null; };
+    var PART = { adidas: 'adidas.png', hudl: 'hudl.png', msig: 'msig.png', playback: 'playback.png', polar: 'polar.png', sportsg: 'sport-singapore.png', westpoint: 'westpoint.jpg' };
+    var TINT = { msig: ['#1B1464', '#fff'], playback: ['#000', '#fff'], adidas: ['#000', '#fff'], hudl: ['#FF6400', '#1C1E29'], westpoint: ['#F7F7F7', '#1C1E29'], polar: ['#0375B7', '#fff'], sportsg: ['#fff', '#1C1E29'] };
+    var HOLD = [
+      { id: 'rw-msig', p: 'msig', w: 'home', lv: 2, t: '[OFFER]', cond: '[CONDITION]', use: 'code', expires: '2026-12-27' },
+      { id: 'rw-playback', p: 'playback', w: 'home', lv: 3, t: '[OFFER]', cond: '[CONDITION]', use: 'code', expires: '2027-01-03' },
+      { id: 'rw-draw', p: 'fas', w: 'any', lv: 8, t: 'Entry to the draw for a signed jersey', cond: 'One entry for each supporter', use: 'code', expires: '2027-03-31', terms: 'One entry for each supporter. The draw is made by FAS on [DATE].' },
+      { id: 'rw-ticket', p: 'fas', w: 'online', lv: 3, t: '10% off one ticket', cond: 'One ticket to one home match', use: 'code', expires: '2026-12-27', terms: 'One ticket to one home match.' },
+      { id: 'rw-adidas', p: 'adidas', w: 'online', lv: 6, t: '15% off the 26/27 jersey', cond: 'Online or in store', use: 'code', expires: '2027-01-31', terms: 'The 26/27 jersey, online or in store.' },
+      { id: 'rw-hudl', p: 'hudl', w: 'online', lv: 4, t: '[OFFER]', cond: '[CONDITION]', use: 'code', expires: '2027-01-03', used: 1 },
+      { id: 'rw-westpoint', p: 'westpoint', w: 'online', lv: 5, t: '[OFFER]', cond: '[CONDITION]', use: 'code', expires: '2027-01-31' },
+      { id: 'rw-friend', p: 'fas', w: 'ground', lv: 5, t: 'Bring a friend: two tickets for one', cond: 'One home match', expires: '2027-03-31', terms: 'One home match of the Lions or the Lionesses. Subject to tickets being available.' },
+      { id: 'rw-polar', p: 'polar', w: 'ground', lv: 2, t: '[OFFER]', cond: '[CONDITION]', expires: '2026-12-27' },
+      { id: 'rw-sportsg', p: 'sportsg', w: 'ground', lv: 4, t: '[OFFER]', cond: 'Not a discount', expires: '2027-01-31', terms: 'Sport Singapore gives no discount. [WHAT IT GIVES]' },
+      { id: 'rw-pitch', p: 'fas', w: 'ground', lv: 10, t: 'Pitchside for the warm-up', cond: 'One home match', expires: '2027-03-31', terms: 'One home match of the Lions or the Lionesses. [HOW MANY PLACES]' }];
+    HOLD.forEach(function (c) { c.who = c.p === 'fas' ? 'FAS' : ((TOP.partners || []).filter(function (x) { return x[1] === PART[c.p]; })[0] || ['[PARTNER]'])[0]; c.src = 'Level ' + c.lv; });
+    var QUESTS = [
+      { t: 'Play the half-time quiz', d: 'At half time on matchday', pts: null, w: 'home' }, { t: 'Vote for player of the match', d: 'From the 75th minute', pts: 50, w: 'home' }, { t: 'Read the match report', d: 'After the final whistle', pts: null, w: 'home' },
+      { t: 'Predict the score', d: 'Before kick-off', pts: null, w: 'home', done: 1 }, { t: 'Say “I’m going”', d: 'In your tickets', pts: null, w: 'home', done: 1 },
+      { t: 'Follow a team', d: 'Five teams at most', pts: 20, w: 'home', done: 1, href: '#teams' }, { t: 'Turn match alerts on', d: 'For a team you follow', pts: 15, w: 'home', done: 1, href: '#alerts' },
+      { t: 'Check in at the ground', d: 'Home matches, from two hours before kick-off', pts: null, w: 'ground', done: 1, cap: 1 }];
+    var WHERE = { home: 'At home', online: 'Online', ground: 'At the ground', any: 'Anywhere' }, TABS = [['mine', 'My rewards'], ['coupons', 'Coupons'], ['quests', 'Quests']];
+    var mem = function () { var m = LS('fas-mem', null); return m && m.tier ? m : null; }, tier = function () { var m = mem(); return m ? [m.tier, m.price + ' a year'] : ['Supporter', 'Free']; };
+    var sgDay = function (d) { return new Intl.DateTimeFormat('en-CA', { timeZone: SGT }).format(d); }, dmy = function (iso) { var p = parts(new Date(iso + 'T12:00:00+08:00')); return p.day + ' ' + p.month + ' ' + p.year; };
+    var all = function () {
+      var T = tier()[0], L = LS('fas-coupons', []);
+      L = (Array.isArray(L) ? L : []).filter(function (c) { return c && c.id && c.title && (c.who === 'level' ? +c.level <= LEVEL : c.who === 'tier' ? c.tier === T : c.who === 'match' ? c.matchInfo && c.matchInfo.date === EXM : false); })
+        .map(function (c) { var m = c.matchInfo; return { id: String(c.id), live: 1, p: 'fas', lv: 0, w: c.use === 'scan' ? 'ground' : 'online', who: String(c.from || 'FAS'), t: String(c.title), gives: String(c.gives || ''), use: c.use === 'scan' ? 'scan' : 'code', expires: /^\d{4}-\d\d-\d\d$/.test(c.expires) ? c.expires : '',
+          src: c.who === 'level' ? 'Level ' + (+c.level) : c.who === 'tier' ? String(c.tier) : 'Matchday', why: c.who === 'level' ? 'For reaching level ' + (+c.level) : c.who === 'tier' ? 'For ' + c.tier + 's' : 'For being at ' + m.label + ' v ' + m.opp, cond: String(c.gives || '') }; });
+      return L.concat(HOLD);
+    };
+    var usedAt = function (c) { return LS('fas-coupons-demo', {})[c.id]; };
+    var state = function (c) { return c.lv > LEVEL ? 'lock' : usedAt(c) || c.used ? 'used' : c.expires && c.expires < sgDay(now()) ? 'expired' : 'ready'; };
+    var left = function (c) { if (!c.expires) return '[DATE]'; var d = Math.round((new Date(c.expires + 'T12:00:00+08:00') - new Date(sgDay(now()) + 'T12:00:00+08:00')) / 864e5); return d < 0 ? 'Ended' : d === 0 ? 'Ends today' : d === 1 ? '1 day left' : d < 14 ? d + ' days left' : d < 63 ? Math.floor(d / 7) + ' weeks left' : Math.floor(d / 30.4) + ' months left'; };
+    var pill = function (c) { var s = state(c); return s === 'lock' ? 'Level ' + c.lv : s === 'used' ? 'Used' : s === 'expired' ? 'Ended' : left(c); };
+    var logo = function (c) { return '<span class="my-lg">' + (PART[c.p] ? '<img src="assets/partners/' + PART[c.p] + '" alt="' + esc(c.who) + '">' : '<img class="f" src="assets/fas-crest.png" alt="FAS">') + '</span>'; };
+    var nextUp = HOLD.filter(function (c) { return c.lv > LEVEL; }).sort(function (a, b) { return a.lv - b.lv; })[0];
+    var ring = function (pc) { var r = 46, c = 2 * Math.PI * r; return '<svg class="my-ring" viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="' + r + '"/><circle class="on" cx="52" cy="52" r="' + r + '" stroke-dasharray="' + (c * pc).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 52 52)"/></svg>'; };
+
+    // ---- your card: tier, caps, level, then what earned the Points ----
+    var join = function () {
+      var M = mem(), B = BUY[bt];
+      return M ? '<p>Paid ' + esc(M.price) + ' on ' + esc(M.on) + '. It runs for a year; the receipt went to your email. <button class="linkbtn" id="memOff">Reset this demo</button></p>'
+        : buy === 'pick' ? '<div class="my-pick">' + BUY.map(function (b, i) { return '<button data-bt="' + i + '" aria-pressed="' + (bt === i) + '"><b>' + b[0] + '</b><span>' + b[1] + ' ' + b[2] + '</span><small>' + b[3] + '</small></button>'; }).join('') + '</div><p class="my-go"><button class="btn navy sm" id="memNext">Continue ' + I.arrow + '</button><button class="linkbtn" id="memBack">Not now</button></p><p class="fine">S$40 and S$15 are prices we propose. FAS sets the price.</p>'
+        : buy === 'pay' ? '<dl class="my-sum"><div><dt>' + B[0] + ', one year</dt><dd>' + B[1] + '</dd></div><div><dt>Renews</dt><dd>Only if you say so. We write before it ends.</dd></div><div><dt>Pay with</dt><dd>[PAYMENT METHODS: FAS’S PAYMENT PROVIDER]</dd></div></dl><p class="my-go"><button class="btn red sm" id="memPay">Pay ' + B[1] + '</button><button class="linkbtn" id="memBack">Back</button></p><p class="fine"><b>This is a mock.</b> No payment is taken and no card details are asked for.</p>'
+        : '<p>Members buy tickets before the public sale and pay the member price.</p><p class="my-go"><button class="btn red sm" id="memBuy">Become a member · S$40 a year</button><a class="tlink" href="members.html">What each tier gets</a></p>';
+    };
+    var card = function () {
+      var T = tier(), name = acct.name ? esc(acct.name) : '[NAME]';
+      return '<div class="my-tc"><div class="myc tier' + (mem() ? ' m' : '') + '"><p class="k">Tier</p><p class="t"><img src="assets/fas-crest.png" alt="" width="36" height="36">' + esc(T[0]) + '<span>' + ph(T[1]) + '</span></p><p class="n">' + name + '</p><p class="no">No. [NUMBER]</p></div>' +
+        '<div class="myc"><p class="k">Caps <span>for home matches attended</span></p><div class="ycp"><b>' + CAPS + '</b><p>' + (NX ? '<strong>' + (NX[0] - CAPS) + ' more to ' + esc(low(NX[1])) + '</strong>' + esc(NX[2]) : '') + '</p></div><ol aria-label="Caps milestones">' + FM.caps.map(function (x) { return '<li class="' + (x[0] <= CAPS ? 'got' : x === NX ? 'nxt' : '') + '"><i></i>' + x[0] + '</li>'; }).join('') + '</ol></div>' +
+        '<div class="myc"><p class="k">Level <span>for taking part in the app</span></p><div class="ylv"><span class="r">' + ring(INTO / PER) + '<b>' + LEVEL + '</b></span><p><strong>' + INTO + ' of ' + PER + ' Points</strong>' + TOGO + ' Points to level ' + (LEVEL + 1) + (nextUp ? '<a href="#rewards">Level ' + nextUp.lv + ' unlocks ' + ph(nextUp.t) + '</a>' : '') + '</p></div></div></div>' +
+        '<div class="my-join" id="myMem">' + join() + '</div>' +
+        '<h3 class="my-h3">What earned your Points <span>Proposed values</span></h3><ol class="my-act">' + ACT.map(function (a) { return '<li><span><b>' + esc(a[1]) + '</b><small>' + a[0] + (a[2] ? ' · ' + esc(a[2]) : '') + '</small></span><em' + (a[3] == null ? ' class="tbd"' : '') + '>+' + (a[3] == null ? '[POINTS]' : a[3]) + (a[4] ? ' · 1 cap' : '') + '</em></li>'; }).join('') + '</ol>' +
+        '<p class="pg-note">The card is an example. Membership, caps and levels are a proposal FAS has not approved; a check-in earns a cap as well as Points.</p>';
+    };
+
+    // ---- rewards: My rewards, Coupons, Quests ----
+    var rwMine = function () {
+      var C = all(), m = C.filter(function (c) { return state(c) === 'ready'; }), T = tier();
+      return '<div class="my-pts"><p>Points</p><strong>' + TOTAL + '</strong><div class="my-bar"><i style="width:' + Math.round(INTO / PER * 100) + '%"></i></div><p class="l"><span>Level ' + LEVEL + '</span><span>' + TOGO + ' Points to level ' + (LEVEL + 1) + '</span></p></div>' +
+        '<div class="my-3c"><a href="#your-card"><strong>' + LEVEL + '</strong><b>Level</b><small>From home or the ground</small></a><a href="#your-card"><strong>' + CAPS + '</strong><b>Caps</b><small>' + (NX ? (NX[0] - CAPS) + ' more to ' + esc(low(NX[1])) : 'For the stadium') + '</small></a><a href="#your-card"><strong><img src="assets/fas-crest.png" alt="" width="40" height="40"></strong><b>' + esc(T[0]) + '</b><small>' + ph(T[1]) + '</small></a></div>' +
+        '<div class="my-sh"><h3>My coupons</h3><button class="tlink" data-tab="coupons">See all</button></div>' +
+        (m.length ? '<ul class="my-cl">' + m.slice(0, 3).map(function (c) { return '<li><button data-c="' + esc(c.id) + '">' + logo(c) + '<span><b>' + ph(c.t) + '</b><small>' + WHERE[c.w] + ' · ' + esc(left(c)) + '</small></span>' + I.arrow + '</button></li>'; }).join('') + '</ul>' : '<p class="pg-note">No coupons yet. They come with each level.</p>');
+    };
+    var rwCoupons = function () {
+      var C = all(), n = 0, tile = function (c) { var s = state(c), k = TINT[c.p] || (n++ % 2 ? ['#B8D8E8', '#0A0C4A'] : ['#161A78', '#fff']);
+        return '<button class="my-t ' + s + '" style="--bg:' + k[0] + ';--fg:' + k[1] + '" data-c="' + esc(c.id) + '">' + logo(c) + '<b>' + ph(c.t) + '</b><span class="c">' + ph(c.cond) + '</span><span class="p">' + esc(pill(c)) + '</span></button>'; };
+      var grid = function (h, sub, list) { return list.length ? '<h3 class="my-ag">' + h + '<span>' + sub + '</span></h3><div class="my-g">' + list.map(tile).join('') + '</div>' : ''; };
+      return grid('From FAS', 'Sent to you', C.filter(function (c) { return c.live; })) + [['home', 'At home', 'A code to type in when you order'], ['online', 'Online', 'A code for the website'], ['ground', 'At the ground', 'Shown on your phone']].map(function (g) {
+        return grid(g[1], g[2], C.filter(function (c) { return !c.live && (c.w === g[0] || (c.w === 'any' && g[0] === 'home')); })); }).join('');
+    };
+    var rwQuests = function () {
+      var row = function (x) { var inner = '<i>' + (x.done ? I.tick : '') + '</i><span><b>' + esc(x.t) + '</b><small>' + WHERE[x.w] + ' · ' + esc(x.d) + '</small></span><em>' + (x.pts == null ? '<span class="fill">[POINTS]</span>' : '+' + x.pts) + (x.cap ? '<u>and a cap</u>' : '') + (x.href ? '' : '<s>In the app</s>') + '</em>';
+        return '<li class="' + (x.done ? 'done' : 'todo') + '">' + (x.href ? '<a href="' + x.href + '">' + inner + '</a>' : '<div>' + inner + '</div>') + '</li>'; };
+      var todo = QUESTS.filter(function (x) { return !x.done; }), done = QUESTS.filter(function (x) { return x.done; });
+      return '<p class="lead">Quests earn Points, and Points raise your level. Seven of the eight can be done from home; checking in at the ground also earns a cap.</p><h3 class="my-ag">To do<span>' + todo.length + '</span></h3><ul class="my-q">' + todo.map(row).join('') + '</ul><h3 class="my-ag">Done<span>' + done.length + '</span></h3><ul class="my-q">' + done.map(row).join('') + '</ul><p class="pg-note">Points shown as figures are proposed values.</p>';
+    };
     var rewards = function () {
-      var M = mem(), tier = M ? M.tier : 'Supporter', used = LS('fas-coupons-demo', {}), L = LS('fas-coupons', []);
-      L = (Array.isArray(L) ? L : []).filter(function (c) { return c && c.id && c.title && (c.who === 'level' ? +c.level <= LEVEL : c.who === 'tier' ? c.tier === tier : c.who === 'match' ? c.matchInfo && c.matchInfo.date === EXM : false); })
-        .map(function (c) { return { id: String(c.id), t: String(c.title), g: String(c.gives || ''), by: String(c.from || 'FAS'), src: c.who === 'level' ? 'Level ' + (+c.level) : c.who === 'tier' ? String(c.tier) : 'Matchday', scan: c.use === 'scan' }; });
-      return L.concat(HOLD).map(function (c) { var u = used[c.id] || c.used;
-        return '<li class="' + (u ? 'used' : '') + '"><span><b>' + esc(c.t) + '</b><small>' + (c.g ? esc(c.g) + ' · ' : '') + 'From ' + esc(c.by) + ' · ' + esc(c.src) + '</small></span>' + (u ? '<em>Used' + (used[c.id] ? ' · ' + (c.scan ? 'shown at the counter' : 'code [CODE]') : '') + '</em>' : '<button class="btn navy sm" data-use="' + esc(c.id) + '">Use</button>') + '</li>'; }).join('');
+      return '<div class="my-tabs" role="tablist" aria-label="Rewards">' + TABS.map(function (t) { return '<button role="tab" aria-selected="' + (t[0] === tab) + '" data-tab="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div><div class="my-rwb">' + (tab === 'coupons' ? rwCoupons() : tab === 'quests' ? rwQuests() : rwMine()) + '</div>' +
+        '<p class="pg-note">Example. Nothing here is agreed with any partner.' + (Object.keys(LS('fas-coupons-demo', {})).length ? ' <button class="linkbtn" id="rwReset">Start again</button>' : '') + '</p>';
     };
-    var member = function () {
-      var M = mem(), name = acct.email ? esc(acct.email.split('@')[0]) : '[MEMBER NAME]', B = BUY[bt];
-      var card = '<div class="fc lg' + (M ? '' : ' sup') + '"><span class="fc-t"><img src="assets/fas-crest.png" alt=""><b>' + esc(M ? M.tier : 'Supporter') + '</b></span><span class="fc-n">' + name + '</span><span class="fc-r"><span><small>' + (M ? 'Member since' : 'Joined') + '</small>' + (M ? '2026' : '2026') + '</span><span><small>Caps</small>' + CAPS + '</span><span><small>Level</small>' + LEVEL + '</span><span><small>No.</small>[000000]</span></span></div>';
-      var side = M ? '<p class="big">You are a ' + esc(M.tier) + '.</p><p>Paid ' + esc(M.price) + ' on ' + esc(M.on) + '. It runs for a year and the receipt went to your email. Before it ends, FAS writes to you once.</p><p><a class="tlink" href="members.html">What your membership gives you</a> &nbsp; <button class="linkbtn" id="memOff">Reset this demo</button></p>'
-        : buy === 'pick' ? '<p class="big">Choose a membership</p><div class="my-pick">' + BUY.map(function (b, i) { return '<button data-bt="' + i + '" aria-pressed="' + (bt === i) + '"><b>' + b[0] + '</b><span>' + b[1] + ' ' + b[2] + '</span><small>' + b[3] + '</small></button>'; }).join('') + '</div><p class="my-go"><button class="btn navy" id="memNext">Continue ' + I.arrow + '</button><button class="linkbtn" id="memBack">Not now</button></p><p class="fine">S$40 and S$15 are prices we propose. FAS sets the price.</p>'
-        : buy === 'pay' ? '<p class="big">Pay ' + B[1] + '</p><dl class="my-sum"><div><dt>' + B[0] + ', one year</dt><dd>' + B[1] + '</dd></div><div><dt>Renews</dt><dd>Only if you say so. We write before it ends.</dd></div><div><dt>Pay with</dt><dd>[PAYMENT METHODS: FAS’S PAYMENT PROVIDER]</dd></div></dl><p class="my-go"><button class="btn red" id="memPay">Pay ' + B[1] + '</button><button class="linkbtn" id="memBack">Back</button></p><p class="fine"><b>This is a mock.</b> No payment is taken and no card details are asked for.</p>'
-        : '<p class="big">You are a Supporter. It is free.</p><p>Members buy tickets before the public sale, pay the member price at home internationals and the store, and earn a cap for every home match.</p><p class="my-go"><button class="btn red" id="memBuy">Become a member · S$40 a year</button><a class="tlink" href="members.html">What each tier gets</a></p><p class="fine">Proposed. FAS has no supporters’ membership today.</p>';
-      return '<div class="my-mem">' + card + '<div>' + side + '</div></div>' +
-        '<h3 class="my-h3">Points</h3><div class="my-nums"><div><b>' + TOTAL + '</b><small>Points</small></div><div><b>Level ' + LEVEL + '</b><small>' + TOGO + ' points to level ' + (LEVEL + 1) + '</small></div><div><b>' + CAPS + '</b><small>Caps: home matches attended</small></div></div>' +
-        '<div class="my-bar" role="img" aria-label="' + (PER - TOGO) + ' of ' + PER + ' points to the next level"><i style="width:' + Math.round((PER - TOGO) / PER * 100) + '%"></i></div>' +
-        '<div class="my-2"><div><h3 class="my-h3">Where your points came from</h3><ul class="my-act">' + ACT.map(function (a) { return '<li><span><b>' + esc(a[1]) + '</b><small>' + a[0] + (a[2] ? ' · ' + esc(a[2]) : '') + '</small></span><em>' + (a[3] ? '+' + a[3] : '+[POINTS]') + (a[4] ? ' · 1 cap' : '') + '</em></li>'; }).join('') + '</ul><p class="pg-note">Points come from using the app and from being at matches. Buying a membership adds none: it cannot be bought up.</p></div>' +
-        '<div><h3 class="my-h3">Your rewards</h3><ul class="my-rw">' + rewards() + '</ul><p class="pg-note">Points are not spent. Each level you reach unlocks a reward, and FAS can send one to members or to everyone who was at a match.</p></div></div>' +
-        '<p class="pg-note">An example supporter: the same card, points and rewards as the FAS app, so the two always agree. The points and levels are proposed figures; FAS has approved none of them.</p>';
+    var panel = function (c) {
+      var s = state(c), code = c.use === 'code', lock = s === 'lock', away = lock ? (c.lv - LEVEL - 1) * PER + TOGO : 0;
+      return '<button class="x" data-shut aria-label="Close">×</button>' + logo(c) + '<small>From ' + ph(c.who) + ' · ' + esc(c.src) + ' · ' + WHERE[c.w] + '</small><b>' + ph(c.t) + '</b>' +
+        (c.live ? (c.gives ? '<p>' + ph(c.gives) + '</p>' : '') + '<p>' + esc(c.why) + '. One use.</p>' : '<p>' + ph(c.terms || '[TERMS]') + '</p>') + '<p class="e">' + (s === 'used' ? 'Used' : c.expires ? (s === 'expired' ? 'Ended ' : 'Ends ') + dmy(c.expires) : 'Ends [DATE]') + '</p>' +
+        '<div class="cd">' + (lock ? '<b>Unlocks at level ' + c.lv + '</b><span>' + away + ' Points to go</span>' : '<span>' + (code ? 'Your code' : 'Show this at the ground') + '</span><b>' + (code ? '[CODE]' : '[QR]') + '</b>') + '</div>' +
+        (lock ? '<p class="f">Points come from taking part, at home or at the ground. See Quests.</p>' : s === 'ready' ? '<button class="btn navy" data-use="' + esc(c.id) + '">Use now</button><p class="f">' + (code ? 'Type the code in when you order, then press Use now. A coupon is used once.' : 'Press Use now in front of the staff. A coupon is used once.') + '</p>' : '<p class="f">' + (s === 'used' ? 'It cannot be used again.' : 'This coupon ended before it was used.') + '</p>');
     };
-    var inbox = function () {
-      var L = LS('fas-mails', []); L = (Array.isArray(L) ? L : []).filter(function (x) { return x && x.id && acct.alerts.email && acct.alerts[x.topic] && (x.team === 'all' || acct.teams.indexOf(x.team) >= 0); });
-      return L.length ? '<p class="my-in">Sent to you</p>' + L.map(function (x) { return '<details class="my-ms"><summary><span class="my-st"><b>' + esc(x.subj) + '</b><small>From the FAS office · ' + esc(x.day || '') + '</small></span><span class="my-ch"><i class="on">Email</i></span><em>Open</em></summary>' + mail(esc(x.subj), '<p>' + esc(x.body).replace(/\n/g, '<br>') + '</p>') + '</details>'; }).join('') + '<p class="my-in">Sent automatically</p>' : '';
+    var predictions = function () {
+      var P = LS('fas-predict', {}), L = TOP.matches.filter(function (m) { var p = P[ko(m).toISOString().slice(0, 10)]; return (m.team === 'lions' || m.team === 'lionesses') && p && p.length === 2; }).sort(function (a, b) { return ko(b) - ko(a); });
+      return L.length ? '<ul class="rp-a my-fx">' + L.map(function (m) { var p = P[ko(m).toISOString().slice(0, 10)], s = m.score; return '<li><div class="rp-d"><b>' + day(ko(m)) + '</b><span>' + esc(m.label) + '</span></div><div class="rp-m"><b>' + esc(m.h[1]) + ' ' + (+p[0] || 0) + '–' + (+p[1] || 0) + ' ' + esc(m.a[1]) + '</b><span>' + (s ? 'Finished ' + esc(s[0]) + '–' + esc(s[1]) : 'Locked in. Not played yet.') + '</span></div><div class="rp-b"></div></li>'; }).join('') + '</ul>'
+        : '<p class="lead">You have not locked in a score yet. Predictions open in the app before each national-team match.</p><p class="pg-note"><a class="tlink" href="app/">Open the app</a></p>';
     };
-    var vs = function (m) { return esc(m.h[1]) + ' v ' + esc(m.a[1]); };
-    var mail = function (subj, body) {
-      return '<div class="my-mail"><dl><div><dt>From</dt><dd>Football Association of Singapore · [SENDER ADDRESS]</dd></div><div><dt>To</dt><dd>' + esc(acct.email || '[YOUR EMAIL]') + '</dd></div><div><dt>Subject</dt><dd><b>' + subj + '</b></dd></div></dl>' +
-        '<div class="my-mb"><img src="assets/fas-crest.png" alt="FAS">' + body + '<p class="my-mf">You get this because you have a FAS account. <u>Change what we send you</u> · <u>Unsubscribe</u></p></div></div>';
-    };
-    var msgs = function () {
-      var past = function (f) { return TOP.matches.filter(function (x) { return x.score && f(x); }).sort(function (a, b) { return ko(b) - ko(a); })[0]; }, m = upcoming().filter(mine)[0] || past(mine) || past(function (x) { return x.team === 'lions' || x.team === 'lionesses'; }) || upcoming()[0], k = ko(m), when = day(k) + ', ' + time(k), at = m.venue ? esc(m.venue) : '[GROUND]';
-      var N = TOP.news.filter(function (s) { return acct.teams.indexOf(s.cat) >= 0; }); if (!N.length) N = TOP.news; N = N.slice(0, 3);
-      var on = acct.alerts, by = function (a) { return a.filter(function (c) { return c === 'On the site' || on[{ Email: 'email', App: 'app', Calendar: 'cal' }[c]]; }); };
-      var L = [
-        [null, ['Email'], 'Every time you sign in', 'Your FAS sign-in code', mail('Your FAS sign-in code', '<p class="my-code">418 207</p><p>Type this code on fas.org.sg to sign in. It works for 10 minutes.</p><p>If you did not ask for it, ignore this email. Nobody can sign in without the code.</p>')],
-        [null, ['Email'], 'Once, when you sign up', 'Welcome to FAS', mail('Welcome to FAS', '<h4>You are in.</h4><p>You follow ' + esc(listNames() || 'no teams yet') + '. We will write when there is something for you: a match, tickets, a change. Nothing else.</p><p><span class="btn navy sm">Open My FAS</span></p>')],
-        ['tickets', ['Email', 'App'], 'When sales open, and [HOURS] before they close', 'Tickets are on sale: ' + vs(m), mail('Tickets are on sale: ' + vs(m), '<h4>' + vs(m) + '</h4><p>' + esc(m.comp) + '<br>' + when + ' · ' + at + '</p>' + (m.price ? '<p>' + esc(m.price) + ', on Ticketek.</p>' : '<p>[PRICES]</p>') + '<p><span class="btn red sm">Buy tickets</span></p>')],
-        ['match', ['Email', 'App'], 'The day before each match', 'Tomorrow: ' + vs(m) + '. Your matchday guide', mail('Tomorrow: ' + vs(m) + '. Your matchday guide', '<h4>Kick-off ' + time(k) + ' at ' + at + '</h4><p>Gates open [TIME]. How to get there, where to park and what you can bring are on the matchday page.</p><p><span class="btn navy sm">Matchday guide</span></p>')],
-        ['match', ['Email', 'App', 'Calendar'], 'When a match moves', 'New kick-off time: ' + vs(m), mail('New kick-off time: ' + vs(m), '<h4>This match has moved</h4><p>Was: ' + when + '<br>Now: [NEW DATE AND TIME]</p><p>[WHAT HAPPENS TO TICKETS ALREADY BOUGHT: FAS AND THE TICKETING AGENT]</p><p>If your calendar is linked, the match has already moved there.</p>')],
-        ['match', ['App', 'On the site'], 'During a match, from the control room', 'Heavy rain: kick-off is delayed by 30 minutes', '<div class="my-push"><img src="assets/fas-crest.png" alt=""><div><b>FAS · Match advisory</b><span>Heavy rain: kick-off is delayed by 30 minutes. Please stay under cover.</span></div><em>now</em></div><p class="pg-note">This one is not emailed: an email is too slow on matchday. It goes to phones with the app and shows across the site within seconds.</p>'],
-        ['match', ['Email', 'App'], 'At full time, to supporters who were there', 'How was it? Five questions, under a minute', mail('How was it? Five questions, under a minute', '<h4>' + vs(m) + '</h4><p>Tell us how matchday went: getting in, food and drink, the atmosphere. It goes to the people who run it.</p><p><span class="btn navy sm">Answer five questions</span></p>')],
-        [null, ['Email'], 'When you join or renew a membership', 'You are a Member: your receipt', mail('You are a Member: your receipt', '<h4>Welcome, Member</h4><p>Member, one year: S$40 (proposed price). Paid [DATE]. Receipt [NUMBER].</p><p>Your card is in My FAS and in the app.</p><p><span class="btn navy sm">Open my card</span></p>')],
-        ['news', ['Email'], 'Once a week, on [DAY]', 'Your week in Singapore football', mail('Your week in Singapore football', '<h4>For ' + esc(listNames() || 'you') + '</h4><ul>' + N.map(function (s) { return '<li>' + esc(s.t) + '</li>'; }).join('') + '</ul><p><span class="btn navy sm">Read on fas.org.sg</span></p>')]];
-      return inbox() + L.map(function (x) { var off = x[0] && !on[x[0]], ch = by(x[1]);
-        return '<details class="my-ms' + (off ? ' off' : '') + '"><summary><span class="my-st"><b>' + x[3] + '</b><small>' + x[2] + '</small></span><span class="my-ch">' + x[1].map(function (c) { return '<i class="' + (ch.indexOf(c) >= 0 && !off ? 'on' : '') + '">' + c + '</i>'; }).join('') + '</span><em>' + (off ? 'Off' : 'See it') + '</em></summary>' + x[4] + '</details>'; }).join('');
-    };
-    var memBind = function () {
-      var box = $('#myMem'), re = function () { box.innerHTML = member(); memBind(); }, on = function (id, f) { var b = $('#' + id); if (b) b.addEventListener('click', f); };
-      on('memBuy', function () { buy = 'pick'; re(); }); on('memBack', function () { buy = buy === 'pay' ? 'pick' : null; re(); }); on('memNext', function () { buy = 'pay'; re(); });
-      on('memPay', function () { var B = BUY[bt], p = parts(now()); SV('fas-mem', { tier: B[0], price: B[1], on: p.day + ' ' + p.month + ' ' + p.year }); buy = null; re(); toast('You are a ' + B[0] + '. The receipt is on its way to your email.'); });
-      on('memOff', function () { try { localStorage.removeItem('fas-mem'); } catch (e) {} re(); });
-      $$('[data-bt]', box).forEach(function (b) { b.addEventListener('click', function () { bt = +b.dataset.bt; re(); }); });
-      $$('[data-use]', box).forEach(function (b) { b.addEventListener('click', function () { var u = LS('fas-coupons-demo', {}); u[b.dataset.use] = Date.now(); SV('fas-coupons-demo', u); re(); toast('Used. A reward works once.'); }); });
+
+    var bind = function () {
+      var on = function (id, f) { var b = $('#' + id); if (b) b.addEventListener('click', f); }, reC = function () { $('#myCard').innerHTML = card(); bind2(); }, reR = function () { $('#myRw').innerHTML = rewards(); bind2(); };
+      var bind2 = function () {
+        on('memBuy', function () { buy = 'pick'; reC(); }); on('memBack', function () { buy = buy === 'pay' ? 'pick' : null; reC(); }); on('memNext', function () { buy = 'pay'; reC(); });
+        on('memPay', function () { var B = BUY[bt], p = parts(now()); SV('fas-mem', { tier: B[0], price: B[1], on: p.day + ' ' + p.month + ' ' + p.year }); buy = null; reC(); reR(); toast('You are a ' + B[0] + '. The receipt is on its way to your email.'); });
+        on('memOff', function () { try { localStorage.removeItem('fas-mem'); } catch (e) {} reC(); reR(); });
+        on('rwReset', function () { try { localStorage.removeItem('fas-coupons-demo'); } catch (e) {} reR(); });
+        $$('[data-bt]', el).forEach(function (b) { b.onclick = function () { bt = +b.dataset.bt; reC(); }; });
+        $$('#myRw [data-tab]').forEach(function (b) { b.onclick = function () { tab = b.dataset.tab; reR(); }; });
+        $$('#myRw [data-c]').forEach(function (b) { b.onclick = function () { var c = all().filter(function (x) { return x.id === b.dataset.c; })[0], d = $('#cpD'); if (!c) return; d.innerHTML = panel(c); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+          $('[data-shut]', d).onclick = function () { d.close(); }; var u = $('[data-use]', d); if (u) u.onclick = function () { var U = LS('fas-coupons-demo', {}); U[c.id] = Date.now(); SV('fas-coupons-demo', U); d.close(); reR(); toast('Used. A coupon is used once.'); }; }; });
+      };
+      bind2(); myPage.re = function () { if ($('#myRw')) reR(); };
     };
     var draw = function () {
       if (!acct.in) {
-        el.innerHTML = '<div class="wrap rp my">' + pgHead('My FAS', 'My FAS', 'Your alerts, your membership and your details, in one place.') + '<div class="ap-done" style="margin-top:28px"><p class="big">Sign in to see your page.</p><p style="margin-top:22px"><button class="btn navy" id="myIn">Sign up or sign in</button></p></div></div>';
-        $('#myIn').addEventListener('click', function () { acct.step = 1; sheet('sheetAcct'); }); return;
+        el.innerHTML = '<div class="wrap rp my">' + pgHead('My FAS', 'Your account', 'Your card, your rewards, your teams and your alerts, in one place.') + '<div class="ap-done" style="margin-top:28px"><p class="big">Sign in to see your card, your caps and your level.</p><p style="margin-top:22px"><button class="btn navy" id="myNew">Create account</button><button class="btn line" id="myIn">Sign in</button></p></div></div>';
+        $('#myIn').addEventListener('click', function () { acct.step = 1; acct.mode = 'in'; sheet('sheetAcct'); }); $('#myNew').addEventListener('click', function () { acct.step = 1; acct.mode = 'create'; sheet('sheetAcct'); }); return;
       }
-      var U = upcoming().filter(mine), m = U[0], k = m && ko(m), P = TOP.matches.filter(function (x) { return x.score && mine(x); }).sort(function (a, b) { return ko(b) - ko(a); })[0], N = TOP.news.filter(function (s) { return acct.teams.indexOf(s.cat) >= 0; }).slice(0, 3), A = LS('fas-apps', []);
-      var href = function (n) { return n.h === 'article.html' || !/^http/.test(n.h) ? esc(n.h) + '"' : esc(n.h) + '" target="_blank" rel="noopener"'; };
-      el.innerHTML = '<div class="wrap rp my">' + pgHead('My FAS', 'My FAS', acct.teams.length ? 'You follow ' + esc(listNames()) + '.' : 'Pick the teams you follow, below.', ['Alerts', 'Membership', 'More', 'Details']) +
-        '<div class="rp-me"><span class="av">' + esc(acct.initial.toUpperCase()) + '</span><div><b>' + esc(acct.email || '[YOUR EMAIL]') + '</b><span>Supporter account</span></div><em>Signed in</em></div>' +
-        '<section id="alerts"><h2>Alerts</h2><div class="my-al"><div><div class="sub" style="margin-top:0">Your teams</div>' + teamChips() + '</div><div><div class="sub" style="margin-top:0">Send me</div>' + alertTogs() + chanTogs() + '</div></div></section>' +
-        '<section id="membership"><h2>Membership</h2><div id="myMem">' + member() + '</div></section>' +
+      var A = LS('fas-apps', []);
+      el.innerHTML = '<div class="wrap rp my">' + pgHead('My FAS', 'Your account', acct.teams.length ? 'Following ' + esc(listNames()) + '.' : 'No team followed yet. Choose yours below.', ['Your card', 'Rewards', 'Teams', 'Alerts', 'Predictions', 'More', 'Details']) +
+        '<div class="rp-me"><span class="av">' + esc(acct.initial.toUpperCase()) + '</span><div><b>' + (acct.name ? esc(acct.name) : '[NAME]') + '</b><span>' + esc(acct.email || '[EMAIL]') + '</span></div><em>Signed in</em></div>' +
+        '<section id="your-card"><h2>Your card</h2><div id="myCard">' + card() + '</div></section>' +
+        '<section id="rewards"><h2>Rewards</h2><div id="myRw">' + rewards() + '</div><dialog id="cpD" class="my-d"></dialog></section>' +
+        '<section id="teams"><h2>Teams you follow</h2><div class="my-tm">' + teamChips() + '</div></section>' +
+        '<section id="alerts"><h2>Alerts</h2><p class="lead">' + (acct.teams.length ? 'For ' + esc(listNames()) + '.' : 'For the teams you follow.') + '</p><div class="my-al1">' + alertTogs() + chanTogs() + '</div></section>' +
+        '<section id="predictions"><h2>Predictions</h2>' + predictions() + '</section>' +
         '<section id="more"><h2>More on this account</h2><dl class="pg-facts my-3"><div><dt>Courses</dt><dd>' + (A.length ? A.length + (A.length === 1 ? ' application' : ' applications') : 'No applications yet') + '</dd>' + (A.length ? A.slice(0, 3).map(function (r) { return '<p><b>' + esc(r.courseT || 'Course') + '</b><br>' + esc(r.ref || '') + ' · Received</p>'; }).join('') : '<p>Coaching and referee courses you apply for show here, with their status.</p>') + '<p><a class="tlink" href="courses.html">Courses and dates</a></p></div>' +
           '<div><dt>Referees</dt><dd>Referee portal</dd><p>For referees registered with FAS, the same sign-in opens appointments, availability and match reports.</p><p><a class="tlink" href="refportal.html">Open the portal</a></p></div>' +
-          '<div><dt>The app</dt><dd>The same account</dd><p>Sign in to the FAS app with the same email. Your card, points and rewards are there too.</p><p><a class="tlink" href="app/">Open the app</a></p></div></dl></section>' +
-        '<section id="details"><h2>Your details</h2><dl class="pg-facts my-3"><div><dt>Email</dt><dd>' + esc(acct.email || '[YOUR EMAIL]') + '</dd><p><button class="tlink" id="myMail">Change email</button></p></div><div><dt>Signing in</dt><dd>A code by email</dd><p>No password to forget or to leak. Each code works once, for 10 minutes.</p></div><div><dt>Your data</dt><dd>Yours to take or delete</dd><p>FAS keeps your email, the teams you follow and your alert choices. [PRIVACY WORDING: FAS]</p><p><button class="tlink" id="myData">Download my data</button></p></div></dl>' +
+          '<div><dt>The app</dt><dd>The same account</dd><p>Sign in to the FAS app with the same email. Your card, Points and coupons are there too.</p><p><a class="tlink" href="app/">Open the app</a></p></div></dl></section>' +
+        '<section id="details"><h2>Your details</h2><dl class="pg-facts my-3"><div><dt>Email</dt><dd>' + esc(acct.email || '[EMAIL]') + '</dd><p><button class="tlink" id="myMail">Change email</button></p></div><div><dt>Signing in</dt><dd>Email and password</dd><p>The same on the website and in the app.</p><p><button class="tlink" id="myPass">Change password</button></p></div><div><dt>Your data</dt><dd>Yours to take or delete</dd><p>FAS keeps your name, your email, the teams you follow and your alert choices. [PRIVACY WORDING: FAS]</p><p><button class="tlink" id="myData">Download my data</button></p></div></dl>' +
         '<div class="my-end"><button class="btn line sm" id="myOut">Sign out</button><button class="linkbtn" id="myDel">' + (sure ? 'Yes, delete my account and everything in it' : 'Delete my account') + '</button></div><p class="fine"><b>This is a mock.</b> Your choices stay in this browser and go nowhere.</p></section></div>';
-      jump(el); memBind();
-      var cb = $('#myCal'); if (cb) cb.addEventListener('click', calFile);
+      jump(el); bind();
       $$('[data-team]', el).forEach(function (b) { b.addEventListener('click', function () { var id = b.dataset.team, i = acct.teams.indexOf(id); if (i >= 0) acct.teams.splice(i, 1); else acct.teams.push(id); save(); draw(); }); });
       $$('[data-alert]', el).forEach(function (b) { b.addEventListener('click', function () { var id = b.dataset.alert; acct.alerts[id] = !acct.alerts[id]; b.setAttribute('aria-pressed', acct.alerts[id]); save(); }); });
-      $('#myMail').addEventListener('click', function () { toast('In the live site: type the new address, then confirm it with a code sent there.'); });
-      $('#myData').addEventListener('click', function () { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ email: acct.email || null, follows: acct.teams, alerts: acct.alerts }, null, 2)], { type: 'application/json' })); a.download = 'my-fas-data.json'; a.click(); toast('Saved: everything this account holds, in one file.'); });
+      $('#myMail').addEventListener('click', function () { toast('In the live site: type the new address, then confirm it from a link sent there.'); });
+      $('#myPass').addEventListener('click', function () { toast('In the live site: type your current password, then the new one.'); });
+      $('#myData').addEventListener('click', function () { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ name: acct.name || null, email: acct.email || null, follows: acct.teams, alerts: acct.alerts }, null, 2)], { type: 'application/json' })); a.download = 'my-fas-data.json'; a.click(); toast('Saved: everything this account holds, in one file.'); });
       $('#myOut').addEventListener('click', function () { acct.in = false; acct.step = 1; save(); location.href = 'home.html'; });
-      $('#myDel').addEventListener('click', function () { if (!sure) { sure = true; draw(); return; } try { localStorage.removeItem('fas-acct'); sessionStorage.removeItem('fas-email'); } catch (e) {} location.href = 'home.html'; });
+      $('#myDel').addEventListener('click', function () { if (!sure) { sure = true; draw(); return; } try { localStorage.removeItem('fas-acct'); localStorage.removeItem('fas-mem'); sessionStorage.removeItem('fas-email'); sessionStorage.removeItem('fas-name'); } catch (e) {} location.href = 'home.html'; });
     };
     draw();
-    if (!myPage.live) { myPage.live = 1; addEventListener('storage', function (e) { if (e.key === 'fas-mails' && $('#myMsgs')) $('#myMsgs').innerHTML = msgs(); if (e.key === 'fas-coupons' && $('#myMem')) { $('#myMem').innerHTML = member(); memBind(); } }); }
+    if (!myPage.live) { myPage.live = 1; addEventListener('storage', function (e) { if ((e.key === 'fas-coupons' || e.key === 'fas-coupons-demo') && myPage.re) myPage.re(); }); }
   }
   var TOUR = [
     ['One sign-up', 'A supporter signs up once, picks the Lions and turns on ticket alerts. The same account works for tickets, the shop and the app.', 'home.html#join', 0, 1],
