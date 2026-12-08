@@ -83,3 +83,7 @@
 .cps b{display:block;text-align:center;margin-top:8px;font:700 14.5px/1 var(--head)}
 .cps small{display:block;text-align:center;margin-top:4px;font-size:12.5px;opacity:.72}
 .cps .got small{color:#B8D8E8;opacity:1;font-weight:600}
+/* a Supporter's caps: ten in a year earn a year as a Member */
+.cpb{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-top:16px}
+.cpb i{height:8px;border-radius:8px;background:rgba(255,255,255,.18)}
+.cpb i.on{background:var(--sky)}
