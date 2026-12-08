@@ -377,3 +377,24 @@ html.lock{overflow:hidden}
 /* no next match: the header band keeps room under the pills */
 .hero:has(> .pills:last-child){padding-bottom:18px}
 #app[data-look=light] .hero:has(> .pills:last-child){padding-bottom:20px;border-radius:0 0 24px 24px}
+
+/* Screen titles: tall condensed capitals (Anton, OFL). Titles only; headlines, names and body text keep their fonts. */
+@font-face{font-family:Tall;font-weight:400;src:url(../assets/fonts/anton.woff2) format('woff2');font-display:swap}
+:root .al-hd h1,:root .st-l h1,:root h1.h,:root .gd-p h1,:root .lh h1.hh,:root .mh-t h1,:root .mh h1,:root .ah h1,
+:root .th-t h1,:root .s-h,:root .st-top h1,:root .lout h1{font-family:Tall,var(--head);font-weight:400;text-transform:uppercase;letter-spacing:.012em;line-height:1.06}
+:root .al-hd h1,:root .mh h1,:root .gd-p h1{font-size:46px}
+:root .mh-t h1{font-size:46px;max-width:none}
+:root h1.h,:root .ah h1,:root .st-top h1{font-size:41px}
+:root .st-l h1,:root .lout h1{font-size:39px}
+:root .lh h1.hh{font-size:34px}
+:root .th-t h1{font-size:64px;letter-spacing:.006em}
+:root .s-h{font-size:29px}
+:root .st-slim h1{font-size:28px;line-height:42px}
+@media (max-width:374px){
+  :root .al-hd h1,:root .mh h1,:root .gd-p h1,:root .mh-t h1{font-size:42px}
+  :root h1.h,:root .ah h1,:root .st-top h1{font-size:37px}
+  :root .lh h1.hh{font-size:30px}
+  :root .th-t h1{font-size:56px}
+  :root .s-h{font-size:26px}:root .st-slim h1{font-size:25px}
+}
+@media (max-height:700px){:root .gd-p h1{font-size:39px}}
