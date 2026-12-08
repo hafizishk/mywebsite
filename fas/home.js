@@ -235,7 +235,7 @@
   function fxy(s) { var p = s.pos.split(' '); return '--fx:' + p[0] + ';--fy:' + p[1]; }
   function panels(list) {
     return '<div class="panels">' + list.map(function (s, i) {
-      return '<article class="panel" data-i="' + i + '" style="' + fxy(s) + '" tabindex="0" aria-label="' + esc(s.title) + '"><img src="assets/top/' + s.img + '" alt=""' + (i ? ' loading="lazy"' : ' fetchpriority="high"') + '><div class="shade"></div>' +
+      return '<article class="panel" data-i="' + i + '" style="' + fxy(s) + '" tabindex="0" aria-label="' + esc(s.title) + '"><img src="' + (/^(https?:|data:)/.test(s.img) ? '' : 'assets/top/') + s.img + '" alt=""' + (i ? ' loading="lazy"' : ' fetchpriority="high"') + '><div class="shade"></div>' +
         '<span class="pl"><b>' + esc(s.tab[0]) + '</b><span>' + esc(s.tab[1]) + '</span></span><div class="pc"><p class="kick">' + esc(s.kicker) + '</p><h2>' + esc(s.title) + '</h2>' + ctas(s) + '</div><i class="pp"></i></article>';
     }).join('') + '</div>';
   }
