@@ -23,7 +23,7 @@
       $('#riyadh').insertAdjacentHTML('afterend', '<a class="film film-c" href="' + yt + '" target="_blank" rel="noopener"><span class="th"><img src="assets/yt/' + F.id + '.jpg" alt="" loading="lazy"><i>' + playI + '</i></span><img class="lg" src="assets/partners/msig.png" alt="MSIG"><b>' + esc(F.h) + '</b><span class="go">Watch the film ' + I.arrow + '</span></a>');
     }
   }   // the match band: option B, chosen 3 December
-  var PG = document.body.dataset.page || '', ART = !!PG, inner = function () { if (PG === 'article') article(); if (PG === 'tickets') tickets(); if (PG === 'lions' || PG === 'lionesses') teamPage(PG); if (PG === 'news') newsPage(); if (PG === 'shop') shopPage(); if (PG === 'getref') getrefPage(); if (PG === 'sfl1') compPage(); if (PG === 'referees') refPage(); if (PG === 'coaching') coachPage(); if (PG === 'apply') applyPage(); if (PG === 'course') coursePage(); if (PG === 'documents') docsPage(); if (PG === 'courses') datesPage(); if (PG === 'membership') memberPage(); if (PG === 'members') fanMemberPage(); if (PG === 'player') playerPage(); if (PG === 'about') aboutPage(); if (PG === 'competitions') compsPage(); if (PG === 'survey') surveyPage(); if (PG === 'report') reportPage(); if (PG === 'refportal') refPortal(); if (PG === 'my') myPage(); };
+  var PG = document.body.dataset.page || '', ART = !!PG, inner = function () { if (PG === 'article') article(); if (PG === 'tickets') tickets(); if (PG === 'lions' || PG === 'lionesses') teamPage(PG); if (PG === 'news') newsPage(); if (PG === 'shop') shopPage(); if (PG === 'getref') getrefPage(); if (PG === 'sfl1') compPage(); if (PG === 'referees') refPage(); if (PG === 'coaching') coachPage(); if (PG === 'apply') applyPage(); if (PG === 'course') coursePage(); if (PG === 'documents') docsPage(); if (PG === 'courses') datesPage(); if (PG === 'membership') memberPage(); if (PG === 'members') fanMemberPage(); if (PG === 'player') playerPage(); if (PG === 'about') aboutPage(); if (PG === 'competitions') compsPage(); if (PG === 'survey') surveyPage(); if (PG === 'report') reportPage(); if (PG === 'refportal') refPortal(); if (PG === 'my') myPage(); if (PG === 'story') storyPage(); };
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var phone = matchMedia('(max-width: 860px)');
 
@@ -37,6 +37,10 @@
   function at(d, t) { return new Date(d + 'T' + (t || '12:00') + ':00+08:00'); }
   TOP.stories = TOP.stories.filter(function (s) { return (!s.from || now() >= at(s.from, '00:00')) && (!s.to || now() < at(s.to, '00:00')); });
   TOP.news = TOP.news.filter(function (n) { return now() >= at(n.date, '00:00'); });
+  // What the office posts from the dashboard (fas-posts, newest first): a picture and caption, or a written story with its
+  // photographs in place (blocks). Each joins the news here and opens on story.html.
+  var OWN = (function () { try { var L = JSON.parse(localStorage.getItem('fas-posts')) || []; return Array.isArray(L) ? L.filter(function (p) { return p && p.id && p.dest && p.dest.web && typeof p.img === 'string' && /^data:image\//.test(p.img) && typeof p.t === 'string' && typeof p.at === 'string'; }) : []; } catch (e) { return []; } })();
+  TOP.news = OWN.map(function (p) { return { cat: TOP.cats[p.cat] ? p.cat : 'fas', date: p.at.slice(0, 10), img: p.img, t: p.blocks ? p.t : (p.t.length > 110 ? p.t.slice(0, 108).replace(/\s+\S*$/, '') + '…' : p.t), h: 'story.html?id=' + encodeURIComponent(p.id), own: 1 }; }).concat(TOP.news);
   document.addEventListener('click', function (e) { if (e.target.id !== 'mkAt') return; e.preventDefault(); try { if (pin) localStorage.removeItem('fas-at'); else localStorage.setItem('fas-at', '2026-12-04T12:00'); } catch (x) {} location.href = location.pathname; });
   function parts(d) { var p = {}; new Intl.DateTimeFormat('en-GB', { timeZone: SGT, weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: false }).formatToParts(d).forEach(function (x) { p[x.type] = x.value; }); return p; }
   function day(d) { var p = parts(d); return p.weekday + ' ' + p.day + ' ' + p.month; }
@@ -309,7 +313,7 @@
 
 
   // ================= the rest of the homepage =================
-  function img(p, pos, eager) { return '<img src="assets/' + p + '" alt=""' + (pos ? ' style="object-position:' + pos + '"' : '') + (eager ? '' : ' loading="lazy"') + '>'; }
+  function img(p, pos, eager) { return '<img src="' + (/^data:image\//.test(p) ? esc(p) : 'assets/' + p) + '" alt=""' + (pos ? ' style="object-position:' + pos + '"' : '') + (eager ? '' : ' loading="lazy"') + '>'; }
   function dshort(s) { var p = parts(at(s)); return p.day + ' ' + p.month; }
 
   // ---- news: photo tiles and a dated wire ------------------------------------------------------------------------
@@ -1240,6 +1244,19 @@
     };
     draw();
     if (!myPage.live) { myPage.live = 1; addEventListener('storage', function (e) { if ((e.key === 'fas-coupons' || e.key === 'fas-coupons-demo') && myPage.re) myPage.re(); }); }
+  }
+  document.addEventListener('click', function (e) { var a = e.target.closest('a[href^="story.html"]'); if (a) a.removeAttribute('target'); }, true);   // our own stories open in the same tab
+  // ---- a story or post from the dashboard: the headline, then its words and photographs in the order the office set ----
+  function storyPage() {
+    var el = $('#pg'), id = q.get('id'), p = OWN.filter(function (x) { return x.id === id; })[0];
+    if (!p) { el.innerHTML = '<div class="wrap">' + pgHead('<a href="news.html">News</a>', 'This story is not here', 'It may have been removed, or it was written in another browser. In the live system stories are kept on the server.') + '<p style="margin-top:24px"><a class="btn navy" href="news.html">All news ' + I.arrow + '</a></p></div>'; return; }
+    var B = Array.isArray(p.blocks) ? p.blocks.slice() : [['img', p.img, ''], ['p', p.t]], lead = B[0] && B[0][0] === 'img' ? B.shift() : null, cat = TOP.cats[p.cat] ? p.cat : 'fas';
+    var words = B.filter(function (b) { return b[0] === 'p'; }).map(function (b) { return b[1]; }).join(' ').split(/\s+/).length;
+    el.innerHTML = '<article class="art st"><p class="crumb"><a href="home.html">Home</a> / <a href="news.html">News</a> / <a href="news.html?cat=' + cat + '">' + esc(TOP.cats[cat]) + '</a></p>' +
+      (p.blocks ? '<h1>' + esc(p.t) + '</h1>' : '') + '<div class="ameta"><span>' + day(at(p.at.slice(0, 10))) + '</span>' + (p.blocks ? '<span>' + Math.max(1, Math.round(words / 220)) + ' min read</span>' : '') + '</div>' +
+      (lead ? '<figure class="lead"><img src="' + esc(lead[1]) + '" alt="">' + (lead[2] ? '<figcaption>' + esc(lead[2]) + '</figcaption>' : '') + '</figure>' : '') +
+      '<div class="abody"><div class="prose">' + B.map(function (b) { return b[0] === 'img' && /^data:image\//.test(b[1]) ? '<figure><img src="' + esc(b[1]) + '" alt="" loading="lazy">' + (b[2] ? '<figcaption>' + esc(b[2]) + '</figcaption>' : '') + '</figure>' : b[0] === 'p' ? '<p>' + esc(b[1]) + '</p>' : ''; }).join('') +
+      '<p class="tags"><a href="news.html?cat=' + cat + '">' + esc(TOP.cats[cat]) + '</a><a href="news.html">All news</a></p></div></div></article>';
   }
   var TOUR = [
     ['One sign-up', 'A supporter signs up once, picks the Lions and turns on ticket alerts. The same account works for tickets, the shop and the app.', 'home.html#join', 0, 1],

@@ -266,6 +266,9 @@
 
   // a social post opens here, in the app: a sheet from the foot of the screen (Hafiz, 7 December)
   var X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>', lastPost = null;
+  // a story written in the dashboard carries its words and photographs in order (blocks); the first photograph is already at the top
+  var story = function (p) { if (!Array.isArray(p.blocks)) return ''; var B = p.blocks.slice(); if (B[0] && B[0][0] === 'img' && B[0][1] === p.img) B.shift();
+    return B.map(function (b) { return b[0] === 'img' && /^data:image\//.test(b[1]) ? '<figure class="po-f"><img src="' + esc(b[1]) + '" alt="">' + (b[2] ? '<figcaption>' + esc(b[2]) + '</figcaption>' : '') + '</figure>' : b[0] === 'p' ? '<p class="po-p">' + esc(b[1]) + '</p>' : ''; }).join(''); };
   function openPost(key, from) {
     var p = allPosts().filter(function (x) { return (x.id || x.at) === key; })[0], el = $('#po'); if (!p) return;
     var d = new Date(p.at + ':00+08:00');
@@ -273,7 +276,7 @@
     el.innerHTML = '<div class="po-bg" data-shut></div><section class="po-s" role="dialog" aria-modal="true" aria-label="Post">' +
       '<button class="rb po-x" data-shut aria-label="Close">' + X + '</button>' +
       '<img src="' + src(p.img) + '" alt="">' +
-      '<div class="po-b"><span class="meta">' + esc(TOP.cats[p.cat] || 'FAS') + ' · ' + day(d) + ', ' + time(d) + '</span><p>' + esc(p.t) + '</p></div></section>';
+      '<div class="po-b"><span class="meta">' + esc(TOP.cats[p.cat] || 'FAS') + ' · ' + day(d) + ', ' + time(d) + '</span><p' + (p.blocks ? ' class="po-h"' : '') + '>' + esc(p.t) + '</p>' + story(p) + '</div></section>';
     el.hidden = false; $('#home').inert = true; $('#bar').inert = true; document.documentElement.classList.add('lock');
     requestAnimationFrame(function () { el.classList.add('in'); });
     $('.po-x').focus();

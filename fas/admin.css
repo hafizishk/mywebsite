@@ -231,3 +231,22 @@ input.rw-pt{width:86px;text-align:right}.rw-pt::placeholder{color:var(--dim)}
 .ml-2{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.ml-t{width:100%;height:auto;padding:12px 14px;line-height:1.45;resize:vertical;font:inherit}
 .ml-pv{border-radius:14px;overflow:hidden;background:#fff;color:#0B0C3C}.ml-pv dl{margin:0;padding:12px 16px;background:#F1F2F8;border-bottom:1px solid #DDDFEA}.ml-pv dl div{display:grid;grid-template-columns:60px minmax(0,1fr);gap:8px;padding:2px 0;font-size:13.5px}.ml-pv dt{color:#6A6E96}.ml-pv dd{margin:0;overflow-wrap:anywhere}
 .ml-b{padding:20px 18px}.ml-b img{width:40px;height:40px;object-fit:contain;margin-bottom:14px}.ml-b p{margin:0;font-size:15.5px;line-height:1.5;overflow-wrap:anywhere}.ml-b small{display:block;margin-top:18px;padding-top:12px;border-top:1px solid #DDDFEA;font-size:12.5px;line-height:1.4;color:#6A6E96}
+
+/* News: the story writer (8 Dec). Left: headline, words, photographs and where each goes. Right: the story as it reads. */
+.post.ns{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.ns-b{display:block;width:100%;min-height:220px;line-height:1.5;resize:vertical}
+.ns-pl{display:grid;gap:6px;padding:10px;border:1px solid var(--line);border-radius:14px}
+.ns-ph{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;background:var(--soft)}
+.ns-ph img{width:64px;height:48px;object-fit:cover;border-radius:6px;flex:none}
+.ns-ph span{flex:1;min-width:0;display:grid;gap:5px}.ns-ph b{font:600 13.5px/1.1 var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ns-ph .in{height:32px;padding:0 10px;font-size:13.5px}.ns-ph .btn[disabled]{opacity:.35;cursor:default}
+.ns-pp{margin:0;padding:6px 8px;font-size:13.5px;line-height:1.4;color:var(--muted)}.ns-pp i{display:block;font-style:normal;font-weight:600;font-size:12px;color:var(--dim)}
+.ns-e{margin:0;padding:6px 4px;font-size:14px;color:var(--muted)}
+.ns-rd{max-height:980px;overflow:auto;padding:22px 24px;border-radius:14px;background:#fff;color:#0B0C3C}
+.ns-rd .ns-e{color:#5C5F82}
+.ns-c{font:600 13px/1 var(--text);color:#5C5F82}
+.ns-rd h3{margin:8px 0 14px;font:800 28px/1.08 var(--head);letter-spacing:-.03em}
+.ns-rd p{margin:0 0 12px;font-size:16px;line-height:1.55}
+.ns-rd figure{margin:6px 0 16px}.ns-rd figure img{display:block;width:100%;border-radius:6px}.ns-rd figcaption{margin-top:6px;font-size:13px;color:#5C5F82}
+.send p a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+@media (max-width:1100px){.post.ns{grid-template-columns:minmax(0,1fr)}}

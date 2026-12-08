@@ -101,7 +101,7 @@
       '<p class="note" style="margin-top:14px">Next: assigning named referees from the registered list, and the referee’s own sign-in to accept an appointment. [WHAT THE PORTAL HOLDS: FAS TO CONFIRM]</p></div>';
   }
 
-  function news() { return '<div class="g pad">' + head('News', 'The stories on the website now. Writing and editing here comes in the next phase.') + '<table><thead><tr><th>Date</th><th>Story</th><th>Category</th><th></th></tr></thead><tbody>' + TOP.news.map(function (n, i) { return '<tr><td>' + when(n.date) + '</td><td><b>' + E(n.t) + '</b></td><td>' + E(TOP.cats[n.cat] || n.cat) + '</td><td>' + (i === 0 ? '<span class="tag offer">Lead story</span>' : '') + '</td></tr>'; }).join('') + '</tbody></table></div>'; }
+  function news() { return newsPage(); }   // the story writer, further down with Post, whose store it shares
   // Documents: the website's library, plus what the office adds here (kept in this browser until the database is in)
   var CATS = TOP.docList.map(function (d) { return d[1]; }).filter(function (c, i, L) { return L.indexOf(c) === i; }), DOCMAX = 2 * 1024 * 1024;
   var added = function () { return get('fas-docs', []); };
@@ -295,6 +295,68 @@
       var ok = store('fas-splash', u); if (ok) store('fas-splash-info', { name: f.name, w: w, h: h }); render(); toast(ok ? 'The app opens on this photograph from now on.' : 'This browser’s storage is full. In the live system photographs go to the server.'); });
   });
 
+  // ---- News: write a story (Hafiz, 8 Dec). A headline, the words, and as many photographs as the story needs, each one
+  // placed at the top or after the paragraph it belongs to. A published story is a post with blocks (fas-posts:
+  // blocks [['p', text] | ['img', picture, caption]]); the website's news and story.html and the app's Latest news read it.
+  var blankStory = function () { return { t: '', cat: 'fas', body: '', pics: [], done: '', id: '' }; };
+  A.ns = blankStory();
+  var paras = function () { return A.ns.body.split(/\n\s*\n/).map(function (x) { return x.replace(/\s+/g, ' ').trim(); }).filter(Boolean); };
+  var nsBlocks = function () { var P = paras(), B = [], put = function (k) { A.ns.pics.forEach(function (x) { if (Math.min(x.after, P.length) === k) B.push(['img', x.img, x.cap.trim()]); }); };
+    put(0); P.forEach(function (t, i) { B.push(['p', t]); put(i + 1); }); return B; };
+  var nsRead = function () { var N = A.ns, B = nsBlocks(); if (!N.t.trim() && !B.length) return '<p class="ns-e">The story shows here as you write it.</p>';
+    return '<span class="ns-c">' + E(TOP.cats[N.cat]) + ' · ' + atWords(sgNow()).split(',')[0] + '</span><h3>' + E(N.t || 'Headline') + '</h3>' +
+      B.map(function (b) { return b[0] === 'p' ? '<p>' + E(b[1]) + '</p>' : '<figure><img src="' + E(b[1]) + '" alt="">' + (b[2] ? '<figcaption>' + E(b[2]) + '</figcaption>' : '') + '</figure>'; }).join(''); };
+  var nsPlace = function () { var N = A.ns, P = paras(), h = '', slot = function (k) { return N.pics.map(function (x, i) { if (Math.min(x.after, P.length) !== k) return ''; var at = Math.min(x.after, P.length);
+      return '<div class="ns-ph"><img src="' + E(x.img) + '" alt=""><span><b>' + E(x.name) + '</b><input class="in" data-nsc="' + i + '" maxlength="140" placeholder="Caption (optional)" value="' + E(x.cap) + '" aria-label="Caption"></span>' +
+        '<button class="btn line sm" data-ns="up:' + i + '"' + (at <= 0 ? ' disabled' : '') + ' aria-label="Move this photograph up">Up</button><button class="btn line sm" data-ns="dn:' + i + '"' + (at >= P.length ? ' disabled' : '') + ' aria-label="Move this photograph down">Down</button><button class="btn line sm" data-ns="del:' + i + '">Remove</button></div>'; }).join(''); };
+    if (!N.pics.length) return '<p class="ns-e">Add photographs, then move each one up or down to where it belongs in the story.</p>';
+    h += slot(0); P.forEach(function (t, i) { h += '<p class="ns-pp"><i>Paragraph ' + (i + 1) + '</i>' + E(t.length > 110 ? t.slice(0, 110) + '…' : t) + '</p>' + slot(i + 1); });
+    return h; };
+  var nsSend = function () { var N = A.ns, ok = N.t.trim() && paras().length && N.pics.length;
+    return '<button class="btn go" data-ns="go"' + (ok ? '' : ' disabled') + '>Publish to the website and the app</button>' +
+      (N.done ? '<p class="ok" role="status">' + E(N.done) + ' <a href="story.html?id=' + E(N.id) + '" target="_blank" rel="noopener">See it on the website</a> · <a href="app/index.html?full" target="_blank" rel="noopener">See it in the app</a></p>'
+        : '<p>' + (ok ? 'Goes out now, with ' + N.pics.length + (N.pics.length === 1 ? ' photograph.' : ' photographs.') : !N.t.trim() || !paras().length ? 'Write a headline and the story first.' : 'Add at least one photograph: it is the picture on the story’s card.') + '</p>'); };
+  function newsPage() {
+    var N = A.ns, L = posts().filter(function (p) { return p.blocks; });
+    var cmp = '<section class="g pad cmp">' + head('Write a story', 'For the website and the app. Leave an empty line between paragraphs.') +
+      '<label class="lab f" for="nsT">Headline</label><input class="in" id="nsT" maxlength="140" placeholder="What happened" value="' + E(N.t) + '">' +
+      '<span class="lab">Team</span><div class="tabs sm">' + PCATS.map(function (c) { return '<button class="tab' + (N.cat === c ? ' on' : '') + '" data-ns="cat:' + c + '">' + E(TOP.cats[c]) + '</button>'; }).join('') + '</div>' +
+      '<label class="lab" for="nsB">Story</label><textarea class="in ns-b" id="nsB" rows="12" placeholder="The first paragraph.&#10;&#10;The second paragraph.">' + E(N.body) + '</textarea>' +
+      '<span class="lab">Photographs</span><div class="pic none"><span><b>' + (N.pics.length ? N.pics.length + (N.pics.length === 1 ? ' photograph' : ' photographs') + ' in this story' : 'No photographs yet') + '</b><small>Choose one or several at once. The first one is the picture on the story’s card.</small></span><label class="btn sm">Add photographs<input type="file" accept="image/*" multiple data-nsf hidden></label></div>' +
+      '<span class="lab">Where the photographs go</span><div class="ns-pl" id="nsPl">' + nsPlace() + '</div>' +
+      '<div class="send" id="nsSend">' + nsSend() + '</div></section>';
+    var pv = '<section class="g pad">' + head('How it reads', 'The story as supporters will see it, photographs in place.') + '<div class="ns-rd" id="nsRd">' + nsRead() + '</div></section>';
+    var list = '<section class="g pad">' + head('News', (L.length ? L.length + (L.length === 1 ? ' story' : ' stories') + ' written here, then the' : 'The') + ' stories on the website now.') + '<table><thead><tr><th>Date</th><th>Story</th><th>Category</th><th></th></tr></thead><tbody>' +
+      L.map(function (p) { var n = p.blocks.filter(function (b) { return b[0] === 'img'; }).length; return '<tr><td>' + atWords(p.at).split(',')[0] + '</td><td><b>' + E(p.t) + '</b><br><small>' + n + (n === 1 ? ' photograph' : ' photographs') + ' · <a href="story.html?id=' + E(p.id) + '" target="_blank" rel="noopener">Open on the website</a></small></td><td>' + E(TOP.cats[p.cat] || 'FAS') + '</td><td><button class="btn line sm" data-ns="rm:' + E(p.id) + '">Remove</button></td></tr>'; }).join('') +
+      TOP.news.map(function (n, i) { return '<tr><td>' + when(n.date) + '</td><td><b>' + E(n.t) + '</b></td><td>' + E(TOP.cats[n.cat] || n.cat) + '</td><td>' + (i === 0 ? '<span class="tag offer">Lead story</span>' : '') + '</td></tr>'; }).join('') + '</tbody></table></section>';
+    return '<div class="post ns">' + cmp + pv + '</div>' + list;
+  }
+  var nsFresh = function () { var a = $('#nsPl'), b = $('#nsRd'), c = $('#nsSend'); if (a) a.innerHTML = nsPlace(); if (b) b.innerHTML = nsRead(); if (c) c.innerHTML = nsSend(); };
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-ns]'); if (!t || t.disabled) return; var a = t.dataset.ns.split(':'), k = a[0], v = a[1], N = A.ns, P = paras(), x = N.pics[+v];
+    if (k !== 'go') { N.done = ''; N.id = ''; }
+    if (k === 'cat') { N.cat = v; render(); return; }
+    if (k === 'up' && x) x.after = Math.max(0, Math.min(x.after, P.length) - 1);
+    else if (k === 'dn' && x) x.after = Math.min(P.length, x.after + 1);
+    else if (k === 'del' && x) { N.pics.splice(+v, 1); render(); return; }
+    else if (k === 'rm') { set('fas-posts', posts().filter(function (p) { return p.id !== v; })); render(); toast('Story removed. It is off the website and the app.'); return; }
+    else if (k === 'go') { if (!N.t.trim() || !P.length || !N.pics.length) return; var B = nsBlocks(), first = B.filter(function (b) { return b[0] === 'img'; })[0];
+      var p = { id: 's' + Date.now().toString(36), at: sgNow(), cat: N.cat, img: first ? first[1] : '', t: N.t.trim(), blocks: B, dest: { web: true, app: true, fb: false, ig: false }, demo: false };
+      if (!store('fas-posts', [p].concat(posts()))) { toast('This browser’s storage is full. Remove an older story or post first. In the live system photographs go to the server.'); return; }
+      A.ns = blankStory(); A.ns.done = 'Published.'; A.ns.id = p.id; render(); return; }
+    nsFresh();
+  });
+  document.addEventListener('input', function (e) { var t = e.target, N = A.ns;
+    if (t.id === 'nsT') { N.t = t.value; N.done = ''; $('#nsRd').innerHTML = nsRead(); $('#nsSend').innerHTML = nsSend(); }
+    else if (t.id === 'nsB') { N.body = t.value; N.done = ''; nsFresh(); }
+    else if (t.dataset && t.dataset.nsc != null && N.pics[+t.dataset.nsc]) { N.pics[+t.dataset.nsc].cap = t.value; $('#nsRd').innerHTML = nsRead(); } });
+  document.addEventListener('change', function (e) { var t = e.target; if (!t.dataset || t.dataset.nsf == null || !t.files.length) return; var F = [].slice.call(t.files), left = F.length, bad = 0, got = [];
+    F.forEach(function (f, i) { shrink(f, 1400, .8, function (u) { if (u) got[i] = { img: u, name: f.name, cap: '', after: 0 }; else bad++;
+      if (--left) return; got = got.filter(Boolean); var P = paras().length;
+      // the first photograph of a story goes to the top; later ones go to the end, ready to be moved up
+      got.forEach(function (x) { x.after = A.ns.pics.length ? P : 0; A.ns.pics.push(x); }); A.ns.done = ''; render();
+      if (bad) toast(bad + (bad === 1 ? ' file was' : ' files were') + ' not a picture this browser can read.'); }); }); });
+
   // ---- Rewards (option A, picked 7 Dec): one page. The coupon is written on the left with the phone beside it; what has
   // been issued, then points and levels, sit below. Coupons go to fas-coupons (newest first; the app's rewards screen reads
   // them), points and levels to fas-levels. The app writes fas-coupons-demo {coupon id: time used} when Use now is pressed.
@@ -458,7 +520,7 @@
     var nw = apps().filter(function (a) { return a.status === 'new' && a.dept !== 'ref'; }).length, nr = apps().filter(function (a) { return a.status === 'new' && a.dept === 'ref'; }).length + get('fas-refreq', []).filter(function (r) { return r.status === 'new'; }).length, P = PAGES[A.page], y = scrollY;
     $('#adm').innerHTML = '<div class="glow"></div><aside class="side g"><div class="brand"><img src="assets/fas-crest.png" alt=""><span><b>FAS Admin</b><small>Football Association of Singapore</small></span></div><nav>' +
       NAV.map(function (g) { return (g[0] ? '<div class="sec">' + g[0] + '</div>' : '') + g[1].map(function (k) { return '<button class="nv' + (A.page === k ? ' on' : '') + '" data-page="' + k + '">' + icon(k) + '<span>' + PAGES[k][0] + '</span>' + (k === 'coaching' && nw ? '<b>' + nw + '</b>' : k === 'referees' && nr ? '<b>' + nr + '</b>' : PAGES[k][1] ? '' : '<i>Next</i>') + '</button>'; }).join(''); }).join('') +
-      '</nav><div class="sfoot">A mock by Stackform Studios. Data stays in this browser until the database is connected.<br><a href="home.html">Open the website</a></div></aside>' +
+      '</nav><div class="sfoot">A mock by Stackform Studios. Data stays in this browser until the database is connected.<br><a href="home.html" target="_blank" rel="noopener">Open the website</a> · <a href="app/index.html" target="_blank" rel="noopener">Open the app</a></div></aside>' +
       '<div class="col"><header class="top g"><div class="tt"><b>' + P[0] + '</b><span>' + new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Singapore', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date()).replace(',', '') + '</span></div><label class="srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="M20 20l-4.200-4.200"/></svg><input id="srch" placeholder="Search applicants" value="' + E(A.q) + '"></label>' +
       '<button class="ib" data-look aria-label="Light or dark"><svg viewBox="0 0 24 24"><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600l1.400 1.400M17 17l1.400 1.400M5.600 18.400L7 17M17 7l1.400-1.400"/><circle cx="12" cy="12" r="4"/></svg></button><a class="btn" href="apply.html" target="_blank">Course form</a><span class="me" title="Signed in as staff">F</span></header>' +
       '<main class="main">' + (P[1] ? P[1]() : soon(A.page)) + '</main></div><div class="toast" id="toast"></div>';

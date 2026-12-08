@@ -1796,3 +1796,11 @@ body[data-page=about] .subnav{margin-top:0;border-top:0}
   .abx-t{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (prefers-reduced-motion:reduce){.abx-w img{transition:none}}
+
+/* A story written in the dashboard (story.html): the article page, with the office's photographs where it placed them. */
+body[data-page=story] .tk{padding:0}
+.art.st .abody{grid-template-columns:minmax(0,1fr)}
+.art.st .lead img{aspect-ratio:auto;max-height:80vh;object-fit:cover}
+.art.st figcaption{margin-top:8px;font-size:14.5px;line-height:1.4;color:var(--muted)}
+.art.st .prose figure img{border-radius:6px}
+.art.st .prose p{white-space:pre-line}

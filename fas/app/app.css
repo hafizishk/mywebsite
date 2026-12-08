@@ -269,6 +269,9 @@ html.lock{overflow:hidden}
 .po-s img{display:block;width:100%;height:auto}
 .po-b{padding:18px var(--pad) calc(30px + env(safe-area-inset-bottom))}
 .po-b p{margin-top:8px;font-size:18px;line-height:1.42;font-weight:500}
+.po-b p.po-h{font:700 24px/1.12 var(--head);letter-spacing:-.02em}
+.po-b p.po-p{margin-top:14px;font-size:17px;line-height:1.5;font-weight:400}
+.po-f{margin:18px calc(var(--pad)*-1) 4px}.po-f figcaption{padding:7px var(--pad) 0;font-size:13.5px;line-height:1.35;color:var(--dim)}
 #app[data-look=light] .po-s{background:#fff;color:#0A0C4A;box-shadow:0 -20px 50px rgba(6,7,46,.3)}
 #app[data-look=light] .po-x{color:#fff}
 @media (prefers-reduced-motion:reduce){.po-bg,.po-s{transition:none}}
