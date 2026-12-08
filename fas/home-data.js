@@ -8,7 +8,7 @@ var TOP = {
   // ---- the sites that become one platform (the switcher beside the crest) --------------------------------------
   sites: [
     { t: 'Football Association of Singapore', h: '#top', here: true },
-    { t: 'AIA Singapore Premier League', h: 'https://spl.sg/' },
+    { t: 'AIA Singapore Premier League', h: 'https://spl-sg-site.vercel.app/site.html' },
     { t: 'Singapore Cup', h: 'https://sgcup.spl.sg/' },
     { t: 'Unleash The Roar!', h: 'https://www.unleashtheroar.com.sg/' }
   ],
@@ -32,7 +32,7 @@ var TOP = {
       ['Heritage', [['History and records', null], ['Honours', null], ['Caps and goalscorers', null]]]
     ] },
     { t: 'Competitions', groups: [
-      ['Professional', [['AIA Singapore Premier League', 'https://spl.sg/'], ['Singapore Cup', 'https://sgcup.spl.sg/'], ['Singapore Premier League 2', 'https://fas.org.sg/singapore-premier-league-2-2026-27']]],
+      ['Professional', [['AIA Singapore Premier League', 'https://spl-sg-site.vercel.app/site.html'], ['Singapore Cup', 'https://sgcup.spl.sg/'], ['Singapore Premier League 2', 'https://fas.org.sg/singapore-premier-league-2-2026-27']]],
       ['Amateur', [['Singapore Football League 1', 'sfl1.html'], ['Singapore Football League 2', 'sfl1.html?c=sfl2'], ['Island Wide League', 'sfl1.html?c=iwl'], ['FA Cup', 'sfl1.html?c=facup'], ['Associate and affiliate membership', 'membership.html']]],
       ['Women’s and youth', [['Women’s Premier League', 'sfl1.html?c=wpl'], ['Women’s National League', 'sfl1.html?c=wnl'], ['COE Under-17 and Under-15', 'https://fas.org.sg/competition/centre-of-excellence-under-17-league/'], ['Singapore Youth League', 'https://syl.sg/']]],
       ['Match centre', [['All competitions', 'competitions.html'], ['Tables', 'competitions.html'], ['Matchday guide', null], ['Tickets', 'tickets.html']]]
@@ -177,7 +177,7 @@ TOP.squads = {
 // ---- competitions: the league table as spl.sg shows it after Matchweek 8 ----------------------------------------
 TOP.table = [['LCS', 'Lion City Sailors', 7, 6, 1, 0, 23, 19], ['TAM', 'Tampines Rovers', 7, 6, 1, 0, 16, 19], ['GEY', 'Geylang International', 8, 5, 2, 1, 10, 17], ['JUR', 'FC Jurong', 8, 3, 1, 4, 2, 10], ['TPU', 'Tanjong Pagar United', 8, 3, 1, 4, -12, 10], ['BKF', 'Balestier Khalsa', 8, 2, 2, 4, -6, 8], ['YLS', 'Young Lions', 8, 1, 0, 7, -18, 3], ['HGU', 'Hougang United', 8, 0, 2, 6, -15, 2]];
 TOP.comps = [
-  ['Professional', [['AIA Singapore Premier League', 'Resumes Fri 22 Jan', 'https://spl.sg/'], ['Singapore Cup', '2027 season', 'https://sgcup.spl.sg/'], ['Singapore Premier League 2', '', 'https://fas.org.sg/singapore-premier-league-2-2026-27']]],
+  ['Professional', [['AIA Singapore Premier League', 'Resumes Fri 22 Jan', 'https://spl-sg-site.vercel.app/site.html'], ['Singapore Cup', '2027 season', 'https://sgcup.spl.sg/'], ['Singapore Premier League 2', '', 'https://fas.org.sg/singapore-premier-league-2-2026-27']]],
   ['Amateur', [['Singapore Football League 1', 'Next: Sun 13 Dec', 'sfl1.html'], ['Singapore Football League 2', '', 'sfl1.html?c=sfl2'], ['Island Wide League', '', 'sfl1.html?c=iwl'], ['FA Cup', '', 'sfl1.html?c=facup']]],
   ['Women’s', [['Women’s Premier League', '', 'sfl1.html?c=wpl'], ['Women’s National League', '', 'sfl1.html?c=wnl']]],
   ['Youth', [['COE Under-17 League', '', 'https://fas.org.sg/competition/centre-of-excellence-under-17-league/'], ['COE Under-15 League', '', 'https://fas.org.sg/competition/centre-of-excellence-under-15-league/'], ['Singapore Youth League', 'syl.sg', 'https://syl.sg/']]]
