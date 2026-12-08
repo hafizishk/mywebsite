@@ -82,3 +82,13 @@
 #app[data-look=light] .si-or::before,#app[data-look=light] .si-or::after{background:rgba(11,12,60,.14)}
 @media (max-width:374px){.si-btn{font-size:15.5px}}
 .si-sheet:focus{outline:0}
+.si-seg[hidden],.si-alt[hidden],.si-terms[hidden]{display:none}
+.si-tk{align-items:flex-start;padding:6px 0;font-size:15.5px;line-height:1.4}
+.si-tl{display:inline;font:inherit;font-weight:600;color:var(--link);text-decoration:underline;text-underline-offset:3px}
+.si-terms{padding:8px var(--pad) 8px}
+.si-terms h3{font:700 24px/1.1 var(--head);letter-spacing:-.02em;margin-bottom:10px}
+.si-terms ol{margin:0 0 12px;padding:0;list-style:none;counter-reset:t}
+.si-terms li{counter-increment:t;display:flex;gap:12px;padding:12px 0;border-top:1px solid rgba(255,255,255,.13);font-weight:600;font-size:16.5px}
+.si-terms li::before{content:counter(t);width:18px;color:var(--dim);font-variant-numeric:tabular-nums}
+.si-terms p{margin-bottom:14px;font-size:15px;color:var(--dim)}
+#app[data-look=light] .si-terms li{border-color:rgba(11,12,60,.12)}

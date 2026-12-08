@@ -208,6 +208,6 @@
     e.preventDefault(); $('[data-look="' + (el.dataset.look === 'light' ? 'glass' : 'light') + '"]').click();
   });
   render();
-  var ask = new URLSearchParams(location.search).get('sign');   // ?sign=in|create opens the sheet (for captures)
-  if (ask && !S.in) $('[data-sign="' + (ask === 'create' ? 'create' : 'in') + '"]').click();
+  var ask = new URLSearchParams(location.search).get('sign');   // ?sign=in|create|terms opens the sheet (for captures)
+  if (ask && !S.in) { $('[data-sign="' + (ask === 'in' ? 'in' : 'create') + '"]').click(); if (ask === 'terms') $('[data-terms]').click(); }
 })();
