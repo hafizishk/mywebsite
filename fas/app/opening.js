@@ -1,4 +1,5 @@
-/* FAS supporters' app: the opening (every open, Hafiz 4 December; the Lions' huddle photograph Hafiz sent, 7 December).
+/* 8 December: the photograph now fills the page for the whole opening (Hafiz); the crest sits above the huddle and the two partners beneath, over a light shade.
+   FAS supporters' app: the opening (every open, Hafiz 4 December; the Lions' huddle photograph Hafiz sent, 7 December).
    The photograph, graded (assets/app/splash.jpg, made by docs/posters/splash.html?o=f), comes up out of the dark
    under a passing light, holds, then sinks into navy; the crest rises with adidas and MSIG beneath it. A tap skips it. Reduce-motion gets the still. Content is home-data.js (TOP).
    FASOpening.play(done, hold) covers the screen, plays, then calls done.
@@ -7,14 +8,14 @@
   'use strict';
   var CSS = '.op{position:fixed;inset:0;z-index:999;overflow:hidden;background:#03041c;cursor:pointer}' +
     '.op.out{opacity:0;transition:opacity .35s ease}' +
-    '.op-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;animation:op-bg 5.2s cubic-bezier(.2,.6,.2,1) both}' +
-    '.op-veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,4,28,.7),rgba(10,12,74,.8) 45%,#0A0C4A 88%);animation:op-veil 5.2s ease both}' +
+    '.op-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:53% 50%;animation:op-bg 5.2s cubic-bezier(.2,.6,.2,1) both}' +
+    '.op-veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,4,28,.78),rgba(3,4,28,.3) 26%,rgba(3,4,28,0) 42%,rgba(3,4,28,0) 66%,rgba(3,4,28,.82));animation:op-veil 5.2s ease both}' +
     '.op-sweep{position:absolute;top:-20%;bottom:-20%;left:-60%;width:55%;background:linear-gradient(100deg,transparent,rgba(184,216,232,.22) 45%,rgba(255,255,255,.3) 50%,rgba(184,216,232,.22) 55%,transparent);filter:blur(18px);transform:skewX(-14deg);animation:op-sweep 2.2s .5s cubic-bezier(.4,0,.2,1) both}' +
-    '.op-crest{position:absolute;left:50%;top:38vh;width:148px;height:148px;margin:-74px 0 0 -74px;animation:op-rise 1s 3s cubic-bezier(.2,.7,.2,1) both}' +
-    '.op-marks{position:absolute;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:center;gap:34px;animation:op-fade .8s 3.7s ease both}' +
+    '.op-crest{position:absolute;left:50%;top:calc(9.5vh + env(safe-area-inset-top));width:96px;height:96px;margin:-48px 0 0 -48px;filter:drop-shadow(0 6px 18px rgba(0,0,12,.5));animation:op-rise 1s 2s cubic-bezier(.2,.7,.2,1) both}' +
+    '.op-marks{position:absolute;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:center;gap:34px;animation:op-fade .8s 2.6s ease both}' +
     '.op-marks img{height:66px;width:88px;object-fit:contain;filter:brightness(0) invert(1);opacity:.92}' +
     '@keyframes op-bg{0%{opacity:0;transform:scale(1.2)}16%{opacity:1}100%{opacity:1;transform:scale(1.02)}}' +
-    '@keyframes op-veil{0%,50%{opacity:0}74%,100%{opacity:1}}' +
+    '@keyframes op-veil{0%,30%{opacity:0}56%,100%{opacity:1}}' +
     '@keyframes op-sweep{to{left:120%}}' +
     '@keyframes op-rise{from{opacity:0;transform:scale(.9) translateY(10px)}to{opacity:1;transform:none}}' +
     '@keyframes op-fade{from{opacity:0}to{opacity:1}}' +
@@ -25,7 +26,7 @@
   // the dashboard's Post page can put another photograph here (fas-splash, kept whole); FAS's own is the file
   function splash() {
     try { var s = JSON.parse(localStorage.getItem('fas-splash') || 'null'); if (typeof s === 'string' && /^data:image\//.test(s)) return esc(s); } catch (e) {}
-    return A + 'app/splash.jpg';
+    return A + 'app/splash-huddle.jpg';
   }
 
   function play(done, hold) {
