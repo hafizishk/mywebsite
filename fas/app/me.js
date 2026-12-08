@@ -41,7 +41,7 @@
   var S = { in: false, initial: 'N', follows: [], alerts: {}, caps: 7 /* the example supporter in the membership proposal, as app.js */, email: '', bad: false };
   (function () {
     var a = account();
-    S.in = !!a.in; S.initial = 'N';
+    S.in = !!a.in; S.initial = FASwho.initial;
     S.follows = Array.isArray(a.teams) ? a.teams.map(String) : [];
     TOP.alerts.forEach(function (x) { S.alerts[x[0]] = a.alerts && x[0] in a.alerts ? !!a.alerts[x[0]] : x[0] !== 'news'; });
     if (q.has('in')) S.in = q.get('in') !== '0';
@@ -62,7 +62,7 @@
     store('fas-acct', a);
   }
   function sign(on, initial) {
-    var a = account(); a.in = on; if (initial) a.initial = initial;
+    var a = account(); a.in = on; a.initial = FASwho.initial;
     if (!a.initial) a.initial = 'S'; if (!Array.isArray(a.teams)) a.teams = S.follows.slice();
     if (!a.alerts || typeof a.alerts !== 'object') a.alerts = {};
     TOP.alerts.forEach(function (x) { if (!(x[0] in a.alerts)) a.alerts[x[0]] = !!S.alerts[x[0]]; });
@@ -113,7 +113,7 @@
   function card() {
     var n = names();
     if (S.in) return '<section class="card" aria-label="Your account">' +
-      '<div class="who"><span class="ini" aria-hidden="true">' + esc(S.initial) + '</span><p><b>Navin Nambiar</b><span>navin.nambiar@example.com</span></p></div>' +
+      '<div class="who"><span class="ini" aria-hidden="true">' + esc(S.initial) + '</span><p><b>' + esc(FASwho.name) + '</b><span>' + esc(FASwho.email) + '</span></p></div>' +
       '<p class="fol">' + (n ? 'Following <b>' + esc(n) + '</b>' : 'No team followed yet. Choose yours below.') + '</p>' +
       '<a class="tix yc" href="card.html' + keep() + '"><b>Your card</b><span>' + esc(FASL.tier[0]) + ' · <strong>' + S.caps + '</strong> caps · Level <strong>' + FASL.level + '</strong></span>' + I.go + '</a>' +
       '<a class="tix" href="tickets.html' + keep() + '"><b>Your tickets</b>' + I.go + '</a></section>';
@@ -158,7 +158,7 @@
   }
   function foot() {
     return (S.in ? '<div class="so"><button class="pill line" data-out>Sign out</button><p class="fine">Your teams stay on this phone.</p></div>' : '') +
-      '<div class="sp"><a href="settings.html' + keep() + '"><span><b>Settings</b><small>Notifications and the look</small></span>' + I.go + '</a><a href="../members.html"><span><b>Membership</b><small>A proposal FAS has not approved</small></span>' + I.go + '</a>' +
+      '<div class="sp"><a href="settings.html' + keep() + '"><span><b>Settings</b><small>Notifications and the look</small></span>' + I.go + '</a><a href="#" data-who-switch><span><b>Switch profile</b><small>To ' + esc(FASwho.other.name) + '</small></span>' + I.go + '</a><a href="../members.html"><span><b>Membership</b><small>A proposal FAS has not approved</small></span>' + I.go + '</a>' +
       '<a href="../home.html" data-web><span><b>The FAS website</b><small>News, competitions and the association</small></span>' + I.out + '</a></div>' +
       '<p class="foot"><img src="' + A + 'fas-crest.png" alt="" width="28" height="28">Football Association of Singapore</p>';
   }

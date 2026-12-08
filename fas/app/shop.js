@@ -17,10 +17,10 @@
   var load = function (k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
   if (q.has('look') ? q.get('look') === 'light' : (function () { try { return localStorage.getItem('fas-look') === 'light'; } catch (e) { return false; } })()) app.dataset.look = 'light';   // the look chosen on the Me screen is kept on this phone (fas-look); ?look= overrides it
 
-  var S = { in: false, initial: 'N', open: null };
+  var S = { in: false, initial: 'S', open: null };
   (function () {
     var a = load('fas-acct');
-    if (a && typeof a === 'object') { S.in = !!a.in; S.initial = 'N'; }
+    if (a && typeof a === 'object') { S.in = !!a.in; S.initial = String(a.initial || 'S').slice(0, 1); }
     if (q.has('in')) S.in = q.get('in') !== '0';
   })();
 

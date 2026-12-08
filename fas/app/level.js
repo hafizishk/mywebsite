@@ -97,7 +97,7 @@ window.FASL = (function () {
     c.who = c.p === 'fas' ? 'FAS' : (TOP.partners.filter(function (x) { return x[1] === PART[c.p]; })[0] || ['[PARTNER]'])[0];
     c.by = 'From ' + c.who; c.src = 'Level ' + c.lv;
   });
-  var LEVEL = 1 + Math.floor(TOTAL / PER), TIER = M.tiers[1];
+  var LEVEL = 1 + Math.floor(TOTAL / PER), TIER = window.FASwho && !FASwho.tier ? [M.tiers[0][0], ''] : M.tiers[1];   // who.js: Hafiz holds the first tier, which carries no price
   function sgDay(d) { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Singapore' }).format(d); }
   function dmy(iso) { var d = new Date(iso + 'T12:00:00+08:00'); return isNaN(d) ? '[DATE]' : new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Singapore', day: 'numeric', month: 'short', year: 'numeric' }).format(d); }
   // an issued coupon reaches this supporter by level, by tier, or by a match the example checked in at
@@ -144,7 +144,7 @@ window.FASL = (function () {
   }
 
   var lv = LEVEL, into = TOTAL % PER;
-  return { esc: esc, keep: keep, I: I, bar: bar, head: head, from: from, out: out, signedIn: signedIn, initial: 'N',
+  return { esc: esc, keep: keep, I: I, bar: bar, head: head, from: from, out: out, signedIn: signedIn, initial: String(acct.initial || 'S').slice(0, 1),
     M: M, tier: TIER, caps: CAPS, capNext: nx, per: PER, level: lv, into: into, toGo: PER - into, act: ACT, coupons: COUPONS,
     next: HOLD.filter(function (c) { return c.lv > lv; }).sort(function (a, b) { return a.lv - b.lv; })[0], state: state, line: line, usedAt: usedAt, when: when, qr: qr, wire: wire,
     ready: function () { return COUPONS.filter(function (c) { return state(c) === 'ready'; }).length; },

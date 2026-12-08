@@ -13,12 +13,12 @@
   var TALL = { lions: ['home/lions-huddle.jpg', '40% 50%'], lionesses: [0, '50% 50%'], u23: [0, '46% 50%'], u17: [0, '38% 50%'], u15: [0, '45% 50%'] };
 
   // ---- the account: the website's key and shape ----
-  var acct = { in: false, initial: 'N', teams: [], alerts: {} };
+  var acct = { in: false, initial: 'S', teams: [], alerts: {} };
   TOP.alerts.forEach(function (a) { acct.alerts[a[0]] = a[0] !== 'news'; });   // the website's defaults: match and tickets on, news off
   try {
     var s = JSON.parse(localStorage.getItem('fas-acct') || 'null');
     if (s && typeof s === 'object') {
-      acct.in = !!s.in; acct.initial = 'N';
+      acct.in = !!s.in; acct.initial = String(s.initial || 'S').slice(0, 1);
       acct.teams = Array.isArray(s.teams) ? s.teams.map(String) : [];
       if (s.alerts) TOP.alerts.forEach(function (a) { acct.alerts[a[0]] = !!s.alerts[a[0]]; });
     }

@@ -1,6 +1,7 @@
 /* FAS supporters' app: Home as redesigned 8 December. Draws the cards (FAS's newest posts: the dashboard's and those held in home-data.js),
    the story circles (one for each slide app.js draws for the reel; a tap opens the reel full screen) and the partners. See cards.css. */
 (function(){var P=TOP.partners,A='../assets/partners/',home=document.getElementById('home'),reel=document.getElementById('reel');
+function top(p){return p[0]==='adidas'||p[0]==='MSIG';}
 function li(p){return '<li><img src="'+A+p[1]+'" alt="'+p[0]+'" loading="lazy"></li>';}
 function esc(x){return String(x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function src(x){return /^(https?:|\.\.\/)/.test(x)?x:'../assets/'+x;}
@@ -10,7 +11,7 @@ document.addEventListener('click',function(e){var c=e.target.closest('[data-circ
 document.addEventListener('keydown',function(e){if(e.key==='Escape')shut();});
 function add(){
   var f=home.querySelector('.inv');
-  if(f&&!home.querySelector('.pt'))f.insertAdjacentHTML('beforebegin','<section class="pt" aria-label="Partners"><ul class="p1">'+P.slice(0,2).map(li).join('')+'</ul><ul class="p2">'+P.slice(2).map(li).join('')+'</ul></section>');
+  if(f&&!home.querySelector('.pt'))f.insertAdjacentHTML('beforebegin','<section class="pt" aria-label="Partners"><ul class="p1">'+P.filter(top).sort(function(a){return a[0]==='adidas'?-1:1;}).map(li).join('')+'</ul><ul class="p2">'+P.filter(function(p){return !top(p);}).map(li).join('')+'</ul></section>');
   var rl=reel.querySelector('.rl');
   if(rl&&!reel.querySelector('.hc')){
     var L=rl.querySelector('.rl-s [data-read]'),L0=L?TOP.news[+L.dataset.read]:null,N=TOP.news.filter(function(n){return n.img&&n!==L0;});if(L0)N.unshift(L0);N=N.slice(0,5);

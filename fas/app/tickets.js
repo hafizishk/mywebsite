@@ -61,12 +61,12 @@
   };
   (function () {
     var a = load('fas-acct'), t = load('fas-tix'), c = load('fas-checkin');
-    if (a && typeof a === 'object') { S.in = !!a.in; S.initial = 'N'; }
+    if (a && typeof a === 'object') { S.in = !!a.in; S.initial = FASwho.initial; }
     if (q.has('in')) S.in = q.get('in') !== '0';
     if (t && t.match === key && t.n >= 1 && t.n <= 6) S.n = Math.round(t.n);
     if (q.has('going')) S.n = num('going', 0, 6);
     if (c && c.match === key && Array.isArray(c.who)) S.ci = c;
-    S.people = [{ id: 'me', name: 'Navin Nambiar', tier: M.tiers[1][0] }];
+    S.people = [{ id: 'me', name: FASwho.name, tier: M.tiers[FASwho.tier][0] }];
     for (var i = 1; i <= S.kids; i++) S.people.push({ id: 'c' + i, name: '[CHILD ' + i + ']', tier: M.tiers[2][0] });
     if (q.get('checked') === '1' && m && S.in) { S.n = S.n || 1; S.ci = { match: key, who: S.people.slice(0, S.n).map(function (p) { return p.id; }), at: now().toISOString() }; }
   })();
@@ -177,7 +177,7 @@
   // the first tier carries no price and no line of its own here: its line is the first thing it gives
   var MT = M.tiers.map(function (t, i) { return { i: i, name: t[0], price: i ? t[1] : '', line: i ? t[2] : (M.rows.filter(function (r) { return gets(r, 0); })[0] || [''])[0], ph: MPH[i] || null }; });
   // the tier the example supporter holds, as the card and rewards screens have it (level.js); nobody holds one signed out
-  var HELD = S.in ? (window.FASL && FASL.tier ? FASL.tier[0] : M.tiers[1][0]) : '';
+  var HELD = S.in ? M.tiers[FASwho.tier][0] : '';
   var MSITE = { url: TOP.member.url, host: String(TOP.member.url).replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''), shop: 'FAS', img: A + 'fas-crest.png' };
   var an = function (n) { return (/^[AEIOU]/.test(n) ? 'an ' : 'a ') + n; };
   function joinBtn(t, cls) {
@@ -375,7 +375,7 @@
     return '<article class="mc' + (kid ? ' jr' : '') + '" aria-label="' + esc(p.tier) + ' card, ' + esc(p.name) + '">' +
       '<img class="mc-w" src="' + A + 'fas-crest.png" alt="">' +
       '<span class="mc-t"><img src="' + A + 'fas-crest.png" alt="" width="40" height="40">' + esc(p.tier) + '</span>' +
-      '<span class="mc-r"><span class="mc-id"><span class="mc-n">' + esc(p.name) + '</span><span class="mc-no">' + (kid ? 'On Navin’s account' : 'No. [000000]') + '</span></span>' +
+      '<span class="mc-r"><span class="mc-id"><span class="mc-n">' + esc(p.name) + '</span><span class="mc-no">' + (kid ? 'On ' + esc(FASwho.first) + '’s account' : 'No. [000000]') + '</span></span>' +
       (kid ? '<span class="mc-c ph">' + plus + '<b>[CAPS]</b></span>'
         : '<span class="mc-c">' + plus + '<b' + (S.torn && plus ? ' class="bump"' : '') + '>' + caps() + '</b>caps</span>') +
       '</span></article>';

@@ -42,7 +42,8 @@
     <section class="st-sec" data-st-in>
       <h2 class="st-hd">Account</h2>
       <div class="st-grp">
-        <div class="st-row"><span class="st-tx"><b>Email</b></span><span class="st-val">navin.nambiar@example.com</span></div>
+        <div class="st-row"><span class="st-tx"><b>Email</b></span><span class="st-val" data-who-email></span></div>
+        <button class="st-row" type="button" data-who-switch><span class="st-tx"><b>Switch profile</b></span><span class="st-val" data-who-other></span></button>
         <button class="st-row" type="button"><span class="st-tx"><b>Change password</b></span><svg class="st-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
         <button class="st-row" type="button" data-st-signout><span class="st-tx"><b>Sign out</b></span></button>
         <button class="st-row" type="button"><span class="st-tx"><b>Delete account</b></span></button>
@@ -79,6 +80,7 @@
     <a class="nav" href="teams.html" data-keep><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7.5 2.5v6c0 4.3-3 7.3-7.5 8.8C7.5 19.3 4.5 16.3 4.5 12V6z"/></svg>Teams</a>
   </nav>
 </div>
+<script src="who.js"></script>
 <script src="../home-data.js"></script>
 <script src="settings.js"></script>
 <script src="nav.js"></script>

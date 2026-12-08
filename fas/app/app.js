@@ -40,14 +40,14 @@
   // ---- the state ----
   var S = {
     team: 'all',                        // the filter under the header
-    in: false, initial: 'N',            // the supporter's account: the website's key
+    in: false, initial: 'S',            // the supporter's account: the website's key
     caps: 7,                            // the example supporter in the membership proposal (members.html)
     picks: load('fas-predict') || {},   // score predictions: the website's own store, so a pick made there shows here
     score: [1, 0]
   };
   (function () {
     var a = load('fas-acct');
-    if (a && typeof a === 'object') { S.in = !!a.in; S.initial = 'N'; }
+    if (a && typeof a === 'object') { S.in = !!a.in; S.initial = String(a.initial || 'S').slice(0, 1); }
     if (q.has('in')) S.in = q.get('in') !== '0';
     var p = S.picks[nextKey];
     if (p && p.length === 2) S.score = [+p[0] || 0, +p[1] || 0];
@@ -141,7 +141,8 @@
   function feed() {
     var ok = function (x) { return S.team === 'all' || CAT[S.team].indexOf(x.cat) >= 0; };
     var st = TOP.news.filter(ok).slice(0, 8).map(function (n) { return { cat: n.cat, at: n.date, img: n.img, pos: n.pos, t: n.t, h: n.h, min: n.min }; });
-    var po = allPosts().filter(ok).map(function (p) { return { so: 1, key: p.id || p.at, cat: p.cat, at: p.at, img: p.img, t: p.t }; });
+    // FAS's posts have their own row on Home now (cards.js, 'From Instagram'), so Latest news holds stories only (Hafiz, 8 December)
+    var po = [].filter(ok).map(function (p) { return { so: 1, key: p.id || p.at, cat: p.cat, at: p.at, img: p.img, t: p.t }; });
     var F = po.concat(st).sort(function (x, y) { return x.at < y.at ? 1 : x.at > y.at ? -1 : 0; });
     var playing = matchdayTeam(), i = -1;
     if (playing) F.some(function (n, j) { if (n.cat === playing) { i = j; return true; } });
@@ -266,9 +267,6 @@
 
   // a social post opens here, in the app: a sheet from the foot of the screen (Hafiz, 7 December)
   var X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>', lastPost = null;
-  // a story written in the dashboard carries its words and photographs in order (blocks); the first photograph is already at the top
-  var story = function (p) { if (!Array.isArray(p.blocks)) return ''; var B = p.blocks.slice(); if (B[0] && B[0][0] === 'img' && B[0][1] === p.img) B.shift();
-    return B.map(function (b) { return b[0] === 'img' && /^data:image\//.test(b[1]) ? '<figure class="po-f"><img src="' + esc(b[1]) + '" alt="">' + (b[2] ? '<figcaption>' + esc(b[2]) + '</figcaption>' : '') + '</figure>' : b[0] === 'p' ? '<p class="po-p">' + esc(b[1]) + '</p>' : ''; }).join(''); };
   function openPost(key, from) {
     var p = allPosts().filter(function (x) { return (x.id || x.at) === key; })[0], el = $('#po'); if (!p) return;
     var d = new Date(p.at + ':00+08:00');
@@ -276,7 +274,7 @@
     el.innerHTML = '<div class="po-bg" data-shut></div><section class="po-s" role="dialog" aria-modal="true" aria-label="Post">' +
       '<button class="rb po-x" data-shut aria-label="Close">' + X + '</button>' +
       '<img src="' + src(p.img) + '" alt="">' +
-      '<div class="po-b"><span class="meta">' + esc(TOP.cats[p.cat] || 'FAS') + ' · ' + day(d) + ', ' + time(d) + '</span><p' + (p.blocks ? ' class="po-h"' : '') + '>' + esc(p.t) + '</p>' + story(p) + '</div></section>';
+      '<div class="po-b"><span class="meta">' + esc(TOP.cats[p.cat] || 'FAS') + ' · ' + day(d) + ', ' + time(d) + '</span><p>' + esc(p.t) + '</p></div></section>';
     el.hidden = false; $('#home').inert = true; $('#bar').inert = true; document.documentElement.classList.add('lock');
     requestAnimationFrame(function () { el.classList.add('in'); });
     $('.po-x').focus();

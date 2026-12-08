@@ -77,10 +77,10 @@
 
   // ---- the state ----
   var TEAMS = { all: 1, lions: 1, lionesses: 1, age: 1 };
-  var S = { team: TEAMS[q.get('team')] ? q.get('team') : 'all', tab: q.get('tab') === 'results' ? 'results' : 'fixtures', in: false, initial: 'N' };
+  var S = { team: TEAMS[q.get('team')] ? q.get('team') : 'all', tab: q.get('tab') === 'results' ? 'results' : 'fixtures', in: false, initial: 'S' };
   (function () {
     var a = load('fas-acct');
-    if (a && typeof a === 'object') { S.in = !!a.in; S.initial = 'N'; }
+    if (a && typeof a === 'object') { S.in = !!a.in; S.initial = String(a.initial || 'S').slice(0, 1); }
     if (q.has('in')) S.in = q.get('in') !== '0';
   })();
 
