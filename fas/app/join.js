@@ -41,18 +41,11 @@
       '<button class="jn-btn" type="submit">Continue</button></form>' +
       '<p class="jn-n c">Have an account? <a href="me.html' + esc(keep ? keep + '&' : '?') + 'sign=in">Sign in</a></p>';
   }
-  // the chart from the Membership screen (tickets.js compare()): every row of TOP.fanMember, the chosen tier's column lit
-  function chart() {
-    var ph = function (x) { return esc(x).replace(/\[[^\]]+\]/g, function (y) { return '<span class="ph-f">' + y + '</span>'; }); };
-    return '<h2 class="jn-h">What each tier gives</h2><div class="cmp" role="table" aria-label="The tiers compared"><div class="cmp-h" role="row"><span role="columnheader">What you get</span>' + M.tiers.map(function (t, i) {
-        return '<span role="columnheader" class="' + (i === ti ? 'on' : '') + '"><b>' + esc(t[0].replace(/ Member$/, '')) + '</b><small>' + (i ? esc(String(t[1]).split(' ')[0]) : '&nbsp;') + '</small></span>'; }).join('') + '</div>' +
-      M.rows.map(function (r) { return '<div class="cmp-r" role="row"><span role="rowheader">' + esc(r[0]) + (r[2] ? '<small>' + ph(r[2]) + '</small>' : '') + '</span>' + M.tiers.map(function (t, i) {
-        var y = r[1].charAt(i) === '1'; return '<span role="cell" class="' + (i === ti ? 'on' : '') + '" aria-label="' + (y ? 'Yes' : 'No') + '">' + (y ? I.tick : '<i></i>') + '</span>'; }).join('') + '</div>'; }).join('') + '</div>';
-  }
   function tier() {
     return '<div class="jn-hd"><h2>Choose your membership</h2><p>You can change it later.</p></div><form class="jn-f t" novalidate><div class="jn-ts" role="radiogroup" aria-label="Membership">' +
       OPT.map(function (o) { var on = o.k === S.k, mine = inn && o.k !== 'f' && o.ti === W.tier, c = cost(o);
-        return '<button type="button" role="radio" aria-checked="' + on + '" data-tier="' + o.k + '"><i>' + I.tick + '</i><span><b>' + esc(o.t[0]) + (mine ? '<em>Your tier</em>' : '') + '</b><small>' + esc(c ? o.t[2] : M.rows[0][0]) + '</small></span><strong>' + (c ? esc(c) + '<small>a year</small>' : 'No charge') + '</strong></button>'; }).join('') + '</div>' + chart() +
+        return '<button type="button" role="radio" aria-checked="' + on + '" data-tier="' + o.k + '"><i>' + I.tick + '</i><span><b>' + esc(o.t[0]) + (mine ? '<em>Your tier</em>' : '') + '</b><small>' + esc(c ? o.t[2] : M.rows[0][0]) + '</small></span><strong>' + (c ? esc(c) + '<small>a year</small>' : 'No charge') + '</strong>' +
+          '<ul class="jn-gv">' + (o.k === 'f' ? '<li>' + I.tick + '<span>' + esc(o.t[2]) + '</span></li>' : '') + M.rows.filter(function (r) { return r[1].charAt(o.ti) === '1'; }).map(function (r) { return '<li>' + I.tick + '<span>' + esc(r[0]) + (r[2] ? ' <small>' + esc(r[2]) + '</small>' : '') + '</span></li>'; }).join('') + '</ul></button>'; }).join('') + '</div>' +
       (junior ? '<h2 class="jn-h">The junior</h2>' + fd('jdob', 'Their date of birth', 'date') + '<p class="jn-n">You hold their card on your account.</p>' : '') +
       '<button class="jn-btn" type="submit"' + (S.busy ? ' disabled' : '') + '>' + (paid ? 'Continue to payment' : inn && ti === W.tier ? 'Done' : 'Join') + '</button></form>';
   }
