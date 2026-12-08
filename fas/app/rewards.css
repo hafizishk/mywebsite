@@ -1,72 +1,140 @@
-/* FAS supporters' app: rewards: a wallet. Coupons are white cards in a row to swipe; levels are tiles.
-   Gold is the colour of rewards, as the level is gold on the card (card.css): lettering and thin rules, not fills.
-   --gold is card.css's own, for lettering on navy and glass; --gold2 is the card's Daylight rim, for rules on white;
-   --amber is the darker lettering that reads on white (7:1) and on Daylight's page. */
-/* Hafiz, 7 December: keep the mock's colours; only the words "Level n" are gold. --lvl is the gold that reads on white and sky. */
-#app{--gold:#E2BD63;--gold2:#C79A33;--amber:#7A4E05;--au:var(--gold);--lvl:#8A5A00}
-#app[data-look=light]{--au:var(--amber)}
-.h{padding:18px var(--pad) 0;font:700 36px/1.04 var(--head);letter-spacing:-.028em}
-.cs,.lv{margin-top:26px}
-.sh{margin-bottom:14px}
-.sh h2{font-size:23px}
-.sh .cnt{font-size:15px;color:var(--soft);white-space:nowrap}
+/* FAS supporters' app: Rewards. A navy head with text tabs (navy in both looks) and a sky rule under the one that is
+   open. Coupons are flat tiles in the partners' own colours, edge to edge; My rewards is white and glass cards; quests
+   are a plain list. A coupon opens as a card in the middle of the screen whose lower half tears off when it is used.
+   --gold is the level's lettering on navy and glass; --lvl is the same gold where it must read on white and sky.
+   --wh --wo --wg are where a coupon is used: sky at home (and anywhere), navy-2 online, navy at the ground. */
+#app{--gold:#E2BD63;--gold2:#C79A33;--lvl:#8A5A00;--wh:#B8D8E8;--wo:#161A78;--wg:#0A0C4A}
 
-/* the coupons: a row to swipe */
-.cr{gap:10px;padding-bottom:26px;margin-bottom:-26px;scroll-snap-type:x mandatory}
-.cr::after{content:'';flex:none;width:10px}
-.cp{position:relative;display:flex;flex-direction:column;width:236px;min-height:158px;padding:16px 18px;border-radius:20px;text-align:left;overflow:hidden}
-.cp-k{display:flex;align-items:center;justify-content:space-between;font-size:13.5px;font-weight:700}
-.cp-k em{font:700 12.5px/1 var(--head);font-style:normal;padding:6px 9px;border-radius:999px}
-.cp b{margin-top:12px;font:700 23px/1.1 var(--head);letter-spacing:-.02em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.cp-g{margin:5px 0 12px;font-size:14.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cp-f{margin-top:auto;display:flex;justify-content:space-between;gap:8px;padding-top:11px;border-top:2px dashed;font-size:13.5px;white-space:nowrap}
-.cp-f small{font-size:inherit;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.cp-f small:last-child{flex:none}
-.cp.ready{background:#fff;color:#0A0C4A;box-shadow:0 14px 26px rgba(0,0,10,.3)}
-.cp.ready .cp-k{color:var(--lvl)}.cp.ready .cp-k em{background:#0A0C4A;color:#fff}
-.cp.ready .cp-g{color:rgba(10,12,74,.76)}
-.cp.ready .cp-f{border-color:rgba(10,12,74,.2);color:rgba(10,12,74,.72)}
-.cp.ready .cp-f .fill{color:inherit}
-.cp.ready:focus-visible{outline-offset:-4px;outline-color:#161A78}
-.cp.used,.cp.expired{background:var(--glass);border:1px solid var(--edge);color:var(--soft)}
-.cp.used .cp-k,.cp.expired .cp-k{color:var(--dim)}
-.cp.used .fill,.cp.expired .fill{color:inherit}
-.cp.used .cp-k em,.cp.expired .cp-k em{box-shadow:inset 0 0 0 1.5px var(--line);color:var(--soft)}
-.cp.used .cp-f,.cp.expired .cp-f{border-color:var(--line);color:var(--dim)}
-.cp.expired b{text-decoration:line-through;text-decoration-thickness:1.5px}
+.ah{background:#0A0C4A;color:#fff;margin-top:calc(-1 * env(safe-area-inset-top));padding-top:env(safe-area-inset-top)}
+.ah h1{padding:16px var(--pad) 0;font:700 36px/1.04 var(--head);letter-spacing:-.028em}
+#app[data-look=light] .ah .rb{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff;box-shadow:none}
+#app[data-look=light] .ah :focus-visible{outline-color:#B8D8E8}
+.at{display:flex;gap:26px;padding:14px var(--pad) 0}
+.at button{position:relative;padding:8px 0 15px;font-size:18px;line-height:1.1;color:rgba(255,255,255,.7);white-space:nowrap}
+.at .on{color:#fff;font-weight:600}
+.at .on::after{content:'';position:absolute;left:0;right:0;bottom:0;height:5px;border-radius:5px 5px 0 0;background:var(--sky)}
 
-/* the levels: tiles, two across. Reached: a thin gold rule and gold lettering. Next: the white card, as a coupon. */
-.lv ol{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 14px}
-.lv li{display:flex;flex-direction:column;min-height:112px;padding:14px 16px 15px;border-radius:18px;background:var(--glass);border:1px solid var(--edge)}
-.lv-k{display:flex;align-items:center;justify-content:space-between;font-size:13.5px;font-weight:700;color:var(--dim)}
-.lv-k svg{width:17px;height:17px;stroke-width:2.2}
-.lv li b{margin-top:10px;font:700 18px/1.15 var(--head);letter-spacing:-.018em}
-.lv li small{margin-top:4px;font-size:14px;color:var(--soft)}
-.lv li small .fill{color:inherit}
-.lv .got{background:var(--sky);border-color:var(--sky);color:#0A0C4A}
-.lv .got .lv-k{color:var(--lvl)}.lv .got .lv-k svg{stroke:#161A78;stroke-width:2.8}.lv .got small{color:rgba(10,12,74,.72)}
-.lv .lock .lv-k{color:var(--gold)}
-.lv .lock b,.lv .lock .fill{color:var(--soft)}
-.lv .nx{grid-column:1/-1;min-height:0;background:#fff;border-color:#fff;color:#0A0C4A}
-.lv .nx .lv-k{color:var(--lvl)}.lv .nx small{color:rgba(10,12,74,.72)}
-.lv .nx b{font-size:22px}
-.lv-b{display:flex;gap:4px;margin-top:14px}
-.lv-b i{flex:1;height:10px;border-radius:5px;background:rgba(10,12,74,.12)}
-.lv-b i.on{background:#161A78}
-.lv .nx small.go{margin-top:9px;font-weight:600;color:#0A0C4A}
+/* a partner's mark: the official file, shown through a window the size of the mark, on a white chip */
+.lg{display:inline-flex;flex:none;align-items:center;border-radius:8px;background:#fff;line-height:0}
+.lg>span{display:block;overflow:hidden}
+.lg img{display:block;max-width:none}
+.lg.own{background:none;border-radius:6px;overflow:hidden}
+.lg.fas{background:none;border-radius:0}
 
-/* a coupon, opened: a card in the middle of the screen; the lower half tears off when it is used */
+/* ---- My rewards ---- */
+.cm-p{margin:18px 14px 0;padding:18px 20px 18px;border-radius:20px;background:#fff;color:#0A0C4A}
+.cm-p p{font-size:15px;font-weight:700;color:#161A78}
+.cm-p strong{display:block;margin-top:6px;font:700 68px/.88 var(--head);letter-spacing:-.045em}
+.cm-b{height:10px;margin-top:18px;border-radius:5px;background:rgba(10,12,74,.12);overflow:hidden}
+.cm-b i{display:block;height:100%;border-radius:5px;background:#161A78}
+.cm-p .cm-l{display:flex;justify-content:space-between;gap:10px;margin-top:9px;font-weight:400;font-size:14.5px;color:rgba(10,12,74,.76)}
+.cm-l span:first-child{font-weight:700;color:var(--lvl)}
+.cm-3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 14px 0}
+.cm-3 a{display:flex;flex-direction:column;min-width:0;min-height:132px;padding:14px 12px 13px;border-radius:16px;background:var(--glass);border:1px solid var(--edge)}
+.cm-3 strong{height:42px;font:700 44px/.9 var(--head);letter-spacing:-.04em}
+.cm-3 img{width:40px;height:40px}
+.cm-3 b{margin-top:10px;font:700 16px/1.1 var(--head);letter-spacing:-.015em}
+.cm-3 .lv b{color:var(--gold)}
+.cm-3 small{margin-top:3px;font-size:13px;line-height:1.25;color:var(--soft);overflow-wrap:anywhere}
+.cm-3 .fill{color:inherit}
+#app[data-look=light] .cm-p,#app[data-look=light] .cm-3 a,#app[data-look=light] .cm-c button{box-shadow:0 1px 2px rgba(11,12,60,.05),0 10px 24px rgba(11,12,60,.07)}
+#app[data-look=light] .cm-3 .lv b{color:var(--lvl)}
+
+.rs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:26px 12px 0}
+.rs a{display:flex;flex-direction:column;align-items:center;gap:9px;font-size:15px;line-height:1.2;text-align:center}
+.rs i{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--sky);color:var(--sky)}
+.rs svg{width:24px;height:24px;stroke-width:1.8}
+#app[data-look=light] .rs i{box-shadow:inset 0 0 0 1.5px #161A78;color:#161A78;background:#fff}
+
+.cm .sh{margin:34px 0 12px}
+.cm .sh h2{font-size:23px}
+.cm .sh button{font-weight:600;font-size:15.5px;color:var(--link)}
+.cm-c{display:grid;gap:8px;padding:0 14px}
+.cm-c button{display:flex;align-items:center;gap:12px;width:100%;min-height:70px;padding:0 12px 0 0;border-radius:14px;overflow:hidden;background:#fff;color:#0A0C4A;text-align:left}
+.r-l{flex:none;align-self:stretch;display:grid;place-items:center;width:92px;background:var(--wh)}
+.w-online .r-l{background:var(--wo)}.w-ground .r-l{background:var(--wg)}
+.r-l .lg.fas img{height:34px !important}
+.r-t{flex:1;min-width:0;padding:10px 0}
+.r-t b{display:block;font:700 16.5px/1.18 var(--head);letter-spacing:-.016em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r-t small{display:block;margin-top:3px;font-size:14px;color:rgba(10,12,74,.74)}
+.cm-c .fill{color:inherit}
+.cm-c svg{flex:none;width:18px;height:18px;stroke-width:2.2;color:#161A78}
+.cm-c button:focus-visible{outline-offset:3px}
+.cm-0{padding:0 var(--pad);color:var(--soft)}
+
+/* ---- Coupons ---- */
+/* a section's heading: a plain strip */
+.ag{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:20px var(--pad) 14px;font:700 21px/1.1 var(--head);letter-spacing:-.02em}
+.ag span{font:400 14px/1.2 'Source Sans 3',sans-serif;letter-spacing:0;color:var(--dim);text-align:right}
+
+/* the tiles: flat, square-cornered, a hairline of the page between them */
+.g{display:grid;grid-template-columns:1fr 1fr;gap:1.5px}
+.g.odd .t:last-child{grid-column:1/-1;min-height:168px}
+.t{position:relative;display:flex;flex-direction:column;align-items:flex-start;min-width:0;min-height:214px;padding:20px 16px 18px 20px;text-align:left;background:var(--bg);color:var(--fg)}
+.t .lg{margin-bottom:16px}
+.t .lg.fas{margin:-4px 0 10px -3px}
+.t b{font:700 19.5px/1.18 var(--head);letter-spacing:-.018em;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.t-c{margin:5px 0 14px;font-size:15px;line-height:1.25;opacity:.84}
+.t-p{display:inline-flex;align-items:center;gap:5px;margin-top:auto;height:26px;padding:0 11px;border-radius:999px;background:rgba(255,255,255,.88);color:rgba(10,12,74,.78);font-size:14px;white-space:nowrap}
+.t-p svg{width:14px;height:14px;stroke-width:2.2}
+.t .fill{color:inherit}
+.t:focus-visible{outline-offset:-4px;outline-color:var(--fg)}
+.k-navy{--bg:#161A78;--fg:#fff}
+.k-sky{--bg:#B8D8E8;--fg:#0A0C4A}
+.k-msig{--bg:#1B1464;--fg:#fff}
+.k-black{--bg:#000;--fg:#fff}
+.k-hudl{--bg:#FF6400;--fg:#1C1E29}
+.k-polar{--bg:#0375B7;--fg:#fff}
+.k-pale{--bg:#F7F7F7;--fg:#1C1E29}
+.k-white{--bg:#fff;--fg:#1C1E29}
+.k-pale .t-p,.k-white .t-p{background:rgba(10,12,74,.1)}
+.k-sky .t-p{background:rgba(255,255,255,.7)}
+.t.lock .t-p{background:#06072E;color:var(--gold);font-weight:700}
+.t.lock b,.t.lock .t-c{opacity:.86}
+.t.used,.t.expired{--bg:rgba(255,255,255,.08);--fg:rgba(255,255,255,.62)}
+.t.used .lg,.t.expired .lg{opacity:.6}
+.t.used b,.t.expired b{text-decoration:line-through;text-decoration-thickness:1.5px}
+.t.used .t-p,.t.expired .t-p{background:none;box-shadow:inset 0 0 0 1.5px currentColor;color:inherit}
+#app[data-look=light] .t.used,#app[data-look=light] .t.expired{--bg:#E3E7EE;--fg:rgba(11,12,60,.6)}
+
+/* ---- Quests: a plain list. A row that leads somewhere has a chevron; one the app cannot do yet says Soon ---- */
+.aq-i{padding:20px var(--pad) 0;font-size:16px;color:var(--soft)}
+.aq ul{border-top:1px solid var(--line)}
+.aq li{border-bottom:1px solid var(--line)}
+.aq li>*{display:flex;align-items:center;gap:14px;min-height:72px;padding:12px var(--pad)}
+.aq li>a{padding-right:12px}
+.aq li i{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--dim)}
+.aq .done i{background:var(--sky);box-shadow:none;color:#0A0C4A}
+.aq li i svg{width:17px;height:17px;stroke-width:2.8}
+.aq li>*>span{flex:1;min-width:0}
+.aq li b{display:block;font-weight:600;font-size:17px;line-height:1.2}
+.aq li small{display:block;margin-top:2px;font-size:14px;line-height:1.25;color:var(--dim)}
+.aq .done b{color:var(--soft)}
+.aq em{flex:none;font:700 19px/1 var(--head);font-style:normal;letter-spacing:-.02em;text-align:right;color:var(--gold)}
+.aq em .fill{font:600 13.5px/1 'Source Sans 3',sans-serif;letter-spacing:0;color:inherit}
+.aq em u{display:block;margin-top:5px;font:600 13px/1 'Source Sans 3',sans-serif;letter-spacing:0;text-decoration:none;color:var(--sky)}
+.aq em s{display:block;width:max-content;margin:7px 0 0 auto;padding:4px 9px;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--line);font:600 12.5px/1 'Source Sans 3',sans-serif;letter-spacing:0;text-decoration:none;color:var(--soft)}
+.aq li>a>svg{flex:none;width:18px;height:18px;margin-left:-6px;stroke-width:2;color:var(--dim)}
+.aq .soon i{box-shadow:inset 0 0 0 2px var(--line)}
+.aq .soon b{color:var(--soft)}
+#app[data-look=light] .aq em{color:var(--lvl)}
+#app[data-look=light] .aq em u{color:#161A78}
+#app[data-look=light] .aq .done i{background:#161A78;color:#fff}
+.aq-n{padding:14px var(--pad) 0;font-size:14px;color:var(--dim)}
+
+/* ---- a coupon, opened: a card in the middle of the screen; the lower half tears off when it is used ---- */
 .sc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(calc(100% - 44px),350px);max-height:96vh;color:#0A0C4A;animation:pop .26s cubic-bezier(.2,.9,.3,1) both}
 @keyframes pop{from{transform:translate(-50%,-46%);opacity:0}}
 .sc .sh-x{position:absolute;right:12px;top:14px;z-index:1;background:rgba(10,12,74,.08);color:#0A0C4A}
 .sc :focus-visible{outline-color:#161A78}
-.sc-a{padding:22px 22px 20px;border-radius:24px 24px 14px 14px;background:#fff}
-.sc-a small{display:block;padding-right:44px;font-size:14px;font-weight:700;color:var(--lvl)}
-.sc-a b{display:block;margin-top:8px;padding-right:30px;font:700 29px/1.06 var(--head);letter-spacing:-.024em;overflow-wrap:anywhere}
+.sc-a{padding:20px 22px 20px;border-radius:24px 24px 14px 14px;background:#fff}
+.sc-l{margin:0 0 14px -2px;box-shadow:0 0 0 1px rgba(10,12,74,.12)}
+.sc-l.fas,.sc-l.own{box-shadow:none}
+.sc-a small{display:block;padding-right:10px;font-size:14px;font-weight:700;color:var(--lvl)}
+.sc-a b{display:block;margin-top:8px;font:700 29px/1.06 var(--head);letter-spacing:-.024em;overflow-wrap:anywhere}
 .sc-a p{margin-top:8px;font-size:15px;color:rgba(10,12,74,.74)}
 .sc-a p.g{font-size:17px;font-weight:600;color:#0A0C4A}
 .sc-a p.e{margin-top:2px}
-.sc-a p.e .fill{color:inherit}
 .sc-b{position:relative;padding:22px 22px 18px;border-radius:14px 14px 24px 24px;background:#fff;border-top:2px dashed rgba(10,12,74,.26);transform-origin:0 0;transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
 .sc-b .qr{box-shadow:inset 0 0 0 12px #fff,0 0 0 1.5px rgba(10,12,74,.14)}
 .sc-k{text-align:center;font-size:14px;font-weight:700;color:#161A78}
@@ -75,23 +143,25 @@
 .sc.code .sc-c{margin-top:12px;padding:20px 10px;border-radius:14px;font-size:30px;box-shadow:inset 0 0 0 1.5px var(--gold2)}
 .sc-b em{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-9deg);padding:9px 18px;border-radius:10px;background:#0A0C4A;color:#fff;font:700 24px/1 var(--head);font-style:normal;letter-spacing:-.02em}
 .sc.code .sc-b em{top:60%}
-.sc:not(.ready) .sc-b{margin-top:10px;transform:rotate(2.2deg);border-top-color:transparent;background:#DDEBF3}
-.sc:not(.ready) .qr{opacity:.3;box-shadow:none;background-color:transparent}
-.sc:not(.ready) .qr i,.sc:not(.ready) .qr b{background:#DDEBF3}
-.sc:not(.ready) .sc-c{text-decoration:line-through;color:rgba(10,12,74,.5);box-shadow:inset 0 0 0 1.5px rgba(10,12,74,.16)}
-.sc:not(.ready) .sc-k{color:rgba(10,12,74,.6)}
+.sc.used .sc-b,.sc.expired .sc-b{margin-top:10px;transform:rotate(2.2deg);border-top-color:transparent;background:#DDEBF3}
+.sc.used .qr,.sc.expired .qr{opacity:.3;box-shadow:none;background-color:transparent}
+.sc.used .qr i,.sc.used .qr b,.sc.expired .qr i,.sc.expired .qr b{background:#DDEBF3}
+.sc.used .sc-c,.sc.expired .sc-c{text-decoration:line-through;color:rgba(10,12,74,.5);box-shadow:inset 0 0 0 1.5px rgba(10,12,74,.16)}
+.sc.used .sc-k,.sc.expired .sc-k{color:rgba(10,12,74,.6)}
+.sc-lk{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 0 12px;text-align:center}
+.sc-lk svg{width:30px;height:30px;stroke-width:1.9;color:var(--lvl);margin-bottom:6px}
+.sc-lk b{font:700 22px/1.1 var(--head);letter-spacing:-.02em;color:var(--lvl)}
+.sc-lk span{font-size:15.5px;color:rgba(10,12,74,.74)}
 .sc .btn,#app[data-look=light] .sc .btn{width:100%;height:52px;margin-top:14px;background:var(--sky);color:#0A0C4A;font-size:16.5px}
 .sc-f{margin-top:12px;font-size:13.5px;text-align:center;color:rgba(255,255,255,.78)}
 .sc-f.done{margin-top:32px;font-size:15.5px;font-weight:600;color:#fff}
+.sc .fill{color:inherit}
 
-#app[data-look=light] .cp.ready{box-shadow:0 1px 2px rgba(11,12,60,.06),0 12px 26px rgba(11,12,60,.12)}
-#app[data-look=light] .cp.used,#app[data-look=light] .cp.expired{background:none;border:1.5px dashed rgba(11,12,60,.2)}
-#app[data-look=light] .lv li{box-shadow:0 1px 2px rgba(11,12,60,.05),0 10px 26px rgba(11,12,60,.07)}
-#app[data-look=light] .lv .got{border-color:var(--sky);box-shadow:0 1px 2px rgba(11,12,60,.05),0 10px 26px rgba(11,12,60,.07)}
-#app[data-look=light] .lv .lock .lv-k{color:var(--lvl)}
-#app[data-look=light] .lv .nx{box-shadow:0 1px 2px rgba(11,12,60,.05),0 10px 26px rgba(11,12,60,.07)}
-#app[data-look=light] .lv .lock{background:none;border:1.5px dashed rgba(11,12,60,.2);box-shadow:none}
-@media (max-width:374px){.h{font-size:33px}.cp{width:220px}.lv li{padding:13px 13px 14px}.lv li b{font-size:16.5px}.sc-a,.sc-b{padding-left:18px;padding-right:18px}.sc-a b{font-size:26px}}
+@media (max-width:374px){
+  .ah h1{font-size:33px}.at{gap:20px}.at button{font-size:17px}
+  .t{padding:18px 12px 16px 16px;min-height:204px}.t b{font-size:18px}
+  .cm-3{gap:6px}.cm-3 a{padding:13px 9px 12px}.cm-3 small{font-size:12.5px}.cm-p strong{font-size:60px}.rs a{font-size:14px}.r-l{width:80px}
+  .aq li>*{gap:11px}.aq li b{font-size:16px}
+  .sc-a,.sc-b{padding-left:18px;padding-right:18px}.sc-a b{font-size:26px}
+}
 @media (max-height:700px){.qr{width:140px}}
-
-.cp .fill,.lv li .fill,.sc .fill{color:inherit}

@@ -7,6 +7,7 @@
                          {id, title, gives, from, who: 'level'|'tier'|'match', level | tier | matchInfo {date, label, opp, venue},
                           limit, expires: 'YYYY-MM-DD', use: 'code'|'scan', issued, sent, used}
      fas-coupons-demo    {coupon id: time used}: the coupons used on this phone
+   The example coupons that follow the issued ones are here too, so the card, the shop and Rewards count the same ones.
    ?in=1 signed in · ?look=light Daylight · ?at=2026-12-07T12:00 pins the clock · ?open=<coupon id> opens a coupon (for captures) */
 window.FASL = (function () {
   'use strict';
@@ -16,7 +17,7 @@ window.FASL = (function () {
   var save = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 
   // the look, the sign-in state and the pinned clock travel between screens, as on Me
-  var K = {}; ['look', 'in', 'at', 'eg'].forEach(function (n) { if (q.has(n)) K[n] = q.get(n); });
+  var K = {}; ['look', 'in', 'at'].forEach(function (n) { if (q.has(n)) K[n] = q.get(n); });
   if (!q.has('look')) try { if (localStorage.getItem('fas-look') === 'light') K.look = 'light'; } catch (e) {}
   function keep() { var k = new URLSearchParams(K).toString(); return k ? '?' + esc(k) : ''; }
   if (K.look === 'light') { app.dataset.look = 'light'; var mt = document.querySelector('meta[name=theme-color]'); if (mt) mt.content = '#F3F5F8'; }
@@ -74,44 +75,28 @@ window.FASL = (function () {
     ['Tue 1 Dec', 'Turned match alerts on', 'Lionesses', 15],
     ['Tue 1 Dec', 'Followed a team', 'Lionesses', 20]
   ];
-  // what each level unlocks. The levels and every offer are for FAS to set; only the gold rim is the SPL app's own.
-  var RUNGS = [
-    { lv: 2, t: 'Gold rim on your card', by: 'From the app' },
-    { lv: 3, t: '[REWARD]', by: 'From FAS', c: 'c3' },
-    { lv: 4, t: '[PARTNER OFFER]', by: 'From [PARTNER]', c: 'c4' },
-    { lv: 5, t: '[DISCOUNT]', by: 'From FAS', c: 'c5' },
-    { lv: 6, t: '[REWARD]', by: 'From [PARTNER]' },
-    { lv: 8, t: '[PARTNER OFFER]', by: 'From [PARTNER]' },
-    { lv: 10, t: '[REWARD]', by: 'From FAS' }
-  ];
-  // the placeholders, shown until FAS issues its own. Coupons issued from the dashboard come ahead of them.
+  // The example coupons, shown after those FAS issues from the dashboard. Nothing is agreed with any partner: an offer is
+  // worded only where it is evident (adidas and the jersey, FAS's own); otherwise [OFFER]. No betting name gives a coupon.
+  // p: whose it is (a partner in TOP.partners by its logo file, or fas). w: where it is used (home, online, ground, any).
+  // lv: the level that unlocks it. use: 'code' is a code to type in; otherwise it is shown at the ground.
+  var PART = { adidas: 'adidas.png', hudl: 'hudl.png', msig: 'msig.png', playback: 'playback.png', polar: 'polar.png', sportsg: 'sport-singapore.png', westpoint: 'westpoint.jpg' };
   var HOLD = [
-    { id: 'c5', t: '[DISCOUNT]', by: 'From FAS', src: 'Level 5' },
-    { id: 'c4', t: '[PARTNER OFFER]', by: 'From [PARTNER]', src: 'Level 4' },
-    { id: 'c3', t: '[REWARD]', by: 'From FAS', src: 'Level 3', used: 1 },
-    { id: 'm1', t: '[PARTNER OFFER]', by: 'From [PARTNER]', src: 'Matchday', ended: 1 }
+    { id: 'rw-msig', p: 'msig', w: 'home', lv: 2, t: '[OFFER]', cond: '[CONDITION]', use: 'code', expires: '2026-12-27' },
+    { id: 'rw-playback', p: 'playback', w: 'home', lv: 3, t: '[OFFER]', cond: '[CONDITION]', use: 'code', expires: '2027-01-03' },
+    { id: 'rw-draw', p: 'fas', w: 'any', lv: 8, t: 'Entry to the draw for a signed jersey', cond: 'One entry for each supporter', use: 'code', expires: '2027-03-31', terms: 'One entry for each supporter. The draw is made by FAS on [DATE].' },
+    { id: 'rw-ticket', p: 'fas', w: 'online', lv: 3, t: '10% off one ticket', cond: 'One ticket to one home match', use: 'code', expires: '2026-12-27', terms: 'One ticket to one home match.' },
+    { id: 'rw-adidas', p: 'adidas', w: 'online', lv: 6, t: '15% off the 26/27 jersey', cond: 'Online or in store', use: 'code', expires: '2027-01-31', terms: 'The 26/27 jersey, online or in store.' },
+    { id: 'rw-hudl', p: 'hudl', w: 'online', lv: 4, t: '[OFFER]', cond: '[CONDITION]', use: 'code', expires: '2027-01-03', used: 1 },
+    { id: 'rw-westpoint', p: 'westpoint', w: 'online', lv: 5, t: '[OFFER]', cond: '[CONDITION]', use: 'code', expires: '2027-01-31' },
+    { id: 'rw-friend', p: 'fas', w: 'ground', lv: 5, t: 'Bring a friend: two tickets for one', cond: 'One home match', expires: '2027-03-31', terms: 'One home match of the Lions or the Lionesses. Subject to tickets being available.' },
+    { id: 'rw-polar', p: 'polar', w: 'ground', lv: 2, t: '[OFFER]', cond: '[CONDITION]', expires: '2026-12-27' },
+    { id: 'rw-sportsg', p: 'sportsg', w: 'ground', lv: 4, t: '[OFFER]', cond: 'Not a discount', expires: '2027-01-31', terms: 'Sport Singapore gives no discount. [WHAT IT GIVES]' },
+    { id: 'rw-pitch', p: 'fas', w: 'ground', lv: 10, t: 'Pitchside for the warm-up', cond: 'One home match', expires: '2027-03-31', terms: 'One home match of the Lions or the Lionesses. [HOW MANY PLACES]' }
   ];
-  // ?eg=1: example offers, a mock for Hafiz to show FAS what the ladder could hold (7 December). None is agreed with
-  // FAS or with any partner; a partner's slot keeps [PARTNER] in place of a name.
-  var EG = q.has('eg');
-  if (EG) {
-    // rethought 8 December: most supporters follow from home, so most rewards must work there. Each says where it is used.
-    RUNGS = [
-      { lv: 2, t: 'Gold rim on your card', by: 'From the app' },
-      { lv: 3, t: '10% off one ticket', by: 'From FAS · online', c: 'c3' },
-      { lv: 4, t: 'Matchday meal deal, delivered', by: 'From [PARTNER] · at home', c: 'c4' },
-      { lv: 5, t: 'Bring a friend: two tickets for one', by: 'From FAS · at the ground', c: 'c5' },
-      { lv: 6, t: '15% off the 26/27 jersey', by: 'From [PARTNER] · online or in store' },
-      { lv: 8, t: 'Entry to the draw for a signed jersey', by: 'From FAS · anywhere' },
-      { lv: 10, t: 'Pitchside for the warm-up', by: 'From FAS · at the ground' }
-    ];
-    HOLD = [
-      { id: 'c4', t: 'Matchday meal deal, delivered', by: 'From [PARTNER] · at home', at: 'At home', use: 'code', src: 'Level 4', expires: '2027-01-31', terms: 'A code to type in when you order. One use.' },
-      { id: 'c5', t: 'Bring a friend: two tickets for one', by: 'From FAS · at the ground', at: 'At the ground', src: 'Level 5', expires: '2027-03-31', terms: 'One home match of the Lions or the Lionesses. Subject to tickets being available.' },
-      { id: 'c3', t: '10% off one ticket', by: 'From FAS · online', at: 'Online', use: 'code', src: 'Level 3', used: 1, terms: 'One ticket to one home match.' },
-      { id: 'm1', t: 'Half-time quiz prize', by: 'From [PARTNER] · at home', at: 'At home', use: 'code', src: 'Matchday', ended: 1, expires: '2026-12-05', terms: 'For the day of the match only.' }
-    ];
-  }
+  HOLD.forEach(function (c) {
+    c.who = c.p === 'fas' ? 'FAS' : (TOP.partners.filter(function (x) { return x[1] === PART[c.p]; })[0] || ['[PARTNER]'])[0];
+    c.by = 'From ' + c.who; c.src = 'Level ' + c.lv;
+  });
   var LEVEL = 1 + Math.floor(TOTAL / PER), TIER = M.tiers[1];
   function sgDay(d) { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Singapore' }).format(d); }
   function dmy(iso) { var d = new Date(iso + 'T12:00:00+08:00'); return isNaN(d) ? '[DATE]' : new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Singapore', day: 'numeric', month: 'short', year: 'numeric' }).format(d); }
@@ -124,14 +109,16 @@ window.FASL = (function () {
     var L = load('fas-coupons');
     return (Array.isArray(L) ? L : []).filter(mine).map(function (c) {
       var m = c.matchInfo;
-      return { id: String(c.id), live: 1, t: String(c.title), gives: String(c.gives || ''), by: 'From ' + (c.from || 'FAS'), use: c.use === 'scan' ? 'scan' : 'code', expires: /^\d{4}-\d\d-\d\d$/.test(c.expires) ? c.expires : '',
+      return { id: String(c.id), live: 1, p: 'fas', lv: 0, w: c.use === 'scan' ? 'ground' : 'online', who: String(c.from || 'FAS'),
+        t: String(c.title), gives: String(c.gives || ''), by: 'From ' + (c.from || 'FAS'), use: c.use === 'scan' ? 'scan' : 'code', expires: /^\d{4}-\d\d-\d\d$/.test(c.expires) ? c.expires : '',
         src: c.who === 'level' ? 'Level ' + (+c.level) : c.who === 'tier' ? String(c.tier) : 'Matchday',
         why: c.who === 'level' ? 'For reaching level ' + (+c.level) : c.who === 'tier' ? 'For ' + c.tier + 's' : 'For being at ' + m.label + ' v ' + m.opp + ', ' + dmy(m.date) };
-    });
+    }).map(function (c) { c.cond = c.gives || c.why; return c; });
   }
   var COUPONS = issued().concat(HOLD);
   function usedAt(c) { var u = load('fas-coupons-demo') || {}; return u[c.id] ? new Date(u[c.id]) : null; }
-  function state(c) { return usedAt(c) || c.used ? 'used' : c.ended || (c.expires && c.expires < sgDay(now())) ? 'expired' : 'ready'; }
+  // lock (its level is not reached), ready, used or expired
+  function state(c) { return c.lv > LEVEL ? 'lock' : usedAt(c) || c.used ? 'used' : c.ended || (c.expires && c.expires < sgDay(now())) ? 'expired' : 'ready'; }
   function line(c) { var s = state(c), u = usedAt(c), d = c.expires ? dmy(c.expires) : '[DATE]'; return s === 'ready' ? 'Ends ' + d : s === 'expired' ? 'Ended ' + d : u ? 'Used ' + when(u) : 'Used [DATE]'; }
   function byId(id) { return COUPONS.filter(function (c) { return c.id === id; })[0]; }
 
@@ -158,8 +145,8 @@ window.FASL = (function () {
 
   var lv = LEVEL, into = TOTAL % PER;
   return { esc: esc, keep: keep, I: I, bar: bar, head: head, from: from, out: out, signedIn: signedIn, initial: String(acct.initial || 'S').slice(0, 1),
-    M: M, tier: TIER, caps: CAPS, capNext: nx, per: PER, level: lv, into: into, toGo: PER - into, act: ACT, rungs: RUNGS, coupons: COUPONS, eg: EG,
-    next: RUNGS.filter(function (r) { return r.lv > lv; })[0], state: state, line: line, usedAt: usedAt, when: when, qr: qr, wire: wire,
+    M: M, tier: TIER, caps: CAPS, capNext: nx, per: PER, level: lv, into: into, toGo: PER - into, act: ACT, coupons: COUPONS,
+    next: HOLD.filter(function (c) { return c.lv > lv; }).sort(function (a, b) { return a.lv - b.lv; })[0], state: state, line: line, usedAt: usedAt, when: when, qr: qr, wire: wire,
     ready: function () { return COUPONS.filter(function (c) { return state(c) === 'ready'; }).length; },
     lower: function (s) { return s.charAt(0).toLowerCase() + s.slice(1); } };
 })();

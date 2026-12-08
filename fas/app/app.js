@@ -384,10 +384,11 @@
   });
 
   render();
-  // an alert links straight to its story or post
+  // an alert links straight to its story or post; Rewards links straight to the score predictor
   (function () { var h = decodeURIComponent(location.hash.slice(1)), n;
     if (h.indexOf('story-') === 0 && (n = TOP.news[+h.slice(6)])) openRead(story(n));
     else if (h.indexOf('post-') === 0) openPost(h.slice(5));
+    else if (h === 'predict') { n = function () { $('#predict').scrollIntoView(); }; n(); window.addEventListener('load', n); }
     if (h) history.replaceState(null, '', location.pathname + location.search); })();
   setInterval(function () { put('#cd', countdown()); }, 1000);
 })();
