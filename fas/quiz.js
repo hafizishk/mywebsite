@@ -28,7 +28,7 @@
   (function () { var prev = null, n = 0, step = function () { var t0 = Date.now(); fetch(location.pathname + '?_=' + t0 + n, { method: 'HEAD', cache: 'no-store' }).then(function (r) { var d = Date.parse(r.headers.get('date')), t1 = Date.now(); if (!d) return; if (prev !== null && d !== prev) { off = d - (t0 + t1) / 2; return; } if (prev === null) off = d + 500 - t1; prev = d; if (++n < 30) setTimeout(step, 50); }).catch(function () {}); }; step(); })();
   // The mock's other players: 20 made-up supporters (Hafiz, 7 Dec: twenty average fans, then the room joins on its own phones) whose answers follow from the game's start time, so the screen and
   // every phone work out the same table. Live, these are the real phones.
-  var BOTS = ['Aisyah', 'Wei Jie', 'Kumar', 'Farhan', 'Mei Ling', 'Danial', 'Priya', 'Jun Hao', 'Nurul', 'Ethan', 'Siti', 'Arjun', 'Hui Min', 'Irfan', 'Chloe', 'Syafiq', 'Kavitha', 'Zhi Hao', 'Amirah', 'Ryan'];
+  var BOTS = [];   // Hafiz, 8 Dec: no simulated players for the live run; only the people in the room are counted. Put names back here to rehearse alone.
   var rnd = function (a) { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   var bots = function (T, upto) { return BOTS.map(function (nm, b) { var skill = .35 + .55 * rnd(T + b * 7919), s = 0; for (var i = 0; i < upto; i++) if (rnd(T + b * 104729 + i * 31) < skill) s += Math.round(500 + 500 * rnd(T + b * 1299709 + i * 17)); return { id: 'bot' + b, name: nm, score: s }; }); };
   var revealed = function (w) { return w.s === 'end' ? Q.length : w.s === 'show' || w.s === 'board' ? w.i + 1 : w.i || 0; };
@@ -83,7 +83,7 @@
     var qr = function (url) { var c = qrcode(0, 'M'); c.addData(url); c.make(); return c.createSvgTag({ cellSize: 8, margin: 0, scalable: true }); };
     var link = function () { return location.origin + location.pathname + (T ? '?pin=' + codeOf(T) : ''); };
     var table = function (n) { var p = Object.keys(players).map(function (k) { return players[k]; }).concat(bots(T, revealed(where(T)))).sort(function (a, b) { return b.score - a.score; }).slice(0, n); return p.length ? '<ol class="qlb">' + p.map(function (x, i) { return '<li><i>' + (i + 1) + '</i><b>' + esc(x.name) + '</b><span>' + x.score + '</span></li>'; }).join('') + '</ol>' : '<p class="qph">[TOP ' + (n === 10 ? 'TEN' : 'FIVE') + ': NAMES AND POINTS, LIVE FROM THE PHONES]</p>'; };
-    var count = function () { var n = Object.keys(players).length + BOTS.length; return n ? n + (n === 1 ? ' supporter' : ' supporters') + ' in' : '[NUMBER] supporters in'; };
+    var count = function () { var n = Object.keys(players).length + BOTS.length; return n ? n + (n === 1 ? ' supporter' : ' supporters') + ' in' : 'Be the first in'; };
     var head = function (r) { return '<header class="qh">' + crest + '<b>Matchday quiz</b>' + by + '<span>' + r + '</span></header>'; };
     // The intro: 45 seconds on the big screen before the quiz opens, then the lobby with 90 seconds to join.
     // Music: assets/quiz/intro-music.mp3 if FAS supplies a licensed track; otherwise the bed made for it.
