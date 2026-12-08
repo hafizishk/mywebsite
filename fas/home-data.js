@@ -16,7 +16,7 @@ var TOP = {
   // ---- menus: Badri's eight areas, in the Football Australia shape -----------------------------------------------
   // ---- menus: every area, grouped. [title, address]; no address = a page the new site adds -----------------------
   about: { t: 'About', groups: [
-    ['The association', [['About FAS', 'about.html'], ['Mission statement', 'about.html#vision-and-mission'], ['Council', 'about.html#council'], ['Members', 'about.html#members'], ['Club membership', 'membership.html'], ['Annual reports', 'about.html#annual-reports'], ['Partners', null], ['Community and charities', 'https://fas.org.sg/about-fas/charities/'], ['Club licensing', 'https://fas.org.sg/fas-club-licensing-administration/']]],
+    ['The association', [['About FAS', 'about.html'], ['Mission statement', 'about.html#vision-and-mission'], ['Council', 'about.html#council'], ['Members', 'about.html#members'], ['Associate and affiliate membership', 'membership.html'], ['Annual reports', 'about.html#annual-reports'], ['Partners', null], ['Community and charities', 'https://fas.org.sg/about-fas/charities/'], ['Club licensing', 'https://fas.org.sg/fas-club-licensing-administration/']]],
     ['Documents', [['Documents library', 'documents.html'], ['Constitution and statutes', 'https://fas.org.sg/resources/'], ['Competition regulations', 'https://fas.org.sg/resources/'], ['Laws of the Game', 'https://fas.org.sg/referees/laws-of-the-game/'], ['Policies', 'https://fas.org.sg/resources/'], ['Calendars', 'https://fas.org.sg/resources/']]],
     ['Integrity', [['Safe Sport', 'https://fas.org.sg/about-fas/fas-safe-sport-policy/'], ['Report an incident', 'report.html'], ['Disciplinary matters', 'https://fas.org.sg/news/disciplinary-matters/'], ['Anti-doping', 'https://fas.org.sg/football-science/anti-doping-in-sport/'], ['RESPECT', 'https://fas.org.sg/about-fas/respect/'], ['Stadium code of conduct', 'https://fas.org.sg/about-fas/stadium-code-of-conduct/']]],
     ['Work with us', [['Careers', 'https://fas.org.sg/about-fas/careers/'], ['Tenders', 'https://fas.org.sg/about-fas/tenders/'], ['Press room', 'https://fas.org.sg/press-room/'], ['Help and contact', 'https://fas.org.sg/contact-us/']]]
@@ -33,7 +33,7 @@ var TOP = {
     ] },
     { t: 'Competitions', groups: [
       ['Professional', [['AIA Singapore Premier League', 'https://spl.sg/'], ['Singapore Cup', 'https://sgcup.spl.sg/'], ['Singapore Premier League 2', 'https://fas.org.sg/singapore-premier-league-2-2026-27']]],
-      ['Amateur', [['Singapore Football League 1', 'sfl1.html'], ['Singapore Football League 2', 'sfl1.html?c=sfl2'], ['Island Wide League', 'sfl1.html?c=iwl'], ['FA Cup', 'sfl1.html?c=facup']]],
+      ['Amateur', [['Singapore Football League 1', 'sfl1.html'], ['Singapore Football League 2', 'sfl1.html?c=sfl2'], ['Island Wide League', 'sfl1.html?c=iwl'], ['FA Cup', 'sfl1.html?c=facup'], ['Associate and affiliate membership', 'membership.html']]],
       ['Women’s and youth', [['Women’s Premier League', 'sfl1.html?c=wpl'], ['Women’s National League', 'sfl1.html?c=wnl'], ['COE Under-17 and Under-15', 'https://fas.org.sg/competition/centre-of-excellence-under-17-league/'], ['Singapore Youth League', 'https://syl.sg/']]],
       ['Match centre', [['All competitions', 'competitions.html'], ['Tables', 'competitions.html'], ['Matchday guide', null], ['Tickets', 'tickets.html']]]
     ] },
@@ -223,7 +223,7 @@ TOP.history = [['1892', 'The association is founded, among the oldest in Asia.']
 TOP.app = [['Live match centre', 'Line-ups, goals and cards as they happen.'], ['Alerts for your club', 'Kick-off, goals and full time, on a locked phone.'], ['Fans’ Player of the Match', 'Vote from the 75th minute. The result at the final whistle.']];
 TOP.docs = [['Constitution and statutes', 2], ['Legal', 10], ['Football integrity', 2], ['Calendars', 3], ['Competition regulations', 5], ['Laws of the Game', 1], ['Disciplinary matters', 3], ['Policies and other documents', 16]];
 TOP.partners = [['Sportradar', 'sportradar.png'], ['MSIG', 'msig.png'], ['Polar', 'polar.png'], ['Tote Board and Singapore Pools', 'tote-board.png'], ['Hudl', 'hudl.png'], ['Sport Singapore', 'sport-singapore.png'], ['adidas', 'adidas.png'], ['Playback', 'playback.png'], ['Westpoint', 'westpoint.jpg']];
-TOP.foot = [['Club membership', 'membership.html'], ['Help and contact', 'https://fas.org.sg/contact-us/'], ['Press room', 'https://fas.org.sg/press-room/'], ['Careers', 'https://fas.org.sg/about-fas/careers/'], ['Tenders', 'https://fas.org.sg/about-fas/tenders/'], ['Report an incident', 'report.html']];
+TOP.foot = [['Associate and affiliate membership', 'membership.html'], ['Help and contact', 'https://fas.org.sg/contact-us/'], ['Press room', 'https://fas.org.sg/press-room/'], ['Careers', 'https://fas.org.sg/about-fas/careers/'], ['Tenders', 'https://fas.org.sg/about-fas/tenders/'], ['Report an incident', 'report.html']];
 // what the national teams have ahead, where no fixture is published yet (from FAS's own stories)
 TOP.ahead = [['Apr 2027', 'ASEAN Women’s Championship', 'Lionesses'], ['Sep 2027', 'SEA Games, Malaysia', 'Lionesses'], ['Dec 2027', 'AFC Asian Cup Saudi Arabia', 'Lions']];
 

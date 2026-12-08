@@ -2,123 +2,152 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0A0C4A">
-<title>FAS header and hero</title>
-<meta name="description" content="The new FAS homepage, built one section at a time: the header with the supporter account, the hero and the match strip so far.">
+<title>Football Association of Singapore — Singapore’s official home for all things football</title>
+<meta name="description" content="The Lions, the Lionesses, the national age-group teams, the Singapore Premier League and every competition the FAS runs: fixtures, results, news and how to get into the game.">
 <link rel="icon" href="assets/fas-crest.png">
-<script>if(location.hash==="#all")document.documentElement.dataset.all="1";addEventListener("hashchange",function(){location.reload()});</script>
-<link rel="stylesheet" href="home.css?v=7155540">
+<script>(function(){try{var m=location.search.match(/[?&]type=([abc])\b/i)||location.hash.match(/^#type-([abc])$/);var t=m?m[1].toLowerCase():(localStorage.getItem('fas-type')||'a');document.documentElement.dataset.type=t;}catch(e){document.documentElement.dataset.type='a';}})();</script>
+<link rel="stylesheet" href="fas.css">
 </head>
 <body>
 
-<!-- The mock's own toolbar: the signed-in state. Not part of the design. -->
-<div class="mockbar" id="mockbar" aria-label="Mock controls"></div>
-
-<!-- ============ Header: white bar, the crest in its notch, the account ============ -->
-<header class="top" id="top">
-  <div class="bar">
-    <button class="ib menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <div class="soc" id="soc"></div>
-    <div class="bar-r">
-      <div class="dd" id="aboutDd">
-        <button class="tl" id="aboutBtn" aria-expanded="false" aria-haspopup="true">About <svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
-        <div class="pop" id="aboutPop"></div>
-      </div>
-      <button class="tl" id="signupBtn">Sign up</button>
-      <button class="tl acct" id="acctBtn" aria-expanded="false"><span class="av" id="av"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="3.4"/><path d="M5.5 19.2c1.2-3 3.6-4.4 6.5-4.4s5.3 1.4 6.5 4.4"/><circle cx="12" cy="12" r="10"/></svg></span><span class="acct-l">My account</span></button>
-    </div>
+<!-- Utility bar: FAS's family of sites, as today -->
+<div class="util">
+  <div class="wrap">
+    <a class="org" href="#top">Football Association of Singapore</a>
+    <nav id="utilnav" aria-label="FAS sites"></nav>
+    <div class="soc" id="utilsoc"></div>
   </div>
-  <div class="notch">
-    <a class="brand" href="#top" aria-label="Football Association of Singapore, home"><img src="assets/fas-crest.png" alt="" width="52" height="52"><span>Football Association<br>of Singapore</span></a>
-    <button class="sw-btn" id="swBtn" aria-label="FAS sites" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
-  </div>
-</header>
+</div>
 
-<!-- ============ Sheets that drop from the white bar: the sites, the account, the menu ============ -->
-<div class="scrim" id="scrim"></div>
-<section class="sheet" id="sheetSites" aria-label="FAS sites" hidden>
-  <div class="sheet-in sites" id="sitesIn"></div>
-  <button class="closetab" data-close><span>Close <svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></span></button>
-</section>
-<section class="sheet" id="sheetAcct" aria-label="Your FAS account" hidden>
-  <div class="sheet-in acct-in" id="acctIn"></div>
-  <button class="closetab" data-close><span>Close <svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></span></button>
-</section>
-<section class="sheet" id="sheetMenu" aria-label="Menu" hidden>
-  <div class="sheet-in menu-in" id="menuIn"></div>
-  <button class="closetab" data-close><span>Close <svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></span></button>
-</section>
-
-<main>
-<!-- ============ Hero: four story panels ============ -->
-<section class="hero" id="hero" aria-roledescription="carousel" aria-label="Top stories">
-  <div class="timer" aria-hidden="true"><i id="timerRun"></i></div>
-  <nav class="main" aria-label="Main">
+<!-- Main bar -->
+<header class="bar" id="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Football Association of Singapore, home">
+      <img src="assets/fas-crest.png" alt="" width="46" height="46">
+      <span><b>Football Association<br>of Singapore</b><small>Founded 1892</small></span>
+    </a>
     <ul class="mainnav" id="mainnav"></ul>
     <div class="acts">
-      <a class="ib glass" href="https://fas.org.sg/?s=" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></a>
-      <a class="pill glass" id="shopLink" href="#">Shop <svg viewBox="0 0 24 24"><path d="M6 8h12l-1 11H7L6 8z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></svg></a>
-      <a class="pill red" id="ticketsLink" href="#">Tickets <svg viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4V8z"/><path d="M14 6v12" stroke-dasharray="2 2.6"/></svg></a>
+      <button class="icon" id="searchbtn" aria-label="Search" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button>
+      <a class="btn red sm" href="https://fas.org.sg/tickets/">Tickets</a>
+      <button class="icon burger" id="burger" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
-  </nav>
-  <div class="stage" id="stage"></div>
+  </div>
+  <div class="search" id="search"><div class="wrap" style="display:flex;gap:10px;align-items:center;width:100%"><input type="search" id="q" placeholder="Search news, teams, competitions…" aria-label="Search"><button class="btn sm" id="qgo">Search</button></div></div>
+</header>
+
+<!-- Mobile menu sheet -->
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Menu">
+  <div class="in">
+    <div class="top"><b>Menu</b><button class="icon" id="sheetx" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div id="sheetnav"></div>
+    <div class="util2" id="sheetutil"></div>
+  </div>
+</div>
+
+<!-- The matchday strip: everything FAS runs or plays, this week and next -->
+<div class="strip" aria-label="Matchday">
+  <div class="wrap">
+    <div class="head"><b>Matchday</b><span><i aria-hidden="true"></i><span id="updated">Updated</span></span></div>
+    <div class="rail">
+      <button class="arrow l" id="railL" aria-label="Earlier"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+      <div class="scroller" id="strip"></div>
+      <button class="arrow r" id="railR" aria-label="Later"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+    </div>
+  </div>
+</div>
+
+<main>
+
+<!-- Lead story + the Road to Riyadh + the next home game -->
+<section class="lead">
+  <div class="wrap">
+    <div class="grid">
+      <a class="story rv" id="lead" href="#"></a>
+      <div class="side">
+        <div class="panel navy rv" id="riyadh"></div>
+        <div class="panel rv" id="nexthome"></div>
+      </div>
+    </div>
+    <div class="trio" id="trio"></div>
+  </div>
 </section>
 
-<!-- Results and fixtures, directly under the hero -->
-<section class="strip" id="strip" aria-label="Results and fixtures"></section>
+<!-- Latest news -->
+<section class="band" id="news">
+  <div class="wrap">
+    <div class="sh rv"><div><h2>Latest news</h2><p id="newscount"></p></div><a class="more" href="https://fas.org.sg/news/">All news</a></div>
+    <div class="chips rv" id="chips" role="tablist" aria-label="Filter news"></div>
+    <div class="ngrid" id="ngrid"></div>
+  </div>
+</section>
 
-<section class="matchday" id="matchday" aria-label="Next home match"></section>
+<!-- National teams -->
+<section id="teams">
+  <div class="wrap">
+    <div class="sh rv"><div><h2>National teams</h2><p>Where each side stands, who they play next.</p></div><a class="more" href="https://fas.org.sg/team/mens-national-team/">All national teams</a></div>
+    <div class="tgrid" id="tgrid"></div>
+  </div>
+</section>
 
-<section class="sec" id="news"><div class="wrap">
-  <div class="sh"><h2>Latest news</h2><a class="more" href="https://fas.org.sg/news/" target="_blank" rel="noopener">All news</a></div>
-  <div class="chips2" id="newsChips" role="tablist" aria-label="Filter news"></div>
-  <div id="newsBody"></div>
-</div></section>
+<!-- Competitions -->
+<section class="band-sky" id="comps">
+  <div class="wrap">
+    <div class="sh rv"><div><h2>Competitions</h2><p>From the Singapore Premier League to the Island Wide League.</p></div><a class="more" href="https://spl.sg/">spl.sg</a></div>
+    <div class="cgrid">
+      <div class="rv">
+        <div class="lbl" style="margin-bottom:10px">Singapore Premier League 2026/27 · after Matchweek 6</div>
+        <table class="tbl" id="spltable" aria-label="Singapore Premier League table"></table>
+        <div class="tfoot"><span>Source: spl.sg. Live on matchdays from the league’s own feed.</span><a class="more" href="https://spl.sg/results/">Full table</a></div>
+        <div class="mw" id="mw7"></div>
+      </div>
+      <div class="rv">
+        <div class="lbl" style="margin-bottom:10px">Every competition FAS runs</div>
+        <ul class="clist" id="clist"></ul>
+        <div class="scorers" id="scorers"></div>
+      </div>
+    </div>
+  </div>
+</section>
 
-<section class="sec paper" id="teams"><div class="wrap">
-  <div class="sh"><h2>Our teams</h2><a class="more" href="#" data-new="Fixtures and results for every national team">Fixtures and results</a></div>
-  <div class="teamrow" id="teamrow"></div>
-  <div class="riyadh" id="riyadh"></div>
-  <div class="squad" id="squad"></div>
-</div></section>
+<!-- Watch -->
+<section id="watch">
+  <div class="wrap">
+    <div class="sh rv"><div><h2>FAS TV</h2><p>Highlights and the Unrestricted series, from the FAS YouTube channel.</p></div><a class="more" id="ytlink" href="#">All videos</a></div>
+    <div class="vgrid" id="vgrid"></div>
+  </div>
+</section>
 
-<section class="sec" id="comps"><div class="wrap">
-  <div class="sh"><h2>Competitions</h2><a class="more" href="#" data-new="Match centre: all fixtures, results and tables">Match centre</a></div>
-  <div id="compBody"></div>
-</div></section>
+<!-- Doors into the game -->
+<section class="band" id="involve">
+  <div class="wrap">
+    <div class="sh rv"><div><h2>Get into the game</h2><p>Play, coach, referee, volunteer: football in Singapore runs on people.</p></div></div>
+    <div class="dgrid" id="dgrid"></div>
+  </div>
+</section>
 
-<section class="watch" id="watch"></section>
+<!-- Partners -->
+<section class="partners">
+  <div class="wrap">
+    <div class="lbl rv" style="text-align:center">Sponsors &amp; partners</div>
+    <div class="pgrid rv" id="pgrid"></div>
+  </div>
+</section>
 
-<section class="sec paper" id="involve"><div class="wrap">
-  <div class="sh"><div><h2>Get involved</h2><p>Football in Singapore runs on the people who play, coach, referee and help.</p></div></div>
-  <div class="inv" id="inv"></div>
-  <div class="doors" id="doors"></div>
-  <div class="courses" id="courses"></div>
-</div></section>
-
-<section class="shop" id="shop"></section>
-
-<section class="sec" id="history"><div class="wrap">
-  <div class="sh"><div><h2>Since 1892</h2><p>Football in Singapore is older than the World Cup, the Asian Cup and most of Asia’s associations.</p></div><a class="more" href="#" data-new="History and records">History and records</a></div>
-  <div id="histBody"></div>
-</div></section>
-
-<section class="appsec" id="app"></section>
-
-<section class="join" id="join"></section>
-
-<section class="docs" id="docs"></section>
-<section class="partners" id="partners" aria-label="Partners"></section>
-<footer class="foot" id="foot"></footer>
 </main>
+
+<footer>
+  <div class="wrap">
+    <div class="cols" id="fcols"></div>
+    <div class="legal"><span>© 2026 The Football Association of Singapore. All rights reserved.</span><span id="addr"></span></div>
+  </div>
+</footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="home-data.js?v=90f5877"></script>
-<script src="course-data.js?v=90f5877"></script>
-<script src="home.js?v=7155540"></script>
-<script src="assets/vendor/supabase.js" defer></script>
-<script src="fas-live.js?v=90f5877" defer></script>
+<script src="data.js"></script>
+<script src="fas.js"></script>
 </body>
 </html>
