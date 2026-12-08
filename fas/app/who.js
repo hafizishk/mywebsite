@@ -12,6 +12,10 @@ window.FASwho = (function () {
   var id = P[q] ? q : P[a.who] ? a.who : 'navin';
   if (a.who !== id || a.initial !== P[id].initial) keep(id);
   var w = P[id]; w.other = P[id === 'navin' ? 'hafiz' : 'navin'];
+  // a membership bought in the join flow (join.js) lasts for this visit only, so the demonstration starts again next time
+  function held() { try { var t = JSON.parse(sessionStorage.getItem('fas-tier')); return t && typeof t === 'object' ? t : {}; } catch (e) { return {}; } }
+  w.base = w.tier; if (held()[id] != null) w.tier = +held()[id];
+  w.join = function (t) { var h = held(); h[id] = t; try { sessionStorage.setItem('fas-tier', JSON.stringify(h)); } catch (e) {} w.tier = t; };
   w.swap = function () { keep(w.other.id); var u = new URL(location.href); u.searchParams.delete('who'); location.replace(u.href); };
   w.set = function (id) { if (P[id]) keep(id); };
   // installing: the manifest and the (empty) service worker a phone needs before it offers the app; FASwho.install() asks, where the phone allows

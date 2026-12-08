@@ -338,7 +338,6 @@
         '<p class="st-q">Say how many tickets you have, then tick who is with you: a cap for each of you.</p>';
     }
     var f = md.facts[0][1].split('. ');
-    if (m.adult) f[0] = m.adult + ' adults' + (m.conc ? ', ' + m.conc + ' concession' : '');
     return '<div class="st-p"><b>' + esc(m.price || '') + '</b><span>' + esc(f[0]) + '.</span></div>' +
       '<a class="btn red" href="../tickets.html">Buy tickets' + I.arrow + '</a>' +
       '<p class="st-q">' + esc(f.slice(1).join('. ')) + '</p>';
@@ -351,7 +350,7 @@
     var tag = S.ci ? '' : S.in && isOpen ? '<span class="tag sky">Check-in is open</span>' : going() ? '' : '<span class="tag">On sale now</span>';
     return '<article class="tk' + (S.ci ? ' torn' : '') + (S.torn ? ' tearing' : '') + (isOpen && going() && !S.ci ? ' ready' : '') + '" style="--n:' + sheets + '" aria-label="' + esc(m.h[1] + ' v ' + m.a[1]) + '">' +
       (s ? '<span class="tk-stack" aria-hidden="true">' + s + '</span>' : '') +
-      '<div class="tk-main"><div class="tk-ph"><img src="' + A + (m.team === 'lions' ? 'img/lions-anthem.jpg" alt="The Lions lined up for the anthem' : 'top/lionesses.jpg" alt="The Lionesses line up before a match') + '">' + tag +
+      '<div class="tk-main"><div class="tk-ph"><img src="' + A + 'top/lionesses.jpg" alt="The Lionesses line up before a match">' + tag +
       '<div class="tk-t"><p>' + esc(m.label) + ' · ' + esc(m.comp) + '</p>' +
       '<h2><span>' + flag(m.h) + esc(m.h[1]) + '<i>v</i></span><span>' + flag(m.a) + esc(m.a[1]) + '</span></h2></div></div>' +
       '<dl class="tk-f"><div><dt>Date</dt><dd>' + day(k) + '</dd></div><div><dt>Kick-off</dt><dd>' + time(k) + '</dd></div><div><dt>Ground</dt><dd>' + esc(m.venue) + '</dd></div></dl></div>' +
@@ -521,7 +520,7 @@
     close: function () { if (S.open) closeItem(); else closeSheet(); },
     item: function (el) { openItem(el.dataset.item, el); },
     buy: function (el) { var p = find(el.dataset.buy); if (p) openWeb(p, el); },
-    join: function () {},   // for show: there is no supporters' membership to join yet
+    join: function (el) { var k = new URLSearchParams(location.search); ['item', 'view', 'g', 'tab'].forEach(function (n) { k.delete(n); }); k.set('tier', el.dataset.join); location.href = 'join.html?' + k.toString(); },   // for show: there is no supporters' membership to join yet
     g: function (el) {
       S.g = el.dataset.g; render(); window.scrollTo(0, 0);
       var b = $('.fp [aria-pressed=true]'); if (b) b.focus({ preventScroll: true });
