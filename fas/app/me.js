@@ -176,7 +176,7 @@
   function put(sel, html) { var el = $(sel); if (el && el.innerHTML !== html) el.innerHTML = html; }
   function render() {
     put('#me', '<div id="m-top">' + top() + '</div>' +
-      (S.in ? '<section class="g" id="m-teams">' + teams() + '</section>' : '') +
+      
       (S.in ? '<section class="g" id="m-pred">' + predictions() + '</section>' : '') +
       '<section class="g" id="m-foot">' + foot() + '</section>');
     put('#bar', bar());

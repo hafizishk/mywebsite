@@ -73,8 +73,8 @@
     { t: 'Predict the score', d: 'Before kick-off', pts: 25, w: 'home', done: 1, href: 'index.html', at: '#predict' },
     { t: 'Get the score right', d: 'Added at full time', pts: 100, w: 'home', done: 1, href: 'index.html', at: '#predict' },
     { t: 'Open the app', d: 'Once a day', pts: 10, w: 'home', done: 1, href: 'index.html' },
-    { t: 'Follow a team', d: 'Five teams at most', pts: 20, w: 'home', done: 1, href: 'me.html', at: '#m-teams' },
-    { t: 'Turn match alerts on', d: 'For a team you follow', pts: 15, w: 'home', done: 1, href: 'me.html', at: '#m-alerts' },
+    { t: 'Follow a team', d: 'Five teams at most', pts: 20, w: 'home', done: 1, href: 'settings.html', at: '#st-teams' },
+    { t: 'Turn match alerts on', d: 'For a team you follow', pts: 15, w: 'home', done: 1, href: 'settings.html' },
     { t: 'Check in at the ground', d: 'Home matches, from two hours before kick-off', pts: 100, w: 'ground', done: 1, cap: 1, href: 'tickets.html' }
   ];
   if (window.FASwho && !FASwho.pts) QUESTS.forEach(function (x) { x.done = 0; });
@@ -136,6 +136,8 @@
   }
 
   // ---- a coupon, opened: the card that tears, with the mark at its head ----
+  // an example code, made from the coupon's own id so it stays the same each time
+  function code4(id) { var h = 0; String(id).split('').forEach(function (ch) { h = (h * 31 + ch.charCodeAt(0)) >>> 0; }); return 'FAS-' + ('00000' + h.toString(36).toUpperCase()).slice(-5); }
   var WORD = { ready: 'Ready', used: 'Used', expired: 'Expired' };
   function panel(c) {
     var s = L.state(c), code = c.use === 'code', mem = s === 'mem', lock = s === 'lock', away = lock ? (c.lv - L.level - 1) * L.per + L.toGo : 0;
@@ -144,7 +146,7 @@
         (c.live ? (c.gives ? '<p class="g">' + ph(c.gives) + '</p>' : '') + '<p>' + esc(c.why) + '. One use.</p>' : '<p>' + ph(c.terms || '[TERMS]') + '</p>') +
         '<p class="e">' + ph(L.line(c)) + '</p></div>' +
       '<div class="sc-b">' + (mem ? '<p class="sc-lk">' + I.lock + '<b>Members only</b><span>Your level has unlocked it</span></p>' : lock ? '<p class="sc-lk">' + I.lock + '<b>Unlocks at level ' + c.lv + '</b><span>' + away + ' Points to go</span></p>'
-        : (code ? '<p class="sc-k">Your code</p>' : L.qr()) + '<p class="sc-c">[CODE]</p>' + (s !== 'ready' ? '<em>' + WORD[s] + '</em>' : '')) + '</div>' +
+        : (code ? '<p class="sc-k">Your code</p>' : L.qr()) + '<p class="sc-c">' + esc(code4(c.id)) + '</p>' + (s !== 'ready' ? '<em>' + WORD[s] + '</em>' : '')) + '</div>' +
       (mem ? '<a class="btn" href="' + L.join() + '">Join as a Member</a><p class="sc-f">A level\'s rewards are for Members. Yours are kept for you.</p>'
         : lock ? '<p class="sc-f">Points come from taking part, at home or at the ground. See Quests.</p>'
         : s === 'ready' ? '<button class="btn" data-use>Use now</button><p class="sc-f">' + (code ? 'Type the code in when you order, then press Use now. A coupon is used once.' : c.live ? 'Show this at the counter. Staff scan it once.' : 'Press Use now in front of the staff. A coupon is used once.') + '</p>'

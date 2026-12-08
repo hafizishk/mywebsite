@@ -82,20 +82,22 @@ window.FASL = (function () {
   // lv: the level that unlocks it. use: 'code' is a code to type in; otherwise it is shown at the ground.
   var PART = { adidas: 'adidas.png', hudl: 'hudl.png', msig: 'msig.png', playback: 'playback.png', polar: 'polar.png', sportsg: 'sport-singapore.png', westpoint: 'westpoint.jpg' };
   var HOLD = [
-    { id: 'rw-msig', p: 'msig', w: 'home', lv: 2, t: '[OFFER]', cond: '[CONDITION]', use: 'code', expires: '2026-12-27' },
-    { id: 'rw-playback', p: 'playback', w: 'home', lv: 3, t: '[OFFER]', cond: '[CONDITION]', use: 'code', expires: '2027-01-03' },
-    { id: 'rw-draw', p: 'fas', w: 'any', lv: 8, t: 'Entry to the draw for a signed jersey', cond: 'One entry for each supporter', use: 'code', expires: '2027-03-31', terms: 'One entry for each supporter. The draw is made by FAS on [DATE].' },
+    { id: 'rw-msig', p: 'msig', w: 'home', lv: 2, t: '', cond: 'For Members', use: 'code', expires: '2026-12-27' },
+    { id: 'rw-playback', p: 'playback', w: 'home', lv: 3, t: '', cond: 'For Members', use: 'code', expires: '2027-01-03' },
+    { id: 'rw-draw', p: 'fas', w: 'any', lv: 8, t: 'Entry to the draw for a signed jersey', cond: 'One entry for each supporter', use: 'code', expires: '2027-03-31', terms: 'One entry for each supporter. The draw is made by FAS on 31 March 2027.' },
     { id: 'rw-ticket', p: 'fas', w: 'online', lv: 3, t: '10% off one ticket', cond: 'One ticket to one home match', use: 'code', expires: '2026-12-27', terms: 'One ticket to one home match.' },
     { id: 'rw-adidas', p: 'adidas', w: 'online', lv: 6, t: '15% off the 26/27 jersey', cond: 'Online or in store', use: 'code', expires: '2027-01-31', terms: 'The 26/27 jersey, online or in store.' },
-    { id: 'rw-hudl', p: 'hudl', w: 'online', lv: 4, t: '[OFFER]', cond: '[CONDITION]', use: 'code', expires: '2027-01-03', used: 1 },
-    { id: 'rw-westpoint', p: 'westpoint', w: 'online', lv: 5, t: '[OFFER]', cond: '[CONDITION]', use: 'code', expires: '2027-01-31' },
+    { id: 'rw-hudl', p: 'hudl', w: 'online', lv: 4, t: '', cond: 'For Members', use: 'code', expires: '2027-01-03', used: 1 },
+    { id: 'rw-westpoint', p: 'westpoint', w: 'online', lv: 5, t: '', cond: 'For Members', use: 'code', expires: '2027-01-31' },
     { id: 'rw-friend', p: 'fas', w: 'ground', lv: 5, t: 'Bring a friend: two tickets for one', cond: 'One home match', expires: '2027-03-31', terms: 'One home match of the Lions or the Lionesses. Subject to tickets being available.' },
-    { id: 'rw-polar', p: 'polar', w: 'ground', lv: 2, t: '[OFFER]', cond: '[CONDITION]', expires: '2026-12-27' },
-    { id: 'rw-sportsg', p: 'sportsg', w: 'ground', lv: 4, t: '[OFFER]', cond: 'Not a discount', expires: '2027-01-31', terms: 'Sport Singapore gives no discount. [WHAT IT GIVES]' },
-    { id: 'rw-pitch', p: 'fas', w: 'ground', lv: 10, t: 'Pitchside for the warm-up', cond: 'One home match', expires: '2027-03-31', terms: 'One home match of the Lions or the Lionesses. [HOW MANY PLACES]' }
+    { id: 'rw-polar', p: 'polar', w: 'ground', lv: 2, t: '', cond: 'For Members', expires: '2026-12-27' },
+    { id: 'rw-sportsg', p: 'sportsg', w: 'ground', lv: 4, t: '', cond: 'Not a discount', expires: '2027-01-31', terms: 'Sport Singapore gives no discount.' },
+    { id: 'rw-pitch', p: 'fas', w: 'ground', lv: 10, t: 'Pitchside for the warm-up', cond: 'One home match', expires: '2027-03-31', terms: 'One home match of the Lions or the Lionesses. Ten places a match.' }
   ];
   HOLD.forEach(function (c) {
     c.who = c.p === 'fas' ? 'FAS' : (TOP.partners.filter(function (x) { return x[1] === PART[c.p]; })[0] || ['[PARTNER]'])[0];
+    if (!c.t) c.t = 'An offer from ' + c.who;   // a partner's offer is the partner's to word: none is invented here
+    if (!c.terms) c.terms = 'One use for each Member.';
     c.by = 'From ' + c.who; c.src = 'Level ' + c.lv;
   });
   var LEVEL = 1 + Math.floor(TOTAL / PER), TIER = window.FASwho && !FASwho.tier ? [M.tiers[0][0], ''] : M.tiers[1];   // who.js: Hafiz holds the first tier, which carries no price
@@ -121,11 +123,11 @@ window.FASL = (function () {
   // lock (its level is not reached), ready, used or expired
   // mem: the level is reached, but a level's rewards are a Member's (Hafiz, 8 December)
   function state(c) { return c.lv > LEVEL ? 'lock' : !c.live && !W.tier ? 'mem' : usedAt(c) || c.used ? 'used' : c.ended || (c.expires && c.expires < sgDay(now())) ? 'expired' : 'ready'; }
-  function line(c) { var s = state(c), u = usedAt(c), d = c.expires ? dmy(c.expires) : '[DATE]'; return s === 'mem' ? 'For Members' : s === 'ready' ? 'Ends ' + d : s === 'expired' ? 'Ended ' + d : u ? 'Used ' + when(u) : 'Used [DATE]'; }
+  function line(c) { var s = state(c), u = usedAt(c), d = c.expires ? dmy(c.expires) : '[DATE]'; return s === 'lock' ? 'Unlocks at level ' + c.lv : s === 'mem' ? 'For Members' : s === 'ready' ? 'Ends ' + d : s === 'expired' ? 'Ended ' + d : u ? 'Used ' + when(u) : 'Used'; }
   function byId(id) { return COUPONS.filter(function (c) { return c.id === id; })[0]; }
 
   // a neutral pattern in the place of a QR code: it is not a code and cannot be scanned
-  function qr() { return '<div class="qr" role="img" aria-label="Where the QR code goes"><i></i><i></i><i></i><b>[QR]</b></div>'; }
+  function qr() { return '<div class="qr" role="img" aria-label="Where the QR code goes"><i></i><i></i><i></i></div>'; }
 
   // ---- the coupon sheet: the option draws the panel; opening, closing, using and the demonstration's reset are here ----
   var sheet = document.getElementById('sheet'), cur = null, opener = null, panel = null, redraw = null;

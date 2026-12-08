@@ -10,6 +10,7 @@
   function esc(x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var acct = {}; try { acct = JSON.parse(localStorage.getItem('fas-acct')) || {}; } catch (e) {}
   var inn = q.has('in') ? q.get('in') !== '0' : !!acct.in, onb = q.get('from') === 'onb';
+  W.mock(M);
   var OPT = M.tiers.map(function (t, i) { return { k: String(i), t: t, ti: i }; }); if (M.family) OPT.push({ k: 'f', t: M.family, ti: 1 });
   var cost = function (o) { return (String(o.t[1]).match(/\$\s?\d+/) || [''])[0]; };
   var k0 = q.get('tier'), first = OPT.filter(function (o) { return o.k === k0; })[0];
@@ -45,7 +46,7 @@
     return '<div class="jn-hd"><h2>Choose your membership</h2><p>You can change it later.</p></div><form class="jn-f t" novalidate><div class="jn-ts" role="radiogroup" aria-label="Membership">' +
       OPT.filter(function (o) { return !(inn && W.tier > 0 && o.ti === 0); }).map(function (o) { var on = o.k === S.k, mine = inn && o.k !== 'f' && o.ti === W.tier, c = cost(o);
         return '<button type="button" role="radio" aria-checked="' + on + '" data-tier="' + o.k + '"><i>' + I.tick + '</i><span><b>' + esc(o.t[0]) + (mine ? '<em>Your tier</em>' : '') + '</b><small>' + esc(c ? o.t[2] : M.rows[0][0]) + '</small></span><strong>' + (c ? esc(c) + '<small>a year</small>' : 'No charge') + '</strong>' +
-          '<ul class="jn-gv">' + (o.k === 'f' ? '<li>' + I.tick + '<span>' + esc(o.t[2]) + '</span></li>' : '') + M.rows.filter(function (r) { return r[1].charAt(o.ti) === '1'; }).map(function (r) { return '<li>' + I.tick + '<span>' + esc(r[0]) + (r[2] ? ' <small>' + esc(r[2]) + '</small>' : '') + '</span></li>'; }).join('') + '</ul></button>'; }).join('') + '</div>' +
+          '<ul class="jn-gv">' + M.rows.filter(function (r) { return r[1].charAt(o.ti) === '1'; }).map(function (r) { return '<li>' + I.tick + '<span>' + esc(r[0]) + (r[2] ? ' <small>' + esc(r[2]) + '</small>' : '') + '</span></li>'; }).join('') + '</ul></button>'; }).join('') + '</div>' +
       (junior ? '<h2 class="jn-h">The junior</h2>' + fd('jdob', 'Their date of birth', 'date') + '<p class="jn-n">You hold their card on your account.</p>' : '') +
       '<button class="jn-btn" type="submit"' + (S.busy ? ' disabled' : '') + '>' + (paid ? 'Continue to payment' : inn && ti === W.tier ? 'Done' : 'Join') + '</button></form>';
   }
@@ -57,7 +58,7 @@
         '<div class="jn-2"><div class="jn-fd"><label for="ce">Expiry</label><input class="jn-in" id="ce" inputmode="numeric" autocomplete="cc-exp" placeholder="MM / YY" maxlength="7"></div>' +
         '<div class="jn-fd"><label for="cc">Security code</label><input class="jn-in" id="cc" inputmode="numeric" autocomplete="cc-csc" placeholder="CVC" maxlength="4"></div></div>' +
         '<div class="jn-fd"><label for="ch">Name on card</label><input class="jn-in" id="ch" autocomplete="cc-name" value="' + esc(S.f.name) + '"></div>'
-        : '<div class="jn-qr"><i>[PAYNOW QR]</i><p>Scan with your bank’s app and pay ' + esc(price) + ' to the Football Association of Singapore.</p></div>') +
+        : '<div class="jn-qr"><i aria-label="The PayNow code"><s></s><s></s><s></s></i><p>Scan with your bank’s app and pay ' + esc(price) + ' to the Football Association of Singapore.</p></div>') +
       '<dl class="jn-tot"><div><dt>' + esc(T[0]) + ', one year</dt><dd>' + esc(price) + '</dd></div><div><dt>To pay today</dt><dd>' + esc(price) + '</dd></div></dl>' +
       '<button class="jn-btn" type="submit"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? '<i class="jn-sp"></i>Paying' : S.how === 'card' ? 'Pay ' + esc(price) : 'I have paid') + '</button>' +
       '<p class="jn-n c">' + (renew ? 'Your membership runs on from the day it ends.' : 'Your membership starts today.') + '</p></form>';

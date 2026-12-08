@@ -39,7 +39,7 @@
   // (mock) a result already in the data does not take a match off sale while the pinned clock is still before its kick-off
   var NAT = { lions: 1, lionesses: 1 };
   var m = TOP.matches.filter(function (x) { return NAT[x.team] && x.tickets && (!x.score || ko(x) > now()) && ko(x).getTime() + 2 * 36e5 > now().getTime(); }).sort(function (a, b) { return ko(a) - ko(b); })[0];
-  var k = m && ko(m), key = m ? m.date + '-' + m.a[0] : '', md = TOP.matchday, M = TOP.fanMember;
+  var k = m && ko(m), key = m ? m.date + '-' + m.a[0] : '', md = TOP.matchday, M = FASwho.mock(TOP.fanMember);
   var OPENS = 2 * 36e5;                 // check-in opens two hours before kick-off
   var WORD = ['no', 'one', 'two', 'three', 'four'];
 
@@ -67,8 +67,8 @@
     if (q.has('going')) S.n = num('going', 0, 6);
     if (c && c.match === key && Array.isArray(c.who)) S.ci = c;
     S.people = [{ id: 'me', name: FASwho.name, tier: M.tiers[FASwho.tier][0] }];
-    if (FASwho.fam().ad) S.people.push({ id: 'a2', name: '[ADULT 2]', tier: M.tiers[1][0], ad: 1 });
-    for (var i = 1; i <= S.kids; i++) S.people.push({ id: 'c' + i, name: '[CHILD ' + i + ']', tier: M.tiers[2][0], jr: 1 });
+    if (FASwho.fam().ad) S.people.push({ id: 'a2', name: 'Second adult', tier: M.tiers[1][0], ad: 1, caps: 3 });
+    for (var i = 1; i <= S.kids; i++) S.people.push({ id: 'c' + i, name: 'Junior ' + i, tier: M.tiers[2][0], jr: 1, caps: Math.max(0, 3 - i) });
     if (q.get('checked') === '1' && m && S.in) { S.n = S.n || 1; S.ci = { match: key, who: S.people.slice(0, S.n).map(function (p) { return p.id; }), at: now().toISOString() }; }
   })();
 
@@ -209,7 +209,7 @@
       '<ul class="tcs">' + MT.map(tierCard).join('') + '</ul>' +
       '<section class="mb-c"><h2 class="gh">What each tier gives</h2>' + compare() + '</section>' +
       '<dl class="how"><div><dt>Caps</dt><dd>A cap for every home match you attend. A cap to wear at ' + esc(M.caps.map(function (c) { return c[0]; }).join(', ').replace(/, (\d+)$/, ' and $1')) + ' caps.</dd></div>' +
-      '<div><dt>Levels</dt><dd>What you do in the app adds up to levels, and each level unlocks a reward. ' + fill('[POINTS AND REWARDS: FAS TO SET]') + '</dd></div></dl>' +
+      '<div><dt>Levels</dt><dd>What you do in the app adds up to levels, and each level unlocks a reward.</dd></div></dl>' +
       '<ul class="jn">' + paid.map(function (t) { return '<li><span><b>' + esc(t.name) + '</b><small>' + fill(t.price) + '</small></span>' + joinBtn(t, 'sky') + '</li>'; }).join('') +
         (M.family ? '<li><span><b>' + esc(M.family[0]) + '</b><small>' + fill(M.family[1]) + ' · ' + esc(M.family[2].charAt(0).toLowerCase() + M.family[2].slice(1)) + '</small></span><button class="btn sky" data-join="f" aria-label="Join as a family">Join</button></li>' : '') + '</ul>' +
       '<p class="quiet prop">This is a proposal, not yet agreed by FAS. The prices are proposed; they, the discounts and the dates are FAS’s to set.</p></div>';
@@ -376,8 +376,8 @@
     return '<article class="mc' + (kid ? ' jr' : '') + '" aria-label="' + esc(p.tier) + ' card, ' + esc(p.name) + '">' +
       '<img class="mc-w" src="' + A + 'fas-crest.png" alt="">' +
       '<span class="mc-t"><img src="' + A + 'fas-crest.png" alt="" width="40" height="40">' + esc(p.tier) + '</span>' +
-      '<span class="mc-r"><span class="mc-id"><span class="mc-n">' + esc(p.name) + '</span><span class="mc-no">' + (held ? 'On ' + esc(FASwho.first) + '’s account' : 'No. [000000]') + '</span></span>' +
-      (held ? '<span class="mc-c ph">' + plus + '<b>[CAPS]</b></span>'
+      '<span class="mc-r"><span class="mc-id"><span class="mc-n">' + esc(p.name) + '</span><span class="mc-no">' + (held ? 'On ' + esc(FASwho.first) + '’s account' : 'No. ' + esc(FASwho.no || '000000')) + '</span></span>' +
+      (held ? '<span class="mc-c">' + plus + '<b>' + (p.caps + (isIn(p.id) ? 1 : 0)) + '</b>caps</span>'
         : '<span class="mc-c">' + plus + '<b' + (S.torn && plus ? ' class="bump"' : '') + '>' + caps() + '</b>caps</span>') +
       '</span></article>';
   }

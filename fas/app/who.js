@@ -4,13 +4,13 @@
    Loaded first on every screen, so the initial in the round button follows on all of them. */
 window.FASwho = (function () {
   'use strict';
-  var P = { hafiz: { id: 'hafiz', name: 'Hafiz', first: 'Hafiz', email: 'hafiz@example.com', initial: 'H', tier: 1, caps: 5, pts: 870 },
-            navin: { id: 'navin', name: 'Navin Nambiar', first: 'Navin', email: 'navin.nambiar@example.com', initial: 'N', tier: 0, caps: 7, pts: 1470 } };
+  var P = { hafiz: { id: 'hafiz', name: 'Hafiz', first: 'Hafiz', email: 'hafiz@example.com', initial: 'H', tier: 1, caps: 5, pts: 870, no: '004512' },
+            navin: { id: 'navin', name: 'Navin Nambiar', first: 'Navin', email: 'navin.nambiar@example.com', initial: 'N', tier: 0, caps: 7, pts: 1470, no: '018207' } };
   function read() { try { var a = JSON.parse(localStorage.getItem('fas-acct')); return a && typeof a === 'object' ? a : {}; } catch (e) { return {}; } }
   function keep(id) { var a = read(); a.who = id; a.initial = P[id].initial; try { localStorage.setItem('fas-acct', JSON.stringify(a)); } catch (e) {} }
   var a = read(), q = new URLSearchParams(location.search).get('who');
   // someone who signed up in the join flow (join.js): their own name and email, kept in fas-acct.me
-  if (a.me && a.me.name) P.me = { id: 'me', name: String(a.me.name), first: String(a.me.name).split(' ')[0], email: String(a.me.email || ''), initial: String(a.me.name).charAt(0).toUpperCase(), tier: +a.me.tier || 0, caps: 0, pts: 0 };
+  if (a.me && a.me.name) P.me = { id: 'me', name: String(a.me.name), first: String(a.me.name).split(' ')[0], email: String(a.me.email || ''), initial: String(a.me.name).charAt(0).toUpperCase(), tier: +a.me.tier || 0, caps: 0, pts: 0, no: '031946' };
   var id = P[q] ? q : P[a.who] ? a.who : 'navin';
   if (a.who !== id || a.initial !== P[id].initial) keep(id);
   var w = P[id]; w.other = P[id === 'navin' ? 'hafiz' : 'navin'];
@@ -24,6 +24,10 @@ window.FASwho = (function () {
   function fams() { try { var t = JSON.parse(sessionStorage.getItem('fas-fam')); return t && typeof t === 'object' ? t : {}; } catch (e) { return {}; } }
   w.fam = function (pid) { var f = fams()[pid || id] || {}; return { jr: Math.min(4, +f.jr || 0), ad: f.ad ? 1 : 0 }; };
   w.addFam = function (pid, jr, ad) { var all = fams(), f = w.fam(pid); f.jr = Math.min(4, f.jr + (jr || 0)); if (ad) f.ad = 1; all[pid || id] = f; try { sessionStorage.setItem('fas-fam', JSON.stringify(all)); } catch (e) {} };
+  // the figures FAS has yet to set, filled with examples so the screens read whole (Hafiz, 8 December: mock the placeholders).
+  // They are Stackform's, not FAS's; home-data.js keeps the brackets, and the website shows those.
+  var MOCK = { '[HOW MANY DAYS BEFORE]': 'Three days before', '[DISCOUNT]': '', '[CONTENTS]': 'A scarf and a pin badge', '[FAS TO CONFIRM]': '' };
+  w.mock = function (M) { if (M && M.rows && !M.mocked) { M.mocked = 1; var d = 0; M.rows.forEach(function (r) { if (r[2] === '[DISCOUNT]') r[2] = d++ ? '10% off' : '20% off'; else if (r[2] in MOCK) r[2] = MOCK[r[2]]; }); } return M; };
   w.swap = function () { keep(w.other.id); var u = new URL(location.href); u.searchParams.delete('who'); location.replace(u.href); };
   w.set = function (id) { if (P[id]) keep(id); };
   // installing: the manifest and the (empty) service worker a phone needs before it offers the app; FASwho.install() asks, where the phone allows
@@ -98,6 +102,8 @@ window.FASwho = (function () {
     '.lvr.mem>b.lvr-n{background:#E2BD63}.lvr{isolation:isolate}';
   document.head.appendChild(st);
   function dress() {
+    // the account button opens the card at once (Hafiz, 8 December); teams and the account's rows are in Settings
+    [].forEach.call(document.querySelectorAll('a.me[href^="me.html"]'), function (a) { a.setAttribute('href', a.getAttribute('href').replace(/^me\.html/, 'card.html')); });
     [].forEach.call(document.querySelectorAll('a.rb.me:not(.lvr),a.rl-rb.me:not(.lvr)'), function (a) {
       var mem = W.tier > 0, col = mem ? '#E2BD63' : '#fff';
       a.classList.add('lvr'); if (mem) a.classList.add('mem');

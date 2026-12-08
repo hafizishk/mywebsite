@@ -43,6 +43,27 @@
   function saveAlerts() { var a = account(); a.alerts = {}; ALERTS.forEach(function (x) { a.alerts[x[0]] = !!S.alerts[x[0]]; }); store('fas-acct', a); }
   function count() { return ALERTS.filter(function (x) { return S.alerts[x[0]]; }).length; }
 
+  // ---- teams you follow: the same store and the same rule as teams.js and me.js (fas-acct.teams) ----
+  var TEAMS = (window.TOP && TOP.teams) || [], tbox = one('[data-st-teams]');
+  function teams() {
+    if (!tbox) return;
+    var a = account(), T = Array.isArray(a.teams) ? a.teams.map(String) : [];
+    tbox.innerHTML = TEAMS.map(function (t) {
+      var on = T.indexOf(t.id) >= 0;
+      return '<div class="st-row st-tm"><img src="../assets/' + esc(t.img) + '" style="object-position:' + esc(t.pos) + '" alt="" loading="lazy"><span class="st-tx"><b>' + esc(t.t) + '</b><small>' + esc(t.s) + '</small></span>' +
+        '<button type="button" class="st-fo' + (on ? ' on' : '') + '" data-st-follow="' + esc(t.id) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Following ' : 'Follow ') + esc(t.t) + '">' + (on ? 'Following' : 'Follow') + '</button></div>';
+    }).join('');
+    all('[data-st-follow]', tbox).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var id = b.getAttribute('data-st-follow'), a = account(), T = Array.isArray(a.teams) ? a.teams.map(String) : [], i = T.indexOf(id);
+        if (i < 0) T.push(id); else T.splice(i, 1);
+        a.teams = T; store('fas-acct', a); teams();
+        var n = one('[data-st-follow="' + id + '"]', tbox); if (n) n.focus();
+      });
+    });
+  }
+  teams();
+
   // ---- the look ----
   function look() { return K.look === 'light' ? 'light' : 'glass'; }
   var looks = all('[data-st-look]');
