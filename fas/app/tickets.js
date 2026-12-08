@@ -339,11 +339,14 @@
         '<p class="st-q">Say how many tickets you have, then tick who is with you: a cap for each of you.</p>';
     }
     var f = md.facts[0][1].split('. ');
+    if (m.adult && m.conc) f[0] = m.adult + ' adults, ' + m.conc + ' concession';   // this match's own prices, where it has them
     return '<div class="st-p"><b>' + esc(m.price || '') + '</b><span>' + esc(f[0]) + '.</span></div>' +
       '<a class="btn red" href="../tickets.html">Buy tickets' + I.arrow + '</a>' +
       '<p class="st-q">' + esc(f.slice(1).join('. ')) + '</p>';
   }
 
+  // the photograph is the team's own (TOP.teams), so a Lions match shows the Lions (Hafiz, 9 December)
+  var TPH = (m && TOP.teams.filter(function (t) { return t.id === m.team; })[0]) || { img: 'top/lionesses.jpg', pos: '50% 50%' };
   function ticket() {
     if (!m) return '<p class="tx-none">No national-team match is on sale at the moment.</p>';
     var isOpen = open(), sheets = going() && !S.ci ? S.n - 1 : 0, s = '';
@@ -351,7 +354,7 @@
     var tag = S.ci ? '' : S.in && isOpen ? '<span class="tag sky">Check-in is open</span>' : going() ? '' : '<span class="tag">On sale now</span>';
     return '<article class="tk' + (S.ci ? ' torn' : '') + (S.torn ? ' tearing' : '') + (isOpen && going() && !S.ci ? ' ready' : '') + '" style="--n:' + sheets + '" aria-label="' + esc(m.h[1] + ' v ' + m.a[1]) + '">' +
       (s ? '<span class="tk-stack" aria-hidden="true">' + s + '</span>' : '') +
-      '<div class="tk-main"><div class="tk-ph"><img src="' + A + 'top/lionesses.jpg" alt="The Lionesses line up before a match">' + tag +
+      '<div class="tk-main"><div class="tk-ph"><img src="' + A + esc(TPH.img) + '" style="object-position:' + esc(TPH.pos) + '" alt="The ' + esc(m.label) + '">' + tag +
       '<div class="tk-t"><p>' + esc(m.label) + ' · ' + esc(m.comp) + '</p>' +
       '<h2><span>' + flag(m.h) + esc(m.h[1]) + '<i>v</i></span><span>' + flag(m.a) + esc(m.a[1]) + '</span></h2></div></div>' +
       '<dl class="tk-f"><div><dt>Date</dt><dd>' + day(k) + '</dd></div><div><dt>Kick-off</dt><dd>' + time(k) + '</dd></div><div><dt>Ground</dt><dd>' + esc(m.venue) + '</dd></div></dl></div>' +
@@ -418,7 +421,7 @@
   function alertOn() { return TOP.ahead.length > 0 && TOP.ahead.every(function (a) { return S.alerts[a[1]]; }); }
   function alertNote() {
     return alertOn() ? 'Kept on this phone. ' + (S.in ? 'You will be told when tickets go on sale.' : 'Sign up to get the alert.')
-      : 'Fixtures are not published yet. Tickets for every home international are sold by the match organiser’s ticket seller.';
+      : 'Fixtures for these are still to be announced. Tickets for every home international are sold by the match organiser’s ticket seller.';
   }
   function ahead() {
     if (!TOP.ahead.length) return '';
