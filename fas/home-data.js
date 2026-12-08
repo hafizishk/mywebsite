@@ -401,12 +401,13 @@ TOP.tixKey = function (m) { return m.date + '|' + m.h[0] + '|' + m.a[0]; };
 // browser: fas-results = { 'sfl1|2026-11-29|TEN|SAS': { s: [home, away], ev: [[type, side, name, minute, ownGoal]], at, by } }.
 // Each one is laid over FAS's published fixtures and added to the table; applyResults can be run again after a save. ----
 TOP.sfl.name = 'Singapore Football League 1';
-TOP.lgs = { sfl1: TOP.sfl, sfl2: TOP.leagues.sfl2 };
+TOP.lgs = { sfl1: TOP.sfl, sfl2: TOP.leagues.sfl2, iwl: TOP.leagues.iwl, facup: TOP.leagues.facup, wpl: TOP.leagues.wpl, wnl: TOP.leagues.wnl };   // every competition the office enters results for
 TOP.resKey = function (lg, g) { return lg + '|' + g.d + '|' + g.h + '|' + g.a; };
 TOP.applyResults = function () {
   var R = {}; try { R = JSON.parse(localStorage.getItem('fas-results')) || {}; } catch (e) {}
   Object.keys(TOP.lgs).forEach(function (lg) {
     var C = TOP.lgs[lg], n = 0, T = {}; if (!C) return;
+    if (!Array.isArray(C.table)) C.table = [];
     if (!C.table0) { C.table0 = JSON.stringify(C.table); C.games.forEach(function (g) { g.s0 = g.s || null; }); }
     C.table = JSON.parse(C.table0); C.table.forEach(function (r) { T[r[0]] = r; });
     var add = function (g, s, k) { var h = T[g.h], a = T[g.a]; if (!h || !a) return;
@@ -418,7 +419,7 @@ TOP.applyResults = function () {
       if (g.s0) add(g, g.s0, -1);
       add(g, [hs, as], 1); g.s = [hs, as]; g.ev = Array.isArray(r.ev) ? r.ev : []; g.own = 1; n++;
     });
-    C.table.sort(function (a, b) { return b[8] - a[8] || b[7] - a[7] || b[5] - a[5]; }); C.entered = n;
+    if (n) C.table.sort(function (a, b) { return b[8] - a[8] || b[7] - a[7] || b[5] - a[5]; }); C.entered = n;   // FAS's own order stands until the office enters a result
   });
 };
 TOP.applyResults();

@@ -381,3 +381,9 @@ table.cp-t.sq tr.ed input.in,table.cp-t.sq tr.ed select.in{width:100%;min-width:
 .cl-g{margin-top:22px}.cl-g h3{margin:0 0 10px;font:800 17px/1.2 var(--head)}.cl-g h3 small{margin-left:8px;font:500 13px/1 var(--text);color:var(--muted)}.cl-g[hidden],.cp-cl button[hidden]{display:none}
 .cp-cl button.cr{position:relative;padding-left:66px;min-height:66px}.cp-cl button.cr img{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:40px;height:40px;object-fit:contain}
 table.cp-t small{color:var(--muted)}
+/* Competitions overview */
+.cp-h{margin:24px 0 6px;font:800 17px/1.2 var(--head)}.cp-h small{margin-left:8px;font:500 13px/1 var(--text);color:var(--muted)}
+.cp-r.ov .fx-d small{display:block;margin-top:3px;font-size:12px;color:var(--muted)}.cp-r.ov .fx-d .tag{font-style:normal}.cp-r .fx-v b.late{color:var(--warn)}
+.cp-lcs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}.cp-lc{display:flex;flex-direction:column;gap:5px;align-items:flex-start;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--soft);color:var(--ink);text-align:left;font:inherit;cursor:pointer}.cp-lc:hover{background:var(--soft2)}.cp-lc b{font:800 16px/1.2 var(--head)}.cp-lc span{font-size:13.5px;color:var(--muted)}.cp-lc .tag{margin-top:6px;font-style:normal}
+.tabs .tab span.n{background:var(--red);color:#fff;border-radius:999px;padding:2px 7px;margin-left:6px;opacity:1}
+@media (max-width:1100px){.cp-lcs{grid-template-columns:minmax(0,1fr)}}
