@@ -167,11 +167,12 @@ TOP.squads = {
     ['Defenders', [['Hariss Harun', 'Lion City Sailors'], ['Joshua Pereira', 'Geylang International'], ['Raoul Suhaimi', 'Tampines Rovers'], ['Safuwan Baharudin', 'Selangor FC'], ['Ryhan Stewart', 'Lion City Sailors'], ['Lionel Tan', 'Lion City Sailors'], ['Darren Teh', 'Geylang International'], ['Andy Reefqy', 'Young Lions', { hide: 1, caps: '0', goals: '0', dob: '2008-07-14' }], ['Akram Azman', 'FC Jurong', { hide: 1, caps: '3', goals: '0', dob: '2000-11-21' }], ['Ikram Mikhail', 'Young Lions', { hide: 1, caps: '0', goals: '0', dob: '2005-08-05' }], ['Iryan Fandi', 'Young Lions', { hide: 1, caps: '0', goals: '0', dob: '2006-08-09' }], ['Bill Mamadou', 'Balestier Khalsa', { hide: 1, caps: '0', goals: '0', dob: '2001-09-08' }], ['Kieran Teo', 'Tanjong Pagar United', { hide: 1, caps: '0', goals: '0', dob: '2004-04-06' }], ['Christopher van Huizen', 'FC Jurong', { hide: 1, caps: '28', goals: '1', dob: '1992-11-28' }]]],
     ['Midfielders', [['Joel Chew', 'Young Lions'], ['Farhan Zulkifli', 'Lion City Sailors'], ['Hami Syahin', 'Lion City Sailors'], ['Haziq Kamarudin', 'FC Jurong'], ['Glenn Kweh', 'Lion City Sailors'], ['Nathan Mao', 'Young Lions'], ['Jacob Mahler', 'Tampines Rovers'], ['Kyoga Nakamura', 'Lion City Sailors'], ['Saifullah Akbar', 'Hougang United'], ['Shah Shahiran', 'Tampines Rovers'], ['Song Uiyoung', 'Lion City Sailors'], ['Harhys Stewart', 'Chiangrai United'], ['Woo Chun Wei', 'Balestier Khalsa'], ['Jared Gallagher', 'Tanjong Pagar United', { hide: 1, caps: '0', goals: '0', dob: '2002-01-18' }], ['Daniel Goh', 'Balestier Khalsa', { hide: 1, caps: '5', goals: '0', dob: '1999-08-13' }], ['Khairin Nadim', 'Hougang United', { hide: 1, caps: '0', goals: '0', dob: '2004-05-08' }], ['Ajay Robson', 'Young Lions', { hide: 1, caps: '0', goals: '0', dob: '2003-12-06' }], ['Syed Firdaus Hassan', 'FC Jurong', { hide: 1, caps: '1', goals: '0', dob: '1998-05-30' }], ['Jonan Tan', 'NK Dugopolje (CRO)', { hide: 1, caps: '0', goals: '0', dob: '2006-06-27' }]]],
     ['Forwards', [['Ilhan Fandi', 'Lion City Sailors'], ['Shawal Anuar', 'Lion City Sailors'], ['Amir Syafiz', 'Hougang United', { hide: 1, caps: '2', goals: '0', dob: '2004-06-21' }], ['Jordan Emaviwe', 'Hougang United', { hide: 1, caps: '11', goals: '0', dob: '2001-04-09' }], ['Faris Ramli', 'Tampines Rovers', { hide: 1, caps: '93', goals: '15', dob: '1992-08-24' }]]] ] },
-  lionesses: { asof: '7 July 2026', h: 'https://fas.org.sg/team/womens-national-team/#players', g: [
-    ['Goalkeepers', [['Izairida Shakira', 'Lion City Sailors'], ['Lamasan Chantale', 'IMG Academy'], ['Alysha Nasrina', 'Lion City Sailors']]],
-    ['Defenders', [['Rosnani Azman', 'Albirex Niigata (S)'], ['Yasmine Zaharin', 'IMG Academy'], ['Umairah Hamdan', 'Lion City Sailors'], ['Irsalina Irwan', 'Lion City Sailors'], ['Qarissa Putri', 'Frenz Circuit GDT'], ['Seri Nurinsyirah', 'IMG Academy'], ['Dhaniyah Qasimah', 'Lion City Sailors']]],
-    ['Midfielders', [['Mulan Ayliffe', 'FC Jurong'], ['Venetia Lim', 'Lion City Sailors'], ['Kyra Taylor', 'University of St Andrews'], ['Syazwani Ruzi', 'Lion City Sailors'], ['Lim Li Xian', 'Tiong Bahru'], ['Ain Salleh', 'Lion City Sailors'], ['Sarah Zu’risqha', 'Lion City Sailors'], ['Yuvika Suresh', 'IMG Academy']]],
-    ['Forwards', [['Danelle Tan', 'Nippon TV Tokyo Verdy Beleza'], ['Farhanah Ruhaizat', 'Geylang International'], ['Farah Nurzahirah', 'Lion City Sailors'], ['Naureen Qadriyah', 'Geylang International'], ['Raeka Ee', 'Lion City Sailors']]] ] }
+  // the 28 called up for the Bangladesh friendlies (fas.org.sg, 20 November 2026): caps, goals, birth dates and clubs are FAS's
+  lionesses: { asof: '20 November 2026', h: 'https://fas.org.sg/umairah-hamdan-named-lioness-captain-as-squad-announced-for-bangladesh-friendlies/', g: [
+    ['Goalkeepers', [['Alysha Naseri', 'Lion City Sailors', { caps: '1', goals: '0', dob: '2007-10-23' }], ['Lamasan Chantale', 'IMG Academy (USA)', { caps: '1', goals: '0', dob: '2009-01-11' }], ['Izairida Shakira', 'Chonburi FC (THA)', { caps: '16', goals: '0', dob: '2007-06-02' }], ['Talia Sachet', '', { caps: '0', goals: '0', dob: '2009-07-10' }]]],
+    ['Defenders', [['Dhaniyah Qasimah', 'Frenz Circuit GDT', { caps: '43', goals: '0', dob: '2004-07-07' }], ['Irsalina Irwan', 'Lion City Sailors', { caps: '18', goals: '0', dob: '2007-01-01' }], ['Umairah Hamdan', 'Lion City Sailors', { caps: '36', goals: '0', dob: '2002-03-11' }], ['Qarissa Putri', 'Frenz Circuit GDT', { caps: '10', goals: '0', dob: '2008-09-24' }], ['Seri Nurinsyirah', 'IMG Academy (USA)', { caps: '7', goals: '1', dob: '2009-01-29' }], ['Nurhidayu Naszri', 'Lion City Sailors', { caps: '25', goals: '0', dob: '2004-03-16' }], ['Kylie Loo', 'So Cal Blues Soccer Club (USA)', { caps: '0', goals: '0', dob: '2010-04-27' }], ['Nurerwadah Erwan', 'Lion City Sailors', { caps: '7', goals: '1', dob: '2004-06-26' }]]],
+    ['Midfielders', [['Putri Syaliza', 'West Torrens Birkalla SC (AUS)', { caps: '27', goals: '4', dob: '2003-03-17' }], ['Venetia Lim', 'Lion City Sailors', { caps: '31', goals: '1', dob: '2003-10-14' }], ['Kyra Taylor', 'University of St Andrews (Scotland)', { caps: '10', goals: '1', dob: '2006-06-19' }], ['Lim Li Xian', 'Frenz Circuit GDT', { caps: '43', goals: '2', dob: '1996-11-24' }], ['Aria Romano', 'IMG Academy (USA)', { caps: '0', goals: '0', dob: '2011-08-12' }], ['Ain Salleh', 'Lion City Sailors', { caps: '5', goals: '0', dob: '2010-01-07' }], ['Sarah Zu’risqha', 'Frenz Circuit GDT', { caps: '17', goals: '5', dob: '2006-07-24' }], ['Yuvika Suresh', 'IMG Academy (USA)', { caps: '5', goals: '1', dob: '2009-03-01' }], ['Natasha Naszri', 'Lion City Sailors', { caps: '10', goals: '0', dob: '2007-12-19' }], ['Farah Nurzahirah', 'Lion City Sailors', { caps: '16', goals: '1', dob: '2004-01-13' }], ['Naureen Qadriyah', '', { caps: '2', goals: '0', dob: '2009-06-09' }], ['Farhanah Ruhaizat', 'Frenz Circuit GDT', { caps: '54', goals: '8', dob: '1998-07-26' }], ['Raudhah Kamis', '', { caps: '30', goals: '5', dob: '1999-03-04' }]]],
+    ['Forwards', [['Danelle Tan', 'Nippon TV Tokyo Verdy Beleza (Japan)', { caps: '32', goals: '14', dob: '2004-10-25' }], ['Lila Tan', 'Manningham United Blues (AUS)', { caps: '7', goals: '0', dob: '2003-06-04' }], ['Amelia Tan', 'Lion City Sailors', { caps: '0', goals: '0', dob: '2011-10-03' }]]] ] }
 };
 
 // ---- competitions: the league table as spl.sg shows it after Matchweek 8 ----------------------------------------
@@ -269,7 +270,7 @@ TOP.playerPics = {'Izwan Mahbud': ['izwan-mahbud', 1], 'Ridhuan Barudin': ['ridh
 // the Lionesses' studio portraits (FAS's own shoot, supplied by Hafiz on 8 December); shirt numbers are not on them
 TOP.playerPics['Izairida Shakira'] = ['izairida-shakira', ''];
 TOP.playerPics['Lamasan Chantale'] = ['lamasan-chantale', ''];
-TOP.playerPics['Alysha Nasrina'] = ['alysha-nasrina', ''];
+TOP.playerPics['Alysha Naseri'] = ['alysha-nasrina', ''];
 TOP.playerPics['Umairah Hamdan'] = ['umairah-hamdan', ''];
 TOP.playerPics['Irsalina Irwan'] = ['irsalina-irwan', ''];
 TOP.playerPics['Qarissa Putri'] = ['qarissa-putri', ''];
@@ -285,6 +286,16 @@ TOP.playerPics['Danelle Tan'] = ['danelle-tan', ''];
 TOP.playerPics['Farhanah Ruhaizat'] = ['farhanah-ruhaizat', ''];
 TOP.playerPics['Farah Nurzahirah'] = ['farah-nurzahirah', ''];
 TOP.playerPics['Naureen Qadriyah'] = ['naureen-qadriyah', ''];
+TOP.playerPics['Talia Sachet'] = ['talia-sachet', ''];
+TOP.playerPics['Nurhidayu Naszri'] = ['nurhidayu-naszri', ''];
+TOP.playerPics['Kylie Loo'] = ['kylie-loo', ''];
+TOP.playerPics['Nurerwadah Erwan'] = ['nurerwadah-erwan', ''];
+TOP.playerPics['Putri Syaliza'] = ['putri-syaliza', ''];
+TOP.playerPics['Aria Romano'] = ['aria-romano', ''];
+TOP.playerPics['Natasha Naszri'] = ['natasha-naszri', ''];
+TOP.playerPics['Raudhah Kamis'] = ['raudhah-kamis', ''];
+TOP.playerPics['Lila Tan'] = ['lila-tan', ''];
+TOP.playerPics['Amelia Tan'] = ['amelia-tan', ''];
 
 // ---- squads as the office keeps them in the admin's Squads module. Until the database is in they live in this browser
 // (fas-squads: {team: [player]}); with nothing saved, the list is fas.org.sg's with the studio portraits attached. ----
