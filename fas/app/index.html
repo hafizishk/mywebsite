@@ -18,7 +18,8 @@
   if (wide && window.top === window && !/[?&](embed|full)\b/.test(q)) { location.replace('desktop.html' + q + location.hash); return; }
   var installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true || /FASApp/.test(navigator.userAgent), seen = false;
   try { seen = !!sessionStorage.getItem('fas-onb'); } catch (e) { seen = true; }
-  if (!installed && !seen && !/[?&](at|embed)=/.test(q)) location.replace('onboard.html' + q);
+  var first = true; try { first = !localStorage.getItem('fas-first'); } catch (e) { first = false; }   // the installed app shows the onboarding once, and again after reset.html
+  if ((installed ? first : !seen) && !/[?&](at|embed)=/.test(q)) location.replace('onboard.html' + q);
 })();
 </script>
 <link rel="stylesheet" href="app.css">

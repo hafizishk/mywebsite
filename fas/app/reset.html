@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en-SG">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06072E">
+<title>Start again: FAS</title>
+<style>html,body{margin:0;height:100%;background:#06072E}</style>
+<script>
+/* Puts this phone back to the start of the demonstration: signed out, no membership or family cards bought, nothing
+   checked in, predicted, used or read, and the opening and onboarding shown again. The look is kept, and so is what
+   the dashboard holds (fas-posts, fas-home, fas-coupons), which is the office's and not the supporter's. */
+(function () {
+  ['fas-acct', 'fas-first', 'fas-alerts', 'fas-alerts-seen', 'fas-checkin', 'fas-tix', 'fas-tix-alert', 'fas-tix-alerts', 'fas-coupons-demo', 'fas-partner-demo', 'fas-predict', 'fas-splash']
+    .forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+  ['fas-onb', 'fas-open', 'fas-tier', 'fas-fam', 'fas-saved-mock'].forEach(function (k) { try { sessionStorage.removeItem(k); } catch (e) {} });
+  var q = new URLSearchParams(location.search), k = new URLSearchParams(); if (q.has('look')) k.set('look', q.get('look')); k = k.toString();
+  location.replace('index.html' + (k ? '?' + k : ''));
+})();
+</script>
+</head>
+<body></body>
+</html>

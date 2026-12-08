@@ -85,7 +85,7 @@
     if (!inn) { if (S.google) { W.enter('hafiz'); pid = 'hafiz'; } else { W.signup(S.f.name, S.f.email); pid = 'me'; } }
     if (!junior && (!inn || ti !== W.tier)) W.join(ti, pid);
     if (junior) W.addFam(pid, 1); else if (fam) { var f0 = W.fam(pid); W.addFam(pid, Math.max(0, 2 - f0.jr), 1); }
-    try { sessionStorage.setItem('fas-onb', '1'); } catch (e) {}
+    try { sessionStorage.setItem('fas-onb', '1'); localStorage.setItem('fas-first', '1'); } catch (e) {}
     S.at = 3; S.busy = false; draw();
   }
   box.addEventListener('submit', function (e) {

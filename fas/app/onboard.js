@@ -91,7 +91,7 @@
   }
   function done(who) {
     save(); if (who) FASwho.set(who);   // who.js keeps which of the two example supporters is in use
-    try { sessionStorage.setItem('fas-onb', '1'); } catch (e) {}
+    try { sessionStorage.setItem('fas-onb', '1'); localStorage.setItem('fas-first', '1'); } catch (e) {}
     var k = new URLSearchParams();
     ['at', 'look'].forEach(function (p) { if (q.get(p)) k.set(p, q.get(p)); });
     location.href = 'index.html' + (String(k) ? '?' + k : '');
