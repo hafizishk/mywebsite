@@ -501,14 +501,17 @@
   try { av = localStorage.getItem('fas-app') || 'a'; } catch (e) {}
   if (AV[q.get('app')]) av = q.get('app');
   if (!AV[av]) av = 'a';
+  // the app band (Hafiz, 8 December, as the SPL site has it): what the app is, the two store badges, a QR to open it on a phone
+  // and a way in from the browser, beside three screens of the app itself. The badges are Google's and Apple's own files and
+  // lead nowhere yet: the app is not in the stores. The three options this replaced are in the history.
   function app() {
-    var el = $('#app'), eb = '<p class="eyebrow">Next phase · the app and the fan zone</p>', h = 'The league in your pocket';
-    var txt = 'The AIA Singapore Premier League app is in pilot. It shares one account and one matchday desk with this site, so a goal entered at the ground reaches the phone and the website together.';
-    var later = '<p class="later">Store dates: [APP STORE AND GOOGLE PLAY DATE]</p>', ph = function (s) { return '<span class="phone"><img src="assets/app/app-' + s + '.jpg" alt="" loading="lazy"></span>'; };
-    el.className = 'appsec av-' + av;
-    if (av === 'a') el.innerHTML = '<div class="wrap ap"><div class="ap-l">' + eb + '<h2>' + h + '</h2><p>' + txt + '</p><ul>' + TOP.app.map(function (a) { return '<li><i>' + I.tick + '</i><span><b>' + esc(a[0]) + '</b>' + esc(a[1]) + '</span></li>'; }).join('') + '</ul>' + later + '</div><div class="phones">' + ['matches', 'home', 'stats'].map(ph).join('') + '</div></div>';
-    else if (av === 'b') el.innerHTML = '<div class="wrap ab"><div class="ab-p">' + ph('home') + '</div><div class="ab-t">' + eb + '<h2>' + h + '</h2><p>' + txt + '</p><div class="ab-f">' + TOP.app.map(function (a) { return '<div><b>' + esc(a[0]) + '</b><span>' + esc(a[1]) + '</span></div>'; }).join('') + '</div>' + later + '</div></div>';
-    else el.innerHTML = '<div class="wrap"><div class="sh"><div><h2>' + h + '</h2><p>' + txt + '</p></div></div><div class="ac">' + [['matches', 'Fixtures and live scores', 'Every matchweek, with the score as it changes.'], ['home', 'Highlights and news', 'Goals, must-see moments and the stories of the round.'], ['stats', 'Stats and top scorers', 'Who leads the league, club by club.']].map(function (c) { return '<div class="acc"><b>' + c[1] + '</b><span>' + c[2] + '</span><span class="shot"><img src="assets/app/app-' + c[0] + '.jpg" alt="" loading="lazy"></span></div>'; }).join('') + '</div>' + later + '</div>';
+    var el = $('#app'), ph = function (s) { return '<span class="phone"><img src="assets/app/web-' + s + '.jpg" alt="" loading="lazy"></span>'; };
+    el.className = 'appsec';
+    el.innerHTML = '<div class="wrap"><div class="apb"><div class="apb-t"><p class="apb-k">On Android and iPhone</p><h2>The FAS app</h2>' +
+      '<p class="apb-p">News, fixtures and results for the Lions and the Lionesses, with tickets, the shop and your membership card. Follow your teams and the app keeps up with them.</p>' +
+      '<p class="apb-b"><a href="app/" aria-label="Get it on Google Play"><img src="assets/brands/google-play-badge.png" alt="Get it on Google Play" class="b-play" style="height:78px;width:auto;margin:-13px -11px"></a><a href="app/" aria-label="Download on the App Store"><img src="assets/brands/app-store-badge.svg" alt="Download on the App Store" class="b-apple" style="height:52px;width:auto"></a></p>' +
+      '<div class="apb-q"><img src="assets/app/qr-app.png" alt="QR code: open the app on your phone" width="120" height="120"><p>Scan with your phone to open the app.<a href="app/">Or try it in the browser</a></p></div></div>' +
+      '<div class="apb-ph" aria-hidden="true">' + ['shop', 'home', 'card'].map(ph).join('') + '</div></div></div>';
   }
   var jv = 'a'; // signed off: dark band with the membership panel
   function join() {
