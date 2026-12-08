@@ -318,7 +318,7 @@
   function stub() {
     var opens = new Date(k.getTime() - OPENS), isOpen = open();
     var count = function (v, w) { return '<div class="st-n"><b' + (S.torn ? ' class="bump"' : '') + '>' + v + '</b>' + w + '</div>'; };
-    var tk = '<a class="btn tkb' + (isOpen || S.ci ? ' line' : '') + '" href="' + esc(m.tickets) + '" target="_blank" rel="noopener">Open in Ticketek' + I.ext + '</a>';
+    var tk = '<a class="btn tkb' + (isOpen || S.ci ? ' line' : '') + '" href="' + esc(m.tickets) + '" target="_blank" rel="noopener">Open your tickets' + I.ext + '</a>';
     if (S.in && S.ci) {
       var W = who();
       return '<div class="st-go"><div><b>Checked in</b><span>' + (S.ci.at ? time(new Date(S.ci.at)) + ', ' : '') + esc(m.venue) + '</span></div>' + count(W.length, W.length === 1 ? 'cap' : 'caps') + '</div>' +
@@ -328,8 +328,8 @@
     if (going()) {
       var head = '<div class="st-go"><div><b>You’re going</b><span>' + toGo() + '</span></div>' + count(S.n, S.n === 1 ? 'ticket' : 'tickets') + '</div>';
       if (isOpen) return head + '<button class="btn tkb" data-ci>Check in at the ground</button>' + tk +
-        '<p class="st-q">Show your tickets in Ticketek at the gate, then check in here for your caps.</p>';
-      return head + tk + '<p class="st-q">Your tickets stay in Ticketek. Check-in opens here at ' + time(opens) + ' on ' + day(opens) + ', with a cap for ' + (S.n === 1 ? 'you' : 'each of you') + '.</p>';
+        '<p class="st-q">Show your tickets at the gate, then scan the code inside for your caps.</p>';
+      return head + tk + '<p class="st-q">Your tickets stay with the ticket seller. Check-in opens here at ' + time(opens) + ' on ' + day(opens) + ', with a cap for ' + (S.n === 1 ? 'you' : 'each of you') + '.</p>';
     }
     if (S.in && isOpen) {   // matchday, signed in, has not said they are going: the stub leads to check-in
       return '<div class="st-go one"><div><b>Matchday</b><span>' + toGo() + '</span></div></div>' +
@@ -413,7 +413,7 @@
   function alertOn() { return TOP.ahead.length > 0 && TOP.ahead.every(function (a) { return S.alerts[a[1]]; }); }
   function alertNote() {
     return alertOn() ? 'Kept on this phone. ' + (S.in ? 'You will be told when tickets go on sale.' : 'Sign up to get the alert.')
-      : 'Fixtures are not published yet. Tickets for every home international are sold on Ticketek.';
+      : 'Fixtures are not published yet. Tickets for every home international are sold by the match organiser’s ticket seller.';
   }
   function ahead() {
     if (!TOP.ahead.length) return '';
@@ -440,12 +440,18 @@
   // check-in: who is with you
   function sheet() {
     var c = S.sel.length;
+    // step two: the code FAS shows inside the ground (the big screen, the gates), new for every match; the phone's place is checked too
+    if (S.scan) return '<div class="sh-bg" data-close></div><div class="sh-p" role="dialog" aria-modal="true" aria-labelledby="sh-h"><span class="sh-g" aria-hidden="true"></span>' +
+      '<div class="sh-t"><h2 id="sh-h">' + (S.scan === 2 ? 'Code read' : 'Scan the code at the ground') + '</h2><button class="sh-x" data-close aria-label="Close">×</button></div>' +
+      '<p class="quiet">' + (S.scan === 2 ? esc(m.h[1]) + ' v ' + esc(m.a[1]) + ' · ' + esc(m.venue) + '.' : 'It is on the big screen and at the gates. Point your camera at it.') + '</p>' +
+      '<div class="scn' + (S.scan === 2 ? ' ok' : '') + '" aria-hidden="true"><i></i><i></i><i></i><i></i>' + (S.scan === 2 ? '<b>' + I.tick + '</b>' : '<span></span>') + '</div>' +
+      '<p class="quiet sm">A new code for every match, and the app checks that your phone is at the ground.</p></div>';
     return '<div class="sh-bg" data-close></div><div class="sh-p" role="dialog" aria-modal="true" aria-labelledby="sh-h"><span class="sh-g" aria-hidden="true"></span>' +
       '<div class="sh-t"><h2 id="sh-h">Who is with you?</h2><button class="sh-x" data-close aria-label="Close">×</button></div>' +
       '<p class="quiet">' + esc(m.h[1]) + ' v ' + esc(m.a[1]) + ' · ' + esc(m.venue) + '. Everyone you tick gets a cap.</p>' +
       '<ul>' + S.people.map(function (p, i) { var on = S.sel.indexOf(p.id) >= 0; return '<li><button role="checkbox" aria-checked="' + on + '" data-who="' + p.id + '"><i>' + I.tick + '</i><b>' + esc(p.name) + '</b><span>' + (i ? esc(p.tier) : 'You · ' + esc(p.tier)) + '</span></button></li>'; }).join('') + '</ul>' +
-      '<button class="btn wide go" data-tear' + (c ? '' : ' disabled') + '>' + (c ? 'Check in ' + c + ' · ' + (c === 1 ? 'one cap' : 'a cap each') : 'Tick who is here') + '</button>' +
-      '<p class="quiet sm">Caps go to the members on your account' + (S.n > S.people.length ? '; you have ' + S.n + ' tickets' : '') + '. [HOW A CAP IS CONFIRMED AT THE GATE: FAS TO DECIDE]</p></div>';
+      '<button class="btn wide go" data-tear' + (c ? '' : ' disabled') + '>' + (c ? 'Next: scan the code' : 'Tick who is here') + '</button>' +
+      '<p class="quiet sm">Caps go to the members on your account' + (S.n > S.people.length ? '; you have ' + S.n + ' tickets' : '') + '. A cap each once the code is read.</p></div>';
   }
 
   // ================= draw =================
@@ -475,12 +481,12 @@
     el.hidden = !S.sheet; el.innerHTML = S.sheet ? sheet() : '';
     document.body.classList.toggle('lock', S.sheet);
   }
-  function openSheet() {
+  function openSheet() { S.scan = 0; clearTimeout(S.scanT);
     S.sel = S.people.slice(0, Math.max(1, S.n)).map(function (p) { return p.id; });
     back = document.activeElement; S.sheet = true; drawSheet();
     var f = $('.sh-x'); if (f) f.focus();
   }
-  function closeSheet() {
+  function closeSheet() { S.scan = 0; clearTimeout(S.scanT);
     S.sheet = false; drawSheet();
     if (back && back.focus && document.contains(back)) back.focus();
   }
@@ -512,6 +518,8 @@
     },
     tear: function () {
       if (!S.sel.length) return;
+      if (!S.scan) { S.scan = 1; drawSheet(); clearTimeout(S.scanT); S.scanT = setTimeout(function () { if (S.scan !== 1) return; S.scan = 2; drawSheet(); S.scanT = setTimeout(function () { if (S.scan === 2) ACT.tear(); }, 900); }, 1900); return; }
+      S.scan = 0;
       S.ci = { match: key, who: S.sel.slice(), at: now().toISOString() }; save('fas-checkin', S.ci);
       closeSheet(); S.torn = true; render(); S.torn = false;
       var el = $('#stub'), r = el && el.getBoundingClientRect();
