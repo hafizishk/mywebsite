@@ -187,7 +187,7 @@
   }
 
   document.addEventListener('click', function (e) {
-    var el = e.target.closest('[data-follow],[data-alert],[data-look],[data-out]'), b;
+    var el = e.target.closest('[data-follow],[data-alert],button[data-look],[data-out]'), b;
     if (!el) return;
     if (el.dataset.follow != null) {
       var id = el.dataset.follow; follow(id, S.follows.indexOf(id) < 0);
@@ -205,7 +205,7 @@
     }
   });
   document.addEventListener('keydown', function (e) {   // the two looks behave as one radio group
-    var el = e.target.closest && e.target.closest('[data-look]');
+    var el = e.target.closest && e.target.closest('button[data-look]');
     if (!el || ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].indexOf(e.key) < 0) return;
     e.preventDefault(); $('[data-look="' + (el.dataset.look === 'light' ? 'glass' : 'light') + '"]').click();
   });

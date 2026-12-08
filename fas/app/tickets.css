@@ -1,5 +1,6 @@
 /* FAS supporters' app: the combined tab, option B, picked 7 December. Loaded after app.css.
-   Three parts: the Tickets screen's rules (tickets.css), the Shop rules this option uses (shop.css), then its own. */
+   Three parts: the Tickets screen's rules, the switch, then the Shop side: option A of the in-app shop, picked 8 December
+   (the store front, the product page over the screen, and the seller's page in the app's website panel). */
 
 /* ================= from tickets.css ================= */
 dl,dd{margin:0;padding:0}
@@ -235,92 +236,14 @@ body.lock{overflow:hidden}
   .lks{gap:16px}
 }
 
-/* ================= from shop.css ================= */
+/* ================= shared with the Shop side ================= */
 #app{--sheet:#10136B;--w:min(100vw,430px);--tile:#EAF0F0}
 html.lock{overflow:hidden}
 
-/* ================= the lead ================= */
-/* the kit photographs are shot on one flat pale ground (#EAF0F0); the same ground carries on behind the header */
-.ld{position:relative;height:calc(var(--w) + 196px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);color:#fff;isolation:isolate;display:flex;flex-direction:column;background:#EAF0F0}
-.ld-ph{position:absolute;z-index:-2;left:0;top:calc(34px + env(safe-area-inset-top));width:100%;display:block}
-.ld-ph img{display:block;width:100%;height:auto;aspect-ratio:1}
-.ld::before{content:'';position:absolute;z-index:-1;inset:0;pointer-events:none;
-  background:linear-gradient(180deg,rgba(6,7,46,.9) 0,rgba(6,7,46,.5) 58px,rgba(6,7,46,0) 118px,rgba(6,7,46,0) calc(var(--w) - 70px),rgba(6,7,46,.82) calc(var(--w) - 4px),#06072E calc(var(--w) + 30px))}
-.ld-t{margin-top:auto;padding:0 var(--pad) 50px}
-.ld-k{font-size:16px;font-weight:600;color:var(--sky)}
-.ld-t h1{margin-top:4px;font:700 33px/1.04 var(--head);letter-spacing:-.034em;text-wrap:balance}
-.ld-r{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:16px}
-.ld-r b{font:700 30px/1 var(--head);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+/* buttons the two sides share */
 .btn.sky{background:var(--sky);color:var(--navy)}
-.ld-r .btn{height:48px;padding:0 20px 0 26px;font-size:16.5px}
-.ld.none{height:300px;background:#06072E}
-
-/* ================= the sheet ================= */
-.sheet{position:relative;margin-top:-28px;border-radius:28px 28px 0 0;padding:4px 0 calc(128px + env(safe-area-inset-bottom));
-  background:linear-gradient(180deg,var(--sheet) 0,#0A0C4A 300px,#06072E 860px);box-shadow:0 -1px 0 rgba(255,255,255,.16),0 -18px 40px rgba(0,0,10,.4)}
-.g{margin-top:40px;padding:0 var(--pad)}
-.g.first{margin-top:22px}
-.gh{font:700 27px/1.04 var(--head);letter-spacing:-.03em}
-.gk{margin-top:5px;font-size:14.5px;color:var(--dim)}
-.pt{display:block;width:100%;text-align:left}
-.pt-i{display:block;border-radius:18px;overflow:hidden;background:var(--tile)}
-.pt-i img{display:block;width:100%;height:auto;object-fit:cover}
-.pt b{display:block;margin-top:10px;padding:0 2px;font:700 16px/1.18 var(--head);letter-spacing:-.018em;color:var(--ink);text-wrap:pretty}
-.pt small{display:block;margin-top:4px;padding:0 2px;font-size:15.5px;color:var(--soft);font-variant-numeric:tabular-nums}
-/* this season's kits: tall tiles in a row that slides */
-.kr{gap:12px;margin:16px calc(var(--pad) * -1) 0}
-.kr li{width:214px}
-.kr .pt-i{border-radius:22px}
-.kr .pt-i img{aspect-ratio:5/7;transform:scale(1.16);transform-origin:50% 42%}
-.kr .pt b{margin-top:12px;font-size:19px;letter-spacing:-.024em}
-.kr .pt small{font-size:16.5px}
-.kr::after{content:'';flex:none;width:1px}
-/* the rest: two to a row, each photograph in a shape that suits it */
-.gr{display:grid;grid-template-columns:1fr 1fr;gap:20px 12px;margin-top:16px}
-.port .pt-i img{aspect-ratio:4/5}
-.land .pt-i img{aspect-ratio:3/2}
-.ft{margin-top:44px;padding:0 var(--pad)}
 .btn.line{width:100%;height:52px;font-size:16px;background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.500px var(--edge)}
-.ft .quiet{margin-top:16px;text-wrap:pretty}
-.ft .quiet+.quiet{margin-top:8px}
-
-/* ================= a product: a sheet from the foot of the screen ================= */
-#pd{position:fixed;z-index:40;inset:0;left:50%;transform:translateX(-50%);width:min(100%,430px);display:flex;align-items:flex-end}
-#pd[hidden]{display:none}
-.pd-bg{position:absolute;inset:0;background:rgba(6,7,46,.66);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .25s ease}
-.pd-s{position:relative;width:100%;max-height:calc(100vh - 36px - env(safe-area-inset-top));overflow:auto;border-radius:28px 28px 0 0;background:#10136B;color:var(--ink);
-  box-shadow:0 -1px 0 rgba(255,255,255,.16),0 -20px 50px rgba(0,0,10,.5);transform:translateY(40px);opacity:0;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .2s ease}
-#pd.in .pd-bg{opacity:1}
-#pd.in .pd-s{transform:none;opacity:1}
-.pd-x{position:absolute;z-index:2;right:14px;top:14px;background:rgba(6,7,46,.62);color:#fff}
-.pd-i{background:var(--tile)}
-.pd-i img{display:block;width:100%;height:auto;max-height:min(430px,50vh);object-fit:cover}
-.pd-i.sq img{aspect-ratio:1;object-position:50% 20%}
-.pd-b{padding:20px var(--pad) calc(26px + env(safe-area-inset-bottom))}
-.pd-k{font-size:15px;font-weight:600;color:var(--sky)}
-.pd-b h2{margin-top:4px;font:700 29px/1.06 var(--head);letter-spacing:-.03em;text-wrap:balance}
-.pd-p{margin-top:10px;font:700 25px/1 var(--head);letter-spacing:-.025em;font-variant-numeric:tabular-nums}
-.pd-b .btn.wide{display:flex;width:100%;height:54px;margin-top:20px;font-size:17px}
-.pd-b .quiet{margin-top:12px;text-align:center}
-
-/* ================= Daylight ================= */
-#app[data-look=light]{--sheet:#F3F5F8}
-#app[data-look=light] .ld::before{background:linear-gradient(180deg,rgba(10,12,74,.9) 0,rgba(10,12,74,.5) 58px,rgba(10,12,74,0) 118px,rgba(10,12,74,0) calc(var(--w) - 70px),rgba(10,12,74,.82) calc(var(--w) - 4px),#0A0C4A calc(var(--w) + 30px))}
-#app[data-look=light] .ld .btn.sky{background:var(--sky);color:var(--navy)}
-#app[data-look=light] .sheet{background:var(--sheet);box-shadow:0 -18px 40px rgba(6,7,46,.3)}
-#app[data-look=light] .pt-i{box-shadow:0 1px 2px rgba(11,12,60,.05),0 10px 24px rgba(11,12,60,.08)}
 #app[data-look=light] .btn.line{background:transparent;color:var(--navy);box-shadow:inset 0 0 0 1.500px rgba(11,12,60,.22)}
-#app[data-look=light] .pd-s{background:#fff;box-shadow:0 -20px 50px rgba(6,7,46,.3)}
-#app[data-look=light] .pd-k{color:var(--navy2)}
-#app[data-look=light] .pd-b .btn.sky.wide{background:var(--navy);color:#fff}
-#app[data-look=light] .sheet :focus-visible,#app[data-look=light] .pd-b :focus-visible{outline-color:#161A78}
-
-@media (max-width:374px){
-  .ld-t h1{font-size:30px}
-  .kr li{width:198px}
-  .pd-b h2{font-size:26px}
-}
-@media (prefers-reduced-motion:reduce){.pd-bg,.pd-s{transition:none}}
 
 /* ================= option B: the switch ================= */
 .seg{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:16px var(--pad) 0;padding:4px;height:52px;border-radius:26px;
@@ -330,16 +253,9 @@ html.lock{overflow:hidden}
 .seg i{width:8px;height:8px;border-radius:50%;background:var(--red)}
 #app[data-tab=tickets] .tk{margin-top:calc(22px + var(--n,0) * 9px)}
 #app[data-tab=tickets] .tx-none{margin-top:30px}
-/* the Shop side: the photograph runs under the header and the switch, as shop.css has it */
-#app[data-tab=shop]{overflow:clip;padding-bottom:0}
-#app[data-tab=shop] .foot{display:none}
-#app[data-tab=shop] .ld{height:calc(var(--w) + 232px + env(safe-area-inset-top))}
-#app[data-tab=shop] .ld-ph{top:calc(70px + env(safe-area-inset-top))}
-#app[data-tab=shop] .ld::before{background:linear-gradient(180deg,rgba(6,7,46,.94) 0,rgba(6,7,46,.62) 96px,rgba(6,7,46,0) 168px,rgba(6,7,46,0) calc(var(--w) - 34px),rgba(6,7,46,.82) calc(var(--w) + 32px),#06072E calc(var(--w) + 66px))}
 #app[data-look=light] .seg{background:#fff;border-color:rgba(11,12,60,.06);box-shadow:0 4px 14px rgba(11,12,60,.08);-webkit-backdrop-filter:none;backdrop-filter:none}
 #app[data-look=light] .seg button{color:rgba(11,12,60,.62)}
 #app[data-look=light] .seg [aria-selected=true]{background:var(--navy);color:#fff}
-#app[data-look=light][data-tab=shop] .ld::before{background:linear-gradient(180deg,rgba(10,12,74,.94) 0,rgba(10,12,74,.62) 96px,rgba(10,12,74,0) 168px,rgba(10,12,74,0) calc(var(--w) - 34px),rgba(10,12,74,.82) calc(var(--w) + 32px),#0A0C4A calc(var(--w) + 66px))}
 /* the bar: five items now, and "Competitions" is the longest word in it */
 .bar .nav{letter-spacing:-.01em}
 button.nav{padding:0}
@@ -347,8 +263,111 @@ button.nav{padding:0}
 #tix .sh+.gk{padding:0 var(--pad);margin-top:-8px}
 html.lock{overflow:hidden}
 
-/* the switch sat over the model's face: the picture starts lower, clear of it (Hafiz, 7 December) */
-#app[data-tab=shop] .ld{height:calc(var(--w) + 284px + env(safe-area-inset-top))}
-#app[data-tab=shop] .ld-ph{top:calc(122px + env(safe-area-inset-top))}
-#app[data-tab=shop] .ld::before{background:linear-gradient(180deg,rgba(6,7,46,.94) 0,rgba(6,7,46,.62) 120px,rgba(6,7,46,0) 200px,rgba(6,7,46,0) calc(var(--w) + 18px),rgba(6,7,46,.82) calc(var(--w) + 84px),#06072E calc(var(--w) + 118px))}
-#app[data-look=light][data-tab=shop] .ld::before{background:linear-gradient(180deg,rgba(10,12,74,.94) 0,rgba(10,12,74,.62) 120px,rgba(10,12,74,0) 200px,rgba(10,12,74,0) calc(var(--w) + 18px),rgba(10,12,74,.82) calc(var(--w) + 84px),#0A0C4A calc(var(--w) + 118px))}
+
+/* ================= the Shop side: option A of the in-app shop (picked 8 December) ================= */
+#app[data-tab=shop] .foot{display:none}
+#app[data-look=light][data-tab=shop] #tix :focus-visible,#app[data-look=light] #pd :focus-visible{outline-color:#161A78}
+#app[data-look=light] .hr :focus-visible{outline-color:#B8D8E8}
+/* the header: the crest and the buttons stay where the Tickets side has them; the tab's name sits between */
+.s-top{gap:12px;justify-content:flex-start}
+.s-h{flex:1;min-width:0;font:700 25px/1 var(--head);letter-spacing:-.028em}
+
+/* pill filters: one row that scrolls inside itself */
+.fp{display:flex;gap:8px;padding:14px var(--pad) 2px;overflow-x:auto;scrollbar-width:none}
+.fp::-webkit-scrollbar{display:none}
+.fp button{flex:none;height:40px;padding:0 17px;border-radius:20px;font:600 15.5px/1 'Source Sans 3',system-ui,sans-serif;color:var(--soft);box-shadow:inset 0 0 0 1.5px var(--edge);white-space:nowrap}
+.fp [aria-pressed=true]{background:#fff;color:var(--navy);box-shadow:none;font-weight:700}
+.fp::after{content:'';flex:none;width:calc(var(--pad) - 8px)}
+#app[data-look=light] .fp button{background:#fff;box-shadow:inset 0 0 0 1px rgba(11,12,60,.1)}
+#app[data-look=light] .fp [aria-pressed=true]{background:var(--navy);color:#fff;box-shadow:none}
+
+.strip{margin-top:12px;padding:10px var(--pad);background:rgba(255,255,255,.08);font-size:14px;font-weight:600;line-height:1.3;text-align:center;color:var(--soft);text-wrap:balance}
+#app[data-look=light] .strip{background:var(--navy);color:#fff}
+
+/* the lead: a tall photograph for each of this season's kits. It is in the page's flow, below the header, the switch,
+   the pills and the strip, so none of them can lie over the model's face (Hafiz, 7 December). */
+.hr{position:relative;background:var(--tile);color:#fff}
+.hr-w{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.hr-w::-webkit-scrollbar{display:none}
+.hr-w li{position:relative;flex:none;width:100%;height:516px;scroll-snap-align:start;isolation:isolate}
+.hr-w img{position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.hr-w li::before{content:'';position:absolute;z-index:-1;inset:0;background:linear-gradient(180deg,rgba(6,7,46,0) 44%,rgba(6,7,46,.74) 66%,rgba(6,7,46,.96) 88%)}
+.hr-t{position:absolute;left:0;right:0;bottom:0;padding:0 var(--pad) 40px}
+.hr-k{font-size:15.5px;font-weight:600;color:var(--sky)}
+.hr-t h2{margin-top:4px;font:700 31px/1.04 var(--head);letter-spacing:-.034em;text-wrap:balance}
+.hr-s{margin:8px 0 16px;font-size:17px;color:rgba(255,255,255,.84)}
+#tix .hr .btn,#app[data-look=light] #tix .hr .btn{height:54px;font-size:17px;background:#fff;color:var(--navy)}
+.hr-d{position:absolute;left:0;right:0;bottom:15px;display:flex;justify-content:center;gap:8px;pointer-events:none}
+.hr-d i{width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.7)}
+.hr-d i.on{background:#fff}
+#app[data-look=light] .hr-w li::before{background:linear-gradient(180deg,rgba(10,12,74,0) 44%,rgba(10,12,74,.74) 66%,rgba(10,12,74,.96) 88%)}
+
+/* a product card: the photograph on its pale ground, the price in bold, the name beneath */
+.pc{position:relative;min-width:0}
+.pc-o{display:block;width:100%;text-align:left}
+.pc-i{position:relative;display:block;border-radius:16px;overflow:hidden;background:var(--tile)}
+.pc-i img{width:100%;aspect-ratio:4/5;object-fit:cover}
+.pc-tag{position:absolute;left:10px;bottom:10px;padding:5px 9px;border-radius:7px;background:#fff;color:var(--navy);font:700 12.5px/1 var(--head);letter-spacing:-.005em}
+.pc b{display:block;margin-top:10px;font:700 18px/1 var(--head);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.pc-n{display:block;margin-top:5px;font-size:15px;line-height:1.28;color:var(--soft);text-wrap:pretty}
+#app[data-look=light] .pc-i{box-shadow:0 1px 2px rgba(11,12,60,.05),0 8px 20px rgba(11,12,60,.07)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:22px 12px;padding:0 var(--pad)}
+.gh{padding:0 var(--pad);font:700 26px/1.06 var(--head);letter-spacing:-.026em}
+.gh.sm{font-size:22px;padding-bottom:14px}
+.gk{padding:5px var(--pad) 16px;font-size:15px;color:var(--dim)}
+.sec{padding-top:34px}
+.sec .gk{padding-bottom:14px}
+.row{gap:12px;padding-bottom:4px}
+.row .pc{width:44%}
+.row::after{content:'';flex:none;width:calc(var(--pad) - 12px)}
+/* the wide tile: the way into this season's kits */
+.wt{position:relative;display:flex;align-items:flex-end;gap:10px;width:calc(100% - 2*var(--pad));margin:34px var(--pad) 0;aspect-ratio:16/10;padding:0 16px 16px;border-radius:18px;overflow:hidden;background:var(--tile);color:#fff;text-align:left;isolation:isolate}
+.wt img{position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 16%}
+.wt::before{content:'';position:absolute;z-index:-1;inset:0;background:linear-gradient(180deg,rgba(6,7,46,0) 40%,rgba(6,7,46,.86))}
+.wt span{flex:1}
+.wt b{display:block;font:700 25px/1.05 var(--head);letter-spacing:-.028em}
+.wt small{display:block;margin-top:4px;font-size:15.5px;color:rgba(255,255,255,.84)}
+.cat{padding-top:26px}
+.cat .gh{font-size:31px}
+.s-note{padding:26px var(--pad) 0}
+
+/* ---- a product: a page over the screen (#pd) ---- */
+#pd{position:fixed;z-index:30;top:0;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,430px);overflow-y:auto;overscroll-behavior:contain;background:var(--deep);color:var(--ink);animation:pin .22s ease both}
+#pd[hidden]{display:none}
+#app[data-look=light] #pd{background:#F3F5F8}
+@keyframes pin{from{opacity:0;transform:translate(-50%,18px)}}
+.pp{position:relative;min-height:100%;display:flex;flex-direction:column}
+.pp-top{position:absolute;z-index:3;left:0;right:0;top:env(safe-area-inset-top);display:flex;padding:12px 16px 0}
+.pp-top .rb,#app[data-look=light] .pp-top .rb{background:#fff;border-color:transparent;color:var(--navy);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 1px 2px rgba(11,12,60,.06),0 6px 16px rgba(11,12,60,.14)}
+.pp-ph{background:var(--tile)}
+.pp-ph img{width:100%;aspect-ratio:1;object-fit:cover}
+.pp-ph.wide img{aspect-ratio:4/3}
+.pp-b{padding:20px var(--pad) 0}
+.pp-k{font-size:15px;font-weight:600;color:var(--link)}
+.pp-b h1{margin-top:4px;font:700 29px/1.06 var(--head);letter-spacing:-.03em;text-wrap:balance}
+.pp-p{margin-top:10px;font:700 27px/1 var(--head);letter-spacing:-.028em;font-variant-numeric:tabular-nums}
+.pp-r{margin:20px 14px 0;border-radius:18px;background:var(--glass);border:1px solid var(--edge)}
+.pp-r>li{display:flex;align-items:center;gap:12px;min-height:56px;padding:11px 16px}
+.pp-r .rk{flex:none;width:76px;font-size:14.5px;color:var(--dim)}
+.pp-r .rv{flex:1;min-width:0;font-size:16px;font-weight:600;line-height:1.25}
+.pp-r .rv small{display:block;margin-top:2px;font-size:13.5px;font-weight:400;color:var(--dim);overflow-wrap:anywhere}
+#app[data-look=light] .pp-r{box-shadow:0 1px 2px rgba(11,12,60,.05),0 10px 26px rgba(11,12,60,.06)}
+.pp-foot{position:sticky;z-index:2;bottom:0;margin-top:auto;padding:26px var(--pad) calc(18px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(6,7,46,0),var(--deep) 30%)}
+#app[data-look=light] .pp-foot{background:linear-gradient(180deg,rgba(243,245,248,0),#F3F5F8 30%)}
+.pp-foot .btn.wide{height:54px;font-size:17px}
+.pp-foot .quiet{margin-top:10px;text-align:center}
+
+/* ---- the seller's page in the app's website panel (#web is nav.js's, and sits outside #app: no variables here) ---- */
+#web header b small{display:block;margin-top:2px;font-weight:400;font-size:13px;color:rgba(255,255,255,.72);overflow:hidden;text-overflow:ellipsis}
+.wv-f{flex:none;margin:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:#0A0C4A;color:rgba(255,255,255,.78);font:400 14.5px/1.3 'Source Sans 3',system-ui,sans-serif;text-align:center}
+.wv-f a{color:#B8D8E8;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.wv-no{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;max-width:430px;margin:0 auto;padding:24px 28px 72px;background:#06072E;color:#fff;text-align:center;font:400 16px/1.42 'Source Sans 3',system-ui,sans-serif}
+.wv-no img{width:132px;aspect-ratio:1;object-fit:cover;border-radius:18px;background:#EAF0F0}
+.wv-no h2{margin:24px 0 0;font:700 25px/1.1 Head,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.026em;text-wrap:balance}
+.wv-no p{margin:10px 0 0;color:rgba(255,255,255,.74);text-wrap:pretty}
+.wv-go{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:54px;margin-top:24px;border-radius:999px;background:#B8D8E8;color:#0A0C4A;font:700 17px/1 Head,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.01em}
+.wv-go svg{width:18px;height:18px;stroke-width:2.2}
+
+@media (max-width:374px){.hr-w li{height:486px}.hr-t h2{font-size:28px}.s-h{font-size:23px}.pp-b h1{font-size:26px}.g2{gap:20px 10px}}
+@media (prefers-reduced-motion:reduce){#pd{animation:none}}
