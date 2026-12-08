@@ -135,7 +135,7 @@
     var L = KITS.length ? KITS : P.slice(0, 1);
     return '<section class="hr" aria-label="' + esc(groupOf(L[0])) + '"><ul class="hr-w" id="hr-w">' + L.map(function (p) {
       return '<li><img src="' + esc(p.img) + '" alt="' + esc(ALT[p.id] || '') + '"><div class="hr-t"><p class="hr-k">' + esc(groupOf(p)) + '</p><h2>' + esc(p.name) + '</h2>' +
-        '<p class="hr-s">' + (p.price ? esc(p.price) + ' · ' : '') + 'sold by ' + esc(p.seller) + '</p><button class="btn wide" data-item="' + esc(p.id) + '">' + (p.kit || p.champ ? 'See the jersey' : 'See it') + '</button></div></li>';
+        '<p class="hr-s">' + esc(p.price || '') + '</p><button class="btn wide" data-item="' + esc(p.id) + '">' + (p.kit || p.champ ? 'See the jersey' : 'See it') + '</button></div></li>';
     }).join('') + '</ul>' + (L.length > 1 ? '<p class="hr-d" aria-hidden="true">' + L.map(function (p, i) { return '<i' + (i ? '' : ' class="on"') + '></i>'; }).join('') + '</p>' : '') + '</section>';
   }
   // who sells: each seller named once, from the links in the data
@@ -144,14 +144,14 @@
     return 'Sold by ' + n.join(' and by ') + '. You pay on their page.';
   }
   function front() {
-    var h = '<p class="strip">' + esc(soldBy()) + '</p>' + hero(), k = KITS, s = SHOPEE;
-    if (s.length) h += '<section class="sec"><h2 class="gh">From the official store</h2><p class="gk">' + howMany(s.length, ['item', 'items']) + ' · sold by ' + esc(s[0].seller) + '</p>' +
+    var h = hero(), k = KITS, s = SHOPEE;
+    if (s.length) h += '<section class="sec"><h2 class="gh">From the official store</h2><p class="gk">' + howMany(s.length, ['item', 'items']) + '</p>' +
       '<ul class="row hs">' + s.map(function (p) { return card(p, tagOf(p)); }).join('') + '</ul></section>';
     if (k.length > 1) h += '<button class="wt" data-g="kits"><img src="' + esc(k[1].img) + '" alt="' + esc(ALT[k[1].id] || '') + '" loading="lazy"><span><b>' + esc(groupOf(k[0])) + '</b><small>' + howMany(k.length, ['jersey', 'jerseys']) + ' at ' + esc(k[0].shop) + '</small></span>' + I.go + '</button>';
     return h;
   }
   function category(g) {
-    return '<section class="cat"><h2 class="gh">' + esc(g.t) + '</h2><p class="gk">' + howMany(g.list.length, g.unit) + ' · sold by ' + esc(g.list[0].seller) + '</p>' +
+    return '<section class="cat"><h2 class="gh">' + esc(g.t) + '</h2><p class="gk">' + howMany(g.list.length, g.unit) + '</p>' +
       '<ul class="g2">' + g.list.map(function (p) { return card(p, g.k === 'store' ? tagOf(p) : ''); }).join('') + '</ul></section>';
   }
   // the header of the Shop side: the crest and the buttons where the Tickets side has them, with the tab's name between
@@ -164,7 +164,7 @@
     var g = GROUPS.filter(function (x) { return x.k === S.g; })[0];
     if (!P.length) return storeTop() + seg() + '<div role="tabpanel" aria-labelledby="seg-shop"><p class="tx-none">Nothing is listed yet.</p></div>';
     return storeTop() + seg() + '<div role="tabpanel" aria-labelledby="seg-shop">' + pills() + (g ? category(g) : front()) +
-      '<div class="s-note"><p class="quiet">The app does not sell. Buy opens the seller’s own page; sizes, stock, delivery and payment are the seller’s.</p></div></div>';
+      '</div>';
   }
 
   // ================= the Membership side: the tiers as cards, then the tiers compared =================
