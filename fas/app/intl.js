@@ -23,10 +23,10 @@
   var ORD = ['', 'first', 'second', 'third', 'fourth', 'fifth'];
 
   // ---- the supporter ----
-  var ME = { in: false, initial: 'S' };
+  var ME = { in: false, initial: 'N' };
   (function () {
     var a = load('fas-acct');
-    if (a && typeof a === 'object') { ME.in = !!a.in; ME.initial = String(a.initial || 'S').slice(0, 1); }
+    if (a && typeof a === 'object') { ME.in = !!a.in; ME.initial = 'N'; }
     if (q.has('in')) ME.in = q.get('in') !== '0';
   })();
 

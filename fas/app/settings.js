@@ -32,7 +32,7 @@
   }
 
   // ---- the account: the website's key and shape, with its defaults (match and tickets on, news off), as me.js ----
-  function account() { var a = load('fas-acct'); return a && typeof a === 'object' ? a : { in: false, initial: 'S', teams: [], alerts: {} }; }
+  function account() { var a = load('fas-acct'); return a && typeof a === 'object' ? a : { in: false, initial: 'N', teams: [], alerts: {} }; }
   var S = { in: false, alerts: {}, offers: false, was: null };
   (function () {
     var a = account(); S.in = !!a.in;

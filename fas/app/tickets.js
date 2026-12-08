@@ -45,7 +45,7 @@
 
   // ---- the state ----
   var S = {
-    in: false, initial: 'S',            // the supporter's account: the website's key
+    in: false, initial: 'N',            // the supporter's account: the website's key
     caps: 7,                            // the example supporter in the membership proposal (members.html)
     n: 0,                               // tickets the supporter says they bought for this match
     ci: null,                           // the check-in: {match, who: [ids], at}
@@ -61,12 +61,12 @@
   };
   (function () {
     var a = load('fas-acct'), t = load('fas-tix'), c = load('fas-checkin');
-    if (a && typeof a === 'object') { S.in = !!a.in; S.initial = String(a.initial || 'S').slice(0, 1); }
+    if (a && typeof a === 'object') { S.in = !!a.in; S.initial = 'N'; }
     if (q.has('in')) S.in = q.get('in') !== '0';
     if (t && t.match === key && t.n >= 1 && t.n <= 6) S.n = Math.round(t.n);
     if (q.has('going')) S.n = num('going', 0, 6);
     if (c && c.match === key && Array.isArray(c.who)) S.ci = c;
-    S.people = [{ id: 'me', name: '[NAME]', tier: M.tiers[1][0] }];
+    S.people = [{ id: 'me', name: 'Navin Nambiar', tier: M.tiers[1][0] }];
     for (var i = 1; i <= S.kids; i++) S.people.push({ id: 'c' + i, name: '[CHILD ' + i + ']', tier: M.tiers[2][0] });
     if (q.get('checked') === '1' && m && S.in) { S.n = S.n || 1; S.ci = { match: key, who: S.people.slice(0, S.n).map(function (p) { return p.id; }), at: now().toISOString() }; }
   })();
@@ -375,7 +375,7 @@
     return '<article class="mc' + (kid ? ' jr' : '') + '" aria-label="' + esc(p.tier) + ' card, ' + esc(p.name) + '">' +
       '<img class="mc-w" src="' + A + 'fas-crest.png" alt="">' +
       '<span class="mc-t"><img src="' + A + 'fas-crest.png" alt="" width="40" height="40">' + esc(p.tier) + '</span>' +
-      '<span class="mc-r"><span class="mc-id"><span class="mc-n">' + esc(p.name) + '</span><span class="mc-no">' + (kid ? 'On [NAME]’s account' : 'No. [000000]') + '</span></span>' +
+      '<span class="mc-r"><span class="mc-id"><span class="mc-n">' + esc(p.name) + '</span><span class="mc-no">' + (kid ? 'On Navin’s account' : 'No. [000000]') + '</span></span>' +
       (kid ? '<span class="mc-c ph">' + plus + '<b>[CAPS]</b></span>'
         : '<span class="mc-c">' + plus + '<b' + (S.torn && plus ? ' class="bump"' : '') + '>' + caps() + '</b>caps</span>') +
       '</span></article>';

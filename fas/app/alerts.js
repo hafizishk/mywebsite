@@ -38,10 +38,10 @@
   function ko(m) { return at(m.date, m.time); }
 
   // ---- the account: the website's key and shape, with its defaults (match and tickets on, news off) ----
-  var S = { in: false, initial: 'S', follows: [], on: {} };
+  var S = { in: false, initial: 'N', follows: [], on: {} };
   (function () {
     var a = load('fas-acct'); if (!a || typeof a !== 'object') a = {};
-    S.in = !!a.in; S.initial = String(a.initial || 'S').slice(0, 1);
+    S.in = !!a.in; S.initial = 'N';
     S.follows = Array.isArray(a.teams) ? a.teams.map(String).filter(function (id) { return IDS.indexOf(id) >= 0; }) : [];
     if (q.has('in')) S.in = q.get('in') !== '0';
     if (q.has('teams')) S.follows = q.get('teams').split(',').filter(function (id) { return IDS.indexOf(id) >= 0; });

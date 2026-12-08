@@ -40,14 +40,14 @@
   // ---- the state ----
   var S = {
     team: 'all',                        // the filter under the header
-    in: false, initial: 'S',            // the supporter's account: the website's key
+    in: false, initial: 'N',            // the supporter's account: the website's key
     caps: 7,                            // the example supporter in the membership proposal (members.html)
     picks: load('fas-predict') || {},   // score predictions: the website's own store, so a pick made there shows here
     score: [1, 0]
   };
   (function () {
     var a = load('fas-acct');
-    if (a && typeof a === 'object') { S.in = !!a.in; S.initial = String(a.initial || 'S').slice(0, 1); }
+    if (a && typeof a === 'object') { S.in = !!a.in; S.initial = 'N'; }
     if (q.has('in')) S.in = q.get('in') !== '0';
     var p = S.picks[nextKey];
     if (p && p.length === 2) S.score = [+p[0] || 0, +p[1] || 0];

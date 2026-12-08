@@ -144,7 +144,7 @@ window.FASL = (function () {
   }
 
   var lv = LEVEL, into = TOTAL % PER;
-  return { esc: esc, keep: keep, I: I, bar: bar, head: head, from: from, out: out, signedIn: signedIn, initial: String(acct.initial || 'S').slice(0, 1),
+  return { esc: esc, keep: keep, I: I, bar: bar, head: head, from: from, out: out, signedIn: signedIn, initial: 'N',
     M: M, tier: TIER, caps: CAPS, capNext: nx, per: PER, level: lv, into: into, toGo: PER - into, act: ACT, coupons: COUPONS,
     next: HOLD.filter(function (c) { return c.lv > lv; }).sort(function (a, b) { return a.lv - b.lv; })[0], state: state, line: line, usedAt: usedAt, when: when, qr: qr, wire: wire,
     ready: function () { return COUPONS.filter(function (c) { return state(c) === 'ready'; }).length; },

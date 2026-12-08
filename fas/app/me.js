@@ -35,13 +35,13 @@
 
   // ---- the account: the website's key and shape, with the website's defaults (match and tickets on, news off) ----
   function account() {
-    var a = load('fas-acct'); if (!a || typeof a !== 'object') a = { in: false, initial: 'S', teams: [], alerts: {} };
+    var a = load('fas-acct'); if (!a || typeof a !== 'object') a = { in: false, initial: 'N', teams: [], alerts: {} };
     return a;
   }
-  var S = { in: false, initial: 'S', follows: [], alerts: {}, caps: 7 /* the example supporter in the membership proposal, as app.js */, email: '', bad: false };
+  var S = { in: false, initial: 'N', follows: [], alerts: {}, caps: 7 /* the example supporter in the membership proposal, as app.js */, email: '', bad: false };
   (function () {
     var a = account();
-    S.in = !!a.in; S.initial = String(a.initial || 'S').slice(0, 1);
+    S.in = !!a.in; S.initial = 'N';
     S.follows = Array.isArray(a.teams) ? a.teams.map(String) : [];
     TOP.alerts.forEach(function (x) { S.alerts[x[0]] = a.alerts && x[0] in a.alerts ? !!a.alerts[x[0]] : x[0] !== 'news'; });
     if (q.has('in')) S.in = q.get('in') !== '0';
@@ -113,7 +113,7 @@
   function card() {
     var n = names();
     if (S.in) return '<section class="card" aria-label="Your account">' +
-      '<div class="who"><span class="ini" aria-hidden="true">' + esc(S.initial) + '</span><p><b>[NAME]</b><span>[EMAIL]</span></p></div>' +
+      '<div class="who"><span class="ini" aria-hidden="true">' + esc(S.initial) + '</span><p><b>Navin Nambiar</b><span>navin.nambiar@example.com</span></p></div>' +
       '<p class="fol">' + (n ? 'Following <b>' + esc(n) + '</b>' : 'No team followed yet. Choose yours below.') + '</p>' +
       '<a class="tix yc" href="card.html' + keep() + '"><b>Your card</b><span>' + esc(FASL.tier[0]) + ' · <strong>' + S.caps + '</strong> caps · Level <strong>' + FASL.level + '</strong></span>' + I.go + '</a>' +
       '<a class="tix" href="tickets.html' + keep() + '"><b>Your tickets</b>' + I.go + '</a></section>';

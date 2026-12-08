@@ -54,16 +54,16 @@
   function films(t) { return TOP.videos.filter(function (v) { return v[1].indexOf(t.t) >= 0 && !/Women|Girls/.test(v[1]); }).map(function (v) { var p = v[1].split(' | '); return { id: v[0], k: p[0], t: p[1] || '', d: v[2] }; }); }
 
   // ---- the state ----
-  var S = { team: TM[q.get('team')] ? q.get('team') : 'lions', tab: q.get('tab') === 'matches' ? 'matches' : 'squad', in: false, initial: 'S', follows: [], open: null };
+  var S = { team: TM[q.get('team')] ? q.get('team') : 'lions', tab: q.get('tab') === 'matches' ? 'matches' : 'squad', in: false, initial: 'N', follows: [], open: null };
   (function () {
     var a = load('fas-acct');
-    if (a && typeof a === 'object') { S.in = !!a.in; S.initial = String(a.initial || 'S').slice(0, 1); S.follows = Array.isArray(a.teams) ? a.teams.map(String) : []; }
+    if (a && typeof a === 'object') { S.in = !!a.in; S.initial = 'N'; S.follows = Array.isArray(a.teams) ? a.teams.map(String) : []; }
     if (q.has('in')) S.in = q.get('in') !== '0';
     if (q.has('teams')) S.follows = q.get('teams').split(',').filter(function (id) { return TM[id]; });   // for captures, as onboard.js
   })();
   // follow or unfollow: the same store the website and the welcome screens keep; everything else in it is left as it is
   function follow(id, on) {
-    var a = load('fas-acct'); if (!a || typeof a !== 'object') a = { in: false, initial: 'S', teams: [], alerts: {} };
+    var a = load('fas-acct'); if (!a || typeof a !== 'object') a = { in: false, initial: 'N', teams: [], alerts: {} };
     var T = Array.isArray(a.teams) ? a.teams.map(String) : [], i = T.indexOf(id);
     if (on && i < 0) T.push(id); else if (!on && i >= 0) T.splice(i, 1);
     a.teams = T; S.follows = T;

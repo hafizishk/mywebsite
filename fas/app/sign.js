@@ -55,7 +55,7 @@ window.FASsign = (function () {
     sheet.querySelector('[data-terms]').addEventListener('click', function (e) { e.preventDefault(); terms(true); });
     sheet.querySelector('[data-terms-shut]').addEventListener('click', function () { terms(false); });
     all('[data-seg]').forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.seg, true); }); });
-    sheet.querySelector('.si-g').addEventListener('click', function () { finish('S'); });
+    sheet.querySelector('.si-g').addEventListener('click', function () { finish('N'); });
     sheet.querySelector('.si-grab').addEventListener('click', shut); dim.addEventListener('click', shut);
     sheet.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); shut(); } });
     var vv = window.visualViewport;   // the sheet stays above the keyboard

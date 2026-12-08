@@ -15,7 +15,7 @@
     return '<article class="tc" aria-label="Your card">' +
       '<section class="tc-s tier"><img class="tc-w" src="../assets/fas-crest.png" alt="">' +
         '<p class="tc-k">Tier</p><p class="tc-t"><img src="../assets/fas-crest.png" alt="" width="36" height="36">' + esc(L.tier[0]) + '<span>' + ph(L.tier[1]) + '</span></p>' +
-        '<p class="tc-n">[NAME]</p><p class="tc-no">No. [NUMBER]</p></section>' +
+        '<p class="tc-n">Navin Nambiar</p><p class="tc-no">No. [NUMBER]</p></section>' +
       '<section class="tc-s caps"><p class="tc-k">Caps <span>for home matches attended</span></p>' +
         '<div class="cp"><b>' + L.caps + '</b><p>' + (n ? '<strong>' + (n[0] - L.caps) + ' more to ' + esc(L.lower(n[1])) + '</strong>' + esc(n[2]) : '') + '</p></div>' +
         '<ol aria-label="Caps milestones">' + L.M.caps.map(function (x) { return '<li class="' + (x[0] <= L.caps ? 'got' : x === n ? 'nx' : '') + '"><i></i>' + x[0] + '</li>'; }).join('') + '</ol></section>' +
