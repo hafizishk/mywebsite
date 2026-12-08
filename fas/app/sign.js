@@ -24,8 +24,8 @@ window.FASsign = (function () {
       '<form class="si-f" data-step="create" novalidate hidden>' + fd('si-name', 'Name', 'text', 'name', 'Enter your name') + fd('si-email2', 'Email', 'email', 'email', 'Enter your email') + fd('si-pass2', 'Password', 'password', 'new-password', 'Choose a password') +
         '<label class="si-tk" for="si-terms"><input id="si-terms" type="checkbox" data-need="Tick the box to carry on"><span>I agree to the <button class="si-tl" type="button" data-terms>Terms of use</button> and FAS’s <a class="si-tl" href="' + PDPP + '" target="_blank" rel="noopener">Personal Data Protection Policy</a></span></label><p class="si-er" id="si-terms-er" role="alert" hidden></p>' +
         '<button class="si-btn" type="submit">Create account</button></form>' +
-      '<div class="si-terms" hidden><h3>Terms of use</h3><ol><li>Your account</li><li>Tickets, the shop and membership</li><li>Points, levels and coupons</li><li>Matchday games</li><li>Conduct</li><li>Changes to these terms</li></ol>' +
-        '<p>[TEXT FAS WILL SUPPLY]</p><button class="si-btn" type="button" data-terms-shut>Back</button></div>' +
+      '<div class="si-terms" hidden><h3>Terms of use</h3><div class="si-tx">' + (window.FASterms || []).map(function (t, i) { return '<h4><span>' + (i + 1) + '</span>' + t[0] + '</h4><p>' + t[1] + '</p>'; }).join('') + '</div>' +
+        '<button class="si-btn" type="button" data-terms-shut>Back</button></div>' +
       '<div class="si-alt"><p class="si-or">or</p><button class="si-g" type="button"><img src="../assets/brands/google-g.png" alt="">Continue with Google</button></div>';
     app.appendChild(dim); app.appendChild(sheet);
 

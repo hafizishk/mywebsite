@@ -117,3 +117,12 @@ a.st-row:active,button.st-row:active,.st-cell:active{background:rgba(184,216,232
   .st-sub .st-row{padding-left:24px}
 }
 @media (prefers-reduced-motion:reduce){.st-sw,.st-sw::after{transition:none}}
+
+/* the Terms of use page (terms.html) */
+.tm{padding-bottom:150px}
+.tm-s{padding:0 var(--pad)}
+.tm-s+.tm-s{margin-top:22px;padding-top:22px;border-top:1px solid rgba(255,255,255,.13)}
+.tm-s h2{display:flex;gap:12px;margin-bottom:8px;font:700 19px/1.2 var(--head);letter-spacing:-.015em}
+.tm-s h2 span{min-width:16px;color:var(--dim);font-variant-numeric:tabular-nums}
+.tm-s p{padding-left:28px;font-size:16px;line-height:1.5;color:var(--soft)}
+#app[data-look=light] .tm-s+.tm-s{border-color:rgba(11,12,60,.12)}

@@ -87,8 +87,8 @@
 .si-tl{display:inline;font:inherit;font-weight:600;color:var(--link);text-decoration:underline;text-underline-offset:3px}
 .si-terms{padding:8px var(--pad) 8px}
 .si-terms h3{font:700 24px/1.1 var(--head);letter-spacing:-.02em;margin-bottom:10px}
-.si-terms ol{margin:0 0 12px;padding:0;list-style:none;counter-reset:t}
-.si-terms li{counter-increment:t;display:flex;gap:12px;padding:12px 0;border-top:1px solid rgba(255,255,255,.13);font-weight:600;font-size:16.5px}
-.si-terms li::before{content:counter(t);width:18px;color:var(--dim);font-variant-numeric:tabular-nums}
-.si-terms p{margin-bottom:14px;font-size:15px;color:var(--dim)}
-#app[data-look=light] .si-terms li{border-color:rgba(11,12,60,.12)}
+.si-tx{max-height:46vh;overflow-y:auto;margin-bottom:12px;padding-right:4px;overscroll-behavior:contain}
+.si-tx h4{display:flex;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.13);font:700 16.5px/1.25 var(--head)}
+.si-tx h4 span{min-width:14px;color:var(--dim)}
+.si-tx p{margin:6px 0 0 24px;font-size:15px;line-height:1.45;color:var(--soft)}
+#app[data-look=light] .si-tx h4{border-color:rgba(11,12,60,.12)}
