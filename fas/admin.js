@@ -406,7 +406,51 @@
       r.lv = n; saveLV(); render(); }
   });
 
-  var PAGES = { overview: ['Overview', overview], home: ['Homepage'], news: ['News', news], matches: ['Matches'], docs: ['Documents', docs], partners: ['Partners', partners], coaching: ['Coaching', function () { return people('coach'); }], referees: ['Referees', function () { return people('ref'); }], squads: ['Squads', squads], comps: ['Competitions'], clubs: ['Clubs and academies'], post: ['Post', post], rewards: ['Rewards', rewards], fans: ['Supporters'], tickets: ['Tickets'], alerts: ['Alerts'], settings: ['Settings'] };
+
+  // ---- Supporters (8 Dec): the mailing list behind Sign up. Staff write one email and choose who it is for by team and by
+  // what the supporter asked for; the website's My FAS shows it only to an account that matches. Emails go to fas-mails
+  // (newest first). In this demo the list is the one account in this browser (fas-acct). No email is sent.
+  var ML = { team: 'all', topic: 'news', subj: '', body: '' }, MTOP = { match: 'Match alerts', tickets: 'Ticket reminders', news: 'News' };
+  var mails = function () { var L = get('fas-mails', []); return Array.isArray(L) ? L.filter(function (m) { return m && m.id; }) : []; };
+  var mlSub = function () { var a = get('fas-acct', null); return a && a.in && Array.isArray(a.teams) && a.alerts ? a : null; };
+  var MTEAMS = [['all', 'Everyone']].concat(TOP.follow.map(function (f) { return [f.id, f.t]; })).concat(TOP.clubs.map(function (c) { return [c[0], c[1]]; }));
+  var mlName = function (id) { var t = MTEAMS.filter(function (x) { return x[0] === id; })[0]; return t ? t[1] : id; };
+  var mlHit = function (m) { var s = mlSub(); return s && s.alerts.email && s.alerts[m.topic] && (m.team === 'all' || s.teams.indexOf(m.team) >= 0) ? 1 : 0; };
+  var mlSum = function () { var s = mlSub(); return 'Goes to ' + (ML.team === 'all' ? 'every supporter' : 'supporters who follow ' + mlName(ML.team)) + ' who chose ' + MTOP[ML.topic] + ' by email. In this demo: ' + mlHit(ML) + ' of ' + (s ? 1 : 0) + '.'; };
+  var mlPv = function () { return '<dl><div><dt>From</dt><dd>Football Association of Singapore · [SENDER ADDRESS]</dd></div><div><dt>Subject</dt><dd><b>' + (E(ML.subj) || '[SUBJECT]') + '</b></dd></div></dl><div class="ml-b"><img src="assets/fas-crest.png" alt=""><p>' + (E(ML.body).replace(/\n/g, '<br>') || '[MESSAGE]') + '</p><small>You get this because you chose ' + MTOP[ML.topic] + (ML.team === 'all' ? '' : ' for ' + E(mlName(ML.team))) + '. Change what we send you · Unsubscribe</small></div>'; };
+  function fans() {
+    var s = mlSub(), L = mails(), n = s ? 1 : 0, c = function (f) { return s && f(s) ? 1 : 0; };
+    var opt = function (v, t, sel) { return '<option value="' + E(v) + '"' + (v === sel ? ' selected' : '') + '>' + E(t) + '</option>'; };
+    var list = '<section class="g pad">' + head('The mailing list', 'Everyone who signed up on the website or the app, with what they asked for.') +
+      '<div class="rw-nums"><div><b>' + n + '</b><small>Subscribers</small></div><div><b>' + c(function (a) { return a.alerts.email; }) + '</b><small>By email</small></div><div><b>' + c(function (a) { return a.alerts.app; }) + '</b><small>With app alerts</small></div><div><b>' + c(function (a) { return a.alerts.cal; }) + '</b><small>Calendar linked</small></div></div>' +
+      '<table><thead><tr><th>Follows</th><th>Subscribers</th><th>Match alerts</th><th>Ticket reminders</th><th>News</th></tr></thead><tbody>' + TOP.follow.map(function (f) { var on = s && s.teams.indexOf(f.id) >= 0 ? 1 : 0; return '<tr><td><b>' + E(f.t) + '</b></td><td>' + on + '</td><td>' + (on && s.alerts.match ? 1 : 0) + '</td><td>' + (on && s.alerts.tickets ? 1 : 0) + '</td><td>' + (on && s.alerts.news ? 1 : 0) + '</td></tr>'; }).join('') + '</tbody></table>' +
+      '<p class="rw-demo" style="margin-top:14px">In this demo the list is the one account in this browser' + (s ? '' : ', and nobody is signed in. Sign up on the website first') + '. With the database it is every supporter, and it can be exported or linked to FAS’s email service. [EMAIL SERVICE: FAS TO CHOOSE]</p></section>';
+    var cmp = '<section class="g pad">' + head('Send an email', 'Write it once. It goes only to the supporters who asked for it.') +
+      '<div class="rw-fg eq" style="margin-top:0"><label class="fl"><span>To supporters who follow</span><select class="in" data-mlf="team">' + MTEAMS.map(function (t) { return opt(t[0], t[1], ML.team); }).join('') + '</select></label><div><span class="lab f">And who asked for</span><div class="tabs sm">' + Object.keys(MTOP).map(function (k) { return '<button class="tab' + (ML.topic === k ? ' on' : '') + '" data-ml="topic:' + k + '">' + MTOP[k] + '</button>'; }).join('') + '</div></div></div>' +
+      '<label class="fl" style="margin-top:14px"><span>Subject</span><input class="in" data-mlf="subj" maxlength="80" value="' + E(ML.subj) + '"></label>' +
+      '<label class="fl" style="margin-top:14px"><span>Message</span><textarea class="in ml-t" data-mlf="body" rows="6" maxlength="1200">' + E(ML.body) + '</textarea></label>' +
+      (ML.err ? '<p class="rw-err">' + E(ML.err) + '</p>' : '') +
+      '<div class="rw-send"><button class="btn" data-ml="send">Send the email</button><p id="mlSum">' + E(mlSum()) + '</p></div></section>';
+    var pv = '<section class="g pad">' + head('As the supporter sees it') + '<div class="ml-pv" id="mlPv">' + mlPv() + '</div></section>';
+    var sent = '<section class="g pad">' + head('Sent', 'Newest first.') + (L.length ? '<table class="rw-iss"><thead><tr><th>Subject</th><th>To</th><th>Sent</th><th class="n">Reached</th><th></th></tr></thead><tbody>' + L.map(function (m) { return '<tr><td><b>' + E(m.subj) + '</b><small>' + E(String(m.body).slice(0, 90)) + '</small></td><td>' + E(m.team === 'all' ? 'Everyone' : mlName(m.team)) + '<small>' + MTOP[m.topic] + '</small></td><td>' + E(m.day) + '</td><td class="n">' + mlHit(m) + '</td><td class="a"><button class="lk" data-ml="rm:' + E(m.id) + '">Remove</button></td></tr>'; }).join('') + '</tbody></table>' : '<p class="empty">Nothing sent yet.</p>') + '</section>';
+    var auto = '<section class="g pad">' + head('Sent without anyone pressing Send', 'The system sends these when something happens. Staff set the wording once.') + '<table><thead><tr><th>Email</th><th>When</th><th>Goes to</th></tr></thead><tbody>' +
+      [['Sign-in code', 'Every sign-in', 'The person signing in'], ['Welcome', 'Once, at sign-up', 'The new supporter'], ['Tickets are on sale', 'When sales open, and [HOURS] before they close', 'Followers of the team with Ticket reminders on'], ['Matchday guide', 'The day before a match', 'Followers of the team with Match alerts on'], ['A match has moved', 'When staff change the date in Matches', 'Followers of the team with Match alerts on'], ['How was it?', 'At full time', 'Supporters who were at the match'], ['Your week', 'Once a week, on [DAY]', 'Supporters with News on'], ['Membership receipt', 'When a supporter joins or renews', 'The member']].map(function (r) { return '<tr><td><b>' + r[0] + '</b></td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>'; }).join('') + '</tbody></table></section>';
+    return list + '<div class="rw-lv2 ml-2">' + cmp + pv + '</div>' + sent + auto;
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-ml]'); if (!t) return; var a = t.dataset.ml.split(':'), msg; ML.err = '';
+    if (a[0] === 'topic') ML.topic = a[1];
+    else if (a[0] === 'rm') { set('fas-mails', mails().filter(function (m) { return m.id !== a[1]; })); msg = 'Removed. It is off the supporter’s page.'; }
+    else if (a[0] === 'send') {
+      if (!ML.subj.trim() || !ML.body.trim()) ML.err = 'Write a subject and a message first.';
+      else { var hit = mlHit(ML); set('fas-mails', [{ id: 'm' + Date.now(), team: ML.team, topic: ML.topic, subj: ML.subj.trim().slice(0, 80), body: ML.body.trim().slice(0, 1200), day: rDay(RTODAY) }].concat(mails())); ML.subj = ''; ML.body = ''; msg = hit ? 'Sent. It is on the supporter’s My FAS page now. In the live system it is in their inbox too.' : 'Sent, but the account in this browser did not ask for this, so it does not get it.'; }
+    }
+    render(); if (msg) toast(msg);
+  });
+  function mlInput(e) { var k = e.target.dataset && e.target.dataset.mlf; if (!k) return; ML[k] = e.target.value; if (k === 'team') { render(); return; } var p = $('#mlPv'); if (p) p.innerHTML = mlPv(); }
+  document.addEventListener('input', mlInput); document.addEventListener('change', function (e) { if (e.target.dataset && e.target.dataset.mlf === 'team') mlInput(e); });
+
+  var PAGES = { overview: ['Overview', overview], home: ['Homepage'], news: ['News', news], matches: ['Matches'], docs: ['Documents', docs], partners: ['Partners', partners], coaching: ['Coaching', function () { return people('coach'); }], referees: ['Referees', function () { return people('ref'); }], squads: ['Squads', squads], comps: ['Competitions'], clubs: ['Clubs and academies'], post: ['Post', post], rewards: ['Rewards', rewards], fans: ['Supporters', fans], tickets: ['Tickets'], alerts: ['Alerts'], settings: ['Settings'] };
 
   function render() {
     if (!PAGES[A.page]) A.page = 'overview';
