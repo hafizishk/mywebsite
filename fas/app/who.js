@@ -15,7 +15,7 @@ window.FASwho = (function () {
   w.swap = function () { keep(w.other.id); var u = new URL(location.href); u.searchParams.delete('who'); location.replace(u.href); };
   w.set = function (id) { if (P[id]) keep(id); };
   // installing: the manifest and the (empty) service worker a phone needs before it offers the app; FASwho.install() asks, where the phone allows
-  w.app = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  w.app = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true || /FASApp/.test(navigator.userAgent);
   (function () {
     var sb = document.createElement('style'); sb.textContent = 'html,body{scrollbar-width:none}::-webkit-scrollbar{width:0;height:0;display:none}'; document.head.appendChild(sb); // no scrollbar inside the laptop's phone frame
     var l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.json'; document.head.appendChild(l);
@@ -32,4 +32,43 @@ window.FASwho = (function () {
     [].forEach.call(document.querySelectorAll('[data-who-other]'), function (el) { el.textContent = w.other.name; });
   });
   return w;
+})();
+
+/* On a laptop there is no finger: press and drag with the mouse moves the screen, up and down and along the rows. */
+(function () {
+  if (!window.matchMedia || !matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+  var d = null, stop = false;
+  function scroller(el, ax) {
+    for (; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
+      var s = getComputedStyle(el), o = ax === 'x' ? s.overflowX : s.overflowY;
+      if ((o === 'auto' || o === 'scroll') && (ax === 'x' ? el.scrollWidth > el.clientWidth + 1 : el.scrollHeight > el.clientHeight + 1)) return el;
+    }
+    return null;
+  }
+  document.addEventListener('mousedown', function (e) {
+    if (e.button || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    d = { x: e.clientX, y: e.clientY, sx: scroller(e.target, 'x'), sy: scroller(e.target, 'y'), on: false, ax: '' };
+  }, true);
+  document.addEventListener('mousemove', function (e) {
+    if (!d) return;
+    if (!(e.buttons & 1)) { end(); return; }
+    var dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (!d.on) {
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+      d.on = true; d.ax = d.sx && Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      if (d.ax === 'x') { d.snap = d.sx.style.scrollSnapType; d.sx.style.scrollSnapType = 'none'; }
+      document.documentElement.style.userSelect = 'none';
+    }
+    e.preventDefault();
+    if (d.ax === 'x') d.sx.scrollLeft -= dx; else if (d.sy) d.sy.scrollTop -= dy; else window.scrollBy(0, -dy);
+    d.x = e.clientX; d.y = e.clientY;
+  }, true);
+  function end() {
+    if (!d) return;
+    if (d.on) { stop = true; setTimeout(function () { stop = false; }, 0); if (d.ax === 'x') d.sx.style.scrollSnapType = d.snap || ''; document.documentElement.style.userSelect = ''; }
+    d = null;
+  }
+  document.addEventListener('mouseup', end, true);
+  document.addEventListener('click', function (e) { if (stop) { e.preventDefault(); e.stopPropagation(); } }, true);
+  document.addEventListener('dragstart', function (e) { if (d) e.preventDefault(); }, true);
 })();

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#06072E">
-<title>FAS supporters' app</title>
+<title>FAS</title>
 <link rel="icon" href="../assets/fas-crest.png">
 <link rel="preload" href="../assets/fonts/libre-franklin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
@@ -16,7 +16,7 @@
 (function () {
   var q = location.search, wide = matchMedia('(min-width:900px) and (hover:hover) and (pointer:fine)').matches;
   if (wide && window.top === window && !/[?&](embed|full)\b/.test(q)) { location.replace('desktop.html' + q + location.hash); return; }
-  var installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true, seen = false;
+  var installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true || /FASApp/.test(navigator.userAgent), seen = false;
   try { seen = !!sessionStorage.getItem('fas-onb'); } catch (e) { seen = true; }
   if (!installed && !seen && !/[?&](at|embed)=/.test(q)) location.replace('onboard.html' + q);
 })();
