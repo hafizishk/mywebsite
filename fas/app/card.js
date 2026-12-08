@@ -18,6 +18,7 @@
         '<p class="tc-n">' + esc(FASwho.name) + '</p><p class="tc-no">No. [NUMBER]</p></section>' +
       '<section class="tc-s caps"><p class="tc-k">Caps <span>for home matches attended</span></p>' +
         '<div class="cp"><b>' + L.caps + '</b><p>' + (n ? '<strong>' + (n[0] - L.caps) + ' more to ' + esc(L.lower(n[1])) + '</strong>' + esc(n[2]) : '') + '</p></div>' +
+        '<ul class="cps" aria-label="The cap given at each milestone">' + L.M.caps.map(function (x) { var got = x[0] <= L.caps; return '<li class="' + (got ? 'got' : '') + '"><span><img src="../assets/app/cap-' + x[0] + '.png" alt="The ' + x[0] + '-cap edition" loading="lazy"></span><b>' + x[0] + ' caps</b><small>' + (got ? 'Yours' : (x[0] - L.caps) + ' to go') + '</small></li>'; }).join('') + '</ul>' +
         '<ol aria-label="Caps milestones">' + L.M.caps.map(function (x) { return '<li class="' + (x[0] <= L.caps ? 'got' : x === n ? 'nx' : '') + '"><i></i>' + x[0] + '</li>'; }).join('') + '</ol></section>' +
       '<section class="tc-s lvl"><p class="tc-k">Level <span>for taking part in the app</span></p>' +
         '<div class="lv"><span class="lv-r">' + ring(L.into / L.per) + '<b>' + L.level + '</b></span>' +

@@ -72,3 +72,14 @@
   .lv{gap:14px}.lv-r,.ring{width:92px;height:92px}.lv-r b{font-size:40px}.lv strong{font-size:17.5px}.tl em{font-size:13px;padding:6px 8px}
   .rw{padding-left:16px}.rw b{font-size:16px}
 }
+
+/* the cap to wear at each milestone (cap A, Hafiz's pick, 8 December): drawn, on a light tile so the navy cloth shows */
+.cps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0 4px;padding:0;list-style:none;text-align:center}
+.cps span{display:grid;place-items:center;aspect-ratio:1/.86;border-radius:14px;background:linear-gradient(160deg,#F4F6FA,#DDE3EC)}
+.cps img{width:88%;height:auto;display:block}
+.cps li:not(.got) img{opacity:.38;filter:grayscale(.5)}
+.cps li{text-align:center}
+.cps+ol{display:none}
+.cps b{display:block;text-align:center;margin-top:8px;font:700 14.5px/1 var(--head)}
+.cps small{display:block;text-align:center;margin-top:4px;font-size:12.5px;opacity:.72}
+.cps .got small{color:#B8D8E8;opacity:1;font-weight:600}
