@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en-SG">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#06072E">
+<title>FAS supporters' app</title>
+<link rel="icon" href="../assets/fas-crest.png">
+<!-- The app on a laptop (Hafiz, 8 December, as the SPL mock does it): the real app in a phone, a short intro, a QR code to
+     open it on a phone, and the website and admin. index.html sends wide screens with a mouse here; ?full opens the app
+     full width instead. The app's own files are not changed: the phone's status bar sits above the app, not over it. -->
+<style>
+@font-face{font-family:Head;font-weight:700;src:url(../assets/fonts/libre-franklin.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'Source Sans 3';font-weight:200 900;src:url(../assets/fonts/source-sans-3.woff2) format('woff2');font-display:swap}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}html,body{height:100%}
+body{font-family:'Source Sans 3',Arial,sans-serif;color:#fff;background:radial-gradient(ellipse at 82% 0%,#161A78 0%,#0A0C4A 40%,#06072E 76%) fixed;display:flex;align-items:center;justify-content:center;gap:76px;overflow:hidden;padding:24px}
+.side{width:420px;display:flex;flex-direction:column;gap:22px}
+.side .cr{width:76px;height:76px;object-fit:contain}
+.side h1{font:700 50px/1.04 Head,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.03em}
+.side p{font-size:18px;line-height:1.5;color:rgba(255,255,255,.74)}
+.qr{display:flex;gap:16px;align-items:center}.qr img{width:120px;height:120px;border-radius:12px;background:#fff;padding:6px}.qr span{font-size:15px;color:rgba(255,255,255,.74);line-height:1.5}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;height:46px;padding:0 22px;border-radius:999px;background:#fff;color:#0A0C4A;font:600 16px 'Source Sans 3',Arial,sans-serif;text-decoration:none}
+.btn2{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.2)}.btn:hover{filter:brightness(.92)}
+.btn:focus-visible,.tap:focus-visible{outline:2px solid #B8D8E8;outline-offset:3px}
+.wrap{flex:none;width:414px;height:868px;transform-origin:center}
+.ph{position:relative;width:414px;height:868px;border-radius:62px;padding:12px;background:linear-gradient(145deg,#2b2d3a,#0d0e14);box-shadow:0 0 0 2px #3a3c4a,0 40px 120px rgba(0,0,0,.6),0 0 160px rgba(184,216,232,.14)}
+.scr{position:relative;width:390px;height:844px;border-radius:50px;overflow:hidden;background:#06072E;padding-top:50px}
+.scr iframe{width:390px;height:794px;border:0;display:block}
+.sb{position:absolute;left:0;right:0;top:0;height:50px;padding:17px 30px 0 36px;display:flex;justify-content:space-between;font:600 16px 'Source Sans 3',Arial,sans-serif;color:#fff;pointer-events:none;z-index:2}
+.sb.dk{color:#0A0C4A}.sb.dk svg [fill="#fff"]{fill:#0A0C4A}.sb.dk svg [stroke="#fff"]{stroke:#0A0C4A}
+.sb .ic{display:flex;gap:6px;align-items:center}
+.tap{position:absolute;inset:0;z-index:1;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;background:radial-gradient(ellipse at 70% 10%,#161A78,#06072E 70%);color:#fff;font:600 16px 'Source Sans 3',Arial,sans-serif}
+.tap img{width:132px}.tap b{padding:13px 26px;border-radius:999px;background:#fff;color:#0A0C4A;font-weight:600}
+.di{position:absolute;top:11px;left:50%;translate:-50%;width:122px;height:35px;border-radius:20px;background:#000;z-index:3;pointer-events:none}
+@media (max-width:1000px){.side{display:none}}
+</style>
+</head>
+<body>
+<div class="side">
+  <img class="cr" src="../assets/fas-crest.png" alt="Football Association of Singapore">
+  <h1>FAS supporters’ app</h1>
+  <p>A working mock. Tap around: it runs here as it does on a phone.</p>
+  <div class="qr"><img src="../assets/app/qr-app.png" alt="QR code: open the app on your phone"><span>Scan to open it<br>on your phone.</span></div>
+  <div class="btns"><a class="btn" href="../index.html">Open the website</a><a class="btn btn2" href="../admin.html">Open the admin</a></div>
+</div>
+<div class="wrap" id="wrap"><div class="ph"><div class="scr" id="scr">
+  <iframe id="app" title="The FAS supporters' app" allow="autoplay; fullscreen; encrypted-media; picture-in-picture; clipboard-write"></iframe>
+  <div class="sb" id="sb"><b id="clock">9:41</b><span class="ic"><svg width="18" height="12" viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2" width="3" height="10" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="#fff" stroke-width="2"><path d="M1 4.5a10 10 0 0114 0M3.5 7.2a6.4 6.4 0 019 0"/><circle cx="8" cy="10" r="1.2" fill="#fff" stroke="none"/></svg><svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="#fff" opacity=".5"/><rect x="2" y="2" width="16" height="8" rx="2" fill="#fff"/><rect x="23.5" y="4" width="2" height="4" rx="1" fill="#fff" opacity=".5"/></svg></span></div>
+  <button class="tap" id="tap"><img src="../assets/fas-crest.png" alt=""><b>Tap to open the app</b></button>
+  <div class="di"></div>
+</div></div></div>
+<script>
+(function () {
+  var f = document.getElementById('app'), t = document.getElementById('tap'), scr = document.getElementById('scr'), sb = document.getElementById('sb');
+  // the app, with whatever the link carried (?look=…, #…); it knows it is framed, so it does not send itself here again
+  t.onclick = function () { f.src = 'index.html' + location.search + location.hash; t.remove(); };
+  // the strip behind the phone's clock takes the colour of the screen under it, and the clock turns dark on a light screen
+  function tone() {
+    try {
+      var d = f.contentDocument, e = d.elementFromPoint(195, 2), c = '';
+      // the first thing with a colour of its own at the very top of the screen: the header, or the page under it
+      for (; e && e.nodeType === 1; e = e.parentElement) { c = getComputedStyle(e).backgroundColor; if (c && !/rgba\(.*, 0\)|transparent/.test(c)) break; c = ''; }
+      if (!c) return;
+      var m = c.match(/\d+/g); if (!m) return;
+      scr.style.background = c; sb.classList.toggle('dk', (m[0] * 299 + m[1] * 587 + m[2] * 114) / 1000 > 150);
+    } catch (e) {}
+  }
+  f.addEventListener('load', function () { tone(); setTimeout(tone, 400); });
+  setInterval(tone, 1500);
+  // the phone shrinks to fit a short window
+  var w = document.getElementById('wrap');
+  function fit() { var k = Math.min(1, (innerHeight - 48) / 868); w.style.transform = 'scale(' + k + ')'; w.style.margin = (868 * (k - 1) / 2) + 'px ' + (414 * (k - 1) / 2) + 'px'; }
+  fit(); addEventListener('resize', fit);
+  function tick() { var d = new Date(); document.getElementById('clock').textContent = (d.getHours() % 12 || 12) + ':' + String(d.getMinutes()).padStart(2, '0'); }
+  tick(); setInterval(tick, 15000);
+})();
+</script>
+</body>
+</html>
