@@ -14,11 +14,11 @@
   var first = function (B) { var x = (B || []).filter(function (b) { return b && b[0] === 'p' && b[1]; })[0]; return x ? String(x[1]) : 'Tap to read the story.'; };
   function items() {
     var L = [], A = load('fas-alerts', []), P = load('fas-posts', []);
-    if (Array.isArray(A)) A.forEach(function (a) { if (a && a.id && a.title && +a.at && mine(a.aud)) L.push({ at: +a.at, k: 'FAS', t: String(a.title), b: String(a.body || ''), href: 'alerts.html' + keep() }); });
+    if (Array.isArray(A)) A.forEach(function (a) { if (a && a.id && a.title && +a.at && mine(a.aud)) L.push({ id: 'a:' + a.id, at: +a.at, k: 'FAS', t: String(a.title), b: String(a.body || ''), href: 'alerts.html' + keep() }); });
     if (Array.isArray(P)) P.forEach(function (p) {
       if (!p || !p.id || !p.dest || !p.dest.app || typeof p.at !== 'string' || typeof p.t !== 'string') return;
       var at = +new Date(p.at + (p.at.length <= 16 ? ':00+08:00' : '')); if (!at) return;
-      L.push({ at: at, k: (CAT[p.cat] || 'FAS') + ' news', t: p.blocks ? p.t : (CAT[p.cat] || 'FAS') + ' news', b: p.blocks ? first(p.blocks) : p.t, img: /^data:image\//.test(p.img || '') ? p.img : '', href: 'index.html' + keep() + '#post-' + encodeURIComponent(p.id) });
+      L.push({ id: 'p:' + p.id, at: at, k: (CAT[p.cat] || 'FAS') + ' news', t: p.blocks ? p.t : (CAT[p.cat] || 'FAS') + ' news', b: p.blocks ? first(p.blocks) : p.t, img: /^data:image\//.test(p.img || '') ? p.img : '', href: 'index.html' + keep() + '#post-' + encodeURIComponent(p.id) });
     });
     return L.sort(function (a, b) { return a.at - b.at; });
   }
@@ -49,14 +49,17 @@
     try { if (navigator.vibrate) navigator.vibrate(120); } catch (e) {}
     var me = el; hideT = setTimeout(function () { me.classList.remove('on'); setTimeout(function () { me.remove(); }, 500); }, 7000);
   }
-  // show the newest one that has come due since the last look; ones due later wait for their minute
+  // show the newest one that has come due and has not been shown; ones due later wait for their minute.
+  // fas-push-seen: {from: ms the app first looked, ids: what has been shown}. Stories are timed to the minute, so they are
+  // told apart by id, not by time.
   function check(first) {
-    var now = Date.now(), seen = +load('fas-push-seen', 0) || 0, L = items();
-    var due = L.filter(function (x) { return x.at <= now && x.at > seen && now - x.at < (first ? 10 * 6e4 : 864e5); });
-    if (due.length) { save('fas-push-seen', now); show(due[due.length - 1]); }
-    else if (!seen) save('fas-push-seen', now - 10 * 6e4);
-    clearTimeout(dueT); var next = L.filter(function (x) { return x.at > now; })[0];
-    if (next) dueT = setTimeout(function () { check(false); }, Math.min(next.at - now + 300, 2147e6));
+    var now = Date.now(), st = load('fas-push-seen', null), L = items();
+    if (!st || typeof st !== 'object' || !Array.isArray(st.ids)) st = { from: now - 10 * 6e4, ids: [] };
+    var due = L.filter(function (x) { return x.at <= now + 6e4 && x.at >= st.from - 6e4 && st.ids.indexOf(x.id) < 0 && now - x.at < (first ? 10 * 6e4 : 864e5); });
+    if (due.length) { due.forEach(function (x) { st.ids.push(x.id); }); st.ids = st.ids.slice(-200); show(due[due.length - 1]); }
+    save('fas-push-seen', st);
+    clearTimeout(dueT); var next = L.filter(function (x) { return x.at > now + 6e4; })[0];
+    if (next) dueT = setTimeout(function () { check(false); }, Math.min(next.at - now - 6e4 + 300, 2147e6));
   }
   window.addEventListener('storage', function (e) { if (e.key === 'fas-alerts' || e.key === 'fas-posts') check(false); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(function () { check(true); }, 900); }); else setTimeout(function () { check(true); }, 900);
