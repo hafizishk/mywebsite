@@ -81,3 +81,26 @@ window.FASwho = (function () {
   document.addEventListener('click', function (e) { if (stop) { e.preventDefault(); e.stopPropagation(); } }, true);
   document.addEventListener('dragstart', function (e) { if (d) e.preventDefault(); }, true);
 })();
+
+/* The round account button, on every screen: a ring for the level (how far to the next one) and the level's number,
+   after the SPL app's Me button (Hafiz, 8 December). A Member's ring and number are gold; a Supporter's are white.
+   The figures are the example's, as level.js: level 5, 270 of 300 Points. */
+(function () {
+  var W = window.FASwho, LV = 5, INTO = 270 / 300, R = 24, C = 2 * Math.PI * R;
+  var st = document.createElement('style');
+  st.textContent = '.lvr{position:relative;overflow:visible!important;margin-left:6px;box-shadow:none!important}' +
+    '.lvr>svg.lvr-r{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;z-index:-1;transform:rotate(-90deg);pointer-events:none}' +
+    '.lvr>b.lvr-n{position:absolute;right:-7px;bottom:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;display:grid;place-items:center;font:700 12px/1 Head,"Helvetica Neue",Arial,sans-serif;letter-spacing:0;background:#fff;color:#0A0C4A;box-shadow:0 0 0 2px #0A0C4A}' +
+    '.lvr.mem>b.lvr-n{background:#E2BD63}.lvr{isolation:isolate}';
+  document.head.appendChild(st);
+  function dress() {
+    [].forEach.call(document.querySelectorAll('a.rb.me:not(.lvr),a.rl-rb.me:not(.lvr)'), function (a) {
+      var mem = W.tier > 0, col = mem ? '#E2BD63' : '#fff';
+      a.classList.add('lvr'); if (mem) a.classList.add('mem');
+      a.setAttribute('aria-label', 'Your account, ' + (mem ? 'Member' : 'Supporter') + ', level ' + LV);
+      a.insertAdjacentHTML('beforeend', '<svg class="lvr-r" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="24.5" style="fill:none;stroke:#0A0C4A;stroke-width:7"/><circle cx="28" cy="28" r="' + R + '" style="fill:none;stroke:rgba(255,255,255,.22);stroke-width:3"/>' +
+        '<circle cx="28" cy="28" r="' + R + '" style="fill:none;stroke:' + col + ';stroke-width:3;stroke-linecap:round;stroke-dasharray:' + (C * INTO).toFixed(1) + ' ' + C.toFixed(1) + '"/></svg><b class="lvr-n">' + LV + '</b>');
+    });
+  }
+  document.addEventListener('DOMContentLoaded', function () { dress(); new MutationObserver(dress).observe(document.body, { childList: true, subtree: true }); });
+})();
