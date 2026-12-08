@@ -109,3 +109,30 @@ a.jn-bk{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16)}
 .jn-f.t .jn-btn{position:sticky;bottom:calc(14px + env(safe-area-inset-bottom));box-shadow:0 10px 26px rgba(6,7,46,.45)}
 .jn-f.t{padding-bottom:84px}
 .jn-f.t .jn-btn{position:fixed;z-index:5;left:50%;transform:translateX(-50%);width:min(calc(100% - 40px),390px);margin:0}
+.cmp{margin:0 14px;border-radius:20px;background:var(--glass);border:1px solid var(--edge)}
+.cmp-h,.cmp-r{display:grid;grid-template-columns:minmax(0,1fr) 74px 62px 62px;align-items:stretch}
+.cmp-h>span{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:12px 0 11px;text-align:center}
+.cmp-h>span:first-child{align-items:flex-start;padding-left:14px;font-size:13.5px;color:var(--dim)}
+.cmp-h b{font:700 12.5px/1 var(--head);letter-spacing:-.02em}
+.cmp-h small{margin-top:5px;height:14px;font-size:12px;line-height:14px;color:var(--dim)}
+.cmp-h .ph-f{font-size:11.5px}
+.cmp-h em{margin-bottom:9px;font-size:11px;white-space:nowrap}
+.cmp-h .on{border-radius:14px 14px 0 0;background:var(--sky);color:var(--navy);margin-top:-1px}
+.cmp-h .on small,.cmp-h .on .ph-f{color:var(--navy)}
+.cmp-r{border-top:1px solid var(--line)}
+.cmp-r>span:first-child{padding:12px 8px 12px 14px;font-size:15px;line-height:1.26}
+.cmp-r small{display:block;margin-top:2px;font-size:12.5px}
+.cmp-r [role=cell]{display:grid;place-items:center}
+.cmp-r svg{width:20px;height:20px;stroke-width:2.4;color:var(--soft)}
+.cmp-r i{width:10px;height:1.5px;background:var(--dim);opacity:.6}
+.cmp-r .on{background:rgba(184,216,232,.16)}
+.cmp-r .on svg{color:var(--sky)}
+.cmp-r:last-child .on{border-radius:0 0 14px 14px}
+#app[data-look=light] .cmp{background:#fff;border-color:transparent;box-shadow:0 1px 2px rgba(11,12,60,.05),0 12px 30px rgba(11,12,60,.07)}
+#app[data-look=light] .cmp-h .on{background:var(--navy);color:#fff}
+#app[data-look=light] .cmp-h .on small,#app[data-look=light] .cmp-h .on .ph-f{color:#fff}
+#app[data-look=light] .cmp-r .on{background:rgba(22,26,120,.07)}
+#app[data-look=light] .cmp-r .on svg{color:var(--navy2)}
+.ph-f{font-weight:600;color:var(--link)}
+.cmp{margin:0 0 6px}.jn-f.t .jn-h{margin-top:26px}.cmp-h em{display:none}
+#jn{position:relative;z-index:1}
