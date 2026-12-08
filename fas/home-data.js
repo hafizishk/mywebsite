@@ -309,7 +309,9 @@ TOP.member = { url: 'https://memberships.fas.org.sg/', mail: 'memberships@fas.or
 // ---- supporters' membership: a proposal by Stackform (3 Dec). Nothing here exists at FAS yet; amounts are in [BRACKETS]. ----
 // rows: [benefit, which tiers get it (Supporter, Member, Junior), a note]
 TOP.fanMember = {
-  tiers: [['Supporter', 'Free', 'The account as it is today'], ['Member', '[PRICE] a year', 'For supporters aged 16 and over'], ['Junior Member', '[PRICE] a year', 'Under 16, held on a parent’s account']],
+  tiers: [['Supporter', 'Free', 'The account as it is today'], ['Member', '$30 a year', 'For supporters aged 16 and over'], ['Junior Member', '$12 a year', 'Under 16, held on a parent’s account']],
+  // prices proposed by Stackform (8 Dec 2026), not FAS's: about four home matches at 20% off pays for a Member; Germany €30, Netherlands €19.50, Wales £30
+  family: ['Family', '$65 a year', 'Two adults and up to two juniors'],
   rows: [['Match alerts, ticket reminders and news', '111'], ['Votes: Player of the Match and Goal of the Month', '111'], ['A cap for every home match attended', '011'], ['Tickets before the public sale', '011', '[HOW MANY DAYS BEFORE]'], ['Member price for home internationals', '011', '[DISCOUNT]'], ['Member price at the official store', '011', '[DISCOUNT]'], ['Digital membership card', '011'], ['Welcome pack', '011', '[CONTENTS]'], ['An open training session each season', '011', '[FAS TO CONFIRM]'], ['Ballot to walk out with the team', '001'], ['First call on holiday clinics', '001']],
   caps: [[1, 'First cap', 'Your debut. It goes on the card.'], [5, 'Regular', 'A place at an open training session.'], [10, 'Ten caps', 'Entry to the ballot to carry the flag out.'], [25, 'Twenty-five caps', 'A signed jersey.'], [50, 'Half-century', 'Presented on the pitch at half time.']],
   // badges: [mark, name, how it is earned, earned in the example card (7 caps)]

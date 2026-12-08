@@ -209,8 +209,9 @@
       '<section class="mb-c"><h2 class="gh">What each tier gives</h2>' + compare() + '</section>' +
       '<dl class="how"><div><dt>Caps</dt><dd>A cap for every home match you attend. Milestones at ' + esc(M.caps.map(function (c) { return c[0]; }).join(', ').replace(/, (\d+)$/, ' and $1')) + ' caps.</dd></div>' +
       '<div><dt>Levels</dt><dd>What you do in the app adds up to levels, and each level unlocks a reward. ' + fill('[POINTS AND REWARDS: FAS TO SET]') + '</dd></div></dl>' +
-      '<ul class="jn">' + paid.map(function (t) { return '<li><span><b>' + esc(t.name) + '</b><small>' + fill(t.price) + '</small></span>' + joinBtn(t, 'sky') + '</li>'; }).join('') + '</ul>' +
-      '<p class="quiet prop">This is a proposal, not yet agreed by FAS. Prices, discounts and dates are FAS’s to set.</p></div>';
+      '<ul class="jn">' + paid.map(function (t) { return '<li><span><b>' + esc(t.name) + '</b><small>' + fill(t.price) + '</small></span>' + joinBtn(t, 'sky') + '</li>'; }).join('') +
+        (M.family ? '<li><span><b>' + esc(M.family[0]) + '</b><small>' + fill(M.family[1]) + ' · ' + esc(M.family[2].charAt(0).toLowerCase() + M.family[2].slice(1)) + '</small></span><button class="btn sky" data-join="f" aria-label="Join as a family">Join</button></li>' : '') + '</ul>' +
+      '<p class="quiet prop">This is a proposal, not yet agreed by FAS. The prices are proposed; they, the discounts and the dates are FAS’s to set.</p></div>';
   }
 
   // ================= a product: a page over the screen, inside the app =================
