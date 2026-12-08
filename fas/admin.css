@@ -322,7 +322,7 @@ table.cp-t td,table.cp-t th{text-align:center}table.cp-t td:nth-child(2),table.c
 .cp-add{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:16px 0}.cp-add input.in{flex:1;min-width:160px}.cp-add input.in.m,.cp-e input.in.m{flex:none;width:70px;min-width:0}.cp-add select.in{width:auto}
 @media (max-width:1100px){.cp-2{grid-template-columns:minmax(0,1fr)}}
 /* sign-in and access */
-.si{position:relative;z-index:1;width:min(460px,calc(100vw - 32px));margin:9vh auto 0;padding:38px 40px 34px;border-radius:26px;display:flex;flex-direction:column;gap:16px}
+.si{position:fixed;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);max-height:calc(100vh - 32px);overflow:auto;width:min(460px,calc(100vw - 32px));margin:0;padding:38px 40px 34px;border-radius:26px;display:flex;flex-direction:column;gap:16px}
 .si-b{display:flex;gap:12px;align-items:center}.si-b img{width:46px;height:46px}.si-b b{display:block;font:800 14px/1.2 var(--head);letter-spacing:.04em;text-transform:uppercase}.si-b small{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
 .si h1{margin:6px 0 2px;font:800 44px/1 var(--head);letter-spacing:-.03em}.si label{display:flex;flex-direction:column;gap:7px}.si label span{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .si input.in{height:50px;border-radius:14px;font-size:16px;padding:0 16px}.si .btn{height:52px;justify-content:center;font-size:16px;margin-top:4px}
