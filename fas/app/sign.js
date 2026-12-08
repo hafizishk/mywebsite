@@ -18,7 +18,7 @@ window.FASsign = (function () {
     sheet.innerHTML = '<button class="si-grab" type="button" aria-label="Close"></button><h2 class="si-vh" id="si-h">Sign in</h2>' +
       '<div class="si-seg"><button type="button" data-seg="in">Sign in</button><button type="button" data-seg="create">Create account</button></div>' +
       '<form class="si-f" data-step="in" novalidate>' + fd('si-email', 'Email', 'email', 'email', 'Enter your email') + fd('si-pass', 'Password', 'password', 'current-password', 'Enter your password') +
-        '<p class="si-fg"><button class="si-lk" type="button">Forgot your password</button></p>' +   // for show: leads nowhere yet
+        '<p class="si-fg"><button class="si-lk" type="button">Forgot your password?</button></p>' +   // for show: leads nowhere yet
         '<button class="si-btn" type="submit">Sign in</button></form>' +
       '<form class="si-f" data-step="create" novalidate hidden>' + fd('si-name', 'Name', 'text', 'name', 'Enter your name') + fd('si-email2', 'Email', 'email', 'email', 'Enter your email') + fd('si-pass2', 'Password', 'password', 'new-password', 'Choose a password') +
         '<label class="si-tk" for="si-terms"><input id="si-terms" type="checkbox" data-need="Tick the box to carry on"><span>[TERMS FAS WILL SET]</span></label><p class="si-er" id="si-terms-er" role="alert" hidden></p>' +
