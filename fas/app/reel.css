@@ -1,0 +1,103 @@
+/* FAS supporters' app: the stories reel at the top of Home (option C, picked 8 December). Loaded after app.css, by Home only.
+   The reel stays dark and photographic in both looks; the page that comes up beneath it is Glass or Daylight.
+   Movement is transform and opacity only, and stops for prefers-reduced-motion. reel.js moves the slides. */
+
+/* ---- Home beneath the reel: a sheet with round shoulders; the pills lead it ---- */
+#app::before{display:none}
+#home{margin-top:-26px;padding-top:2px;border-radius:26px 26px 0 0;
+  background:
+    radial-gradient(520px 440px at 112% 260px,rgba(184,216,232,.2),transparent 70%),
+    radial-gradient(620px 560px at -20% 760px,rgba(22,26,120,.95),transparent 72%),
+    radial-gradient(560px 520px at 115% 1560px,rgba(22,26,120,.9),transparent 70%),
+    radial-gradient(640px 600px at -10% 2500px,rgba(22,26,120,.8),transparent 72%),
+    #06072E}
+#app[data-look=light] #home{background:#F3F5F8;box-shadow:0 -10px 30px rgba(6,7,46,.28)}
+.tp .pills{padding-top:20px}
+#app[data-look=light] .tp .pills button{color:#0A0C4A;background:#fff;border-color:rgba(11,12,60,.1);-webkit-backdrop-filter:none;backdrop-filter:none}
+#app[data-look=light] .tp .pills button.on{background:#0A0C4A;border-color:#0A0C4A;color:#fff}
+
+/* ---- the reel's place is kept from the first paint, so nothing moves when the slides arrive ---- */
+#reel{position:relative;z-index:0;height:calc(80vh + 26px);height:calc(80svh + 26px);min-height:580px;background:#06072E}
+#reel.none{height:calc(100px + env(safe-area-inset-top));min-height:0}
+
+/* ---- the header: no bar on the picture; solid once the page has come up ---- */
+.rl-top{position:fixed;z-index:15;top:0;left:50%;transform:translateX(-50%);width:min(100%,430px);
+  display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 16px 10px 20px;color:#fff;pointer-events:none}
+.rl-top>*{pointer-events:auto}
+.rl-top::before{content:'';position:absolute;z-index:-1;inset:0;background:rgba(6,7,46,.9);border-bottom:1px solid rgba(255,255,255,.1);
+  -webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);opacity:0;transition:opacity .25s ease}
+.rl-top.solid::before{opacity:1}
+#app[data-look=light] .rl-top::before{background:#0A0C4A;border-bottom:0}
+.rl-crest img{width:48px;height:48px;filter:drop-shadow(0 4px 12px rgba(0,0,12,.55))}
+.rl-rbs{display:flex;gap:8px}
+.rl-rb{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;color:#fff;background:rgba(6,7,46,.46);border:1px solid rgba(255,255,255,.22);
+  -webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%)}
+.rl-rb svg{width:20px;height:20px}
+.rl-rb.me{background:#B8D8E8;border-color:#B8D8E8;color:#0A0C4A;font:700 17px/1 var(--head)}
+.rl-top :focus-visible,.rl :focus-visible{outline-color:#B8D8E8}
+
+/* ---- shared by the three ---- */
+.rl{position:relative;z-index:0;overflow:hidden;background:#06072E;color:#fff;isolation:isolate}
+.rl-pic{position:absolute;inset:0;top:calc(-1 * var(--lift,0px));z-index:-3;overflow:hidden}
+.rl-ph{width:100%;height:100%;max-width:none;object-fit:cover;transform:scale(1.05);transform-origin:50% 35%;will-change:transform}
+.rl-scrim,.rl-dim{position:absolute;inset:0;z-index:-2;pointer-events:none}
+.rl-dim{background:#06072E;opacity:0}
+.rl-body{position:absolute;left:0;right:0;bottom:0;padding:0 20px 52px;will-change:transform,opacity}
+.rl-k{font-size:14.5px;font-weight:600;color:#B8D8E8;text-shadow:0 1px 10px rgba(6,7,46,.6)}
+.rl-fl{flex:none;width:52px;height:auto;border-radius:5px;box-shadow:0 0 0 1px rgba(255,255,255,.2),0 6px 16px rgba(0,0,12,.4)}
+.rl-vs{margin:10px 0 12px;font:700 50px/1.08 var(--head);letter-spacing:-.034em}
+.rl-vs>span{display:flex;align-items:center;gap:13px;white-space:nowrap;overflow:hidden;padding:1px}
+.rl-vs i{font:600 20px/1 'Source Sans 3',sans-serif;letter-spacing:0;color:rgba(255,255,255,.7);margin:12px 0 0 -3px}
+.rl-h{margin:10px 0 14px;font:700 40px/1.05 var(--head);letter-spacing:-.032em;text-wrap:balance}
+.rl-w{font-size:17.5px;line-height:1.3;color:rgba(255,255,255,.9)}
+.rl-w b{font-weight:700;color:#fff}
+.rl-cd{display:flex;gap:0;margin:16px 0 18px}
+.rl-cd span{display:flex;flex-direction:column;gap:4px;min-width:62px;padding-right:14px;margin-right:14px;border-right:1px solid rgba(255,255,255,.2)}
+.rl-cd span:last-child{border:0;margin:0;padding:0}
+.rl-cd b{font:700 32px/1 var(--head);letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.rl-cd i{font-style:normal;font-size:13.5px;color:rgba(255,255,255,.78)}
+.rl-cdl{font:700 32px/1.6 var(--head);letter-spacing:-.03em}
+.rl-act{display:flex;align-items:center;gap:14px;margin-top:18px}
+.rl-act>span:not(.news){font-size:15.5px;color:rgba(255,255,255,.86)}
+.rl-cd+.rl-act{margin-top:0}
+.rl-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:50px;padding:0 24px;border-radius:999px;background:#fff;color:#0A0C4A;
+  font:700 16.5px/1 var(--head);letter-spacing:-.01em;white-space:nowrap;cursor:pointer}
+.rl-btn svg{width:18px;height:18px;stroke-width:2.2}
+.rl-btn.red{background:#E0251B;color:#fff}
+.rl-btn.line{background:rgba(6,7,46,.3);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5)}
+
+@keyframes rl-drift{from{transform:scale(1.05) translate3d(0,0,0)}to{transform:scale(1.16) translate3d(-1.4%,-1%,0)}}
+@keyframes rl-up{from{opacity:0;transform:translate3d(0,18px,0)}to{opacity:1;transform:none}}
+
+/* ================= C: the stories reel ================= */
+.rl{position:absolute;inset:0;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer;outline-offset:-4px}
+.rl-bars{position:absolute;z-index:3;top:calc(8px + env(safe-area-inset-top));left:14px;right:14px;display:flex;gap:5px;pointer-events:none}
+.rl-bars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.34);overflow:hidden}
+.rl-bars b{display:block;height:100%;border-radius:2px;background:#fff;transform:scaleX(0);transform-origin:0 50%;will-change:transform}
+.rl-top{padding-top:calc(22px + env(safe-area-inset-top))}
+.rl-s{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s .45s}
+.rl-s.on{opacity:1;visibility:visible;transition:opacity .45s ease}
+.rl-s .rl-scrim{background:
+  linear-gradient(180deg,rgba(6,7,46,.66) 0,rgba(6,7,46,.24) 100px,rgba(6,7,46,0) 170px),
+  linear-gradient(180deg,rgba(6,7,46,0) 30%,rgba(6,7,46,.56) 48%,rgba(6,7,46,.88) 65%,rgba(6,7,46,.97) 86%,#06072E 100%)}
+.rl-s.on .rl-ph{animation:rl-drift 9s ease-out both}
+.rl.paused .rl-ph{animation-play-state:paused}
+.rl-s.on .rl-body>*{animation:rl-up .6s cubic-bezier(.2,.7,.2,1) both}
+.rl-s.on .rl-body>:nth-child(2){animation-delay:.07s}.rl-s.on .rl-body>:nth-child(3){animation-delay:.14s}
+.rl-s.on .rl-body>:nth-child(4){animation-delay:.21s}.rl-s.on .rl-body>:nth-child(5){animation-delay:.28s}
+.rl .rl-body{padding-bottom:56px}
+.rl .rl-h{font-size:40px}
+/* a result in the reel: each side with its score */
+.rl-res>span{justify-content:flex-start}
+.rl-res em{flex:1;min-width:0;font-style:normal;overflow:hidden;white-space:nowrap}
+.rl-res b{flex:none;font-variant-numeric:tabular-nums;padding-left:8px}
+
+.rl-h.long{font-size:33px;line-height:1.07}
+@media (max-width:374px){
+  .rl-vs{font-size:45px}.rl-h{font-size:36px}.rl-h.long{font-size:30px}
+  .rl-cd span{min-width:54px;padding-right:11px;margin-right:11px}
+}
+@media (prefers-reduced-motion:reduce){
+  .rl-ph,.rl-s.on .rl-ph,.rl-s.on .rl-body>*{animation:none!important}
+  .rl-s,.rl-s.on,.rl-top::before{transition:none}
+}

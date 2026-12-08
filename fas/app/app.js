@@ -78,11 +78,12 @@
   var FILTERS = [['all', 'All'], ['lions', 'Lions'], ['lionesses', 'Lionesses'], ['age', 'Age groups']];
   var CAT = { lions: ['lions'], lionesses: ['lionesses'], age: ['youth'] };   // the filter, in the news desk's categories
 
+  // the header floats on the reel: no bar until the page is scrolled (reel.js turns it solid)
   function header() {
-    return '<header class="top"><a class="crest" href="../home.html" aria-label="Football Association of Singapore"><img src="' + A + 'fas-crest.png" alt="" width="48" height="48"></a>' +
-      '<span class="top-b"><a class="rb" href="alerts.html' + KEEP + '" aria-label="Alerts">' + I.bell + '</a>' +
-      '<a class="rb" href="settings.html' + KEEP + '" aria-label="Settings">' + I.gear + '</a>' +
-      '<a class="rb' + (S.in ? ' me' : '') + '" href="me.html' + KEEP + '" aria-label="' + (S.in ? 'Your account' : 'Sign in') + '">' + (S.in ? esc(S.initial) : I.me) + '</a></span></header>';
+    return '<header class="rl-top"><a class="rl-crest" href="../home.html" aria-label="Football Association of Singapore"><img src="' + A + 'fas-crest.png" alt="" width="48" height="48"></a>' +
+      '<span class="rl-rbs"><a class="rl-rb" href="alerts.html' + KEEP + '" aria-label="Alerts">' + I.bell + '</a>' +
+      '<a class="rl-rb" href="settings.html' + KEEP + '" aria-label="Settings">' + I.gear + '</a>' +
+      '<a class="rl-rb' + (S.in ? ' me' : '') + '" href="me.html' + KEEP + '" aria-label="' + (S.in ? 'Your account' : 'Sign in') + '">' + (S.in ? esc(S.initial) : I.me) + '</a></span></header>';
   }
 
   function filter() {
@@ -92,29 +93,18 @@
     }).join('') + '</div>';
   }
 
-  function nextMatch() {
-    var m = next, k = m && ko(m);
-    return '<section class="hero">' +
-      (m ? '<img class="hero-ph" src="' + A + 'top/lionesses.jpg" alt="The Lionesses line up before a match">' : '') +
-      header() + filter() +
-      (m ? '<div class="hero-b"><p class="hero-k">Next match · ' + esc(m.label) + ' · ' + esc(m.comp) + '</p>' +
-        '<h1><span>' + flag(m.h) + esc(m.h[1]) + '<i>v</i></span><span>' + flag(m.a) + esc(m.a[1]) + '</span></h1>' +
-        '<p class="hero-w"><b>' + day(k) + ', ' + time(k) + '</b> · ' + esc(m.venue) + '</p>' +
-        '<div class="cd" id="cd" role="timer" aria-label="Time to kick-off">' + countdown() + '</div>' +
-        '<p class="hero-a"><a class="btn red" href="../tickets.html">Buy tickets' + I.arrow + '</a>' + (m.price ? '<span>' + esc(m.price) + '</span>' : '') + '</p></div>' : '') +
-      '</section>';
-  }
+  // the team filter leads the page beneath the reel
+  function top() { return '<section class="tp">' + filter() + '</section>'; }
 
   function countdown() {
     if (!next) return '';
     var s = Math.floor((ko(next) - now()) / 1000);
-    if (s <= 0) return '<p class="cd-l">' + (s > -2 * 3600 ? 'Kick-off' : '') + '</p>';
+    if (s <= 0) return '<p class="rl-cdl">' + (s > -2 * 3600 ? 'Kick-off' : '') + '</p>';
     var v = [[Math.floor(s / 86400), 'days'], [Math.floor(s % 86400 / 3600), 'hours'], [Math.floor(s % 3600 / 60), 'min'], [s % 60, 'sec']];
     if (v[0][0] === 1) v[0][1] = 'day';
-    return v.map(function (x) { return '<span><b>' + (x[0] < 10 ? '0' : '') + x[0] + '</b>' + x[1] + '</span>'; }).join('');
+    return v.map(function (x) { return '<span><b>' + (x[0] < 10 ? '0' : '') + x[0] + '</b><i>' + x[1] + '</i></span>'; }).join('');
   }
 
-  // one slim row: the card itself lives in the Tickets screen
   function account() { return ''; }   // the tickets-and-card row came off Home (Hafiz, 8 December); the card is on Me and in the Store
 
   function allPosts() {
@@ -342,11 +332,90 @@
   var BACK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>';
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { shutOut() || shutRead() || shutPost(); } });
 
+  // ================= the stories reel: Home's top (option C, picked 8 December). reel.js moves it; reel.css dresses it =================
+  // Slide 1, the lead story: the newest Lions or Lionesses story whose picture is a plain photograph, one that can fill
+  // the screen (whole() says which pictures are lettered or the wrong shape). [THE DASHBOARD SHOULD HOLD THIS]
+  // A picture whose shape is not recorded is measured first; one that will not load is passed over.
+  var BAD = {}, sizing = {}, reelKey = null, reelT0 = Date.now(), reelLate = 0;
+  function shaped(n) { return RATIO[n.img] || lead(n); }
+  function size(n) {
+    if (sizing[n.img]) return; sizing[n.img] = 1;
+    var im = new Image();
+    im.onload = function () { if (im.naturalHeight) RATIO[n.img] = im.naturalWidth / im.naturalHeight; else BAD[n.img] = 1; drawReel(); };
+    im.onerror = function () { BAD[n.img] = 1; drawReel(); };
+    im.src = A + n.img;
+  }
+  function leadStory() {
+    var pick = null, wait = false;
+    TOP.news.some(function (n) {
+      if (!NAT[n.cat] || !n.img || BAD[n.img] || /^data:/.test(n.img)) return false;
+      if (!shaped(n)) { wait = true; size(n); return false; }
+      if (whole(n)) return false;
+      pick = n; return true;
+    });
+    return { n: pick, wait: wait };
+  }
+  // each national team's photograph for a match slide. [THE DASHBOARD SHOULD HOLD THIS]  [file, where the subject sits, px to lift it clear of the words]
+  var TEAMPH = { lionesses: ['top/lionesses.jpg', '50% 0', 40], lions: ['img/lions-huddle-2.jpg', '42% 50%', 0] };
+  var rflag = function (t) { return '<img class="rl-fl" src="' + A + esc(t[2]) + '" alt="" width="160" height="107">'; };
+  var rbtn = function (attrs, label, cls) { var a = /^href/.test(attrs); return '<' + (a ? 'a' : 'button type="button"') + ' class="rl-btn' + (cls ? ' ' + cls : '') + '" ' + attrs + '>' + label + I.arrow + '</' + (a ? 'a' : 'button') + '>'; };
+  var and = function (extra) { var k = new URLSearchParams(); ['look', 'in', 'at'].forEach(function (x) { if (q.has(x)) k.set(x, q.get(x)); }); k = k.toString(); return esc('?' + extra + (k ? '&' + k : '')); };
+  function slides(L) {
+    var S2 = [], m, k;
+    if (L) S2.push({ id: 's:' + L.h, name: 'Top story', ph: [L.img, L.pos], body:
+      '<p class="rl-k">' + esc(TOP.cats[L.cat] || 'FAS') + ' · ' + dm(at(L.date)) + (L.min ? ' · ' + esc(L.min) + ' min read' : '') + '</p><h2 class="rl-h' + (L.t.length > 56 ? ' long' : '') + '">' + esc(L.t) + '</h2>' +
+      '<p class="rl-act">' + rbtn('data-read="' + TOP.news.indexOf(L) + '"', 'Read') + '</p>' });
+    if (next) { m = next; k = ko(m);
+      S2.push({ id: 'n:' + nextKey, name: 'Next match', ph: TEAMPH[m.team], body:
+        '<p class="rl-k">Next match · ' + esc(m.label) + ' · ' + esc(m.comp) + '</p>' +
+        '<h2 class="rl-vs"><span data-fit>' + rflag(m.h) + esc(m.h[1]) + '<i>v</i></span><span data-fit>' + rflag(m.a) + esc(m.a[1]) + '</span></h2>' +
+        '<p class="rl-w"><b>' + day(k) + ', ' + time(k) + '</b>' + (m.venue ? ' · ' + esc(m.venue) : '') + '</p>' +
+        '<div class="rl-cd" id="cd" role="timer" aria-label="Time to kick-off">' + countdown() + '</div>' +
+        '<p class="rl-act">' + rbtn('href="tickets.html' + KEEP + '"', 'Tickets', 'red') + (m.price ? '<span>' + esc(m.price) + '</span>' : '') + '</p>' });
+    } else if ((m = results()[0])) { k = ko(m);
+      // the way on from a result: FAS's report if the news desk has it, else FAS's own post from that night, else the match centre
+      var rep = m.report ? TOP.news.map(function (n) { return n.h; }).indexOf(m.url) : -1;
+      var po = allPosts().filter(function (p) { return p.cat === m.team && p.at.slice(0, 10) === m.date && new Date(p.at + ':00+08:00') > k; }).sort(function (a, b) { return a.at < b.at ? 1 : -1; })[0];
+      S2.push({ id: 'r:' + m.date + m.team, name: 'Latest result', ph: TEAMPH[m.team], body:
+        '<p class="rl-k">Latest result · ' + esc(m.label) + ' · ' + esc(m.comp) + '</p>' +
+        '<h2 class="rl-vs rl-res">' + [m.h, m.a].map(function (t, i) { return '<span>' + rflag(t) + '<em data-fit>' + esc(t[1]) + '</em><b>' + esc(m.score[i]) + '</b></span>'; }).join('') + '</h2>' +
+        '<p class="rl-w"><b>' + day(k) + '</b>' + (m.venue ? ' · ' + esc(m.venue) : '') + '</p>' +
+        '<p class="rl-act">' + (rep >= 0 ? rbtn('data-read="' + rep + '"', 'Read the report') : po ? rbtn('data-post="' + esc(po.id || po.at) + '"', 'See the post') : rbtn('href="matches.html' + KEEP + '"', 'Match centre')) + '</p>' });
+    }
+    var kit = TOP.products.filter(function (p) { return p[0] === 'home'; })[0];
+    if (kit) S2.push({ id: 'k:' + kit[1] + kit[2], name: 'The home jersey', ph: ['shop/home.jpg', '50% 0'], body:
+      '<p class="rl-k">Official shop</p><h2 class="rl-h">' + esc(kit[1]) + '</h2><p class="rl-w"><b>$' + esc(kit[2]) + '</b></p>' +
+      '<p class="rl-act">' + rbtn('href="tickets.html' + and('tab=shop&item=home') + '"', 'See the jersey') + '</p>' });
+    // membership is a proposal: the tier's name and price are read from the data, so a price put there shows here by itself
+    var FM = TOP.fanMember || {}, tier = (FM.tiers || [])[1], row = (FM.rows || []).filter(function (r) { return /cap/i.test(r[0]); })[0] || (FM.rows || [])[0];
+    if (tier && row) S2.push({ id: 'm:' + tier.join('|') + row[0], name: 'Membership', ph: ['img/lions-anthem.jpg', '46% 50%'], body:
+      '<p class="rl-k">Membership</p><h2 class="rl-h">' + esc(row[0]) + '</h2><p class="rl-w"><b>' + esc(tier[0]) + '</b> · ' + esc(tier[1]) + '</p>' +
+      '<p class="rl-act">' + rbtn('href="tickets.html' + and('tab=member') + '"', 'See membership') + '</p>' });
+    return S2.filter(function (s) { return s.ph && s.ph[0]; });
+  }
+  function drawReel() {
+    var el = $('#reel'); if (!el) return;
+    var L = leadStory();
+    // a lead picture still being measured: the reel's place is kept (reel.css) and it is drawn as soon as the shape is known
+    if (L.wait && reelKey === null && Date.now() - reelT0 < 1500) { if (!reelLate) reelLate = setTimeout(drawReel, 1500 - (Date.now() - reelT0)); return; }
+    var S2 = slides(L.n), key = (S.in ? S.initial : '') + '|' + S2.map(function (s) { return s.id; }).join('|');
+    if (key === reelKey) return; reelKey = key;
+    el.classList.toggle('none', !S2.length);
+    el.innerHTML = header() + (S2.length ? '<section class="rl" role="region" aria-roledescription="carousel" aria-label="Stories"' + (S2.length > 1 ? ' tabindex="0"' : '') + '>' +
+      (S2.length > 1 ? '<div class="rl-bars" aria-hidden="true">' + S2.map(function () { return '<i><b></b></i>'; }).join('') + '</div>' : '') +
+      S2.map(function (s, i) {
+        return '<div class="rl-s' + (i ? '' : ' on') + '" role="group" aria-roledescription="slide" aria-label="' + (i + 1) + ' of ' + S2.length + ': ' + s.name + '"' + (i ? ' inert' : '') + '>' +
+          '<div class="rl-pic"' + (s.ph[2] ? ' style="--lift:' + (+s.ph[2]) + 'px"' : '') + '><img class="rl-ph" src="' + src(s.ph[0]) + '" style="object-position:' + esc(s.ph[1] || '50% 50%') + '" alt=""' + (i ? '' : ' fetchpriority="high"') + '></div>' +
+          '<i class="rl-scrim"></i><div class="rl-body">' + s.body + '</div></div>'; }).join('') + '</section>' : '');
+    if (window.FASReel) FASReel.mount(el);
+  }
+
   // ================= draw =================
   function put(sel, html) { var el = $(sel); if (el && el.innerHTML !== html) el.innerHTML = html; }
   function render() {
-    put('#home', nextMatch() + account() + '<div id="by-team">' + byTeam() + '</div><section class="pred" id="predict">' + predict() + '</section>' + tv() + shop() + foot());   // Get involved came off Home on 7 December (Hafiz): it only led to the website
+    put('#home', top() + account() + '<div id="by-team">' + byTeam() + '</div><section class="pred" id="predict">' + predict() + '</section>' + tv() + shop() + foot());   // Get involved came off Home on 7 December (Hafiz): it only led to the website
     put('#bar', bar());
+    drawReel();
   }
 
   var ACT = {
@@ -368,6 +437,7 @@
       put('#predict', predict());
     },
     post: function (el) { openPost(el.dataset.post, el); },
+    read: function (el) { var n = TOP.news[+el.dataset.read]; if (n) openRead(story(n), el); },
     shut: function () { shutRead() || shutPost(); },
     out: function () { shutOut(); },
     story: function (el) { readY = $('.st-s').scrollTop; openRead(story(TOP.news[+el.dataset.story]), null, true); },
@@ -387,7 +457,7 @@
       var hit = TOP.news.filter(function (n) { return n.h === link.getAttribute('href'); })[0];
       openRead(hit ? story(hit) : allNews(), link); return;
     }
-    var el = e.target.closest('[data-team],[data-step],[data-pick],[data-nav],[data-post],[data-shut],[data-story],[data-list],[data-out]');
+    var el = e.target.closest('[data-team],[data-step],[data-pick],[data-nav],[data-post],[data-read],[data-shut],[data-story],[data-list],[data-out]');
     if (!el) return;
     for (var k in ACT) if (el.dataset[k] != null) { ACT[k](el, e); return; }
   });

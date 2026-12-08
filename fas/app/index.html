@@ -8,18 +8,12 @@
 <link rel="icon" href="../assets/fas-crest.png">
 <link rel="preload" href="../assets/fonts/libre-franklin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
-<script>
-/* On a laptop the app opens inside a phone (Hafiz, 8 December, as the SPL mock does): desktop.html frames this page.
-   Phones, anything already in a frame, and ?full or ?embed open as before. */
-(function () {
-  var q = location.search, wide = matchMedia('(min-width:900px) and (hover:hover) and (pointer:fine)').matches;
-  if (wide && window.top === window && !/[?&](embed|full)\b/.test(q)) location.replace('desktop.html' + q + location.hash);
-})();
-</script>
 <link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="reel.css">
 </head>
 <body>
 <div id="app">
+  <div id="reel"></div>
   <main id="home"></main>
   <div id="po" hidden></div>
   <div id="rd" hidden></div>
@@ -28,9 +22,10 @@
 </div>
 <script src="../home-data.js"></script>
 <script src="../news-data.js"></script>
+<script src="reel.js"></script>
 <script src="app.js"></script>
 <script src="opening.js"></script>
-<script>if (FASOpening.fresh()) FASOpening.play();</script>
+<script>if (FASOpening.fresh()) { FASReel.wait(true); FASOpening.play(function () { FASReel.wait(false); }); }</script>
 <script src="nav.js"></script>
 </body>
 </html>
