@@ -266,6 +266,26 @@ TOP.refCourse = { id: 'rbc', t: 'Refereeing Basic Course', s: 'Eight sessions. $
 // list has no such name (folders MOHAMMAD IRFAN no. 2, MUHAMMAD FARIS no. 10, MUHAMMAD NUR ADAM no. 4).
 TOP.playerPics = {'Izwan Mahbud': ['izwan-mahbud', 1], 'Ridhuan Barudin': ['ridhuan-barudin', 23], 'Syazwan Buhari': ['syazwan-buhari', 12], 'Hariss Harun': ['hariss-harun', 14], 'Raoul Suhaimi': ['raoul-suhaimi', 5], 'Safuwan Baharudin': ['safuwan-baharudin', 21], 'Ryhan Stewart': ['ryhan-stewart', 3], 'Lionel Tan': ['lionel-tan', 15], 'Joel Chew': ['joel-chew', 22], 'Farhan Zulkifli': ['farhan-zulkifli', 9], 'Hami Syahin': ['hami-syahin', 16], 'Haziq Kamarudin': ['haziq-kamarudin', 17], 'Glenn Kweh': ['glenn-kweh', 11], 'Jacob Mahler': ['jacob-mahler', 18], 'Kyoga Nakamura': ['kyoga-nakamura', 6], 'Shah Shahiran': ['shah-shahiran', 8], 'Song Uiyoung': ['song-uiyoung', 7], 'Harhys Stewart': ['harhys-stewart', 13], 'Ilhan Fandi': ['ilhan-fandi', 19], 'Shawal Anuar': ['shawal-anuar', 20]};
 
+// the Lionesses' studio portraits (FAS's own shoot, supplied by Hafiz on 8 December); shirt numbers are not on them
+TOP.playerPics['Izairida Shakira'] = ['izairida-shakira', ''];
+TOP.playerPics['Lamasan Chantale'] = ['lamasan-chantale', ''];
+TOP.playerPics['Alysha Nasrina'] = ['alysha-nasrina', ''];
+TOP.playerPics['Umairah Hamdan'] = ['umairah-hamdan', ''];
+TOP.playerPics['Irsalina Irwan'] = ['irsalina-irwan', ''];
+TOP.playerPics['Qarissa Putri'] = ['qarissa-putri', ''];
+TOP.playerPics['Seri Nurinsyirah'] = ['seri-nurinsyirah', ''];
+TOP.playerPics['Dhaniyah Qasimah'] = ['dhaniyah-qasimah', ''];
+TOP.playerPics['Venetia Lim'] = ['venetia-lim', ''];
+TOP.playerPics['Kyra Taylor'] = ['kyra-taylor', ''];
+TOP.playerPics['Lim Li Xian'] = ['lim-li-xian', ''];
+TOP.playerPics['Ain Salleh'] = ['ain-salleh', ''];
+TOP.playerPics['Sarah Zu’risqha'] = ['sarah-zu-risqha', ''];
+TOP.playerPics['Yuvika Suresh'] = ['yuvika-suresh', ''];
+TOP.playerPics['Danelle Tan'] = ['danelle-tan', ''];
+TOP.playerPics['Farhanah Ruhaizat'] = ['farhanah-ruhaizat', ''];
+TOP.playerPics['Farah Nurzahirah'] = ['farah-nurzahirah', ''];
+TOP.playerPics['Naureen Qadriyah'] = ['naureen-qadriyah', ''];
+
 // ---- squads as the office keeps them in the admin's Squads module. Until the database is in they live in this browser
 // (fas-squads: {team: [player]}); with nothing saved, the list is fas.org.sg's with the studio portraits attached. ----
 TOP.squadTeams = TOP.teams.map(function (t) { return [t.id, t.t]; });
@@ -273,7 +293,7 @@ TOP.squadList = function (k) {
   var st = {}; try { st = JSON.parse(localStorage.getItem('fas-squads')) || {}; } catch (e) {}
   if (st[k]) return st[k];
   var S = TOP.squads[k], out = []; if (!S) return out;
-  S.g.forEach(function (g) { g[1].forEach(function (p) { var x = k === 'lions' && TOP.playerPics[p[0]], f = x ? 'assets/players/' + x[0] : '';
+  S.g.forEach(function (g) { g[1].forEach(function (p) { var x = TOP.playerPics[p[0]], f = x ? 'assets/players/' + x[0] : '';
     out.push({ id: p[0].toLowerCase().replace(/[^a-z]+/g, '-'), name: p[0], club: p[1], pos: g[0], num: x ? String(x[1]) : '', photo: x ? f + '.jpg' : '', pose: x ? f + '-pose.jpg' : '', caps: (p[2] || {}).caps || '', goals: (p[2] || {}).goals || '', debut: '', dob: (p[2] || {}).dob || '', show: (p[2] || {}).hide ? 0 : 1 }); }); });
   return out;
 };
