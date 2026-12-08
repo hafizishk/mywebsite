@@ -76,6 +76,17 @@ window.FASL = (function () {
     ['Tue 1 Dec', 'Followed a team', 'Lionesses', 20]
   ];
   if (!TOTAL) ACT = [];
+  // the whole history, so it adds up to the total (Hafiz, 8 December): the six above are the 270 into this level; each level
+  // before it is 300 from one earlier matchday a fortnight apart. Earlier rows name no match: none is invented.
+  var HIST = ACT.slice();
+  (function () {
+    var f = function (d) { var p = {}; new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Singapore', weekday: 'short', day: 'numeric', month: 'short' }).formatToParts(d).forEach(function (x) { p[x.type] = x.value; }); return p.weekday + ' ' + p.day + ' ' + p.month; };
+    for (var b = 0; b < Math.floor(TOTAL / PER) && TOTAL >= 270; b++) {
+      var D = new Date(Date.UTC(2026, 10, 21, 4) - b * 14 * 864e5), at = function (n) { return f(new Date(D.getTime() - n * 864e5)); };
+      HIST.push([at(0), 'Checked in at the ground', '', 100, 1], [at(0), 'Got the score right', '', 100], [at(0), 'Locked in a score', '', 25], [at(0), 'Opened the app', '', 10],
+        [at(2), 'Opened the app', '', 10], [at(4), 'Opened the app', '', 10], [at(6), 'Opened the app', '', 10], [at(7), 'Locked in a score', '', 25], [at(8), 'Opened the app', '', 10]);
+    }
+  })();
   // The example coupons, shown after those FAS issues from the dashboard. Nothing is agreed with any partner: an offer is
   // worded only where it is evident (adidas and the jersey, FAS's own); otherwise [OFFER]. No betting name gives a coupon.
   // p: whose it is (a partner in TOP.partners by its logo file, or fas). w: where it is used (home, online, ground, any).
@@ -149,7 +160,7 @@ window.FASL = (function () {
 
   var lv = LEVEL, into = TOTAL % PER;
   return { esc: esc, keep: keep, I: I, bar: bar, head: head, from: from, out: out, signedIn: signedIn, initial: String(acct.initial || 'S').slice(0, 1),
-    M: M, tier: TIER, caps: CAPS, capNext: nx, per: PER, level: lv, into: into, toGo: PER - into, act: ACT, coupons: COUPONS,
+    M: M, tier: TIER, caps: CAPS, capNext: nx, per: PER, level: lv, into: into, toGo: PER - into, act: ACT, hist: HIST, total: TOTAL, coupons: COUPONS,
     next: HOLD.filter(function (c) { return c.lv > lv; }).sort(function (a, b) { return a.lv - b.lv; })[0], state: state, line: line, usedAt: usedAt, when: when, qr: qr, wire: wire,
     ready: function () { return COUPONS.filter(function (c) { return state(c) === 'ready'; }).length; },
     held: function () { return COUPONS.filter(function (c) { return state(c) === 'mem'; }); },

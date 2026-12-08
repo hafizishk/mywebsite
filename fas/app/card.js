@@ -24,17 +24,13 @@
           '<div class="cpb" role="img" aria-label="' + L.caps + ' of 10 caps">' + [1,2,3,4,5,6,7,8,9,10].map(function (k) { return '<i' + (k <= L.caps ? ' class="on"' : '') + '></i>'; }).join('') + '</div></section>') +
       '<section class="tc-s lvl"><p class="tc-k">Level <span>for taking part in the app</span></p>' +
         '<div class="lv"><span class="lv-r">' + ring(L.into / L.per) + '<b>' + L.level + '</b></span>' +
-        '<p><strong>' + L.into + ' of ' + L.per + ' ' + U + '</strong>' + L.toGo + ' ' + U + ' to level ' + (L.level + 1) +
-        (L.next ? '<a href="rewards.html' + L.keep() + '">Level ' + L.next.lv + ' unlocks ' + ph(L.next.t) + I.go + '</a>' : '') + '</p></div>' +
-        (L.act.length ? '<h2>What earned your ' + U + ' <span>Proposed values</span></h2>' : '') +
-        '<ol class="tl">' + L.act.map(function (a) {
-          return '<li><i></i><span class="tl-t"><b>' + esc(a[1]) + '</b><small>' + esc(a[0]) + (a[2] ? ' · ' + esc(a[2]) : '') + '</small></span>' +
-            '<em' + (a[3] == null ? ' class="tbd"' : '') + '>+' + (a[3] == null ? '[POINTS]' : a[3]) + '</em></li>';
-        }).join('') + '</ol></section></article>';
+        '<p><strong>' + L.total + ' ' + U + '</strong>' + L.toGo + ' ' + U + ' to level ' + (L.level + 1) +
+        (L.next ? '<a href="rewards.html' + L.keep() + '">Level ' + L.next.lv + ' unlocks ' + ph(L.lower(L.next.t)) + I.go + '</a>' : '') + '</p></div></section></article>';
   }
   function page() {
     var r = L.ready();
     return L.head(BACK[0], BACK[1]) + '<h1 class="h">Your card</h1>' + card() +
+      '<a class="rw" href="points.html' + L.keep() + '"><b>' + U + ' history</b><span>' + L.total + ' ' + U + '</span>' + I.go + '</a>' +
       '<a class="rw how" href="rewards.html' + L.keep() + (L.keep() ? '&' : '?') + 'tab=quests"><b>How to earn ' + U + '</b><span>Nine ways</span>' + I.go + '</a>' +
       '<a class="rw" href="rewards.html' + L.keep() + '"><b>Rewards</b><span>' + (!FASwho.tier && L.held().length ? L.held().length + ' for Members' : r + ' ready to use') + '</span>' + I.go + '</a>' +
       '<a class="rw" href="settings.html' + L.keep() + '"><b>Settings</b><span>Teams, alerts, account</span>' + I.go + '</a>' +

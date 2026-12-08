@@ -1,0 +1,19 @@
+/* FAS app: Points history (points.js). After app.css and level.css. */
+#app{--gold:#E2BD63}
+.h{padding:18px var(--pad) 16px;font:700 36px/1.04 var(--head);letter-spacing:-.028em}
+.pt-t{margin:0 14px;padding:18px 20px 20px;border-radius:22px;background:#fff;color:#0A0C4A}
+.pt-t p{font:700 15px/1 var(--head);color:#161A78}
+.pt-t strong{display:block;margin-top:6px;font:700 64px/.9 var(--head);letter-spacing:-.045em}
+.pt-t span{display:block;margin-top:12px;font-size:15.5px;color:rgba(10,12,74,.74)}
+.pt-d{padding:30px var(--pad) 4px;font:400 16px/1 'Source Sans 3',sans-serif;letter-spacing:0;color:var(--dim)}
+.pt-l li{display:flex;align-items:center;gap:14px;min-height:62px;padding:10px var(--pad);border-bottom:1px solid var(--line)}
+.pt-l li:last-child{border-bottom:0}
+.pt-l span{flex:1;min-width:0}
+.pt-l b{display:block;font-weight:600;font-size:17.5px;line-height:1.25}
+.pt-l small{display:block;margin-top:2px;font-size:14.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt-l em{flex:none;font:700 20px/1 var(--head);font-style:normal;letter-spacing:-.02em;text-align:right}
+.pt-l em u{display:block;margin-top:5px;font:600 13px/1 'Source Sans 3',sans-serif;letter-spacing:0;text-decoration:none;color:var(--sky)}
+.pt-0{padding:26px var(--pad) 0;font-size:17px;color:var(--soft)}
+.pt-0 a{color:var(--link);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+#app[data-look=light] .pt-t{box-shadow:0 1px 2px rgba(11,12,60,.05),0 12px 30px rgba(11,12,60,.07)}
+#app[data-look=light] .pt-l em u{color:#161A78}
