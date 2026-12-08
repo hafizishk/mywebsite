@@ -58,7 +58,7 @@ window.FASL = (function () {
       '<a class="crest" href="../home.html" aria-label="Football Association of Singapore"><img src="../assets/fas-crest.png" alt="" width="44" height="44"></a></header>';
   }
   function out(href, label, title, line) {
-    return head(href, label) + '<section class="lout"><h1>' + esc(title) + '</h1><p>' + esc(line) + '</p><a class="btn" href="me.html' + keep() + '">Sign in</a></section>';
+    return head(href, label) + '<section class="lout"><h1>' + esc(title) + '</h1><p>' + esc(line) + '</p><a class="btn" href="join.html' + keep() + '">Sign up</a></section>';
   }
 
   // ---- the example supporter ----

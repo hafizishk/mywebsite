@@ -9,13 +9,17 @@ window.FASwho = (function () {
   function read() { try { var a = JSON.parse(localStorage.getItem('fas-acct')); return a && typeof a === 'object' ? a : {}; } catch (e) { return {}; } }
   function keep(id) { var a = read(); a.who = id; a.initial = P[id].initial; try { localStorage.setItem('fas-acct', JSON.stringify(a)); } catch (e) {} }
   var a = read(), q = new URLSearchParams(location.search).get('who');
+  // someone who signed up in the join flow (join.js): their own name and email, kept in fas-acct.me
+  if (a.me && a.me.name) P.me = { id: 'me', name: String(a.me.name), first: String(a.me.name).split(' ')[0], email: String(a.me.email || ''), initial: String(a.me.name).charAt(0).toUpperCase(), tier: +a.me.tier || 0 };
   var id = P[q] ? q : P[a.who] ? a.who : 'navin';
   if (a.who !== id || a.initial !== P[id].initial) keep(id);
   var w = P[id]; w.other = P[id === 'navin' ? 'hafiz' : 'navin'];
+  w.signup = function (name, email) { var x = read(); x.me = { name: name, email: email, tier: 0 }; x.who = 'me'; x.in = true; x.initial = String(name).charAt(0).toUpperCase(); try { localStorage.setItem('fas-acct', JSON.stringify(x)); } catch (e) {} };
+  w.enter = function (pid) { var x = read(); x.who = pid; x.in = true; x.initial = P[pid].initial; try { localStorage.setItem('fas-acct', JSON.stringify(x)); } catch (e) {} };
   // a membership bought in the join flow (join.js) lasts for this visit only, so the demonstration starts again next time
   function held() { try { var t = JSON.parse(sessionStorage.getItem('fas-tier')); return t && typeof t === 'object' ? t : {}; } catch (e) { return {}; } }
   w.base = w.tier; if (held()[id] != null) w.tier = +held()[id];
-  w.join = function (t) { var h = held(); h[id] = t; try { sessionStorage.setItem('fas-tier', JSON.stringify(h)); } catch (e) {} w.tier = t; };
+  w.join = function (t, pid) { pid = pid || id; if (pid === 'me') { var x = read(); if (x.me) { x.me.tier = t; try { localStorage.setItem('fas-acct', JSON.stringify(x)); } catch (e) {} } w.tier = t; return; } var h = held(); h[pid] = t; try { sessionStorage.setItem('fas-tier', JSON.stringify(h)); } catch (e) {} w.tier = t; };
   w.swap = function () { keep(w.other.id); var u = new URL(location.href); u.searchParams.delete('who'); location.replace(u.href); };
   w.set = function (id) { if (P[id]) keep(id); };
   // installing: the manifest and the (empty) service worker a phone needs before it offers the app; FASwho.install() asks, where the phone allows

@@ -189,7 +189,7 @@
     return '<li><article class="tc' + (t.ph ? '' : ' navy') + (mine ? ' held' : '') + '" aria-label="' + esc(t.name) + '">' +
       (t.ph ? '<img class="tc-i" src="' + A + t.ph[0] + '" style="object-position:' + t.ph[1] + ';height:' + t.ph[3] + '%" alt="' + esc(t.ph[2]) + '">' : '<img class="tc-c" src="' + A + 'fas-crest.png" alt="">') +
       '<div class="tc-t">' + (mine ? '<em>Your tier</em>' : '') + '<h3>' + esc(t.name) + '</h3><p>' + esc(t.line) + '</p></div>' +
-      '<div class="tc-f">' + (t.i ? '<b>' + fill(t.price) + '</b>' + joinBtn(t, '') : S.in ? '' : '<a class="btn" href="me.html' + KEEP + '">Sign in</a>') + '</div></article></li>';
+      '<div class="tc-f">' + (t.i ? '<b>' + fill(t.price) + '</b>' + joinBtn(t, '') : S.in ? '' : '<a class="btn" href="join.html' + KEEP + '">Sign up</a>') + '</div></article></li>';
   }
   function compare() {
     var short = function (t) { return t.name.replace(/ Member$/, ''); };
@@ -360,7 +360,7 @@
   // under the ticket: the one quiet thing for this state
   function under() {
     if (!m) return '';
-    if (!S.in) return '<p class="quiet un"><a href="me.html' + KEEP + '">Sign in</a> and the app remembers that you are going and checks you in at the ground.</p>';
+    if (!S.in) return '<p class="quiet un"><a href="join.html' + KEEP + '">Sign up</a> and the app remembers that you are going and checks you in at the ground.</p>';
     if (S.ci) return '';
     if (!S.n && open()) return '';   // the stub is asking
     if (S.picking) return picker();
@@ -412,7 +412,7 @@
   // coming up: one switch for all of them, kept under each competition's name in fas-tix-alert
   function alertOn() { return TOP.ahead.length > 0 && TOP.ahead.every(function (a) { return S.alerts[a[1]]; }); }
   function alertNote() {
-    return alertOn() ? 'Kept on this phone. ' + (S.in ? 'You will be told when tickets go on sale.' : 'Sign in to get the alert.')
+    return alertOn() ? 'Kept on this phone. ' + (S.in ? 'You will be told when tickets go on sale.' : 'Sign up to get the alert.')
       : 'Fixtures are not published yet. Tickets for every home international are sold on Ticketek.';
   }
   function ahead() {

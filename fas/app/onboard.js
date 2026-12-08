@@ -24,7 +24,7 @@
     }
   } catch (e) {}
   if (q.has('teams')) acct.teams = q.get('teams').split(',').filter(function (id) { return IDS.indexOf(id) >= 0; });
-  function save() { try { localStorage.setItem('fas-acct', JSON.stringify({ in: acct.in, initial: acct.initial, teams: acct.teams, alerts: acct.alerts })); } catch (e) {} }
+  function save() { try { var old = {}; try { old = JSON.parse(localStorage.getItem('fas-acct')) || {}; } catch (e2) {} old.in = acct.in; old.initial = acct.initial; old.teams = acct.teams; old.alerts = acct.alerts; localStorage.setItem('fas-acct', JSON.stringify(old)); } catch (e) {} }
   // the national teams followed here, in the app's order; anything else followed on the website (a club) is kept
   function mine() { return IDS.filter(function (id) { return acct.teams.indexOf(id) >= 0; }); }
   function names() { var n = mine().map(function (id) { return TEAMS[IDS.indexOf(id)].t; }); return n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] : n[0] || ''; }
@@ -84,9 +84,9 @@
     app.innerHTML = '<section class="scr s2"><img class="ph" src="' + A + esc(t.img) + '" style="object-position:' + esc(t.pos) + '" alt="">' + top(2) +
       '<div class="body"><h1>Your alerts</h1><p class="for">' + (names() ? 'For ' + esc(names()) + '.' : 'For the teams you follow.') + '</p>' +
       '<div class="togs">' + TOP.alerts.map(function (a) { return '<button class="tog" data-alert="' + esc(a[0]) + '" aria-pressed="' + !!acct.alerts[a[0]] + '"><span><b>' + esc(a[1]) + '</b><small>' + esc(a[2]) + '</small></span><span class="sw"></span></button>'; }).join('') + '</div>' +
-      '<div class="pf"><h2>Choose a profile</h2>' + [FASwho.id === 'hafiz' ? FASwho : FASwho.other, FASwho.id === 'navin' ? FASwho : FASwho.other].map(function (p) {
+      '<div class="pf"><button type="button" class="su" data-signup>Sign up</button><h2>Or open a profile</h2>' + [FASwho.id === 'hafiz' ? FASwho : FASwho.other, FASwho.id === 'navin' ? FASwho : FASwho.other].map(function (p) {
         return '<button type="button" data-profile="' + p.id + '"><i>' + esc(p.initial) + '</i><span><b>' + esc(p.name) + '</b><small>' + esc(TOP.fanMember.tiers[p.tier][0]) + '</small></span>' + I.back + '</button>'; }).join('') +
-      '<button type="button" class="txt inst" id="inst">Install the app</button></div></div></section>';
+      '<button type="button" class="txt gs" data-guest>Skip and enter as guest</button><button type="button" class="txt inst" id="inst">Install the app</button></div></div></section>';
     document.getElementById('inst').addEventListener('click', function () { FASwho.install(); });
   }
   function done(who) {
@@ -108,6 +108,8 @@
   app.addEventListener('click', function (e) {
     var t = e.target, b;
     if ((b = t.closest('[data-skip]'))) { go(1); return; }
+    if (t.closest('[data-signup]')) { acct.in = false; save(); var jk = new URLSearchParams(); ['at', 'look'].forEach(function (p) { if (q.get(p)) jk.set(p, q.get(p)); }); jk.set('from', 'onb'); location.href = 'join.html?' + jk; return; }
+    if (t.closest('[data-guest]')) { acct.in = false; done(); return; }
     if ((b = t.closest('[data-profile]'))) { acct.in = true; acct.initial = b.querySelector('i').textContent; done(b.dataset.profile); return; }
     if ((b = t.closest('[data-follow]'))) { follow(b.dataset.follow, b.getAttribute('aria-pressed') !== 'true'); foot(); return; }
     if ((b = t.closest('[data-alert]'))) { var id = b.dataset.alert; acct.alerts[id] = !acct.alerts[id]; b.setAttribute('aria-pressed', acct.alerts[id]); return; }

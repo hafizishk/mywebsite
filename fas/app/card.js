@@ -37,6 +37,6 @@
       '<a class="rw" href="rewards.html' + L.keep() + '"><b>Rewards</b><span>' + r + ' ready to use</span>' + I.go + '</a>' +
       '<p class="note">The card is an example. Membership, caps and levels are a proposal FAS has not approved; a check-in earns a cap as well as ' + U + '.</p>';
   }
-  document.getElementById('pg').innerHTML = L.signedIn ? page() : L.out(BACK[0], BACK[1], 'Your card', 'Sign in to see your card, your caps and your level.');
+  document.getElementById('pg').innerHTML = L.signedIn ? page() : L.out(BACK[0], BACK[1], 'Your card', 'Sign up to see your card, your caps and your level.');
   document.getElementById('bar').innerHTML = L.bar();
 })();
