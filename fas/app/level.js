@@ -69,9 +69,8 @@ window.FASL = (function () {
   // what earned the points lately: only things the app does today. [day, what, detail, value, a cap as well]
   var ACT = [
     ['Mon 7 Dec', 'Opened the app', '', 10],
-    ['Sat 5 Dec', 'Checked in at the ground', match.venue, null, 1],
-    ['Sat 5 Dec', 'Locked in a score', fx, null],
-    ['Fri 4 Dec', 'Said “I’m going”', fx, null],
+    ['Sat 5 Dec', 'Checked in at the ground', match.venue, 100, 1],
+    ['Sat 5 Dec', 'Locked in a score', fx, 25],
     ['Tue 1 Dec', 'Turned match alerts on', 'Lionesses', 15],
     ['Tue 1 Dec', 'Followed a team', 'Lionesses', 20]
   ];
