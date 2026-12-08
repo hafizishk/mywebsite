@@ -26,6 +26,7 @@ window.FASwho = (function () {
   w.app = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true || /FASApp/.test(navigator.userAgent);
   (function () {
     var sb = document.createElement('style'); sb.textContent = 'html,body{scrollbar-width:none}::-webkit-scrollbar{width:0;height:0;display:none}'; document.head.appendChild(sb); // no scrollbar inside the laptop's phone frame
+    if (!/onboard\.html|desktop\.html/.test(location.pathname)) { var nf = document.createElement('script'); nf.src = 'notify.js'; document.head.appendChild(nf); }   // alerts from the dashboard, on every screen
     var l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.json'; document.head.appendChild(l);
     var i = document.createElement('link'); i.rel = 'apple-touch-icon'; i.href = '../assets/app/icon-192.png'; document.head.appendChild(i);
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function () {});

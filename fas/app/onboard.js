@@ -112,7 +112,7 @@
     if (t.closest('[data-guest]')) { acct.in = false; done(); return; }
     if ((b = t.closest('[data-profile]'))) { acct.in = true; acct.initial = b.querySelector('i').textContent; done(b.dataset.profile); return; }
     if ((b = t.closest('[data-follow]'))) { follow(b.dataset.follow, b.getAttribute('aria-pressed') !== 'true'); foot(); return; }
-    if ((b = t.closest('[data-alert]'))) { var id = b.dataset.alert; acct.alerts[id] = !acct.alerts[id]; b.setAttribute('aria-pressed', acct.alerts[id]); return; }
+    if ((b = t.closest('[data-alert]'))) { var id = b.dataset.alert; acct.alerts[id] = !acct.alerts[id]; if (acct.alerts[id]) try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch (er) {} b.setAttribute('aria-pressed', acct.alerts[id]); return; }
     if ((b = t.closest('[data-go]'))) { go(+b.dataset.go); return; }
     if (t.closest('#all')) { var all = mine().length < TEAMS.length; IDS.forEach(function (id) { follow(id, all); }); foot(); return; }
     if (t.closest('#next') && mine().length) { save(); go(2); }

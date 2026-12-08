@@ -401,6 +401,13 @@
     if (last) S.push(['Last result', 'Full time: ' + last.h[1] + ' ' + last.score[0] + '–' + last.score[1] + ' ' + last.a[1], last.comp + ', ' + last.venue + '.', TOP.follow.some(function (f) { return f.id === last.team; }) ? last.team : 'all']);
     if (lead) S.push(['Lead story', lead.t.length > 60 ? lead.t.slice(0, 58) + '…' : lead.t, 'Read it now on the website and in the app.', TOP.follow.some(function (f) { return f.id === lead.cat; }) ? lead.cat : 'all']);
     return S; };
+  // an alert reaches every open app over the live link (fas-live.js), as a notification; a scheduled one goes when its time comes,
+  // while a dashboard is open; an app that opens later asks for the last day's alerts ("alert?"). The live system sends them from the server.
+  var alPush = function (x, fresh) { if (window.FASLIVE) FASLIVE.send('alert', { id: x.id, at: x.at, title: x.title, body: x.body || '', aud: x.aud || 'all', fresh: fresh ? 1 : 0 }); };
+  if (window.FASLIVE) {
+    FASLIVE.on('alert?', function () { var now = Date.now(); alertsL().filter(function (x) { return x.at <= now && now - x.at < 864e5; }).slice(0, 5).reverse().forEach(function (x) { alPush(x, 0); }); });
+    setInterval(function () { var now = Date.now(), L = alertsL(), due = L.filter(function (x) { return !x.live && x.at <= now; }); if (!due.length) return; due.forEach(function (x) { x.live = 1; alPush(x, now - x.at < 6e5); }); set('fas-alerts', L); }, 15000);
+  }
   var alSend = function () { var N = A.al; return '<button class="btn go" data-mx="send"' + (N.title.trim() ? '' : ' disabled') + '>' + (N.when === 'later' ? 'Schedule' : 'Send now') + '</button>' + (N.done ? '<p class="ok" role="status">' + E(N.done) + '</p>' : '<p>' + (N.title.trim() ? 'Goes to ' + audName(N.aud).toLowerCase() + ', in the app and on the website.' : 'An alert needs a title.') + '</p>'); };
   function alertsPage() {
     var N = A.al, L = alertsL().sort(function (a, b) { return b.at - a.at; }), now = Date.now(), S = alStart();
@@ -428,7 +435,8 @@
     else if (k === 'st') { var x = alStart()[+v]; if (x) { N.title = x[1]; N.body = x[2]; N.aud = x[3]; N.done = ''; } }
     else if (k === 'send') { var title = N.title.trim(), at = Date.now(); if (!title) return;
       if (N.when === 'later') { at = Date.parse(N.at + ':00+08:00'); if (!N.at || !(at > Date.now())) { toast(N.at ? 'That time has passed. Pick a later one.' : 'Pick when to send it.'); return; } }
-      set('fas-alerts', [{ id: 'a' + Date.now().toString(36), at: at, title: title, body: N.body.trim(), aud: N.aud }].concat(alertsL()));
+      var one = { id: 'a' + Date.now().toString(36), at: at, title: title, body: N.body.trim(), aud: N.aud }; if (at <= Date.now()) { one.live = 1; alPush(one, 1); }
+      set('fas-alerts', [one].concat(alertsL()));
       A.al = { title: '', body: '', aud: 'all', when: 'now', at: '', done: at > Date.now() ? 'Scheduled for ' + dWords(sgDay(at)) + ', ' + sgTime(at) + '.' : 'Sent to ' + audName(N.aud).toLowerCase() + '.' }; }
     else if (k === 'rm') { set('fas-alerts', alertsL().filter(function (x) { return x.id !== v; })); }
     render();

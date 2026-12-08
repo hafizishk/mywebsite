@@ -56,7 +56,7 @@
   function list(n) { return n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] : n[0] || ''; }
   var NAMES = list(MINE.map(function (id) { return TEAMS[IDS.indexOf(id)].t; }));
   var SETTINGS = 'me.html' + keep() + '#m-alerts', ME = 'me.html' + keep();
-  var NOTE = 'Alerts show here, in the app. Notifications on your phone will come with the phone apps.';
+  var NOTE = 'Alerts reach you while the app is open. With the app closed they will come with the phone apps.';
   // which kinds are on, in words: "Match alerts and ticket reminders are on. News is off."
   var MANY = /(alerts|reminders)$/i;
   function kindsLine() {

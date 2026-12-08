@@ -11,7 +11,7 @@ var FASLIVE = (function () {
   try {
     var sb = supabase.createClient('https://ujnqikixcfeztrfizohz.supabase.co', 'sb_publishable_Lm5tbvj2cZmGxaVYYiZvVQ_jZo-0b71', { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
     ch = sb.channel('fas-mock', { config: { broadcast: { self: false } } });
-    ['quiz', 'quiz?', 'adv', 'adv?'].forEach(function (ev) { ch.on('broadcast', { event: ev }, function (m) { fire(ev, m.payload || {}); }); });
+    ['quiz', 'quiz?', 'adv', 'adv?', 'alert', 'alert?'].forEach(function (ev) { ch.on('broadcast', { event: ev }, function (m) { fire(ev, m.payload || {}); }); });
     ch.subscribe(function (s) { if (s === 'SUBSCRIBED') { ready = true; wait.splice(0).forEach(function (x) { send(x[0], x[1]); }); fire('up'); } else if (s === 'CLOSED' || s === 'CHANNEL_ERROR' || s === 'TIMED_OUT') ready = false; });
   } catch (e) { ch = null; }
 
