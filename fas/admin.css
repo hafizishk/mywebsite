@@ -250,3 +250,33 @@ input.rw-pt{width:86px;text-align:right}.rw-pt::placeholder{color:var(--dim)}
 .ns-rd figure{margin:6px 0 16px}.ns-rd figure img{display:block;width:100%;border-radius:6px}.ns-rd figcaption{margin-top:6px;font-size:13px;color:#5C5F82}
 .send p a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 @media (max-width:1100px){.post.ns{grid-template-columns:minmax(0,1fr)}}
+
+/* Matches: the week as a calendar, then fixtures and results. Alerts: the composer and a locked phone (8 Dec, after the SPL admin). */
+.cal .h{align-items:flex-start}.calb{display:flex;gap:6px;flex:none}
+.cal-w{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.cal-d{min-height:170px;padding:10px 8px;border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;gap:6px}
+.cal-d.today{border-color:var(--acc);background:var(--soft)}
+.cal-dh{font:700 13.5px/1 var(--text);color:var(--muted);margin-bottom:2px}.cal-d.today .cal-dh{color:var(--ink)}
+.ci{display:block;width:100%;padding:7px 9px;border:0;border-left:3px solid var(--c,var(--soft2));border-radius:8px;background:var(--soft);color:var(--ink);font:600 13.5px/1.25 var(--text);text-align:left;overflow-wrap:anywhere}
+button.ci{cursor:pointer}button.ci:hover{background:var(--soft2)}
+.ci small{display:block;margin-top:3px;font-weight:400;font-size:12.5px;color:var(--muted)}
+.ci.fx,.cal-k .fx{--c:#B8D8E8}.ci.sy,.cal-k .sy{--c:#7FD6A8}.ci.al,.cal-k .al{--c:#E0251B}.ci.co,.cal-k .co{--c:#F2C879}
+.cal-k{display:flex;gap:18px;flex-wrap:wrap;margin:14px 0 0;font-size:13.5px;color:var(--muted)}
+.cal-k span{display:inline-flex;align-items:center;gap:7px}.cal-k span::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--c)}
+.fx-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.fx-bar select.in{width:auto}
+.fx-m{margin:22px 0 4px;padding-bottom:8px;border-bottom:1px solid var(--line);font:800 15px/1 var(--head);letter-spacing:-.01em}
+.fx-row{display:grid;grid-template-columns:104px minmax(0,1fr) 64px minmax(0,1fr) minmax(0,1.5fr) auto;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.fx-row:last-child{border-bottom:0}
+.fx-d{font-size:14px;color:var(--muted)}
+.fx-t{display:flex;align-items:center;gap:9px;font-weight:600;min-width:0}.fx-t.r{justify-content:flex-end;text-align:right}.fx-t img{width:24px;height:24px;object-fit:contain;flex:none}
+.fx-sc,.fx-ko{justify-self:center;text-align:center;font:800 17px/1 var(--head);font-variant-numeric:tabular-nums;white-space:nowrap}.fx-ko{font:600 14px/1 var(--text);color:var(--muted)}
+.fx-v{font-size:13.5px;line-height:1.35;color:var(--muted);min-width:0}.fx-v b{display:block;color:var(--ink);font-weight:600}.fx-v.w{grid-column:2/-1}
+.fx-a{display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.al-st{flex-wrap:wrap!important}.al-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.al-2 .in,.cmp>.in{width:100%}
+.al-n{margin:16px 0 0;font-size:13.5px;line-height:1.45;color:var(--muted)}
+.lock{width:300px;max-width:100%;min-height:460px;margin:6px auto 0;padding:34px 14px 18px;border-radius:38px;border:1px solid rgba(184,216,232,.3);background:linear-gradient(180deg,#161A78,#06072E 70%);color:#fff;display:flex;flex-direction:column;align-items:center}
+.lk-d{font:600 14px/1 var(--text);opacity:.8}.lk-t{margin:8px 0 34px;font:700 62px/1 var(--head);letter-spacing:-.03em}
+.lk-n{align-self:stretch;display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border-radius:18px;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.lk-n img{width:34px;height:34px;padding:4px;border-radius:8px;background:#fff;flex:none}
+.lk-n span{display:grid;gap:2px;min-width:0}.lk-n small{font-size:12px;opacity:.75}.lk-n b{font:700 14.5px/1.2 var(--text);overflow-wrap:anywhere}.lk-n i{font-style:normal;font-size:13.5px;line-height:1.3;opacity:.88;overflow-wrap:anywhere}
+@media (max-width:1100px){.cal-w{grid-template-columns:repeat(2,minmax(0,1fr))}.fx-row{grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr)}.fx-d,.fx-v,.fx-a{grid-column:1/-1}.fx-a{justify-content:flex-start}}

@@ -90,6 +90,11 @@
         L.push({ kind: 'news', sub: 'post', when: new Date(p.at + ':00+08:00'), clock: 1, team: TOP.cats[p.cat], k: 'Post', t: p.t, l: '', img: p.img, href: 'index.html' + keep() + '#post-' + encodeURIComponent(p.id || p.at) });
       });
     }
+    // alerts the office sends from the dashboard (fas-alerts): to everyone, or to one team's followers; a scheduled one waits for its time
+    var sent = load('fas-alerts'); (Array.isArray(sent) ? sent : []).forEach(function (x) {
+      if (!x || !x.title || !+x.at || !(x.aud === 'all' || !x.aud || MINE.indexOf(x.aud) >= 0)) return;
+      L.push({ kind: 'match', sub: 'alert', when: new Date(+x.at), clock: 1, team: '', k: 'From FAS', t: String(x.title), l: String(x.body || ''), href: 'alerts.html' + keep() });
+    });
     L = L.filter(function (x) { return x.when <= NOW && ago(x.when) <= 30; }).sort(function (a, b) { return b.when - a.when; });
     L.forEach(function (x) { x.fresh = seen ? x.when > seen : NOW - x.when < DAY; });
     return L;

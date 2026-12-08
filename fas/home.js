@@ -1246,6 +1246,12 @@
     if (!myPage.live) { myPage.live = 1; addEventListener('storage', function (e) { if ((e.key === 'fas-coupons' || e.key === 'fas-coupons-demo') && myPage.re) myPage.re(); }); }
   }
   document.addEventListener('click', function (e) { var a = e.target.closest('a[href^="story.html"]'); if (a) a.removeAttribute('target'); }, true);   // our own stories open in the same tab
+  // ---- alerts sent from the dashboard (fas-alerts): the newest one this visitor has not seen shows once, as the toast.
+  // A team's alert shows only to a supporter who follows that team; scheduled ones wait for their time. ----
+  function ownAlert() { try { var L = JSON.parse(localStorage.getItem('fas-alerts')) || [], seen = +localStorage.getItem('fas-alerts-web') || 0, n = Date.now();
+    var a = (Array.isArray(L) ? L : []).filter(function (x) { return x && x.title && +x.at <= n && +x.at > seen && n - x.at < 864e5 && (x.aud === 'all' || !x.aud || (acct.in && acct.teams.indexOf(x.aud) >= 0)); }).sort(function (x, y) { return y.at - x.at; })[0];
+    if (a) { localStorage.setItem('fas-alerts-web', a.at); toast(a.title + (a.body ? ' · ' + a.body : '')); } } catch (e) {} }
+  setTimeout(ownAlert, 1200); addEventListener('storage', function (e) { if (e.key === 'fas-alerts') ownAlert(); });
   // ---- a story or post from the dashboard: the headline, then its words and photographs in the order the office set ----
   function storyPage() {
     var el = $('#pg'), id = q.get('id'), p = OWN.filter(function (x) { return x.id === id; })[0];

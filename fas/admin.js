@@ -357,6 +357,85 @@
       got.forEach(function (x) { x.after = A.ns.pics.length ? P : 0; A.ns.pics.push(x); }); A.ns.done = ''; render();
       if (bad) toast(bad + (bad === 1 ? ' file was' : ' files were') + ' not a picture this browser can read.'); }); }); });
 
+  // ---- Matches and Alerts (Hafiz, 8 Dec, after the SPL admin's Fixtures, Content calendar and Notifications) ----
+  // Matches: the week as a calendar (games, stories and posts, alerts), then every fixture and result with filters.
+  // Alerts: a title and one line, to everyone or one team's followers, now or later. Kept in fas-alerts
+  // [{id, at (ms), title, body, aud}]; the app's Alerts screen and the website read them. No phone is buzzed from the mock.
+  var alertsL = function () { var L = get('fas-alerts', []); return Array.isArray(L) ? L.filter(function (a) { return a && a.id && a.title && +a.at; }) : []; };
+  var AUD = [['all', 'Everyone']].concat(TOP.follow.map(function (f) { return [f.id, f.t + ' followers']; })), audName = function (k) { var a = AUD.filter(function (x) { return x[0] === k; })[0]; return a ? a[1] : 'Everyone'; };
+  var sgDay = function (ms) { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Singapore' }).format(new Date(ms)); };
+  var sgTime = function (ms) { var p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Singapore', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(ms)).replace(':00', '').replace(':', '.').replace(/\s/g, '').toLowerCase(); return p; };
+  var koMs = function (m) { return Date.parse(m.date + 'T' + (m.time || '12:00') + ':00+08:00'); }, koWords = function (m) { return sgTime(koMs(m)); };
+  var dWords = function (iso, long) { var d = new Date(iso + 'T12:00:00+08:00'); return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Singapore', weekday: 'short', day: 'numeric', month: 'short' }).format(d).replace(',', ''); };
+  A.mxF = 'all'; A.mxT = ''; A.calWk = 0; A.al = { title: '', body: '', aud: 'all', when: 'now', at: '', done: '' };
+  function calendarBox() {
+    var today = sgDay(Date.now()), base = new Date(today + 'T12:00:00+08:00'), mon = new Date(base.getTime() - ((base.getUTCDay() + 6) % 7) * 864e5 + A.calWk * 7 * 864e5);
+    var days = [0, 1, 2, 3, 4, 5, 6].map(function (k) { return sgDay(mon.getTime() + k * 864e5); }), items = {}, add = function (d, t, h) { (items[d] = items[d] || []).push([t, h]); };
+    TOP.matches.forEach(function (m) { if (days.indexOf(m.date) >= 0) add(m.date, koMs(m), '<span class="ci fx">' + E(m.h[1]) + ' v ' + E(m.a[1]) + '<small>' + (m.score ? m.score[0] + '–' + m.score[1] + ' · ' : koWords(m) + ' · ') + E(m.label) + '</small></span>'); });
+    posts().forEach(function (p) { var ms = Date.parse(p.at + ':00+08:00'); add(p.at.slice(0, 10), ms, '<button class="ci sy" data-page="' + (p.blocks ? 'news' : 'post') + '">' + E(p.t.length > 60 ? p.t.slice(0, 58) + '…' : p.t) + '<small>' + sgTime(ms) + ' · ' + (p.blocks ? 'story' : 'post') + '</small></button>'); });
+    TOP.news.forEach(function (n) { if (days.indexOf(n.date) >= 0) add(n.date, Date.parse(n.date + 'T00:01:00+08:00'), '<span class="ci sy">' + E(n.t.length > 60 ? n.t.slice(0, 58) + '…' : n.t) + '<small>story · on the website</small></span>'); });
+    alertsL().forEach(function (a) { add(sgDay(a.at), a.at, '<button class="ci al" data-page="alerts">' + E(a.title) + '<small>' + sgTime(a.at) + ' · alert' + (a.at > Date.now() ? ' · scheduled' : '') + '</small></button>'); });
+    C.forEach(function (c) { var m = /(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)/.exec(c.st || ''); if (!m || !isOpen(c)) return; var iso = (m[2] === 'Jan' ? '2027' : '2026') + '-' + ('0' + (MON.indexOf(m[2]) + 1)).slice(-2) + '-' + ('0' + m[1]).slice(-2); if (days.indexOf(iso) >= 0) add(iso, Date.parse(iso + 'T23:00:00+08:00'), '<button class="ci co" data-page="coaching">' + E(c.t) + '<small>' + E(c.st) + '</small></button>'); });
+    return '<section class="g pad cal"><div class="h"><div><h2>This week</h2><p>' + dWords(days[0]) + ' to ' + dWords(days[6]) + '. Matches, stories, posts, alerts and course deadlines in one place.</p></div><span class="calb"><button class="btn line sm" data-mx="wk:-1" aria-label="The week before">‹</button><button class="btn line sm" data-mx="wk:0">This week</button><button class="btn line sm" data-mx="wk:1" aria-label="The week after">›</button></span></div>' +
+      '<div class="cal-w">' + days.map(function (d) { return '<div class="cal-d' + (d === today ? ' today' : '') + '"><span class="cal-dh">' + dWords(d).replace(/ \w+$/, '') + '</span>' + (items[d] || []).sort(function (x, y) { return x[0] - y[0]; }).map(function (x) { return x[1]; }).join('') + '</div>'; }).join('') + '</div>' +
+      '<p class="cal-k"><span class="fx">Match</span><span class="sy">Story or post</span><span class="al">Alert</span><span class="co">Course deadline</span></p></section>';
+  }
+  function matchesPage() {
+    var f = A.mxF, t = A.mxT, now = Date.now(), teams = [], seen = {}; TOP.matches.forEach(function (m) { if (!seen[m.team]) { seen[m.team] = 1; teams.push([m.team, m.label]); } });
+    var L = TOP.matches.map(function (m, i) { return [m, i]; }).filter(function (x) { var m = x[0]; return (!t || m.team === t) && (f === 'all' || (f === 'res' ? !!m.score : !m.score)); }).sort(function (a, b) { return koMs(a[0]) - koMs(b[0]); });
+    var months = [], by = {}; L.forEach(function (x) { var k = x[0].date.slice(0, 7); if (!by[k]) { by[k] = []; months.push(k); } by[k].push(x); });
+    var pic = function (x) { return x[2] ? '<img src="assets/' + E(x[2]) + '" alt="">' : ''; };
+    var row = function (x) { var m = x[0], played = !!m.score, live = !played && koMs(m) <= now && now - koMs(m) < 2.5 * 36e5;
+      return '<div class="fx-row"><span class="fx-d">' + dWords(m.date) + '</span><span class="fx-t r">' + E(m.h[1]) + pic(m.h) + '</span>' + (played ? '<b class="fx-sc">' + m.score[0] + '–' + m.score[1] + '</b>' : '<span class="fx-ko">' + koWords(m) + '</span>') + '<span class="fx-t">' + pic(m.a) + E(m.a[1]) + '</span>' +
+        '<span class="fx-v"><b>' + E(m.label) + '</b>' + E(m.comp) + ' · ' + (m.venue ? E(m.venue) : 'Venue to follow') + '</span>' +
+        '<span class="fx-a">' + (played ? '<span class="tag">Played</span>' : live ? '<span class="tag new">Live</span>' : '<span class="tag offer">Upcoming</span>') + (m.tickets && !played ? '<span class="tag short">On sale</span>' : '') + '<button class="btn line sm" data-mx="al:' + x[1] + '">' + (played ? 'Alert the result' : 'Send an alert') + '</button></span></div>'; };
+    var mName = function (k) { return ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][+k.slice(5) - 1] + ' ' + k.slice(0, 4); };
+    return calendarBox() + '<section class="g pad">' + head('Fixtures and results', TOP.matches.length + ' matches listed, ' + TOP.matches.filter(function (m) { return m.score; }).length + ' played. Adding, moving and postponing a match comes with the database.') +
+      '<div class="fx-bar"><div class="tabs">' + [['all', 'All'], ['up', 'Upcoming'], ['res', 'Results']].map(function (x) { return '<button class="tab' + (f === x[0] ? ' on' : '') + '" data-mx="f:' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+      '<select class="in" id="mxT" aria-label="Team"><option value="">Every team and league</option>' + teams.map(function (x) { return '<option value="' + E(x[0]) + '"' + (t === x[0] ? ' selected' : '') + '>' + E(x[1]) + '</option>'; }).join('') + '</select></div>' +
+      (months.length ? months.map(function (k) { return '<h3 class="fx-m">' + mName(k) + '</h3>' + by[k].map(row).join(''); }).join('') : '<p class="ns-e">No matches fit.</p>') +
+      (f !== 'res' ? '<h3 class="fx-m">To come</h3>' + TOP.ahead.filter(function (a) { return !t || a[2].toLowerCase() === t; }).map(function (a) { return '<div class="fx-row"><span class="fx-d">' + E(a[0]) + '</span><span class="fx-v w"><b>' + E(a[2]) + '</b>' + E(a[1]) + ' · fixtures to follow</span></div>'; }).join('') : '') + '</section>';
+  }
+  var alStart = function () { var S = [], nx = TOP.matches.filter(function (m) { return !m.score && koMs(m) > Date.now(); }).sort(function (a, b) { return koMs(a) - koMs(b); })[0], last = TOP.matches.filter(function (m) { return m.score && m.team !== 'spl'; }).sort(function (a, b) { return koMs(b) - koMs(a); })[0], lead = TOP.news[0];
+    if (nx) S.push(['Next match', nx.h[1] + ' v ' + nx.a[1], dWords(nx.date) + ', ' + koWords(nx) + (nx.venue ? ' at ' + nx.venue : '') + '.', TOP.follow.some(function (f) { return f.id === nx.team; }) ? nx.team : 'all']);
+    if (last) S.push(['Last result', 'Full time: ' + last.h[1] + ' ' + last.score[0] + '–' + last.score[1] + ' ' + last.a[1], last.comp + ', ' + last.venue + '.', TOP.follow.some(function (f) { return f.id === last.team; }) ? last.team : 'all']);
+    if (lead) S.push(['Lead story', lead.t.length > 60 ? lead.t.slice(0, 58) + '…' : lead.t, 'Read it now on the website and in the app.', TOP.follow.some(function (f) { return f.id === lead.cat; }) ? lead.cat : 'all']);
+    return S; };
+  var alSend = function () { var N = A.al; return '<button class="btn go" data-mx="send"' + (N.title.trim() ? '' : ' disabled') + '>' + (N.when === 'later' ? 'Schedule' : 'Send now') + '</button>' + (N.done ? '<p class="ok" role="status">' + E(N.done) + '</p>' : '<p>' + (N.title.trim() ? 'Goes to ' + audName(N.aud).toLowerCase() + ', in the app and on the website.' : 'An alert needs a title.') + '</p>'); };
+  function alertsPage() {
+    var N = A.al, L = alertsL().sort(function (a, b) { return b.at - a.at; }), now = Date.now(), S = alStart();
+    var cmp = '<section class="g pad cmp">' + head('New alert', 'A short title, then one line that says what to do or where to look.') +
+      '<span class="lab f">Start from</span><div class="tabs sm al-st">' + S.map(function (x, i) { return '<button class="tab" data-mx="st:' + i + '">' + E(x[0]) + '</button>'; }).join('') + '</div>' +
+      '<label class="lab" for="alT">Title</label><input class="in" id="alT" maxlength="60" placeholder="Lions v [OPPONENT], tonight" value="' + E(N.title) + '">' +
+      '<label class="lab" for="alB">Message</label><input class="in" id="alB" maxlength="140" placeholder="Gates open at 5.30pm. Kick-off 7.30pm at Jalan Besar." value="' + E(N.body) + '">' +
+      '<div class="al-2"><div><label class="lab" for="alA">Who gets it</label><select class="in" id="alA">' + AUD.map(function (x) { return '<option value="' + x[0] + '"' + (N.aud === x[0] ? ' selected' : '') + '>' + E(x[1]) + '</option>'; }).join('') + '</select></div>' +
+      '<div><label class="lab" for="alW">When</label><select class="in" id="alW"><option value="now">Now</option><option value="later"' + (N.when === 'later' ? ' selected' : '') + '>Later</option></select></div></div>' +
+      (N.when === 'later' ? '<label class="lab" for="alAt">Send at (Singapore time)</label><input class="in" type="datetime-local" id="alAt" value="' + E(N.at) + '">' : '') +
+      '<p class="al-n">Supporters choose which alerts they get. A team’s alert goes only to supporters who follow that team. In this mock it appears in the app’s Alerts screen and on the website; phones are buzzed once the app is in the stores.</p>' +
+      '<div class="send" id="alSend">' + alSend() + '</div></section>';
+    var pv = '<section class="g pad">' + head('On a locked phone', 'As it arrives.') + '<div class="lock"><span class="lk-d">' + new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Singapore', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date()) + '</span><span class="lk-t">' + new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Singapore', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()) + '</span>' +
+      '<div class="lk-n"><img src="assets/fas-crest.png" alt=""><span><small>FAS · now</small><b id="lkT">' + E(N.title || 'Title') + '</b><i id="lkB">' + E(N.body || 'Message') + '</i></span></div></div></section>';
+    var list = '<section class="g pad">' + head('Sent and scheduled', L.length ? L.length + (L.length === 1 ? ' alert' : ' alerts') + ' from this page.' : 'Nothing sent from this page yet.') + (L.length ? '<table><thead><tr><th>When</th><th>Alert</th><th>To</th><th></th><th></th></tr></thead><tbody>' +
+      L.map(function (a) { return '<tr><td>' + dWords(sgDay(a.at)) + ', ' + sgTime(a.at) + '</td><td><b>' + E(a.title) + '</b><small>' + E(a.body) + '</small></td><td>' + E(audName(a.aud)) + '</td><td>' + (a.at > now ? '<span class="tag short">Scheduled</span>' : '<span class="tag offer">Sent</span>') + '</td><td><button class="btn line sm" data-mx="rm:' + E(a.id) + '">' + (a.at > now ? 'Cancel' : 'Remove') + '</button></td></tr>'; }).join('') + '</tbody></table>' : '') + '</section>';
+    return '<div class="post">' + cmp + pv + '</div>' + list;
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-mx]'); if (!t || t.disabled) return; var a = t.dataset.mx.split(':'), k = a[0], v = a[1], N = A.al;
+    if (k === 'wk') A.calWk = +v ? A.calWk + (+v) : 0;
+    else if (k === 'f') A.mxF = v;
+    else if (k === 'al') { var m = TOP.matches[+v]; if (!m) return; var fol = TOP.follow.some(function (f) { return f.id === m.team; });
+      A.al = { title: m.score ? 'Full time: ' + m.h[1] + ' ' + m.score[0] + '–' + m.score[1] + ' ' + m.a[1] : m.h[1] + ' v ' + m.a[1], body: m.score ? m.comp + (m.venue ? ', ' + m.venue : '') + '.' : dWords(m.date) + ', ' + koWords(m) + (m.venue ? ' at ' + m.venue : '') + '.', aud: fol ? m.team : 'all', when: 'now', at: '', done: '' }; A.page = 'alerts'; location.hash = 'alerts'; }
+    else if (k === 'st') { var x = alStart()[+v]; if (x) { N.title = x[1]; N.body = x[2]; N.aud = x[3]; N.done = ''; } }
+    else if (k === 'send') { var title = N.title.trim(), at = Date.now(); if (!title) return;
+      if (N.when === 'later') { at = Date.parse(N.at + ':00+08:00'); if (!N.at || !(at > Date.now())) { toast(N.at ? 'That time has passed. Pick a later one.' : 'Pick when to send it.'); return; } }
+      set('fas-alerts', [{ id: 'a' + Date.now().toString(36), at: at, title: title, body: N.body.trim(), aud: N.aud }].concat(alertsL()));
+      A.al = { title: '', body: '', aud: 'all', when: 'now', at: '', done: at > Date.now() ? 'Scheduled for ' + dWords(sgDay(at)) + ', ' + sgTime(at) + '.' : 'Sent to ' + audName(N.aud).toLowerCase() + '.' }; }
+    else if (k === 'rm') { set('fas-alerts', alertsL().filter(function (x) { return x.id !== v; })); }
+    render();
+  });
+  document.addEventListener('input', function (e) { var t = e.target, N = A.al; if (t.id === 'alT') { N.title = t.value; N.done = ''; $('#lkT').textContent = N.title || 'Title'; $('#alSend').innerHTML = alSend(); } else if (t.id === 'alB') { N.body = t.value; $('#lkB').textContent = N.body || 'Message'; } else if (t.id === 'alAt') N.at = t.value; });
+  document.addEventListener('change', function (e) { var t = e.target; if (t.id === 'mxT') { A.mxT = t.value; render(); } else if (t.id === 'alA') { A.al.aud = t.value; A.al.done = ''; $('#alSend').innerHTML = alSend(); } else if (t.id === 'alW') { A.al.when = t.value; render(); } });
+
   // ---- Rewards (option A, picked 7 Dec): one page. The coupon is written on the left with the phone beside it; what has
   // been issued, then points and levels, sit below. Coupons go to fas-coupons (newest first; the app's rewards screen reads
   // them), points and levels to fas-levels. The app writes fas-coupons-demo {coupon id: time used} when Use now is pressed.
@@ -512,7 +591,7 @@
   function mlInput(e) { var k = e.target.dataset && e.target.dataset.mlf; if (!k) return; ML[k] = e.target.value; if (k === 'team') { render(); return; } var p = $('#mlPv'); if (p) p.innerHTML = mlPv(); }
   document.addEventListener('input', mlInput); document.addEventListener('change', function (e) { if (e.target.dataset && e.target.dataset.mlf === 'team') mlInput(e); });
 
-  var PAGES = { overview: ['Overview', overview], home: ['Homepage'], news: ['News', news], matches: ['Matches'], docs: ['Documents', docs], partners: ['Partners', partners], coaching: ['Coaching', function () { return people('coach'); }], referees: ['Referees', function () { return people('ref'); }], squads: ['Squads', squads], comps: ['Competitions'], clubs: ['Clubs and academies'], post: ['Post', post], rewards: ['Rewards', rewards], fans: ['Supporters', fans], tickets: ['Tickets'], alerts: ['Alerts'], settings: ['Settings'] };
+  var PAGES = { overview: ['Overview', overview], home: ['Homepage'], news: ['News', news], matches: ['Matches', function () { return matchesPage(); }], docs: ['Documents', docs], partners: ['Partners', partners], coaching: ['Coaching', function () { return people('coach'); }], referees: ['Referees', function () { return people('ref'); }], squads: ['Squads', squads], comps: ['Competitions'], clubs: ['Clubs and academies'], post: ['Post', post], rewards: ['Rewards', rewards], fans: ['Supporters', fans], tickets: ['Tickets'], alerts: ['Alerts', function () { return alertsPage(); }], settings: ['Settings'] };
 
   function render() {
     if (!PAGES[A.page]) A.page = 'overview';
