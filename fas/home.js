@@ -510,7 +510,7 @@
     el.innerHTML = '<div class="wrap"><div class="apb"><div class="apb-t"><p class="apb-k">On Android and iPhone</p><h2>The FAS app</h2>' +
       '<p class="apb-p">News, fixtures and results for the Lions and the Lionesses, with tickets, the shop and your membership card. Follow your teams and the app keeps up with them.</p>' +
       '<p class="apb-b"><a href="app/" aria-label="Get it on Google Play"><img src="assets/brands/google-play-badge.png" alt="Get it on Google Play" class="b-play" style="height:78px;width:auto;margin:-13px -11px"></a><a href="app/" aria-label="Download on the App Store"><img src="assets/brands/app-store-badge.svg" alt="Download on the App Store" class="b-apple" style="height:52px;width:auto"></a></p>' +
-      '<div class="apb-q"><img src="assets/app/qr-app.png" alt="QR code: open the app on your phone" width="120" height="120"><p>Scan with your phone to open the app.<a href="app/">Or try it in the browser</a></p></div></div>' +
+      '<div class="apb-q"><img src="assets/app/qr-app.png" alt="QR code: open the app on your phone" width="120" height="120"><p>Scan with your phone to open the app.<a href="app/">Or try it in the browser</a><a href="fas.apk" download="FAS.apk">Download the Android app</a></p></div></div>' +
       '<div class="apb-ph" aria-hidden="true">' + ['shop', 'home', 'card'].map(ph).join('') + '</div></div></div>';
   }
   var jv = 'a'; // signed off: dark band with the membership panel

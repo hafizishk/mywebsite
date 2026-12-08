@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.stackformstudios.fas",
+      "sha256_cert_fingerprints": ["13:13:9E:BF:4D:96:C4:2B:3B:74:7D:29:43:C2:D3:E0:31:35:FB:08:E0:41:ED:1F:A5:7D:6C:06:AD:BA:CE:50"]
+    }
+  }
+]
