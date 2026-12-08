@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en-SG">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A0C4A">
+<title>Settings, option B: FAS supporters' app</title>
+<link rel="icon" href="../assets/fas-crest.png">
+<link rel="preload" href="../assets/fonts/libre-franklin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="settings.css">
+</head>
+<body>
+<!-- Settings (option B, picked): all on one page. The switches are kept in the supporter's account (fas-acct), the look on this phone (fas-look).
+     Change password, Delete account and Report a problem lead nowhere yet. ?in=1 signed in · ?look=light Daylight. -->
+<div id="app">
+  <header class="st-top">
+    <div class="st-bar"><a class="rb" id="st-back" href="index.html" data-keep aria-label="Back to Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></a>
+      <a class="crest" href="../home.html" aria-label="Football Association of Singapore"><img src="../assets/fas-crest.png" alt="" width="44" height="44"></a></div>
+    <h1 id="st-h" tabindex="-1">Settings</h1>
+  </header>
+  <main id="st" class="st-b1">
+    <section class="st-sec">
+      <h2 class="st-hd">Notifications</h2>
+      <p class="st-note">For the teams you follow.</p>
+      <div class="st-grp" data-st-alerts="full"></div>
+    </section>
+    <section class="st-sec">
+      <h2 class="st-hd">The look</h2>
+      <div class="st-looks" role="radiogroup" aria-label="The look">
+        <button class="st-lo st-glass" type="button" role="radio" aria-checked="true" data-st-look="glass"><span class="st-mini" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="st-lo-t"><b>Glass</b><small>Dark</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
+        <button class="st-lo st-day" type="button" role="radio" aria-checked="false" data-st-look="light"><span class="st-mini" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="st-lo-t"><b>Daylight</b><small>Light</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
+      </div>
+    </section>
+    <section class="st-sec">
+      <h2 class="st-hd">Offers from FAS&rsquo;s partners</h2>
+      <div class="st-grp">
+        <button class="st-row st-tog" type="button" role="switch" aria-checked="false" data-st-offers><span class="st-tx"><b>By email</b><small>Coupons and offers by email. [WORDING FAS WILL SET]</small></span><span class="st-sw" aria-hidden="true"></span></button>
+      </div>
+    </section>
+    <section class="st-sec" data-st-in>
+      <h2 class="st-hd">Account</h2>
+      <div class="st-grp">
+        <div class="st-row"><span class="st-tx"><b>Email</b></span><span class="st-val">[EMAIL]</span></div>
+        <button class="st-row" type="button"><span class="st-tx"><b>Change password</b></span><svg class="st-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button class="st-row" type="button" data-st-signout><span class="st-tx"><b>Sign out</b></span></button>
+        <button class="st-row" type="button"><span class="st-tx"><b>Delete account</b></span></button>
+      </div>
+    </section>
+    <section class="st-sec" data-st-out hidden>
+      <h2 class="st-hd">Account</h2>
+      <div class="st-grp">
+        <a class="st-row" href="me.html?sign=in" data-keep><span class="st-tx"><b>Sign in</b></span><svg class="st-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+      </div>
+    </section>
+    <section class="st-sec">
+      <h2 class="st-hd">Help</h2>
+      <div class="st-grp">
+        <div class="st-row"><span class="st-tx"><b>Contact FAS</b></span><span class="st-val">[EMAIL FAS WILL SET]</span></div>
+        <button class="st-row" type="button"><span class="st-tx"><b>Report a problem</b></span><svg class="st-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+    </section>
+    <section class="st-sec">
+      <h2 class="st-hd">About</h2>
+      <div class="st-grp">
+        <div class="st-row"><span class="st-tx"><b>Terms of use</b></span><span class="st-val">[FAS TO SUPPLY]</span></div>
+        <a class="st-row" href="https://fas.org.sg/wp-content/uploads/2026/09/FAS-Privacy-Policy-caa-9-September-2026.pdf" target="_blank" rel="noopener"><span class="st-tx"><b>Personal Data Protection Policy</b></span><svg class="st-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16L17 7M9.5 7H17v7.5"/></svg></a>
+        <a class="st-row" href="../home.html"><span class="st-tx"><b>The FAS website</b></span><svg class="st-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16L17 7M9.5 7H17v7.5"/></svg></a>
+        <div class="st-row"><span class="st-tx"><b>Version</b></span><span class="st-val">[VERSION]</span></div>
+      </div>
+    </section>
+  </main>
+  <nav class="bar" aria-label="App sections">
+    <a class="nav" href="index.html" data-keep><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5v8.5h-5.5V14h-5v5.5H4z"/></svg>Home</a>
+    <a class="nav" href="matches.html" data-keep><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>Matches</a>
+    <a class="nav mid" href="tickets.html" data-keep><span class="orb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8.5h13l1 11.5h-15z"/><path d="M9 8.5V7a3 3 0 016 0v1.5"/></svg></span>Store</a>
+    <a class="nav" href="leagues.html" data-keep><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.5h8v5.5a4 4 0 01-8 0z"/><path d="M8 6.5H5v1a3 3 0 003 3M16 6.5h3v1a3 3 0 01-3 3M12 14v3.5M8.5 20h7M9.5 17.5h5"/></svg>Leagues</a>
+    <a class="nav" href="teams.html" data-keep><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7.5 2.5v6c0 4.3-3 7.3-7.5 8.8C7.5 19.3 4.5 16.3 4.5 12V6z"/></svg>Teams</a>
+  </nav>
+</div>
+<script src="../home-data.js"></script>
+<script src="settings.js"></script>
+<script src="nav.js"></script>
+</body>
+</html>

@@ -157,8 +157,8 @@
     }).join('') + '</ul>' : '<p class="gk last">You have not locked in a score yet. Predictions open on <a href="index.html' + keep() + '">Home</a> before each national-team match.</p>');
   }
   function foot() {
-    return (S.in ? '<div class="so"><button class="pill line" data-out>Sign out</button><p class="fine">Your teams and alerts stay on this phone.</p></div>' : '') +
-      '<div class="sp"><a href="../members.html"><span><b>Membership</b><small>A proposal FAS has not approved</small></span>' + I.go + '</a>' +
+    return (S.in ? '<div class="so"><button class="pill line" data-out>Sign out</button><p class="fine">Your teams stay on this phone.</p></div>' : '') +
+      '<div class="sp"><a href="settings.html' + keep() + '"><span><b>Settings</b><small>Notifications and the look</small></span>' + I.go + '</a><a href="../members.html"><span><b>Membership</b><small>A proposal FAS has not approved</small></span>' + I.go + '</a>' +
       '<a href="../home.html" data-web><span><b>The FAS website</b><small>News, competitions and the association</small></span>' + I.out + '</a></div>' +
       '<p class="foot"><img src="' + A + 'fas-crest.png" alt="" width="28" height="28">Football Association of Singapore</p>';
   }
@@ -176,8 +176,7 @@
   function put(sel, html) { var el = $(sel); if (el && el.innerHTML !== html) el.innerHTML = html; }
   function render() {
     put('#me', '<div id="m-top">' + top() + '</div>' +
-      (S.in ? '<section class="g" id="m-teams">' + teams() + '</section><section class="g" id="m-alerts">' + alerts() + '</section>' : '') +
-      '<section class="g" id="m-look">' + looks() + '</section>' +
+      (S.in ? '<section class="g" id="m-teams">' + teams() + '</section>' : '') +
       (S.in ? '<section class="g" id="m-pred">' + predictions() + '</section>' : '') +
       '<section class="g" id="m-foot">' + foot() + '</section>');
     put('#bar', bar());

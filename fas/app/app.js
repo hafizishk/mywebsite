@@ -55,6 +55,7 @@
 
   var I = {
     search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
+    gear: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.2 5.3L10.5 3.1L13.5 3.1L13.8 5.3L15.4 6L17.2 4.7L19.3 6.8L18 8.6L18.7 10.2L20.9 10.5L20.9 13.5L18.7 13.8L18 15.4L19.3 17.2L17.2 19.3L15.4 18L13.8 18.7L13.5 20.9L10.5 20.9L10.2 18.7L8.6 18L6.8 19.3L4.7 17.2L6 15.4L5.3 13.8L3.1 13.5L3.1 10.500L5.3 10.2L6 8.6L4.7 6.8L6.8 4.7L8.6 6z"/><circle cx="12" cy="12" r="2.9"/></svg>',
     bell: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0112 0v5.5l1.5 2h-15z"/><path d="M10 21h4"/></svg>',
     me: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1-4 4-5.5 7.5-5.5s6.5 1.5 7.5 5.5"/></svg>',
     arrow: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
@@ -80,6 +81,7 @@
   function header() {
     return '<header class="top"><a class="crest" href="../home.html" aria-label="Football Association of Singapore"><img src="' + A + 'fas-crest.png" alt="" width="48" height="48"></a>' +
       '<span class="top-b"><a class="rb" href="alerts.html' + KEEP + '" aria-label="Alerts">' + I.bell + '</a>' +
+      '<a class="rb" href="settings.html' + KEEP + '" aria-label="Settings">' + I.gear + '</a>' +
       '<a class="rb' + (S.in ? ' me' : '') + '" href="me.html' + KEEP + '" aria-label="' + (S.in ? 'Your account' : 'Sign in') + '">' + (S.in ? esc(S.initial) : I.me) + '</a></span></header>';
   }
 
