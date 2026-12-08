@@ -149,7 +149,7 @@
   var pg = document.getElementById('pg');
   function render() {
     pg.innerHTML = L.signedIn ? head() + (tab === 'coupons' ? coupons() : tab === 'quests' ? quests() : mine()) + note()
-      : L.out('card.html', 'your card', 'Rewards', 'Sign in to see your rewards and coupons.');
+      : L.out('card.html', 'your card', 'Rewards', 'Sign up to see your rewards and coupons.');
   }
   render();
   document.getElementById('bar').innerHTML = L.bar();

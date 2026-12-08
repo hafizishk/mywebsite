@@ -1,0 +1,99 @@
+/* FAS: joining or renewing a membership (join.js). After app.css, which gives the type and the two looks. Every class starts jn-. */
+#jn{min-height:100vh;padding:0 0 calc(34px + env(safe-area-inset-bottom))}
+.jn-top{display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 14px 10px;background:var(--hero);color:#fff}
+.jn-top h1{font:700 18px/1 var(--head);letter-spacing:-.015em}
+.jn-bk{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;color:#fff}
+a.jn-bk{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16)}
+.jn-bk svg{width:22px;height:22px}
+.jn-st{display:flex;gap:8px;padding:6px var(--pad) 18px;background:var(--hero);color:rgba(255,255,255,.6);border-radius:0 0 24px 24px;font:600 14.5px/1 var(--head)}
+.jn-st li{display:flex;align-items:center;gap:8px;flex:1}
+.jn-st li+li::before{content:'';flex:1;height:1.5px;min-width:14px;background:rgba(255,255,255,.22)}
+.jn-st li:first-child{flex:none}
+.jn-st i{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-style:normal;font-size:13.5px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4)}
+.jn-st .on{color:#fff}.jn-st .on i,.jn-st .did i{background:var(--sky);color:var(--navy);box-shadow:none}
+.jn-st .did{color:rgba(255,255,255,.82)}.jn-st svg{width:15px;height:15px}
+.jn-b{padding:18px 14px 0}
+.jn-sum{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:20px;color:#fff;background:linear-gradient(150deg,#2A30A8 0,#161A78 46%,#0A0C4A 100%);box-shadow:0 14px 30px rgba(6,7,46,.28)}
+.jn-sum img{flex:none}
+.jn-sum span{flex:1;min-width:0}
+.jn-sum b{display:block;font:700 19px/1.1 var(--head);letter-spacing:-.02em}
+.jn-sum small{display:block;margin-top:4px;font-size:14.5px;line-height:1.25;color:rgba(255,255,255,.76)}
+.jn-sum strong{font:700 22px/1 var(--head);letter-spacing:-.02em;white-space:nowrap}
+.jn-f{padding:20px 6px 0}
+.jn-h{margin:22px 0 12px 4px;font:700 19px/1.1 var(--head);letter-spacing:-.02em}
+.jn-fd{margin-bottom:14px}
+.jn-fd label{display:block;margin:0 0 6px 4px;font-weight:600;font-size:15.5px;line-height:1.3;color:var(--ink)}
+.jn-in{display:block;width:100%;min-width:0;height:52px;margin:0;padding:0 20px;border-radius:999px;font:400 17px/1.2 'Source Sans 3',system-ui,sans-serif;color:var(--ink);
+  background:rgba(6,7,46,.46);border:1.5px solid rgba(255,255,255,.3);outline:0;-webkit-appearance:none;appearance:none;color-scheme:dark}
+.jn-in::placeholder{color:var(--dim)}
+.jn-in:focus{border-color:var(--sky);box-shadow:0 0 0 3px rgba(184,216,232,.3)}
+.jn-in.bad{border:2px solid #fff}
+#app[data-look=light] .jn-in{background:#fff;border-color:rgba(11,12,60,.22);color-scheme:light}
+#app[data-look=light] .jn-in:focus{border-color:var(--navy2);box-shadow:0 0 0 3px rgba(22,26,120,.16)}
+#app[data-look=light] .jn-in.bad{border:2px solid var(--navy)}
+.jn-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.jn-n{margin:-2px 4px 14px;font-size:15px;line-height:1.38;color:var(--soft)}
+.jn-n.c{margin:14px 4px 0;text-align:center}
+.jn-tk{display:flex;align-items:center;gap:12px;min-height:52px;margin:2px 0 10px 2px;font-size:16px;line-height:1.3;color:var(--ink)}
+.jn-tk a{color:var(--link);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.jn-tk input{flex:none;width:28px;height:28px;margin:0;border-radius:8px;background:rgba(6,7,46,.46);border:1.5px solid rgba(255,255,255,.4);-webkit-appearance:none;appearance:none;cursor:pointer}
+.jn-tk input.bad{border:2px solid #fff}
+#app[data-look=light] .jn-tk input{background:#fff;border-color:rgba(11,12,60,.3)}
+#app[data-look=light] .jn-tk input.bad{border:2px solid var(--navy)}
+.jn-tk input:checked,#app[data-look=light] .jn-tk input:checked{border-color:var(--sky);
+  background:var(--sky) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230A0C4A' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 12.5l4.3 4.3L18.5 7.8'/%3E%3C/svg%3E") center/20px no-repeat}
+.jn-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:54px;margin-top:8px;border-radius:999px;background:var(--sky);color:var(--navy);font:700 17px/1 var(--head);letter-spacing:-.012em;white-space:nowrap}
+#app[data-look=light] .jn-btn{background:var(--navy);color:#fff}
+.jn-btn.two,#app[data-look=light] .jn-btn.two{margin-top:10px;background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--dim)}
+.jn-btn[disabled]{opacity:.8}
+.jn-sp{width:18px;height:18px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:jn-sp .7s linear infinite}
+@keyframes jn-sp{to{transform:rotate(360deg)}}
+.jn-how{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:18px;padding:5px;border-radius:999px;background:var(--glass);border:1px solid var(--edge)}
+.jn-how button{height:44px;border-radius:999px;font:700 15.5px/1 var(--head);color:var(--soft)}
+.jn-how [aria-checked=true]{background:var(--sky);color:var(--navy)}
+#app[data-look=light] .jn-how{background:#fff;border-color:rgba(11,12,60,.1)}
+#app[data-look=light] .jn-how [aria-checked=true]{background:var(--navy);color:#fff}
+.jn-qr{display:flex;flex-direction:column;align-items:center;gap:14px;margin-bottom:16px;padding:22px 20px;border-radius:20px;background:var(--glass);border:1px solid var(--edge);text-align:center}
+.jn-qr i{display:flex;align-items:center;justify-content:center;width:176px;height:176px;border-radius:14px;background:#fff;color:#0A0C4A;font:700 14px/1 var(--head);font-style:normal}
+.jn-qr p{font-size:15.5px;line-height:1.38;color:var(--soft);text-wrap:pretty}
+.jn-tot,.jn-rc{margin:6px 0 12px;border-radius:18px;background:var(--glass);border:1px solid var(--edge)}
+.jn-tot div,.jn-rc div{display:flex;justify-content:space-between;gap:14px;padding:13px 16px;font-size:16px;line-height:1.3}
+.jn-tot div+div,.jn-rc div+div{border-top:1px solid var(--line)}
+.jn-tot dt,.jn-rc dt{color:var(--soft)}
+.jn-tot dd,.jn-rc dd{font-weight:600;text-align:right;overflow-wrap:anywhere;min-width:0}
+.jn-tot div:last-child dt,.jn-tot div:last-child dd{font:700 17.5px/1.2 var(--head);color:var(--ink)}
+#app[data-look=light] .jn-tot,#app[data-look=light] .jn-rc,#app[data-look=light] .jn-qr{background:#fff;border-color:rgba(11,12,60,.06);box-shadow:0 1px 2px rgba(11,12,60,.05),0 12px 30px rgba(11,12,60,.07)}
+.jn-done{display:flex;flex-direction:column;align-items:center;padding:34px 10px 24px;text-align:center}
+.jn-ok{display:flex;align-items:center;justify-content:center;width:76px;height:76px;border-radius:50%;background:var(--sky);color:var(--navy)}
+.jn-ok svg{width:40px;height:40px}
+.jn-done h2{margin-top:20px;font:700 30px/1.06 var(--head);letter-spacing:-.032em}
+.jn-done p{margin-top:8px;font-size:16.5px;line-height:1.35;color:var(--soft)}
+.jn-rc{margin:0 0 18px}
+#app:has(#jn)::after{display:none}
+/* the three steps (details, membership, payment) */
+.jn-st{font-size:13.5px;gap:6px}
+.jn-hd{padding:4px 6px 16px}
+.jn-hd h2{font:700 27px/1.06 var(--head);letter-spacing:-.03em}
+.jn-hd p{margin-top:6px;font-size:16px;line-height:1.35;color:var(--soft)}
+.jn-g{display:flex;align-items:center;justify-content:center;gap:12px;width:calc(100% - 12px);height:54px;margin:0 6px;border-radius:999px;background:#fff;color:#1F1F1F;font:600 16.5px/1 'Source Sans 3',system-ui,sans-serif;box-shadow:inset 0 0 0 1px rgba(11,12,60,.18)}
+.jn-g[disabled]{opacity:.7}
+.jn-or{display:flex;align-items:center;gap:12px;margin:16px 6px 0;font-size:15px;color:var(--dim)}
+.jn-or::before,.jn-or::after{content:'';flex:1;height:1px;background:var(--line)}
+.jn-or+.jn-f{padding-top:14px}
+.jn-n a{color:var(--link);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.jn-f.t{padding-top:0}
+.jn-ts{display:grid;gap:10px;margin-bottom:16px}
+.jn-ts button{display:flex;align-items:center;gap:12px;width:100%;min-height:76px;padding:12px 16px 12px 14px;border-radius:20px;text-align:left;color:var(--ink);background:var(--glass);border:1.5px solid var(--edge)}
+.jn-ts i{flex:none;display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--dim);color:transparent}
+.jn-ts i svg{width:16px;height:16px}
+.jn-ts span{flex:1;min-width:0}
+.jn-ts b{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:700 18px/1.15 var(--head);letter-spacing:-.018em}
+.jn-ts em{padding:3px 8px;border-radius:999px;background:var(--line);font:600 12px/1 var(--head);font-style:normal;letter-spacing:0;color:var(--soft)}
+.jn-ts span small{display:block;margin-top:4px;font-size:14.5px;line-height:1.28;color:var(--soft)}
+.jn-ts strong{flex:none;text-align:right;font:700 19px/1 var(--head);letter-spacing:-.02em;white-space:nowrap}
+.jn-ts strong small{display:block;margin-top:4px;font:400 13px/1 'Source Sans 3',system-ui,sans-serif;letter-spacing:0;color:var(--soft)}
+.jn-ts [aria-checked=true]{border-color:var(--sky);background:rgba(184,216,232,.14)}
+.jn-ts [aria-checked=true] i{background:var(--sky);color:var(--navy);box-shadow:none}
+#app[data-look=light] .jn-ts button{background:#fff;border-color:rgba(11,12,60,.1)}
+#app[data-look=light] .jn-ts [aria-checked=true]{border-color:var(--navy);background:#fff;box-shadow:0 10px 26px rgba(11,12,60,.1)}
+#app[data-look=light] .jn-ts [aria-checked=true] i{background:var(--navy);color:#fff}

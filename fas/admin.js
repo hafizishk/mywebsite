@@ -451,17 +451,23 @@
         '<button class="btn line sm" data-hm="up:' + i + '"' + (i ? '' : ' disabled') + ' aria-label="Move up">Up</button><button class="btn line sm" data-hm="dn:' + i + '"' + (i < L.length - 1 ? '' : ' disabled') + ' aria-label="Move down">Down</button>' +
         '<button class="sw' + (on ? ' on' : '') + '" data-hm="show:' + i + '" aria-pressed="' + on + '" aria-label="Show this panel"' + (on && shown < 2 ? ' disabled' : '') + '></button></div>'; }).join('') + '</div>' +
       '<p class="al-n">A panel written for a date range joins and leaves this list by itself. Writing a new panel here comes with the database; today they come from the News desk.</p></section>';
+    var AN = TOP.news.map(function (n, i) { return [n, i]; }).filter(function (x) { return x[0].img; }).slice(0, 8), pick = h.appLead && AN.filter(function (x) { return x[0].h === h.appLead; })[0];
+    var applead = '<section class="g pad">' + head('The app: lead story', 'The first card on the app’s Home. ' + (pick ? 'You chose it.' : 'The app is choosing: the newest Lions or Lionesses story.'), '<a class="btn line sm" href="app/" target="_blank" rel="noopener">Open the app</a>') + '<div class="hm-l">' +
+      AN.map(function (x) { var n = x[0], on = pick && pick[0] === n; return '<div class="hm-r"><img src="assets/' + E(n.img) + '" alt=""><span><b>' + E(n.t) + '</b><small>' + E(new Date(n.date + 'T12:00:00+08:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })) + '</small></span>' +
+        (on ? '<em class="hm-cur">Lead story</em>' : '<button class="btn line sm" data-hm="lead:' + x[1] + '">Make lead</button>') + '</div>'; }).join('') + '</div>' +
+      (pick ? '<p class="al-n"><button class="btn line sm" data-hm="lead:auto">Let the app choose</button></p>' : '') + '</section>';
     var secs = '<section class="g pad">' + head('Sections', 'Switch a part of the home page off for a while, and back on.') + '<div class="dest">' + HSEC.map(function (x) { var on = !h.off[x[0]];
       return '<div class="dr"><span><b>' + x[1] + '</b><small>' + x[2] + '</small></span><button class="sw' + (on ? ' on' : '') + '" data-hm="sec:' + x[0] + '" aria-pressed="' + on + '" aria-label="' + x[1] + '"></button></div>'; }).join('') + '</div>' +
       '<p class="al-n"><button class="btn line sm" data-hm="reset">Put everything back as FAS set it</button></p></section>';
     var pv = '<section class="g pad">' + head('The home page now', 'As a supporter sees it on a laptop. It follows every change you make here.', '<a class="btn line sm" href="home.html" target="_blank" rel="noopener">Open it</a>') + '<div class="hm-pv"><iframe src="home.html?embed&_=' + Date.now() + '" title="The home page" loading="lazy"></iframe></div></section>';
-    return '<div class="hm">' + '<div>' + panels + secs + '</div>' + pv + '</div>';
+    return '<div class="hm">' + '<div>' + panels + applead + secs + '</div>' + pv + '</div>';
   }
   document.addEventListener('click', function (e) {
     var t = e.target.closest('[data-hm]'); if (!t || t.disabled) return; var a = t.dataset.hm.split(':'), k = a[0], v = a[1], h = hmGet(), L = hmStories().map(function (x) { return x.title; }), i = +v;
     if (k === 'up' || k === 'dn') { var j = k === 'up' ? i - 1 : i + 1; if (j < 0 || j >= L.length) return; var x = L[i]; L[i] = L[j]; L[j] = x; h.order = L; }
     else if (k === 'show') { if (h.hide[L[i]]) delete h.hide[L[i]]; else h.hide[L[i]] = 1; }
     else if (k === 'sec') { if (h.off[v]) delete h.off[v]; else h.off[v] = 1; }
+    else if (k === 'lead') { if (v === 'auto') delete h.appLead; else if (TOP.news[i]) h.appLead = TOP.news[i].h; set('fas-home', h); render(); toast(v === 'auto' ? 'The app chooses its lead story again.' : 'Done. That story now leads the app’s Home.'); return; }
     else if (k === 'reset') { try { localStorage.removeItem('fas-home'); } catch (er) {} render(); toast('The home page is back as FAS set it.'); return; }
     set('fas-home', h); render();
   });

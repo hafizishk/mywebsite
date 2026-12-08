@@ -14,7 +14,7 @@ function add(){
   if(f&&!home.querySelector('.pt'))f.insertAdjacentHTML('beforebegin','<section class="pt" aria-label="Partners"><ul class="p1">'+P.filter(top).sort(function(a){return a[0]==='adidas'?-1:1;}).map(li).join('')+'</ul><ul class="p2">'+P.filter(function(p){return !top(p);}).map(li).join('')+'</ul></section>');
   var rl=reel.querySelector('.rl');
   if(rl&&!reel.querySelector('.hc')){
-    var L=rl.querySelector('.rl-s [data-read]'),L0=L?TOP.news[+L.dataset.read]:null,N=TOP.news.filter(function(n){return n.img&&n!==L0;});if(L0)N.unshift(L0);N=N.slice(0,5);
+    var L=rl.querySelector('.rl-s [data-read]'),L0=L?TOP.news[+L.dataset.read]:null,HM={};try{HM=JSON.parse(localStorage.getItem('fas-home'))||{};}catch(e){}var PK=HM.appLead?TOP.news.filter(function(n){return n.img&&n.h===HM.appLead;})[0]:null;if(PK)L0=PK;var N=TOP.news.filter(function(n){return n.img&&n!==L0;});if(L0)N.unshift(L0);N=N.slice(0,5);
     if(!N.length){reel.classList.add('open');return;}
     reel.insertAdjacentHTML('beforeend','<section class="hc" aria-label="Top stories">'+BG+'<div class="hc-row">'+N.map(function(n){return '<button type="button" class="hc-c" data-read="'+TOP.news.indexOf(n)+'"><img src="../assets/'+esc(n.img)+'" alt=""><span class="hc-t"><b>'+esc(n.t)+'</b><span>'+esc(TOP.cats[n.cat]||'FAS')+(n.min?'<i>•</i>'+esc(n.min)+' min read':'')+'</span></span></button>';}).join('')+'</div><div class="hc-d" aria-hidden="true">'+N.map(function(_,i){return '<i'+(i?'':' class="on"')+'></i>';}).join('')+'</div></section>');
     rl.insertAdjacentHTML('beforeend','<button type="button" class="rl-x" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>');

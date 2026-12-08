@@ -185,6 +185,7 @@
   document.addEventListener('click', function (e) {
     var el = e.target.closest('[data-follow],[data-alert],button[data-look],[data-out],[data-sign]'), b;
     if (!el) return;
+    if (el.dataset.sign === 'create') { var jk = new URLSearchParams(location.search); jk.delete('sign'); jk = jk.toString(); location.href = 'join.html' + (jk ? '?' + jk : ''); return; }
     if (el.dataset.sign != null) { FASsign.open(el.dataset.sign, el, function (initial) { sign(true, initial); render(); window.scrollTo(0, 0); }); return; }
     if (el.dataset.follow != null) {
       var id = el.dataset.follow; follow(id, S.follows.indexOf(id) < 0);
