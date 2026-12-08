@@ -1,5 +1,8 @@
-/* FAS supporters' app: the combined tab (option B, picked 7 December). One tab named "Store" with a two-part switch at the top,
-   Tickets | Shop. Tickets is the side that opens; ?tab=shop opens the other. Nothing new is kept in the browser.
+/* FAS supporters' app: the combined tab (option B, picked 7 December). One tab named "Store" with a three-part switch at the top,
+   Tickets | Shop | Membership. Tickets is the side that opens; ?tab=shop and ?tab=member open the others. Nothing new is kept
+   in the browser.
+   The Membership side (8 December) is one scrolling page: a photograph card for each tier, then the tiers compared row by
+   row. All of it is TOP.fanMember, a proposal; Join and Renew are for show: FAS's membership site (TOP.member.url) is its portal for clubs, not supporters.
    The Shop side is option A of the in-app shop (picked 8 December): the Store header, pill filters by the real groups, a tall
    photograph for each of this season's kits, product rows, and a product page that stays in the app. Buy opens the seller's
    own page in the app's website panel (#web, from nav.js); the app itself sells nothing.
@@ -52,7 +55,7 @@
     picking: false,                     // the 1 to 6 row is showing
     sheet: false, sel: [],              // "Who is with you?" and who is ticked
     open: null,                         // the product showing in its sheet
-    tab: q.get('tab') === 'shop' || q.has('item') ? 'shop' : 'tickets',
+    tab: q.get('tab') === 'shop' || q.has('item') ? 'shop' : q.get('tab') === 'member' ? 'member' : 'tickets',
     g: 'all',                           // the Shop side's filter: all, or one of the groups
     torn: false                         // true for the one render in which the stub tears
   };
@@ -164,6 +167,52 @@
       '<div class="s-note"><p class="quiet">The app does not sell. Buy opens the seller’s own page; sizes, stock, delivery and payment are the seller’s.</p></div></div>';
   }
 
+  // ================= the Membership side: the tiers as cards, then the tiers compared =================
+  // Everything is TOP.fanMember, the proposal: the tiers, what each gives, the caps. Amounts FAS has not set stay in
+  // [BRACKETS]. The adult cards carry FAS's own photographs; the Junior card is navy with the crest.
+  var fill = function (s) { return esc(s).replace(/\[[^\]]+\]/g, function (x) { return '<span class="ph-f">' + x + '</span>'; }); };
+  var gets = function (r, i) { return r[1].charAt(i) === '1'; };
+  var MPH = [['img/lions-huddle-2.jpg', '50% 50%', 'The Lions in a huddle before kick-off, the stand full behind them', 100],
+    ['img/lions-anthem.jpg', '42% 50%', 'The Lions lined up for the anthem behind the flag', 120]];   // the last figure enlarges the photograph from its top edge, so the players stand clear of the words above them
+  // the first tier carries no price and no line of its own here: its line is the first thing it gives
+  var MT = M.tiers.map(function (t, i) { return { i: i, name: t[0], price: i ? t[1] : '', line: i ? t[2] : (M.rows.filter(function (r) { return gets(r, 0); })[0] || [''])[0], ph: MPH[i] || null }; });
+  // the tier the example supporter holds, as the card and rewards screens have it (level.js); nobody holds one signed out
+  var HELD = S.in ? (window.FASL && FASL.tier ? FASL.tier[0] : M.tiers[1][0]) : '';
+  var MSITE = { url: TOP.member.url, host: String(TOP.member.url).replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''), shop: 'FAS', img: A + 'fas-crest.png' };
+  var an = function (n) { return (/^[AEIOU]/.test(n) ? 'an ' : 'a ') + n; };
+  function joinBtn(t, cls) {
+    var mine = t.name === HELD;
+    return '<button class="btn ' + cls + '" data-join="' + t.i + '" aria-label="' + (mine ? 'Renew your membership' : 'Join as ' + esc(an(t.name))) + '">' + (mine ? 'Renew' : 'Join') + '</button>';
+  }
+  function tierCard(t) {
+    var mine = t.name === HELD;
+    return '<li><article class="tc' + (t.ph ? '' : ' navy') + (mine ? ' held' : '') + '" aria-label="' + esc(t.name) + '">' +
+      (t.ph ? '<img class="tc-i" src="' + A + t.ph[0] + '" style="object-position:' + t.ph[1] + ';height:' + t.ph[3] + '%" alt="' + esc(t.ph[2]) + '">' : '<img class="tc-c" src="' + A + 'fas-crest.png" alt="">') +
+      '<div class="tc-t">' + (mine ? '<em>Your tier</em>' : '') + '<h3>' + esc(t.name) + '</h3><p>' + esc(t.line) + '</p></div>' +
+      '<div class="tc-f">' + (t.i ? '<b>' + fill(t.price) + '</b>' + joinBtn(t, '') : S.in ? '' : '<a class="btn" href="me.html' + KEEP + '">Sign in</a>') + '</div></article></li>';
+  }
+  function compare() {
+    var short = function (t) { return t.name.replace(/ Member$/, ''); };
+    return '<div class="cmp" role="table" aria-label="The tiers compared"><div class="cmp-h" role="row"><span role="columnheader">What you get</span>' + MT.map(function (t) {
+      var mine = t.name === HELD;
+      return '<span role="columnheader" class="' + (mine ? 'on' : '') + '" aria-label="' + esc(t.name) + (mine ? ', your tier' : '') + '">' + (mine ? '<em>Your tier</em>' : '') + '<b>' + esc(short(t)) + '</b><small>' + (t.i ? fill(t.price.split(' ')[0]) : '&nbsp;') + '</small></span>'; }).join('') + '</div>' +
+      M.rows.map(function (r) {
+        return '<div class="cmp-r" role="row"><span role="rowheader">' + esc(r[0]) + (r[2] ? '<small>' + fill(r[2]) + '</small>' : '') + '</span>' + MT.map(function (t) {
+          var y = gets(r, t.i); return '<span role="cell" class="' + (t.name === HELD ? 'on' : '') + '" aria-label="' + (y ? 'Yes' : 'No') + '">' + (y ? I.tick : '<i></i>') + '</span>'; }).join('') + '</div>';
+      }).join('') + '</div>';
+  }
+  function member() {
+    var paid = MT.filter(function (t) { return t.i; });
+    return storeTop() + seg() + '<div role="tabpanel" aria-labelledby="seg-member" class="mb">' +
+      '<div class="mb-h"><h2>Membership</h2><p>Tickets before the public sale, member prices, a digital card, and a cap for every home match you attend.</p></div>' +
+      '<ul class="tcs">' + MT.map(tierCard).join('') + '</ul>' +
+      '<section class="mb-c"><h2 class="gh">What each tier gives</h2>' + compare() + '</section>' +
+      '<dl class="how"><div><dt>Caps</dt><dd>A cap for every home match you attend. Milestones at ' + esc(M.caps.map(function (c) { return c[0]; }).join(', ').replace(/, (\d+)$/, ' and $1')) + ' caps.</dd></div>' +
+      '<div><dt>Levels</dt><dd>What you do in the app adds up to levels, and each level unlocks a reward. ' + fill('[POINTS AND REWARDS: FAS TO SET]') + '</dd></div></dl>' +
+      '<ul class="jn">' + paid.map(function (t) { return '<li><span><b>' + esc(t.name) + '</b><small>' + fill(t.price) + '</small></span>' + joinBtn(t, 'sky') + '</li>'; }).join('') + '</ul>' +
+      '<p class="quiet prop">This is a proposal, not yet agreed by FAS. Prices, discounts and dates are FAS’s to set.</p></div>';
+  }
+
   // ================= a product: a page over the screen, inside the app =================
   // Only what the data holds: the photograph, the name, the price, the seller. Sizes, stock and delivery are the seller's.
   function product(p) {
@@ -201,7 +250,8 @@
   // shopee.sg: answers with "Content-Security-Policy: frame-ancestors" naming only Shopee's own sites (read 8 December 2026).
   // adidas.com.sg: answers 403 to anything automated, so its rule could not be read; treated as refusing until it is
   // checked on a phone. A phone build opens both in the phone's in-app browser instead.
-  var NOFRAME = /(^|\.)(shopee\.sg|adidas\.com\.sg)$/, webTimer = 0, webFrom = null;
+  // memberships.fas.org.sg: answers with "X-Frame-Options: SAMEORIGIN" and "frame-ancestors 'self'" (read 8 December 2026).
+  var NOFRAME = /(^|\.)(shopee\.sg|adidas\.com\.sg|memberships\.fas\.org\.sg)$/, webTimer = 0, webFrom = null;
   function webNo(p) {
     return '<div class="wv-no"><img src="' + esc(p.img) + '" alt=""><h2>This page opens in your browser</h2>' +
       '<p>The page at ' + esc(p.shop) + ' cannot be shown inside the app here. It opens in a new tab, and the app stays as you left it.</p>' +
@@ -381,10 +431,10 @@
       '<a class="nav" href="teams.html' + KEEP + '" data-nav="teams">' + I.teams + 'Teams</a>';
   }
 
-  // the switch: the two sides of the tab. A red dot on Tickets while a match is on sale.
+  // the switch: the three sides of the tab. A red dot on Tickets while a match is on sale.
   function seg() {
     var t = function (k, label) { return '<button role="tab" id="seg-' + k + '" aria-selected="' + (S.tab === k) + '" data-tab="' + k + '">' + label + (k === 'tickets' && m && S.tab !== k ? '<i aria-label="a match is on sale"></i>' : '') + '</button>'; };
-    return '<div class="seg" role="tablist" aria-label="Tickets or shop">' + t('tickets', 'Tickets') + t('shop', 'Shop') + '</div>';
+    return '<div class="seg" role="tablist" aria-label="Tickets, shop or membership">' + t('tickets', 'Tickets') + t('shop', 'Shop') + t('member', 'Membership') + '</div>';
   }
   // check-in: who is with you
   function sheet() {
@@ -398,11 +448,12 @@
   }
 
   // ================= draw =================
+  function foot() { return '<p class="foot"><img src="' + A + 'fas-crest.png" alt="" width="28" height="28">Football Association of Singapore</p>'; }
   function put(sel, html) { var el = $(sel); if (el && el.innerHTML !== html) el.innerHTML = html; }
   function render() {
     var row = $('#row'), x = row ? row.scrollLeft : 0;
-    put('#tix', S.tab === 'shop' ? shop() : header() + seg() + '<div role="tabpanel" aria-labelledby="seg-tickets">' + ticket() + '<div id="under">' + under() + '</div>' + cards() + before() + ahead() + '</div>' +
-      '<p class="foot"><img src="' + A + 'fas-crest.png" alt="" width="28" height="28">Football Association of Singapore</p>');
+    put('#tix', S.tab === 'shop' ? shop() : S.tab === 'member' ? member() + foot() : header() + seg() + '<div role="tabpanel" aria-labelledby="seg-tickets">' + ticket() + '<div id="under">' + under() + '</div>' + cards() + before() + ahead() + '</div>' +
+      foot());
     app.dataset.tab = S.tab;
     put('#bar', bar());
     row = $('#row');
@@ -468,6 +519,7 @@
     close: function () { if (S.open) closeItem(); else closeSheet(); },
     item: function (el) { openItem(el.dataset.item, el); },
     buy: function (el) { var p = find(el.dataset.buy); if (p) openWeb(p, el); },
+    join: function () {},   // for show: there is no supporters' membership to join yet
     g: function (el) {
       S.g = el.dataset.g; render(); window.scrollTo(0, 0);
       var b = $('.fp [aria-pressed=true]'); if (b) b.focus({ preventScroll: true });
@@ -475,7 +527,7 @@
     tab: function (el) {
       if (S.tab === el.dataset.tab) return;
       S.tab = el.dataset.tab; S.g = 'all'; render(); window.scrollTo(0, 0);
-      var u = new URL(location.href); if (S.tab === 'shop') u.searchParams.set('tab', 'shop'); else u.searchParams.delete('tab');
+      var u = new URL(location.href); if (S.tab !== 'tickets') u.searchParams.set('tab', S.tab); else u.searchParams.delete('tab');
       history.replaceState(history.state, '', u);
       var b = $('#seg-' + S.tab); if (b) b.focus({ preventScroll: true });
     },
@@ -494,7 +546,7 @@
     }
   };
   document.addEventListener('click', function (e) {
-    var el = e.target.closest('[data-pick],[data-n],[data-ci],[data-who],[data-tear],[data-close],[data-undo],[data-alert],[data-go],[data-nav],[data-item],[data-tab],[data-buy],[data-g]');
+    var el = e.target.closest('[data-pick],[data-n],[data-ci],[data-who],[data-tear],[data-close],[data-undo],[data-alert],[data-go],[data-nav],[data-item],[data-tab],[data-buy],[data-g],[data-join]');
     if (!el) return;
     for (var a in ACT) if (el.dataset[a] != null) { ACT[a](el, e); return; }
   });
@@ -524,7 +576,7 @@
   })();
   // the clock moves the stub on: the countdown each minute, and check-in opening two hours before kick-off
   setInterval(function () {
-    if (!m || S.sheet || S.picking || S.open || S.tab === 'shop') return;
+    if (!m || S.sheet || S.picking || S.open || S.tab !== 'tickets') return;
     var o = open();
     if (o !== wasOpen) { wasOpen = o; render(); return; }
     var h = stub(); if (h !== last) { last = h; put('#stub', h); }
