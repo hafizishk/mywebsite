@@ -4,13 +4,13 @@
    Loaded first on every screen, so the initial in the round button follows on all of them. */
 window.FASwho = (function () {
   'use strict';
-  var P = { hafiz: { id: 'hafiz', name: 'Hafiz', first: 'Hafiz', email: 'hafiz@example.com', initial: 'H', tier: 0 },
-            navin: { id: 'navin', name: 'Navin Nambiar', first: 'Navin', email: 'navin.nambiar@example.com', initial: 'N', tier: 1 } };
+  var P = { hafiz: { id: 'hafiz', name: 'Hafiz', first: 'Hafiz', email: 'hafiz@example.com', initial: 'H', tier: 0, caps: 3, pts: 570 },
+            navin: { id: 'navin', name: 'Navin Nambiar', first: 'Navin', email: 'navin.nambiar@example.com', initial: 'N', tier: 1, caps: 7, pts: 1470 } };
   function read() { try { var a = JSON.parse(localStorage.getItem('fas-acct')); return a && typeof a === 'object' ? a : {}; } catch (e) { return {}; } }
   function keep(id) { var a = read(); a.who = id; a.initial = P[id].initial; try { localStorage.setItem('fas-acct', JSON.stringify(a)); } catch (e) {} }
   var a = read(), q = new URLSearchParams(location.search).get('who');
   // someone who signed up in the join flow (join.js): their own name and email, kept in fas-acct.me
-  if (a.me && a.me.name) P.me = { id: 'me', name: String(a.me.name), first: String(a.me.name).split(' ')[0], email: String(a.me.email || ''), initial: String(a.me.name).charAt(0).toUpperCase(), tier: +a.me.tier || 0 };
+  if (a.me && a.me.name) P.me = { id: 'me', name: String(a.me.name), first: String(a.me.name).split(' ')[0], email: String(a.me.email || ''), initial: String(a.me.name).charAt(0).toUpperCase(), tier: +a.me.tier || 0, caps: 0, pts: 0 };
   var id = P[q] ? q : P[a.who] ? a.who : 'navin';
   if (a.who !== id || a.initial !== P[id].initial) keep(id);
   var w = P[id]; w.other = P[id === 'navin' ? 'hafiz' : 'navin'];
@@ -84,9 +84,9 @@ window.FASwho = (function () {
 
 /* The round account button, on every screen: a ring for the level (how far to the next one) and the level's number,
    after the SPL app's Me button (Hafiz, 8 December). A Member's ring and number are gold; a Supporter's are white.
-   The figures are the example's, as level.js: level 5, 270 of 300 Points. */
+   The figures are the profile's own (caps and Points, above), as level.js. */
 (function () {
-  var W = window.FASwho, LV = 5, INTO = 270 / 300, R = 24, C = 2 * Math.PI * R;
+  var W = window.FASwho, LV = 1 + Math.floor((W.pts || 0) / 300), INTO = ((W.pts || 0) % 300) / 300, R = 24, C = 2 * Math.PI * R;
   var st = document.createElement('style');
   st.textContent = '.lvr{position:relative;overflow:visible!important;margin-left:6px;box-shadow:none!important}' +
     '.lvr>svg.lvr-r{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;z-index:-1;transform:rotate(-90deg);pointer-events:none}' +

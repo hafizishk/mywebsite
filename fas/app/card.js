@@ -12,10 +12,10 @@
   }
   function card() {
     var n = L.capNext;
-    return '<article class="tc" aria-label="Your card">' +
+    return '<article class="tc' + (FASwho.tier ? '' : ' sup') + '" aria-label="Your card">' +
       '<section class="tc-s tier"><img class="tc-w" src="../assets/fas-crest.png" alt="">' +
         '<p class="tc-k">Tier</p><p class="tc-t"><img src="../assets/fas-crest.png" alt="" width="36" height="36">' + esc(L.tier[0]) + '<span>' + ph(L.tier[1]) + '</span></p>' +
-        '<p class="tc-n">' + esc(FASwho.name) + '</p><p class="tc-no">No. [NUMBER]</p></section>' +
+        '<p class="tc-n">' + esc(FASwho.name) + '</p><p class="tc-no">No. [NUMBER]</p>' + (FASwho.tier ? '' : '<a class="tc-j" href="' + L.join() + '">Become a Member' + I.go + '</a>') + '</section>' +
       '<section class="tc-s caps"><p class="tc-k">Caps <span>for home matches attended</span></p>' +
         (FASwho.tier ? '<div class="cp"><b>' + L.caps + '</b><p>' + (n ? '<strong>' + (n[0] - L.caps) + ' more to ' + esc(L.lower(n[1])) + '</strong>' + esc(n[2]) : '') + '</p></div>' +
         '<ul class="cps" aria-label="The cap given at each milestone">' + L.M.caps.map(function (x) { var got = x[0] <= L.caps; return '<li class="' + (got ? 'got' : '') + '"><span><img src="../assets/app/cap-' + x[0] + '.png" alt="The ' + x[0] + '-cap edition" loading="lazy"></span><b>' + x[0] + ' caps</b><small>' + (got ? 'Yours' : (x[0] - L.caps) + ' to go') + '</small></li>'; }).join('') + '</ul>' +
@@ -26,7 +26,7 @@
         '<div class="lv"><span class="lv-r">' + ring(L.into / L.per) + '<b>' + L.level + '</b></span>' +
         '<p><strong>' + L.into + ' of ' + L.per + ' ' + U + '</strong>' + L.toGo + ' ' + U + ' to level ' + (L.level + 1) +
         (L.next ? '<a href="rewards.html' + L.keep() + '">Level ' + L.next.lv + ' unlocks ' + ph(L.next.t) + I.go + '</a>' : '') + '</p></div>' +
-        '<h2>What earned your ' + U + ' <span>Proposed values</span></h2>' +
+        (L.act.length ? '<h2>What earned your ' + U + ' <span>Proposed values</span></h2>' : '') +
         '<ol class="tl">' + L.act.map(function (a) {
           return '<li><i></i><span class="tl-t"><b>' + esc(a[1]) + '</b><small>' + esc(a[0]) + (a[2] ? ' · ' + esc(a[2]) : '') + '</small></span>' +
             '<em' + (a[3] == null ? ' class="tbd"' : '') + '>+' + (a[3] == null ? '[POINTS]' : a[3]) + '</em></li>';
@@ -36,7 +36,7 @@
     var r = L.ready();
     return L.head(BACK[0], BACK[1]) + '<h1 class="h">Your card</h1>' + card() +
       '<a class="rw how" href="rewards.html' + L.keep() + (L.keep() ? '&' : '?') + 'tab=quests"><b>How to earn ' + U + '</b><span>Nine ways</span>' + I.go + '</a>' +
-      '<a class="rw" href="rewards.html' + L.keep() + '"><b>Rewards</b><span>' + r + ' ready to use</span>' + I.go + '</a>' +
+      '<a class="rw" href="rewards.html' + L.keep() + '"><b>Rewards</b><span>' + (!FASwho.tier && L.held().length ? L.held().length + ' for Members' : r + ' ready to use') + '</span>' + I.go + '</a>' +
       '<p class="note">The card is an example. Membership, caps and levels are a proposal FAS has not approved; a check-in earns a cap as well as ' + U + '.</p>';
   }
   document.getElementById('pg').innerHTML = L.signedIn ? page() : L.out(BACK[0], BACK[1], 'Your card', 'Sign up to see your card, your caps and your level.');

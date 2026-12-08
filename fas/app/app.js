@@ -41,7 +41,7 @@
   var S = {
     team: 'all',                        // the filter under the header
     in: false, initial: 'S',            // the supporter's account: the website's key
-    caps: 7,                            // the example supporter in the membership proposal (members.html)
+    caps: window.FASwho && FASwho.caps != null ? FASwho.caps : 7,                            // the example supporter in the membership proposal (members.html)
     picks: load('fas-predict') || {},   // score predictions: the website's own store, so a pick made there shows here
     score: [1, 0]
   };

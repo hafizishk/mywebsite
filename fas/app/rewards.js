@@ -52,7 +52,7 @@
     return Math.floor(d / 30.4) + ' months left';
   }
   // the small pill on a tile: the time left, or what stands in its way
-  function pill(c) { var s = L.state(c); return s === 'lock' ? 'Level ' + c.lv : s === 'used' ? 'Used' : s === 'expired' ? 'Ended' : left(c); }
+  function pill(c) { var s = L.state(c); return s === 'lock' ? 'Level ' + c.lv : s === 'mem' ? 'Members only' : s === 'used' ? 'Used' : s === 'expired' ? 'Ended' : left(c); }
   // a partner's ground and ink, sampled from its logo file. Sport Singapore's mark is on white, as it is drawn.
   var TINT = { msig: 'k-msig', playback: 'k-black', adidas: 'k-black', hudl: 'k-hudl', westpoint: 'k-pale', polar: 'k-polar', sportsg: 'k-white' };
   var fasN = 0;
@@ -60,7 +60,7 @@
     var s = L.state(c), k = TINT[c.p] || (fasN++ % 2 ? 'k-sky' : 'k-navy');
     return '<button class="t ' + k + ' ' + s + '" data-c="' + esc(c.id) + '">' + logo(c, 20, 104) +
       '<b>' + ph(c.t) + '</b><span class="t-c">' + ph(c.cond) + '</span>' +
-      '<span class="t-p">' + (s === 'lock' ? I.lock : '') + esc(pill(c)) + '</span></button>';
+      '<span class="t-p">' + (s === 'lock' || s === 'mem' ? I.lock : '') + esc(pill(c)) + '</span></button>';
   }
 
   // ---- quests: what earns Points. The figures are the SPL app's (docs/GAMIFICATION.md 3.2), proposed; the rest are for Hafiz to set.
@@ -95,13 +95,16 @@
         '<p class="cm-l"><span>Level ' + L.level + '</span><span>' + L.toGo + ' Points to level ' + (L.level + 1) + '</span></p></div>' +
       '<div class="cm-3">' +
         '<a class="lv" href="card.html' + L.keep() + '"><strong>' + L.level + '</strong><b>Level</b><small>From home or the ground</small></a>' +
-        '<a href="card.html' + L.keep() + '"><strong>' + L.caps + '</strong><b>Caps</b><small>' + (n ? (n[0] - L.caps) + ' more to ' + esc(L.lower(n[1])) : 'For the stadium') + '</small></a>' +
+        '<a href="card.html' + L.keep() + '"><strong>' + L.caps + '</strong><b>Caps</b><small>' + (!FASwho.tier ? Math.max(0, 10 - L.caps) + ' more to a year as a Member' : n ? (n[0] - L.caps) + ' more to ' + esc(L.lower(n[1])) : 'For the stadium') + '</small></a>' +
         '<a class="tr" href="card.html' + L.keep() + '"><strong><img src="' + A + 'fas-crest.png" alt="" width="40" height="40"></strong><b>' + esc(L.tier[0]) + '</b><small>' + ph(L.tier[1]) + '</small></a>' +
       '</div>' +
       '<div class="rs">' + SHORT.map(function (s) { return '<a href="' + s[0] + L.keep() + s[1] + '"><i>' + s[2] + '</i>' + s[3] + '</a>'; }).join('') + '</div>' +
       '<div class="sh"><h2>My coupons</h2><button data-tab="coupons">See all</button></div>' +
       (m.length ? '<ul class="cm-c">' + m.slice(0, 3).map(function (c) {
         return '<li><button class="w-' + c.w + '" data-c="' + esc(c.id) + '"><span class="r-l">' + logo(c, 14, 62) + '</span><span class="r-t"><b>' + ph(c.t) + '</b><small>' + WHERE[c.w] + ' · ' + esc(left(c)) + '</small></span>' + I.go + '</button></li>'; }).join('') + '</ul>'
+        : L.held().length ? '<ul class="cm-c held">' + L.held().slice(0, 3).map(function (c) {
+          return '<li><button class="w-' + c.w + '" data-c="' + esc(c.id) + '"><span class="r-l">' + logo(c, 14, 62) + '</span><span class="r-t"><b>' + ph(c.t) + '</b><small>Members only · Level ' + c.lv + '</small></span>' + I.lock + '</button></li>'; }).join('') + '</ul>' +
+          '<a class="cm-j" href="' + L.join() + '"><b>Join as a Member</b><span>to use what your level unlocks</span>' + I.go + '</a>'
         : '<p class="cm-0">No coupons yet. They come with each level.</p>') + '</section>';
   }
   function coupons() {
@@ -134,14 +137,15 @@
   // ---- a coupon, opened: the card that tears, with the mark at its head ----
   var WORD = { ready: 'Ready', used: 'Used', expired: 'Expired' };
   function panel(c) {
-    var s = L.state(c), code = c.use === 'code', lock = s === 'lock', away = lock ? (c.lv - L.level - 1) * L.per + L.toGo : 0;
+    var s = L.state(c), code = c.use === 'code', mem = s === 'mem', lock = s === 'lock', away = lock ? (c.lv - L.level - 1) * L.per + L.toGo : 0;
     return '<div class="sc ' + s + (code ? ' code' : '') + '" role="dialog" aria-modal="true" aria-label="Coupon"><button class="sh-x" data-shut aria-label="Close">' + I.x + '</button>' +
       '<div class="sc-a">' + logo(c, 22, 120, 'sc-l') + '<small>' + ph(c.by) + (c.src ? ' · ' + esc(c.src) : '') + ' · ' + WHERE[c.w] + '</small><b>' + ph(c.t) + '</b>' +
         (c.live ? (c.gives ? '<p class="g">' + ph(c.gives) + '</p>' : '') + '<p>' + esc(c.why) + '. One use.</p>' : '<p>' + ph(c.terms || '[TERMS]') + '</p>') +
         '<p class="e">' + ph(L.line(c)) + '</p></div>' +
-      '<div class="sc-b">' + (lock ? '<p class="sc-lk">' + I.lock + '<b>Unlocks at level ' + c.lv + '</b><span>' + away + ' Points to go</span></p>'
+      '<div class="sc-b">' + (mem ? '<p class="sc-lk">' + I.lock + '<b>Members only</b><span>Your level has unlocked it</span></p>' : lock ? '<p class="sc-lk">' + I.lock + '<b>Unlocks at level ' + c.lv + '</b><span>' + away + ' Points to go</span></p>'
         : (code ? '<p class="sc-k">Your code</p>' : L.qr()) + '<p class="sc-c">[CODE]</p>' + (s !== 'ready' ? '<em>' + WORD[s] + '</em>' : '')) + '</div>' +
-      (lock ? '<p class="sc-f">Points come from taking part, at home or at the ground. See Quests.</p>'
+      (mem ? '<a class="btn" href="' + L.join() + '">Join as a Member</a><p class="sc-f">A level\'s rewards are for Members. Yours are kept for you.</p>'
+        : lock ? '<p class="sc-f">Points come from taking part, at home or at the ground. See Quests.</p>'
         : s === 'ready' ? '<button class="btn" data-use>Use now</button><p class="sc-f">' + (code ? 'Type the code in when you order, then press Use now. A coupon is used once.' : c.live ? 'Show this at the counter. Staff scan it once.' : 'Press Use now in front of the staff. A coupon is used once.') + '</p>'
         : '<p class="sc-f done">' + (s === 'used' ? esc(L.line(c)) + '. It cannot be used again.' : 'This coupon ended before it was used.') + '</p>') + '</div>';
   }

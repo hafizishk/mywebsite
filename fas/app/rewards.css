@@ -165,3 +165,14 @@
   .sc-a,.sc-b{padding-left:18px;padding-right:18px}.sc-a b{font-size:26px}
 }
 @media (max-height:700px){.qr{width:140px}}
+
+/* a reward whose level is reached but which is a Member's: padlocked, and it leads to joining */
+.t.mem .t-p{background:#06072E;color:var(--gold);font-weight:700}
+.t.mem b,.t.mem .t-c,.t.mem .lg{opacity:.7}
+.cm-c.held button{background:rgba(255,255,255,.9)}
+.cm-c.held .r-t b,.cm-c.held .r-l{opacity:.62}
+.cm-j{display:flex;align-items:center;gap:8px;margin:10px 14px 0;min-height:58px;padding:0 14px 0 18px;border-radius:14px;background:var(--gold);color:#0A0C4A}
+.cm-j b{font:700 16.5px/1.1 var(--head);letter-spacing:-.016em;white-space:nowrap}
+.cm-j span{flex:1;min-width:0;font-size:14px;line-height:1.2}
+.cm-j svg{flex:none;width:18px;height:18px;stroke-width:2.2}
+.sc.mem .btn{display:grid;place-items:center;text-decoration:none}

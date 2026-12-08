@@ -62,7 +62,7 @@ window.FASL = (function () {
   }
 
   // ---- the example supporter ----
-  var M = TOP.fanMember, CAPS = 7 /* the example in the membership proposal, as app.js, me.js and tickets.js */, PER = 300, TOTAL = 1470;   // level 5 with 270 into it: the six things listed below add up to the 270 (Hafiz, 8 December)
+  var M = TOP.fanMember, W = window.FASwho || {}, CAPS = W.caps == null ? 7 : W.caps, PER = 300, TOTAL = W.pts == null ? 1470 : W.pts;   // each profile's own figures (who.js): Navin 7 caps and level 5, Hafiz 3 caps and level 2, both 270 into the level: the six things listed below add up to the 270 (Hafiz, 8 December)
   var nx = M.caps.filter(function (x) { return x[0] > CAPS; })[0];
   var match = TOP.matches.filter(function (m) { return m.date === '2026-12-05' && m.team === 'lionesses'; })[0] || { h: [0, 'Singapore'], a: [0, 'Bangladesh'], venue: 'Jalan Besar Stadium', score: [1, 1] };
   var fx = match.h[1] + ' v ' + match.a[1];
@@ -75,6 +75,7 @@ window.FASL = (function () {
     ['Tue 1 Dec', 'Turned match alerts on', 'Lionesses', 15],
     ['Tue 1 Dec', 'Followed a team', 'Lionesses', 20]
   ];
+  if (!TOTAL) ACT = [];
   // The example coupons, shown after those FAS issues from the dashboard. Nothing is agreed with any partner: an offer is
   // worded only where it is evident (adidas and the jersey, FAS's own); otherwise [OFFER]. No betting name gives a coupon.
   // p: whose it is (a partner in TOP.partners by its logo file, or fas). w: where it is used (home, online, ground, any).
@@ -118,8 +119,9 @@ window.FASL = (function () {
   var COUPONS = issued().concat(HOLD);
   function usedAt(c) { var u = load('fas-coupons-demo') || {}; return u[c.id] ? new Date(u[c.id]) : null; }
   // lock (its level is not reached), ready, used or expired
-  function state(c) { return c.lv > LEVEL ? 'lock' : usedAt(c) || c.used ? 'used' : c.ended || (c.expires && c.expires < sgDay(now())) ? 'expired' : 'ready'; }
-  function line(c) { var s = state(c), u = usedAt(c), d = c.expires ? dmy(c.expires) : '[DATE]'; return s === 'ready' ? 'Ends ' + d : s === 'expired' ? 'Ended ' + d : u ? 'Used ' + when(u) : 'Used [DATE]'; }
+  // mem: the level is reached, but a level's rewards are a Member's (Hafiz, 8 December)
+  function state(c) { return c.lv > LEVEL ? 'lock' : !c.live && !W.tier ? 'mem' : usedAt(c) || c.used ? 'used' : c.ended || (c.expires && c.expires < sgDay(now())) ? 'expired' : 'ready'; }
+  function line(c) { var s = state(c), u = usedAt(c), d = c.expires ? dmy(c.expires) : '[DATE]'; return s === 'mem' ? 'For Members' : s === 'ready' ? 'Ends ' + d : s === 'expired' ? 'Ended ' + d : u ? 'Used ' + when(u) : 'Used [DATE]'; }
   function byId(id) { return COUPONS.filter(function (c) { return c.id === id; })[0]; }
 
   // a neutral pattern in the place of a QR code: it is not a code and cannot be scanned
@@ -148,5 +150,7 @@ window.FASL = (function () {
     M: M, tier: TIER, caps: CAPS, capNext: nx, per: PER, level: lv, into: into, toGo: PER - into, act: ACT, coupons: COUPONS,
     next: HOLD.filter(function (c) { return c.lv > lv; }).sort(function (a, b) { return a.lv - b.lv; })[0], state: state, line: line, usedAt: usedAt, when: when, qr: qr, wire: wire,
     ready: function () { return COUPONS.filter(function (c) { return state(c) === 'ready'; }).length; },
+    held: function () { return COUPONS.filter(function (c) { return state(c) === 'mem'; }); },
+    join: function () { var k = keep(); return 'join.html' + k + (k ? '&' : '?') + 'tier=1'; },
     lower: function (s) { return s.charAt(0).toLowerCase() + s.slice(1); } };
 })();

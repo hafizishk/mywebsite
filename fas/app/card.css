@@ -87,3 +87,12 @@
 .cpb{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-top:16px}
 .cpb i{height:8px;border-radius:8px;background:rgba(255,255,255,.18)}
 .cpb i.on{background:var(--sky)}
+
+/* a Supporter's card: plain, no gold. The rim, the ring and the Points are white; gold is kept for the way to join */
+.tc.sup{--gold:#E9EEF6;background:linear-gradient(168deg,#262B6E 0,#1A1E5C 200px,#12154A 100%);box-shadow:0 0 0 1.5px rgba(255,255,255,.3),0 22px 40px rgba(0,0,10,.42)}
+.tc.sup .tc-s+.tc-s::before,.tc.sup .tc-s+.tc-s::after{box-shadow:0 0 0 1.5px rgba(255,255,255,.3)}
+.tc.sup .tc-w{display:none}
+.tc-j{position:relative;display:inline-flex;align-items:center;gap:4px;margin-top:16px;height:38px;padding:0 10px 0 16px;border-radius:999px;background:#E2BD63;color:#0A0C4A;font:700 15px/1 var(--head);letter-spacing:-.01em}
+.tc-j svg{width:15px;height:15px;stroke-width:2.4}
+#app[data-look=light] .tc.sup{box-shadow:0 0 0 1.5px #AEB6C8,0 18px 34px rgba(11,12,60,.22)}
+#app[data-look=light] .tc.sup .tc-s+.tc-s::before,#app[data-look=light] .tc.sup .tc-s+.tc-s::after{box-shadow:0 0 0 1.5px #AEB6C8}

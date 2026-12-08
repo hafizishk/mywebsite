@@ -38,7 +38,7 @@
     var a = load('fas-acct'); if (!a || typeof a !== 'object') a = { in: false, initial: 'N', teams: [], alerts: {} };
     return a;
   }
-  var S = { in: false, initial: 'N', follows: [], alerts: {}, caps: 7 /* the example supporter in the membership proposal, as app.js */, email: '', bad: false };
+  var S = { in: false, initial: 'N', follows: [], alerts: {}, caps: window.FASwho && FASwho.caps != null ? FASwho.caps : 7 /* the example supporter in the membership proposal, as app.js */, email: '', bad: false };
   (function () {
     var a = account();
     S.in = !!a.in; S.initial = FASwho.initial;

@@ -46,7 +46,7 @@
   // ---- the state ----
   var S = {
     in: false, initial: 'N',            // the supporter's account: the website's key
-    caps: 7,                            // the example supporter in the membership proposal (members.html)
+    caps: window.FASwho && FASwho.caps != null ? FASwho.caps : 7,                            // the example supporter in the membership proposal (members.html)
     n: 0,                               // tickets the supporter says they bought for this match
     ci: null,                           // the check-in: {match, who: [ids], at}
     alerts: load('fas-tix-alert') || {},
@@ -385,6 +385,8 @@
   }
   function milestone() {
     var c = caps(), nx = M.caps.filter(function (x) { return x[0] > c; })[0];
+    if (window.FASwho && !FASwho.tier) return '<div class="ms"><p><b>' + Math.max(0, 10 - c) + ' more to a year as a Member</b>Reach 10 caps in a year and the next 12 months are at no charge.</p>' +
+      '<div class="cpb" role="img" aria-label="' + c + ' of 10 caps">' + [1,2,3,4,5,6,7,8,9,10].map(function (k) { return '<i' + (k <= c ? ' class="on"' : '') + '></i>'; }).join('') + '</div></div>';
     if (!nx) return '';
     return '<div class="ms"><p><b>' + (nx[0] - c) + ' more to ' + esc(lower(nx[1])) + '</b>' + esc(nx[2]) + '</p>' +
       '<ol aria-label="Caps">' + M.caps.map(function (x) { return '<li class="' + (x[0] <= c ? 'got' : x === nx ? 'nx' : '') + '"><i></i>' + x[0] + '</li>'; }).join('') + '</ol></div>';
