@@ -395,7 +395,7 @@
       '<ol aria-label="Caps">' + M.caps.map(function (x) { return '<li class="' + (x[0] <= c ? 'got' : x === nx ? 'nx' : '') + '"><i></i>' + x[0] + '</li>'; }).join('') + '</ol></div>';
   }
   function cards() {
-    if (!S.in) return '';
+    if (!S.in || S.people.length < 2) return '';   // your own card is a tap away on the account button (Hafiz, 9 December); the row is for the other cards on the account
     var P = S.people, many = P.length > 1;
     return '<section class="mine"><div class="sh"><h2>Your card' + (many ? 's' : '') + '</h2><a href="../members.html">Membership</a></div>' +
       '<div class="hs crow' + (many ? '' : ' one') + '" id="row"' + (many ? ' tabindex="0" aria-label="The cards on your account"' : '') + '>' + P.map(cardOf).join('') + '</div>' +
