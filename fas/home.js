@@ -40,6 +40,7 @@
   // top panels, which ones show, and which sections of the home page are switched off
   var HM = (function () { try { var h = JSON.parse(localStorage.getItem('fas-home')); return h && typeof h === 'object' ? h : {}; } catch (e) { return {}; } })();
   (function () { var O = Array.isArray(HM.order) ? HM.order : [], H = HM.hide || {}, pos = function (s) { var i = O.indexOf(s.title); return i < 0 ? 999 : i; };
+    TOP.stories = TOP.stories.concat(TOP.addedPanels(HM, TOP.stories));   // stories the office added to the top from Latest news
     var L = TOP.stories.map(function (s, i) { return [s, i]; }).sort(function (a, b) { return pos(a[0]) - pos(b[0]) || a[1] - b[1]; }).map(function (x) { return x[0]; }), shown = L.filter(function (s) { return !H[s.title]; });
     TOP.stories = shown.length ? shown : L.slice(0, 1);
     var SEL = { matchday: '#matchday', riyadh: '#riyadh', watch: '#watch', shop: '#shop', history: '#history', app: '#app', film: '.film' }, off = Object.keys(HM.off || {}).filter(function (k) { return HM.off[k] && SEL[k]; });

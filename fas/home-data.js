@@ -422,3 +422,8 @@ TOP.applyResults = function () {
   });
 };
 TOP.applyResults();
+
+// A Latest news story as a top panel (the dashboard's Homepage page can add any story to the top of the home page).
+TOP.panelOf = function (n) { var p = String(n.date || '').split('-'), M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], day = p.length === 3 ? +p[2] + ' ' + M[+p[1] - 1] : '', cat = (TOP.cats && TOP.cats[n.cat]) || 'FAS';
+  return { id: 'news-' + TOP.news.indexOf(n), team: n.cat, tab: [cat, day], kicker: cat + (day ? ' · ' + day + ' ' + p[0] : ''), title: n.t, text: '', img: /^(https?:|data:)/.test(n.img || '') ? n.img : '../' + n.img, pos: n.pos || '50% 50%', date: n.date, cta: ['Read the story', n.h], added: n.h }; };
+TOP.addedPanels = function (h, have) { var seen = {}; (have || []).forEach(function (s) { seen[s.title] = 1; }); return (h && Array.isArray(h.add) ? h.add : []).map(function (u) { return TOP.news.filter(function (n) { return n.h === u && n.img; })[0]; }).filter(function (n) { if (!n || seen[n.t]) return false; seen[n.t] = 1; return true; }).map(TOP.panelOf); };
