@@ -9,7 +9,7 @@
 (function () {
   var Q = [
     ['In which year was the Football Association of Singapore founded?', ['1882', '1892', '1902', '1912'], 1, 'Founded in 1892, among the oldest associations in Asia.'],
-    ['How many ASEAN titles have the Lions won?', ['Two', 'Three', 'Four', 'Five'], 2, 'Four: 1998, 2004, 2007 and 2012.'],
+    ['How many AFF titles have the Lions won?', ['Two', 'Three', 'Four', 'Five'], 2, 'Four: 1998, 2004, 2007 and 2012.'],
     ['Who scored the winner against Bangladesh in March 2026?', ['Ikhsan Fandi', 'Harhys Stewart', 'Song Ui-young', 'Shawal Anuar'], 1, 'Harhys Stewart, in the 31st minute. It was his first goal for Singapore.'],
     ['Who is the Lions’ all-time top scorer?', ['Aleksandar Duric', 'Indra Sahdan', 'Noh Alam Shah', 'Fandi Ahmad'], 3, 'Fandi Ahmad, with 55 goals.'],
     ['Who scored for the Lions against Paraguay last month?', ['Song Ui-young', 'Ilhan Fandi', 'Safuwan Baharudin', 'Ikhsan Fandi'], 0, 'Song Ui-young, in the 30th minute.'],

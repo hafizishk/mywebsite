@@ -217,7 +217,7 @@ TOP.pres = { members: ['Membership partner', 'msig.png', 'MSIG'], coaching: ['Co
   referees: ['Referee development supported by', 'polar.png', 'Polar'] };
 
 // ---- history: each line checked against FIFA, the AFC, the ASEAN federation or the National Heritage Board ----------
-TOP.history = [['1892', 'The association is founded, among the oldest in Asia.'], ['1952', 'Singapore joins FIFA.'], ['1984', 'Singapore hosts the AFC Asian Cup.'], ['1998', 'ASEAN champions for the first time.'], ['2004', 'A second ASEAN title.'], ['2007', 'Champions again, back to back.'], ['2012', 'The first nation to win four ASEAN titles.'], ['2025', 'The Lions qualify for the Asian Cup on merit for the first time.']];
+TOP.history = [['1892', 'The association is founded, among the oldest in Asia.'], ['1952', 'Singapore joins FIFA.'], ['1984', 'Singapore hosts the AFC Asian Cup.'], ['1998', 'AFF champions for the first time.'], ['2004', 'A second AFF title.'], ['2007', 'Champions again, back to back.'], ['2012', 'The first nation to win four AFF titles.'], ['2025', 'The Lions qualify for the Asian Cup on merit for the first time.']];
 
 // ---- the app (Stackform's SPL app, in pilot) and what comes next --------------------------------------------------
 TOP.app = [['Live match centre', 'Line-ups, goals and cards as they happen.'], ['Alerts for your club', 'Kick-off, goals and full time, on a locked phone.'], ['Fans’ Player of the Match', 'Vote from the 75th minute. The result at the final whistle.']];
@@ -320,7 +320,7 @@ TOP.fanMember = {
     ['Campaign pass', 'S$40 a campaign', 'Proposed · for members, on top of membership', ['A seat at every home group match: three at S$15 would be S$45', 'First call on the knockout rounds', 'One price, paid once']],
     ['Patron', 'S$600 a year', 'Proposed · limited to 150 places', ['Best seats at every home international', 'Lounge on matchday', 'A session with the head coach each season', 'Buys first for everything']]],
   queue: [['Patrons', 'Seats held automatically', 'S$600 a year · 150 places'], ['Campaign pass holders', 'First call on the knockout rounds', 'S$40 a campaign'], ['Members, most caps first', 'Guaranteed right to buy', 'S$40 a year · Junior S$15'], ['Supporters', 'What is left, before the public', 'Free'], ['Everyone else', 'Public sale', '']],
-  quiz: [['In which year was the association founded?', '1892'], ['In which year did Singapore join FIFA?', '1952'], ['In which year did Singapore host the AFC Asian Cup?', '1984'], ['In which year did Singapore first win the ASEAN title?', '1998']],
+  quiz: [['In which year was the association founded?', '1892'], ['In which year did Singapore join FIFA?', '1952'], ['In which year did Singapore host the AFC Asian Cup?', '1984'], ['In which year did Singapore first win the AFF title?', '1998']],
   // other associations' schemes, from their own pages (4 Dec 2026). Ireland's pages could not be read, so it is left out.
   others: [['England', 'England Supporters Travel Club', '£85 adult, £35 junior, for two years', 'Caps: two for each match attended. They decide who gets away and tournament tickets.'],
     ['United States', 'U.S. Soccer Insiders', 'Free, then $45, $85 for a family, $185', 'Points for voting, picking the eleven, attending and spending, exchanged for experiences.'],

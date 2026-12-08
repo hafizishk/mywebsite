@@ -479,7 +479,7 @@
     var H = TOP.history, el = $('#histBody');
     $('#history').className = 'sec' + (hv === 'b' ? ' cdark' : hv === 'c' ? ' paper' : '');
     if (hv === 'a') el.innerHTML = '<ol class="timeline">' + H.map(function (y) { return '<li><b>' + y[0] + '</b><span>' + esc(y[1]) + '</span></li>'; }).join('') + '</ol>';
-    else if (hv === 'b') el.innerHTML = '<div class="hn">' + [['1892', 'Founded', 'Among the oldest football associations in Asia.'], ['4', 'ASEAN titles', '1998 · 2004 · 2007 · 2012'], ['1984', 'Asian Cup hosts', 'Singapore stages the AFC Asian Cup.'], ['2027', 'Asian Cup', 'Reached on merit for the first time, unbeaten in qualifying.']].map(function (x) { return '<div><b>' + x[0] + '</b><small>' + x[1] + '</small><span>' + x[2] + '</span></div>'; }).join('') + '</div>';
+    else if (hv === 'b') el.innerHTML = '<div class="hn">' + [['1892', 'Founded', 'Among the oldest football associations in Asia.'], ['4', 'AFF titles', '1998 · 2004 · 2007 · 2012'], ['1984', 'Asian Cup hosts', 'Singapore stages the AFC Asian Cup.'], ['2027', 'Asian Cup', 'Reached on merit for the first time, unbeaten in qualifying.']].map(function (x) { return '<div><b>' + x[0] + '</b><small>' + x[1] + '</small><span>' + x[2] + '</span></div>'; }).join('') + '</div>';
     else {
       el.innerHTML = '<div class="hy-big"><b>' + H[hsel][0] + '</b><p>' + esc(H[hsel][1]) + '</p></div><div class="hy-row" role="tablist">' + H.map(function (y, i) { return '<button role="tab" class="' + (i === hsel ? 'on' : '') + '" data-hy="' + i + '">' + y[0] + '</button>'; }).join('') + '</div>';
       $$('#histBody [data-hy]').forEach(function (b) { b.addEventListener('click', function () { hsel = +b.dataset.hy; history(); }); });
