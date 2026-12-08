@@ -372,3 +372,12 @@ table.cp-t.sq tr.ed input.in,table.cp-t.sq tr.ed select.in{width:100%;min-width:
 .hm-ph{position:relative;width:300px;height:631px;margin:4px auto 0;border:8px solid #05061c;border-radius:36px;overflow:hidden;background:#05061c;box-shadow:0 0 0 1px var(--line),0 18px 40px rgba(0,0,0,.35)}
 .hm-ph iframe{position:absolute;left:0;top:0;width:390px;height:844px;border:0;transform:scale(.7282);transform-origin:0 0}
 .hm-add{margin-top:14px}.hm-add .lab{display:block;margin-bottom:8px;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}.hm-add>div{display:flex;gap:8px}.hm-add select.in{flex:1;min-width:0}.hm-r .lk{margin-left:4px}
+/* event rows: every box sits in its own column with a clear gap */
+.cp-e{grid-template-columns:66px minmax(0,1fr) 68px 50px 32px;gap:8px;margin-bottom:8px}.cp-e input.in{width:100%;min-width:0;height:40px}.cp-e input.in.m{width:100%;text-align:center;padding:0 6px}
+.cp-e .cp-k{padding:9px 0}.cp-e .cp-og{justify-content:center;gap:5px;font-weight:600}.cp-e .cp-og input{width:16px;height:16px;margin:0;accent-color:var(--red)}
+.cp-e .btn.sm{width:32px;height:32px;padding:0;justify-content:center;font-size:16px;line-height:1}
+[data-look=light] .cp-e input.in,[data-look=light] .cp-x input.in,[data-look=light] .cp-rb textarea.in{background:#fff}
+/* Clubs and academies: every league's clubs, grouped */
+.cl-g{margin-top:22px}.cl-g h3{margin:0 0 10px;font:800 17px/1.2 var(--head)}.cl-g h3 small{margin-left:8px;font:500 13px/1 var(--text);color:var(--muted)}.cl-g[hidden],.cp-cl button[hidden]{display:none}
+.cp-cl button.cr{position:relative;padding-left:66px;min-height:66px}.cp-cl button.cr img{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:40px;height:40px;object-fit:contain}
+table.cp-t small{color:var(--muted)}
