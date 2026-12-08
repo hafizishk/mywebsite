@@ -26,7 +26,7 @@
   var secOf = function (k) { var r = 'o'; NAV.forEach(function (g) { if (g[1].indexOf(k) >= 0) r = ({ Website: 'w', Football: 'f', Supporters: 's', Office: 'x' })[g[0]] || 'o'; }); return r; };
   var tile = function (k) { return '<svg class="tile" viewBox="0 0 24 24">' + IC[k] + '</svg>'; };
   var src = function (u) { return !u ? '' : /^(https?:|data:|assets\/)/.test(u) ? u : 'assets/' + u; };
-  var NAV = [['', ['overview']], ['Website', ['home', 'news', 'matches', 'docs', 'partners']], ['Football', ['squads', 'coaching', 'referees', 'comps', 'cup', 'clubs']], ['Supporters', ['post', 'rewards', 'fans', 'tickets', 'alerts']], ['Office', ['settings']]];
+  var NAV = [['', ['overview']], ['Website', ['home', 'news', 'matches', 'docs', 'partners']], ['Football', ['squads', 'coaching', 'referees', 'comps', 'cup', 'clubs']], ['Supporters', ['rewards', 'fans', 'tickets', 'alerts']], ['Office', ['settings']]];
   var head = function (t, p, right) { return '<div class="h"><div><h2>' + t + '</h2>' + (p ? '<p>' + p + '</p>' : '') + '</div>' + (right || '') + '</div>'; };
 
   // ---- pages ----
@@ -227,12 +227,12 @@
       (N.done ? '<p class="ok" role="status">' + E(N.done) + '</p>' : '<p>' + (!K.length ? 'Every switch is off.' : !N.img || !N.t.trim() ? 'Add a picture and a caption first.' : 'Goes out now to ' + places(K) + '.') + '</p>') +
       (dm && !N.done ? '<p>Demonstration: nothing is sent to Instagram or Facebook.</p>' : '');
   }
-  function post() {
+  function post(what) {
     var N = A.np, dm = demo(), K = chosen(), all = DEST.every(function (d) { return !avail(d[0]) || N.dest[d[0]]; }), L = posts(), now = sgNow(), ratio = N.w ? N.h / N.w : 0;
     var on = function (k) { return avail(k) && N.dest[k]; };
     var tag = function (k) { return !avail(k) ? '<span class="tag short">Not connected yet</span>' : !N.dest[k] ? '<span class="tag">Off</span>' : k === 'fb' || k === 'ig' ? '<span class="tag short">Demo</span>' : '<span class="tag offer">Ready</span>'; };
     var cell = function (k, body) { return '<div class="pvc' + (on(k) ? '' : ' off') + '"><div class="pvh"><b>' + DEST.filter(function (d) { return d[0] === k; })[0][1] + '</b>' + tag(k) + '</div>' + body + '</div>'; };
-    var cmp = '<section class="g pad cmp">' + head('New post', 'Write it once and choose where it goes.') +
+    var cmp = '<section class="g pad cmp">' + head('Quick post', 'One picture and a caption. Write it once and choose where it goes.') +
       '<span class="lab f">Picture</span>' +
       (N.img ? '<div class="pic"><img src="' + E(N.img) + '" alt=""><span><b>' + E(N.name) + '</b><small>' + N.w + ' by ' + N.h + '</small></span><label class="btn line sm">Replace<input type="file" accept="image/*" data-pf="post" hidden></label></div>'
         : '<div class="pic none"><span><b>No picture yet</b><small>A photograph or a match graphic.</small></span><label class="btn sm">Choose a picture<input type="file" accept="image/*" data-pf="post" hidden></label></div>') +
@@ -256,12 +256,6 @@
         '<p class="pvn">' + (ratio > 1.25 ? 'Instagram trims tall pictures to 4 by 5. A little comes off the top and bottom of this one.' : ratio && ratio < 1 / 1.91 ? 'Instagram trims wide pictures. A little comes off the sides of this one.' : ratio ? 'Instagram shows the whole of this picture.' : 'Instagram trims tall pictures to 4 by 5.') + '</p>') +
       cell('fb', '<div class="cardw fbk"><div class="who"><img src="assets/fas-crest.png" alt=""><span><b>Football Association of Singapore</b><small>Just now</small></span></div>' + capOut('p') + pvImg('ph') + '</div><p class="pvn">Facebook shows the whole picture, with the caption above it.</p>') +
       '</div></section>';
-    var went = function (p) { return DEST.filter(function (d) { return p.dest[d[0]]; }).map(function (d) { var m = d[0] === 'fb' || d[0] === 'ig'; return '<span class="tag' + (m && p.demo ? ' short' : '') + '">' + d[1] + (m && p.demo ? ', demo' : '') + '</span>'; }).join(' '); };
-    var prow = function (img, t, cat, at, tags, rm) { return '<tr><td class="pth"><img src="' + E(img) + '" alt="" loading="lazy"></td><td><b class="pcap">' + E(t) + '</b><small>' + E(TOP.cats[cat] || 'FAS') + ' · ' + atWords(at) + '</small></td><td class="pto">' + tags + '</td><td class="prm">' + rm + '</td></tr>'; };
-    var list = '<section class="g pad">' + head('Posted', L.length ? L.length + ' from this page, then the seven FAS put on Facebook on 4 and 5 December.' : 'Nothing from this page yet. These seven are FAS’s own Facebook posts of 4 and 5 December, entered by hand for the app.') +
-      '<table class="plist"><thead><tr><th></th><th>Post</th><th>Went to</th><th></th></tr></thead><tbody>' +
-      L.map(function (p) { return prow(p.img, p.t, p.cat, p.at, went(p), '<button class="btn line sm" data-np="rm:' + E(p.id) + '">Remove</button>'); }).join('') +
-      TOP.posts.map(function (p) { return prow('assets/' + p.img, p.t, p.cat, p.at, '<span class="tag">Facebook, added by hand</span> <span class="tag">App</span>', ''); }).join('') + '</tbody></table></section>';
     var sp = get('fas-splash', ''), si = get('fas-splash-info', null), src = sp || 'assets/app/splash.jpg', marks = ['adidas', 'MSIG'].map(function (n) { return TOP.partners.filter(function (p) { return p[0] === n; })[0]; }).filter(Boolean);
     var open = '<section class="g pad"><div class="opn"><div>' + head('Opening photo', 'The photograph supporters see each time the app opens. Change it for a match week, a tournament or a new kit.') +
       '<div class="cur"><img src="' + E(src) + '" alt=""><span><b>In use now</b><small>' + (sp ? E((si && si.name) || 'Your photograph') + (si && si.w ? ' · ' + si.w + ' by ' + si.h : '') : 'splash.jpg · 1170 by 2532') + '</small>' +
@@ -271,7 +265,7 @@
       '<li><span>Best picture</span><b>Upright, 1170 by 2532 or larger, with the players in the middle third.</b></li><li><span>When it shows</span><b>From the next time a supporter opens the app.</b></li></ul></div>' +
       '<div class="shots"><figure class="shot"><div class="phone s spl"><img class="bg" src="' + E(src) + '" alt=""></div><figcaption>The photograph comes up</figcaption></figure>' +
       '<figure class="shot"><div class="phone s spl"><img class="bg" src="' + E(src) + '" alt=""><i class="veil"></i><img class="crest" src="assets/fas-crest.png" alt=""><div class="marks">' + marks.map(function (p) { return '<img src="assets/partners/' + E(p[1]) + '" alt="' + E(p[0]) + '">'; }).join('') + '</div></div><figcaption>Then the crest and the partners</figcaption></figure></div></div></section>';
-    return '<div class="post">' + cmp + pv + '</div>' + list + open;
+    return what === 'open' ? open : '<div class="post">' + cmp + pv + '</div>';
   }
   document.addEventListener('click', function (e) {
     var t = e.target.closest('[data-np]'); if (!t || t.disabled) return; var a = t.dataset.np.split(':'), k = a[0], v = a[1], N = A.np, msg;
@@ -302,7 +296,8 @@
   // ---- News: write a story (Hafiz, 8 Dec). A headline, the words, and as many photographs as the story needs, each one
   // placed at the top or after the paragraph it belongs to. A published story is a post with blocks (fas-posts:
   // blocks [['p', text] | ['img', picture, caption]]); the website's news and story.html and the app's Latest news read it.
-  var blankStory = function () { return { t: '', cat: 'fas', body: '', pics: [], done: '', id: '' }; };
+  var blankStory = function () { return { t: '', cat: 'fas', body: '', pics: [], done: '', id: '', dest: { web: 1, app: 1, fb: demo() ? 1 : 0, ig: demo() ? 1 : 0 }, top: false }; };
+  var nsTo = function () { return DEST.filter(function (d) { return d[0] === 'web' || (avail(d[0]) && A.ns.dest[d[0]]); }).map(function (d) { return d[0]; }); };
   A.ns = blankStory();
   var paras = function () { return A.ns.body.split(/\n\s*\n/).map(function (x) { return x.replace(/\s+/g, ' ').trim(); }).filter(Boolean); };
   var nsBlocks = function () { var P = paras(), B = [], put = function (k) { A.ns.pics.forEach(function (x) { if (Math.min(x.after, P.length) === k) B.push(['img', x.img, x.cap.trim()]); }); };
@@ -317,9 +312,9 @@
     h += slot(0); P.forEach(function (t, i) { h += '<p class="ns-pp"><i>Paragraph ' + (i + 1) + '</i>' + E(t.length > 110 ? t.slice(0, 110) + '…' : t) + '</p>' + slot(i + 1); });
     return h; };
   var nsSend = function () { var N = A.ns, ok = N.t.trim() && paras().length && N.pics.length;
-    return '<button class="btn go" data-ns="go"' + (ok ? '' : ' disabled') + '>Publish to the website and the app</button>' +
+    return '<button class="btn go" data-ns="go"' + (ok ? '' : ' disabled') + '>Publish to ' + places(nsTo()) + '</button>' +
       (N.done ? '<p class="ok" role="status">' + E(N.done) + ' <a href="story.html?id=' + E(N.id) + '" target="_blank" rel="noopener">See it on the website</a> · <a href="app/index.html?full" target="_blank" rel="noopener">See it in the app</a></p>'
-        : '<p>' + (ok ? 'Goes out now, with ' + N.pics.length + (N.pics.length === 1 ? ' photograph.' : ' photographs.') : !N.t.trim() || !paras().length ? 'Write a headline and the story first.' : 'Add at least one photograph: it is the picture on the story’s card.') + '</p>'); };
+        : '<p>' + (ok ? 'Goes out now, with ' + N.pics.length + (N.pics.length === 1 ? ' photograph.' : ' photographs.') + (N.top ? ' It also goes first in Top stories.' : '') + (demo() && (N.dest.fb || N.dest.ig) ? ' Demonstration: nothing is sent to Instagram or Facebook.' : '') : !N.t.trim() || !paras().length ? 'Write a headline and the story first.' : 'Add at least one photograph: it is the picture on the story’s card.') + '</p>'); };
   function newsPage() {
     var N = A.ns, L = posts().filter(function (p) { return p.blocks; });
     var cmp = '<section class="g pad cmp">' + head('Write a story', 'For the website and the app. Leave an empty line between paragraphs.') +
@@ -328,26 +323,48 @@
       '<label class="lab" for="nsB">Story</label><textarea class="in ns-b" id="nsB" rows="12" placeholder="The first paragraph.&#10;&#10;The second paragraph.">' + E(N.body) + '</textarea>' +
       '<span class="lab">Photographs</span><div class="pic none"><span><b>' + (N.pics.length ? N.pics.length + (N.pics.length === 1 ? ' photograph' : ' photographs') + ' in this story' : 'No photographs yet') + '</b><small>Choose one or several at once. The first one is the picture on the story’s card.</small></span><label class="btn sm">Add photographs<input type="file" accept="image/*" multiple data-nsf hidden></label></div>' +
       '<span class="lab">Where the photographs go</span><div class="ns-pl" id="nsPl">' + nsPlace() + '</div>' +
+      '<span class="lab">Goes to</span><div class="dest">' + DEST.map(function (d) { var k = d[0], a = avail(k), meta = k === 'fb' || k === 'ig', on = k === 'web' || (a && N.dest[k]);
+        return '<div class="dr"><span><b>' + d[1] + '</b><small>' + (meta ? 'The headline, the first photograph and a link to the story' : k === 'web' ? 'Latest news, and its own page' : 'Latest news row, at once') + '</small></span>' + (meta ? '<span class="tag short">' + (a ? 'Demo' : 'Not connected yet') + '</span>' : '') + '<button class="sw' + (on ? ' on' : '') + '" data-ns="to:' + k + '" aria-pressed="' + !!on + '" aria-label="' + d[1] + '"' + (a && k !== 'web' ? '' : ' disabled') + '></button></div>'; }).join('') +
+        '<div class="dr"><span><b>Top stories</b><small>First at the top of the website and on the app’s Home. Change the order on the Homepage page.</small></span><button class="sw' + (N.top ? ' on' : '') + '" data-ns="top" aria-pressed="' + !!N.top + '" aria-label="Top stories"></button></div></div>' +
       '<div class="send" id="nsSend">' + nsSend() + '</div></section>';
     var pv = '<section class="g pad">' + head('How it reads', 'The story as supporters will see it, photographs in place.') + '<div class="ns-rd" id="nsRd">' + nsRead() + '</div></section>';
-    var list = '<section class="g pad">' + head('News', (L.length ? L.length + (L.length === 1 ? ' story' : ' stories') + ' written here, then the' : 'The') + ' stories on the website now.') + '<table><thead><tr><th>Date</th><th>Story</th><th>Category</th><th></th></tr></thead><tbody>' +
-      L.map(function (p) { var n = p.blocks.filter(function (b) { return b[0] === 'img'; }).length; return '<tr><td>' + atWords(p.at).split(',')[0] + '</td><td><b>' + E(p.t) + '</b><br><small>' + n + (n === 1 ? ' photograph' : ' photographs') + ' · <a href="story.html?id=' + E(p.id) + '" target="_blank" rel="noopener">Open on the website</a></small></td><td>' + E(TOP.cats[p.cat] || 'FAS') + '</td><td><button class="btn line sm" data-ns="rm:' + E(p.id) + '">Remove</button></td></tr>'; }).join('') +
-      TOP.news.map(function (n, i) { return '<tr><td>' + when(n.date) + '</td><td><b>' + E(n.t) + '</b></td><td>' + E(TOP.cats[n.cat] || n.cat) + '</td><td>' + (i === 0 ? '<span class="tag offer">Lead story</span>' : '') + '</td></tr>'; }).join('') + '</tbody></table></section>';
-    return '<div class="post ns">' + cmp + pv + '</div>' + list;
+    var h = hmGet(), inTop = {}, all = hmNews(), F = A.nf || 'all'; hmRows(h).forEach(function (r) { if (r.n && (r.web || r.app)) inTop[r.n.h] = 1; });
+    var went = function (p) { return DEST.filter(function (d) { return p.dest[d[0]]; }).map(function (d) { var m = d[0] === 'fb' || d[0] === 'ig'; return '<span class="tag' + (m && p.demo ? ' short' : '') + '">' + d[1] + (m && p.demo ? ', demo' : '') + '</span>'; }).join(' '); };
+    var topB = function (u, ok) { var i = -1; all.forEach(function (n, j) { if (n.h === u && n.img) i = j; }); return inTop[u] ? '<span class="tag offer">In Top stories</span>' : i < 0 || !ok ? '' : '<button class="btn line sm" data-nw="top:' + i + '">Add to Top stories</button>'; };
+    var prow = function (img, kind, t, cat, at, tags, act) { return '<tr><td class="pth">' + (img ? '<img src="' + E(img) + '" alt="" loading="lazy">' : '') + '</td><td><b class="pcap">' + E(t) + '</b><small>' + kind + ' · ' + E(TOP.cats[cat] || 'FAS') + ' · ' + at + '</small></td><td class="pto">' + tags + '</td><td class="prm">' + act + '</td></tr>'; };
+    var own = posts(), rows = [];
+    if (F === 'all' || F === 'own') own.forEach(function (p) { var u = 'story.html?id=' + encodeURIComponent(p.id); rows.push(prow(p.img, p.blocks ? 'Story' : 'Post', p.t, p.cat, atWords(p.at), went(p), topB(u, p.dest.web) + (p.dest.web ? ' <a class="lk" href="' + u + '" target="_blank" rel="noopener">Open</a>' : '') + ' <button class="lk d" data-' + (p.blocks ? 'ns' : 'np') + '="rm:' + E(p.id) + '">Remove</button>')); });
+    if (F === 'all' || F === 'fb') TOP.posts.forEach(function (p) { rows.push(prow('assets/' + p.img, 'Post', p.t, p.cat, atWords(p.at), '<span class="tag">Facebook, added by hand</span> <span class="tag">App</span>', '')); });
+    if (F === 'all' || F === 'site') TOP.news.forEach(function (n) { rows.push(prow(n.img ? 'assets/' + n.img : '', 'Story', n.t, n.cat, when(n.date), '<span class="tag">Website</span> <span class="tag">App</span>', topB(n.h, 1))); });
+    var list = '<section class="g pad">' + head('Everything published', 'Stories and posts in one list: ' + own.length + ' written here, ' + TOP.posts.length + ' FAS put on Facebook on 4 and 5 December (entered by hand for the app), and ' + TOP.news.length + ' from fas.org.sg.') +
+      '<div class="fx-bar"><div class="tabs sm">' + [['all', 'All', own.length + TOP.posts.length + TOP.news.length], ['own', 'Written here', own.length], ['fb', 'FAS’s Facebook', TOP.posts.length], ['site', 'fas.org.sg', TOP.news.length]].map(function (f) { return '<button class="tab' + (F === f[0] ? ' on' : '') + '" data-nw="f:' + f[0] + '">' + f[1] + '<span>' + f[2] + '</span></button>'; }).join('') + '</div></div>' +
+      (rows.length ? '<table class="plist nw"><thead><tr><th></th><th>What</th><th>Went to</th><th></th></tr></thead><tbody>' + rows.join('') + '</tbody></table>' : '<p class="cp-n"><span>Nothing written here yet. Write a story or a quick post above.</span></p>') + '</section>';
+    var mode = '<section class="g pad cu-top"><div class="fx-bar"><div class="tabs"><button class="tab' + (A.nm === 'post' ? '' : ' on') + '" data-nw="m:story">Write a story</button><button class="tab' + (A.nm === 'post' ? ' on' : '') + '" data-nw="m:post">Quick post: a picture and a caption</button></div><span class="nw-h">Both end up in the one list below, and either can go into Top stories.</span></div></section>';
+    return mode + (A.nm === 'post' ? post() : '<div class="post ns">' + cmp + pv + '</div>') + list;
   }
+  // put a story first in Top stories (website and app); the Homepage page orders the list
+  var nwTop = function (u) { var n = hmNews().filter(function (x) { return x.h === u && x.img; })[0]; if (!n) return false; var h = hmGet(), R = hmRows(h); if (R.some(function (r) { return r.n && r.n.h === u; })) R.forEach(function (r) { if (r.n && r.n.h === u) { r.web = r.web || R.filter(function (y) { return y.web; }).length < 6; r.app = r.app || R.filter(function (y) { return y.app; }).length < 5; } });
+    else R.unshift({ p: TOP.panelOf(n), n: n, virt: 1, web: R.filter(function (y) { return y.web; }).length < 6, app: R.filter(function (y) { return y.app; }).length < 5 }); hmCommit(h, R); return true; };
+  document.addEventListener('click', function (e) { var t = e.target.closest('[data-nw]'); if (!t) return; var d = t.dataset.nw, k = d.slice(0, d.indexOf(':')), v = d.slice(d.indexOf(':') + 1);
+    if (k === 'm') { A.nm = v; if (A.page !== 'news') { location.hash = 'news'; return; } } else if (k === 'f') A.nf = v;
+    else if (k === 'top') { var n = hmNews()[+v]; if (n && nwTop(n.h)) { render(); toast('Added to Top stories. Order it on the Homepage page.'); } return; }
+    render(); });
   var nsFresh = function () { var a = $('#nsPl'), b = $('#nsRd'), c = $('#nsSend'); if (a) a.innerHTML = nsPlace(); if (b) b.innerHTML = nsRead(); if (c) c.innerHTML = nsSend(); };
   document.addEventListener('click', function (e) {
     var t = e.target.closest('[data-ns]'); if (!t || t.disabled) return; var a = t.dataset.ns.split(':'), k = a[0], v = a[1], N = A.ns, P = paras(), x = N.pics[+v];
     if (k !== 'go') { N.done = ''; N.id = ''; }
     if (k === 'cat') { N.cat = v; render(); return; }
+    if (k === 'to') { if (v !== 'web' && avail(v)) N.dest[v] = N.dest[v] ? 0 : 1; render(); return; }
+    if (k === 'top') { N.top = !N.top; render(); return; }
     if (k === 'up' && x) x.after = Math.max(0, Math.min(x.after, P.length) - 1);
     else if (k === 'dn' && x) x.after = Math.min(P.length, x.after + 1);
     else if (k === 'del' && x) { N.pics.splice(+v, 1); render(); return; }
     else if (k === 'rm') { set('fas-posts', posts().filter(function (p) { return p.id !== v; })); render(); toast('Story removed. It is off the website and the app.'); return; }
     else if (k === 'go') { if (!N.t.trim() || !P.length || !N.pics.length) return; var B = nsBlocks(), first = B.filter(function (b) { return b[0] === 'img'; })[0];
-      var p = { id: 's' + Date.now().toString(36), at: sgNow(), cat: N.cat, img: first ? first[1] : '', t: N.t.trim(), blocks: B, dest: { web: true, app: true, fb: false, ig: false }, demo: false };
+      var p = { id: 's' + Date.now().toString(36), at: sgNow(), cat: N.cat, img: first ? first[1] : '', t: N.t.trim(), blocks: B, dest: {}, demo: false }, K = nsTo(), tp = N.top; DEST.forEach(function (d) { p.dest[d[0]] = K.indexOf(d[0]) >= 0; }); p.demo = !!(p.dest.fb || p.dest.ig);
       if (!store('fas-posts', [p].concat(posts()))) { toast('This browser’s storage is full. Remove an older story or post first. In the live system photographs go to the server.'); return; }
-      A.ns = blankStory(); A.ns.done = 'Published.'; A.ns.id = p.id; render(); return; }
+      if (tp) nwTop('story.html?id=' + encodeURIComponent(p.id));
+      A.ns = blankStory(); A.ns.done = 'Published to ' + places(K) + '.' + (tp ? ' It is first in Top stories.' : '') + (p.demo ? ' Demonstration: nothing was sent to Instagram or Facebook.' : ''); A.ns.id = p.id; render(); return; }
     nsFresh();
   });
   document.addEventListener('input', function (e) { var t = e.target, N = A.ns;
@@ -376,7 +393,7 @@
     var today = sgDay(Date.now()), base = new Date(today + 'T12:00:00+08:00'), mon = new Date(base.getTime() - ((base.getUTCDay() + 6) % 7) * 864e5 + A.calWk * 7 * 864e5);
     var days = [0, 1, 2, 3, 4, 5, 6].map(function (k) { return sgDay(mon.getTime() + k * 864e5); }), items = {}, add = function (d, t, h) { (items[d] = items[d] || []).push([t, h]); };
     TOP.matches.forEach(function (m) { if (days.indexOf(m.date) >= 0) add(m.date, koMs(m), '<span class="ci fx">' + E(m.h[1]) + ' v ' + E(m.a[1]) + '<small>' + (m.score ? m.score[0] + '–' + m.score[1] + ' · ' : koWords(m) + ' · ') + E(m.label) + '</small></span>'); });
-    posts().forEach(function (p) { var ms = Date.parse(p.at + ':00+08:00'); add(p.at.slice(0, 10), ms, '<button class="ci sy" data-page="' + (p.blocks ? 'news' : 'post') + '">' + E(p.t.length > 60 ? p.t.slice(0, 58) + '…' : p.t) + '<small>' + sgTime(ms) + ' · ' + (p.blocks ? 'story' : 'post') + '</small></button>'); });
+    posts().forEach(function (p) { var ms = Date.parse(p.at + ':00+08:00'); add(p.at.slice(0, 10), ms, '<button class="ci sy" data-page="news">' + E(p.t.length > 60 ? p.t.slice(0, 58) + '…' : p.t) + '<small>' + sgTime(ms) + ' · ' + (p.blocks ? 'story' : 'post') + '</small></button>'); });
     TOP.news.forEach(function (n) { if (days.indexOf(n.date) >= 0) add(n.date, Date.parse(n.date + 'T00:01:00+08:00'), '<span class="ci sy">' + E(n.t.length > 60 ? n.t.slice(0, 58) + '…' : n.t) + '<small>story · on the website</small></span>'); });
     alertsL().forEach(function (a) { add(sgDay(a.at), a.at, '<button class="ci al" data-page="alerts">' + E(a.title) + '<small>' + sgTime(a.at) + ' · alert' + (a.at > Date.now() ? ' · scheduled' : '') + '</small></button>'); });
     C.forEach(function (c) { var m = /(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)/.exec(c.st || ''); if (!m || !isOpen(c)) return; var iso = (m[2] === 'Jan' ? '2027' : '2026') + '-' + ('0' + (MON.indexOf(m[2]) + 1)).slice(-2) + '-' + ('0' + m[1]).slice(-2); if (days.indexOf(iso) >= 0) add(iso, Date.parse(iso + 'T23:00:00+08:00'), '<button class="ci co" data-page="coaching">' + E(c.t) + '<small>' + E(c.st) + '</small></button>'); });
@@ -452,29 +469,36 @@
   // home page are on (fas-home; home.js reads it). Tickets: which matches are on sale, where Buy goes and the prices
   // (fas-tix; home-data.js reads it, so the website and the app take the same answer). ----
   // the app's Home story cards: the office's own list (h.app, story links in order), or what the app picks by itself
-  var hmApp = function (h) { var by = function (u) { return TOP.news.filter(function (n) { return n.img && n.h === u; })[0]; }, L = (Array.isArray(h.app) ? h.app : []).map(by).filter(Boolean); if (L.length) return L.slice(0, 5);
+  var hmApp = function (h) { var by = function (u) { return hmNews().filter(function (n) { return n.img && n.h === u; })[0]; }, L = (Array.isArray(h.app) ? h.app : []).map(by).filter(Boolean); if (L.length) return L.slice(0, 5);
     var l0 = (h.appLead && by(h.appLead)) || TOP.news.filter(function (n) { return n.img && (n.cat === 'lions' || n.cat === 'lionesses'); })[0]; L = TOP.news.filter(function (n) { return n.img && n !== l0; }); if (l0) L.unshift(l0); return L.slice(0, 5); };
   var hmNews = function () { return TOP.ownNews().concat(TOP.news.filter(function (n) { return !n.own; })); };   // stories written here first, then Latest news
   var hmGet = function () { var h = get('fas-home', {}); if (!h || typeof h !== 'object') h = {}; h.order = Array.isArray(h.order) ? h.order : []; h.add = Array.isArray(h.add) ? h.add : []; h.hide = h.hide || {}; h.off = h.off || {}; return h; };
   var hmStories = function () { var d = sgDay(Date.now()), h = hmGet(), pos = function (x) { var i = h.order.indexOf(x.title); return i < 0 ? 999 : i; };
     var base = TOP.stories.filter(function (x) { return (!x.from || d >= x.from) && (!x.to || d < x.to); });
     return base.concat(TOP.addedPanels(h, base)).map(function (x, i) { return [x, i]; }).sort(function (a, b) { return pos(a[0]) - pos(b[0]) || a[1] - b[1]; }).map(function (x) { return x[0]; }); };
+  // One list for the top of the website and the app's story cards (Hafiz, 8 Dec): the same order, a Website switch and an App switch each.
+  // A row is a top panel (p) and, where there is one, its story in the news (n); only a story with a news item can be an app card.
+  var hmRows = function (h) { var all = hmNews(), L = hmStories().map(function (x) { return { p: x, n: (x.added && all.filter(function (n) { return n.h === x.added; })[0]) || all.filter(function (n) { return n.t === x.title && n.img; })[0] || null }; }), AP = hmApp(h), have = {}, on = {};
+    L.forEach(function (r) { if (r.n) have[r.n.h] = 1; }); AP.forEach(function (n) { on[n.h] = 1; if (!have[n.h]) L.push({ p: TOP.panelOf(n), n: n, virt: 1 }); });
+    L.forEach(function (r) { r.web = !r.virt && !h.hide[r.p.title]; r.app = !!(r.n && on[r.n.h]); }); return L; };
+  var hmCommit = function (h, L) { L.forEach(function (r) { if (r.virt) { h.add.push(r.n.h); r.virt = 0; } if (r.web) delete h.hide[r.p.title]; else h.hide[r.p.title] = 1; });
+    h.order = L.map(function (r) { return r.p.title; }); h.app = L.filter(function (r) { return r.app && r.n; }).map(function (r) { return r.n.h; }).slice(0, 5); h.appLead = h.app[0]; set('fas-home', h); };
   var HSEC = [['matchday', 'Match-week band', 'Shows by itself when a home match is on sale: kick-off, the countdown and how to get there.'], ['riyadh', 'Road to Riyadh', 'The Asian Cup banner under National teams.'], ['watch', 'FAS TV', 'Highlights and the Unrestricted series.'],
     ['shop', 'Shop', 'The kit banner.'], ['history', 'History', 'The timeline since 1892.'], ['app', 'The app', 'The section that introduces the supporters’ app.'], ['film', 'Partner film', 'MSIG’s film above the partners.']];
   function homePage() {
     var h = hmGet(), L = hmStories(), shown = L.filter(function (x) { return !h.hide[x.title]; }).length;
-    var panels = '<section class="g pad">' + head('Top panels', 'The stories across the top of the home page, in this order. ' + shown + ' of ' + L.length + ' showing.') + '<div class="hm-l">' +
-      L.map(function (x, i) { var on = !h.hide[x.title]; return '<div class="hm-r' + (on ? '' : ' off') + '"><i>' + (on ? L.slice(0, i + 1).filter(function (y) { return !h.hide[y.title]; }).length : '–') + '</i><img src="' + (/^(https?:|data:)/.test(x.img) ? '' : 'assets/top/') + E(x.img) + '" alt=""><span><b>' + E(x.title) + '</b><small>' + E(x.kicker) + '</small></span>' +
-        '<button class="btn line sm" data-hm="up:' + i + '"' + (i ? '' : ' disabled') + ' aria-label="Move up">Up</button><button class="btn line sm" data-hm="dn:' + i + '"' + (i < L.length - 1 ? '' : ' disabled') + ' aria-label="Move down">Down</button>' +
-        '<button class="sw' + (on ? ' on' : '') + '" data-hm="show:' + i + '" aria-pressed="' + on + '" aria-label="Show this panel"' + (on && shown < 2 ? ' disabled' : '') + '></button>' + (x.added ? '<button class="lk" data-hm="rm:' + i + '">Remove</button>' : '') + '</div>'; }).join('') + '</div>' +
-      (function () { var have = {}; L.forEach(function (x) { have[x.title] = 1; }); var opts = hmNews().map(function (n, i) { return [n, i]; }).filter(function (x) { return x[0].img && !have[x[0].t]; }).slice(0, 24);
-        return L.length >= 6 ? '<p class="al-n">Six panels is the most the top of the page holds. Remove one to add another.</p>' : '<div class="hm-add"><span class="lab">Add a story to the top</span><div><select class="in" id="hmAdd">' + opts.map(function (x) { return '<option value="' + x[1] + '">' + E(when(x[0].date)) + ' · ' + (x[0].own ? 'Written here · ' : '') + E(x[0].t) + '</option>'; }).join('') + '</select><button class="btn" data-hm="add"' + (opts.length ? '' : ' disabled') + '>Add to the top</button></div></div>'; })() +
-      '<p class="al-n">To change a story: add the new one, move it Up to where you want it, then switch off the one it replaces. Stories come from Latest news and from the stories written in News here, so publish it in News first. A panel written for a date range joins and leaves this list by itself.</p></section>';
-    var AL = hmApp(h), custom = Array.isArray(h.app) && h.app.length, aopts = TOP.news.map(function (n, i) { return [n, i]; }).filter(function (x) { return x[0].img && AL.indexOf(x[0]) < 0; }).slice(0, 20);
-    var applead = '<section class="g pad">' + head('The app: stories', 'The story cards on the app’s Home, in this order. The first one leads. ' + (custom ? 'You set this list.' : 'The app is choosing: its lead story, then the newest.'), '<a class="btn line sm" href="app/" target="_blank" rel="noopener">Open the app</a>') + '<div class="hm-l">' +
-      AL.map(function (n, i) { return '<div class="hm-r"><i>' + (i + 1) + '</i><img src="assets/' + E(n.img) + '" alt=""><span><b>' + E(n.t) + '</b><small>' + (i ? '' : 'Lead story · ') + E(TOP.cats[n.cat] || 'FAS') + ' · ' + E(when(n.date)) + '</small></span><button class="btn line sm" data-hm="aup:' + i + '"' + (i ? '' : ' disabled') + '>Up</button><button class="btn line sm" data-hm="adn:' + i + '"' + (i < AL.length - 1 ? '' : ' disabled') + '>Down</button><button class="lk" data-hm="arm:' + i + '"' + (AL.length > 1 ? '' : ' disabled') + '>Remove</button></div>'; }).join('') + '</div>' +
-      (AL.length >= 5 ? '<p class="al-n">Five stories is the most the app’s Home holds. Remove one to add another.</p>' : '<div class="hm-add"><span class="lab">Add a story to the app</span><div><select class="in" id="hmAppAdd">' + aopts.map(function (x) { return '<option value="' + x[1] + '">' + E(when(x[0].date)) + ' · ' + E(x[0].t) + '</option>'; }).join('') + '</select><button class="btn" data-hm="aadd"' + (aopts.length ? '' : ' disabled') + '>Add to the app</button></div></div>') +
-      '<p class="al-n">' + (custom ? '<button class="btn line sm" data-hm="aauto">Let the app choose again</button>' : '') + '<span>Stories come from Latest news, so publish it in News first. The phone below shows the change.</span></p></section>';
+    var R = hmRows(h), nW = R.filter(function (r) { return r.web; }).length, nA = R.filter(function (r) { return r.app; }).length, custom = Array.isArray(h.app) && h.app.length, wi = 0, ai = 0;
+    var ropts = hmNews().map(function (n, i) { return [n, i]; }).filter(function (x) { return x[0].img && !R.some(function (r) { return (r.n && r.n.h === x[0].h) || r.p.title === x[0].t; }); }).slice(0, 24);
+    var panels = '<section class="g pad">' + head('Top stories: website and app', 'One list, one order. Each story has a switch for the top of the website and a switch for the app’s Home. ' + nW + ' on the website, ' + nA + ' in the app.', '<a class="btn line sm" href="app/" target="_blank" rel="noopener">Open the app</a>') + '<div class="hm-l">' +
+      R.map(function (r, i) { var x = r.p; if (r.web) wi++; if (r.app) ai++;
+        return '<div class="hm-r' + (r.web || r.app ? '' : ' off') + '"><i>' + (i + 1) + '</i><img src="' + (/^(https?:|data:)/.test(x.img) ? '' : 'assets/top/') + E(x.img) + '" alt=""><span><b>' + E(x.title) + '</b><small>' + E(x.kicker) + '</small></span>' +
+          '<button class="btn line sm" data-hm="up:' + i + '"' + (i ? '' : ' disabled') + ' aria-label="Move up">Up</button><button class="btn line sm" data-hm="dn:' + i + '"' + (i < R.length - 1 ? '' : ' disabled') + ' aria-label="Move down">Down</button>' +
+          '<span class="hm-sw"><small>Website' + (r.web ? ' ' + wi : '') + '</small><button class="sw' + (r.web ? ' on' : '') + '" data-hm="web:' + i + '" aria-pressed="' + r.web + '" aria-label="Show at the top of the website"></button></span>' +
+          '<span class="hm-sw"><small>' + (r.n ? 'App' + (r.app ? ' ' + ai : '') : 'Web only') + '</small><button class="sw' + (r.app ? ' on' : '') + '" data-hm="app:' + i + '" aria-pressed="' + r.app + '" aria-label="Show on the app’s Home"' + (r.n ? '' : ' disabled title="This panel has no story in the news for the app to open."') + '></button></span>' +
+          (x.added || r.virt ? '<button class="lk" data-hm="rm:' + i + '">Remove</button>' : '<span class="hm-nr"></span>') + '</div>'; }).join('') + '</div>' +
+      '<div class="hm-add"><span class="lab">Add a story</span><div><select class="in" id="hmAdd">' + ropts.map(function (x) { return '<option value="' + x[1] + '">' + E(when(x[0].date)) + ' · ' + (x[0].own ? 'Written here · ' : '') + E(x[0].t) + '</option>'; }).join('') + '</select><button class="btn" data-hm="add"' + (ropts.length ? '' : ' disabled') + '>Add to the list</button></div></div>' +
+      '<p class="al-n">' + (custom ? '<button class="btn line sm" data-hm="aauto">Let the app choose its own stories again</button>' : '') + '<span>The website shows up to six, the app up to five; the first one switched on leads. ' + (custom ? '' : 'Until you change something here, the app picks its own: its lead story, then the newest. ') + 'Stories come from Latest news and from the stories written in News here. A panel written for a date range joins and leaves this list by itself.</span></p></section>';
+    var applead = '';
     var secs = '<section class="g pad">' + head('Sections', 'Switch a part of the home page off for a while, and back on.') + '<div class="dest">' + HSEC.map(function (x) { var on = !h.off[x[0]];
       return '<div class="dr"><span><b>' + x[1] + '</b><small>' + x[2] + '</small></span><button class="sw' + (on ? ' on' : '') + '" data-hm="sec:' + x[0] + '" aria-pressed="' + on + '" aria-label="' + x[1] + '"></button></div>'; }).join('') + '</div>' +
       '<p class="al-n"><button class="btn line sm" data-hm="reset">Put everything back as FAS set it</button></p></section>';
@@ -482,22 +506,19 @@
     // the app beside the website (Hafiz, 8 Dec): the same phone-size app supporters open, so the office sees what a change here does there
     try { sessionStorage.setItem('fas-onb', '1'); } catch (e) {}
     var apv = '<section class="g pad">' + head('The app now', 'As a supporter sees it on a phone. It follows the lead story you choose and every story you publish.', '<a class="btn line sm" href="app/" target="_blank" rel="noopener">Open it</a>') + '<div class="hm-ph"><iframe src="app/index.html?embed=1&_=' + Date.now() + '" title="The app" loading="lazy"></iframe></div></section>';
-    return '<div class="hm">' + '<div>' + panels + applead + secs + '</div><div>' + pv + apv + '</div></div>';
+    return '<div class="hm">' + '<div>' + panels + applead + secs + '</div><div>' + pv + apv + '</div></div>' + post('open');
   }
   document.addEventListener('click', function (e) {
     var t = e.target.closest('[data-hm]'); if (!t || t.disabled) return; var a = t.dataset.hm.split(':'), k = a[0], v = a[1], h = hmGet(), L = hmStories().map(function (x) { return x.title; }), i = +v;
-    if (k === 'up' || k === 'dn') { var j = k === 'up' ? i - 1 : i + 1; if (j < 0 || j >= L.length) return; var x = L[i]; L[i] = L[j]; L[j] = x; h.order = L; }
-    else if (k === 'show') { if (h.hide[L[i]]) delete h.hide[L[i]]; else h.hide[L[i]] = 1; }
-    else if (k === 'add') { var n = hmNews()[+($('#hmAdd') || {}).value]; if (!n) return; h.add.push(n.h); h.order = [n.t].concat(L); delete h.hide[n.t]; set('fas-home', h); render(); toast('Added as the first panel. Move it Down if it should not lead.'); return; }
-    else if (k === 'rm') { var s = hmStories()[i]; if (!s || !s.added) return; h.add = h.add.filter(function (u) { return u !== s.added; }); h.order = L.filter(function (t) { return t !== s.title; }); delete h.hide[s.title]; set('fas-home', h); render(); toast('Removed from the top. The story stays in Latest news.'); return; }
+    if (/^(up|dn|web|app|add|rm)$/.test(k)) { var R = hmRows(h), r = R[i], nW = R.filter(function (y) { return y.web; }).length, nA = R.filter(function (y) { return y.app; }).length, msg = '';
+      if (k === 'up' || k === 'dn') { var j = k === 'up' ? i - 1 : i + 1; if (!r || j < 0 || j >= R.length) return; R[i] = R[j]; R[j] = r; }
+      else if (k === 'web') { if (!r) return; if (r.web && nW < 2) msg = 'The website needs at least one story at the top.'; else if (!r.web && nW >= 6) msg = 'Six is the most the top of the website holds. Switch one off first.'; else r.web = !r.web; }
+      else if (k === 'app') { if (!r || !r.n) return; if (r.app && nA < 2) msg = 'The app needs at least one story.'; else if (!r.app && nA >= 5) msg = 'Five is the most the app’s Home holds. Switch one off first.'; else r.app = !r.app; }
+      else if (k === 'add') { var n = hmNews()[+($('#hmAdd') || {}).value]; if (!n) return; R.unshift({ p: TOP.panelOf(n), n: n, virt: 1, web: nW < 6, app: nA < 5 }); msg = 'Added first in the list' + (nW < 6 && nA < 5 ? ', on the website and in the app.' : nW < 6 ? ', on the website. The app is full: switch one off to show it there.' : nA < 5 ? ', in the app. The website is full: switch one off to show it there.' : '. Both are full: switch one off to show it.') + ' Move it Down if it should not lead.'; }
+      else if (k === 'rm') { if (!r || !(r.p.added || r.virt)) return; if ((r.web && nW < 2) || (r.app && nA < 2)) msg = 'It is the only story showing. Switch another on first.'; else { R.splice(i, 1); if (r.p.added) h.add = h.add.filter(function (u) { return u !== r.p.added; }); delete h.hide[r.p.title]; msg = 'Removed from the list. The story stays in News.'; } }
+      hmCommit(h, R); render(); if (msg) toast(msg); return; }
+    else if (k === 'aauto') { delete h.app; delete h.appLead; set('fas-home', h); render(); toast('The app chooses its stories again.'); return; }
     else if (k === 'sec') { if (h.off[v]) delete h.off[v]; else h.off[v] = 1; }
-    else if (/^a(up|dn|rm|add|auto)$/.test(k)) { var AL = hmApp(h), msg = '';
-      if (k === 'aauto') { delete h.app; delete h.appLead; msg = 'The app chooses its stories again.'; }
-      else { if (k === 'aadd') { var an = TOP.news[+($('#hmAppAdd') || {}).value]; if (!an || AL.length >= 5) return; AL.push(an); msg = 'Added as the last card. Move it Up to where it should sit.'; }
-        else if (k === 'arm') { if (AL.length < 2) return; AL.splice(i, 1); msg = 'Removed from the app’s Home. The story stays in News.'; }
-        else { var aj = k === 'aup' ? i - 1 : i + 1; if (aj < 0 || aj >= AL.length) return; var ax = AL[i]; AL[i] = AL[aj]; AL[aj] = ax; }
-        h.app = AL.map(function (n) { return n.h; }); h.appLead = h.app[0]; }
-      set('fas-home', h); render(); if (msg) toast(msg); return; }
     else if (k === 'reset') { try { localStorage.removeItem('fas-home'); } catch (er) {} render(); toast('The home page is back as FAS set it.'); return; }
     set('fas-home', h); render();
   });
@@ -1067,7 +1088,7 @@
     render(); if (msg) toast(msg);
   });
 
-  var PAGES = { overview: ['Overview', overview], home: ['Homepage', function () { return homePage(); }], news: ['News', news], matches: ['Matches', function () { return matchesPage(); }], docs: ['Documents', docs], partners: ['Partners', partners], coaching: ['Coaching', function () { return people('coach'); }], referees: ['Referees', function () { return people('ref'); }], squads: ['Squads', squads], comps: ['Competitions', function () { return compsPage(); }], cup: ['FA Cup', function () { return cupPage(); }], clubs: ['Clubs and academies', function () { return clubsPage(); }], post: ['Post', post], rewards: ['Rewards', rewards], fans: ['Supporters', fans], tickets: ['Tickets', function () { return ticketsPage(); }], alerts: ['Alerts', function () { return alertsPage(); }], settings: ['Settings', function () { return settingsPage(); }] };
+  var PAGES = { overview: ['Overview', overview], home: ['Homepage', function () { return homePage(); }], news: ['News', news], matches: ['Matches', function () { return matchesPage(); }], docs: ['Documents', docs], partners: ['Partners', partners], coaching: ['Coaching', function () { return people('coach'); }], referees: ['Referees', function () { return people('ref'); }], squads: ['Squads', squads], comps: ['Competitions', function () { return compsPage(); }], cup: ['FA Cup', function () { return cupPage(); }], clubs: ['Clubs and academies', function () { return clubsPage(); }], post: ['News', function () { A.nm = 'post'; return newsPage(); }], rewards: ['Rewards', rewards], fans: ['Supporters', fans], tickets: ['Tickets', function () { return ticketsPage(); }], alerts: ['Alerts', function () { return alertsPage(); }], settings: ['Settings', function () { return settingsPage(); }] };
 
   // ---- sign-in and access (Hafiz, 8 Dec: as the SPL admin signs in; the access table as Flair's, seen by administrators only).
   // fas-staff = [{id, name, email, admin, mods: {group: 1}}]; fas-admin-who = the email signed in on this browser.
