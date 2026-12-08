@@ -115,11 +115,7 @@
   }
 
   // one slim row: the card itself lives in the Tickets screen
-  function account() {
-    return S.in
-      ? '<a class="slim" href="tickets.html' + KEEP + '"><b>Your tickets and card</b><span><strong>' + S.caps + '</strong> caps</span>' + I.go + '</a>'
-      : '';   // signed out, the account button in the header is the way in (Hafiz, 7 December)
-  }
+  function account() { return ''; }   // the tickets-and-card row came off Home (Hafiz, 8 December); the card is on Me and in the Store
 
   function allPosts() {
     var saved = load('fas-posts');
