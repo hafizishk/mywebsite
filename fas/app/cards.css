@@ -1,0 +1,35 @@
+/* FAS supporters' app: Home as redesigned 8 December (Hafiz's pick). FAS's newest posts as cards on FAS's colours, story circles beneath
+   that open the reel full screen, partners as plain logos at the foot. Loaded after reel.css, by Home only. cards.js draws it. */
+#reel{height:auto;min-height:0}
+#reel .rl{display:none}
+#reel.open{z-index:90}
+#reel.open .rl{display:block;position:fixed;inset:0 auto 0 50%;transform:translateX(-50%);width:min(100%,430px);z-index:80}
+.rl-x{position:absolute;z-index:4;top:calc(22px + env(safe-area-inset-top));right:14px;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(6,7,46,.46);color:#fff;cursor:pointer}
+.rl-x svg{width:20px;height:20px}
+.sc button{background:none;border:0;padding:0;cursor:pointer}
+.hc{position:relative;overflow:hidden;padding:calc(80px + env(safe-area-inset-top)) 0 48px;background:#0A0C4A;isolation:isolate}
+.hc>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.hc-row{display:flex;gap:32px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0 16px;scroll-padding:0 16px}
+.hc-row::-webkit-scrollbar{display:none}
+.hc-c{position:relative;flex:0 0 100%;scroll-snap-align:center;border:0;padding:0;background:none;color:#fff;text-align:left;cursor:pointer}
+.hc-c img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:22px;background:#06072E;box-shadow:0 18px 40px rgba(0,0,20,.45)}
+.hc-t{display:block;padding:14px 4px 0}
+.hc-t b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;height:2.6em;font:600 16.5px/1.3 var(--body,inherit)}
+.hc-t span{display:block;margin-top:7px;font:500 13.5px/1 var(--body,inherit);color:#B8D8E8}
+.hc-t span i{font-style:normal;padding:0 6px}
+.hc-d{display:flex;justify-content:center;gap:7px;margin-top:14px}
+.hc-d i{width:8px;height:8px;border-radius:8px;background:rgba(255,255,255,.42);transition:width .25s,background .25s}
+.hc-d i.on{width:22px;background:#fff}
+.sc{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;padding:22px var(--pad) 4px}
+.sc::-webkit-scrollbar{display:none}
+.sc button{flex:0 0 78px;text-align:center;color:inherit;font:600 12px/1.25 var(--body,inherit)}
+.sc button span{display:block;width:78px;height:78px;border-radius:50%;padding:3px;border:2px solid #B8D8E8;margin-bottom:7px}
+#app[data-look=light] .sc button span{border-color:#161A78}
+.sc img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.tp .pills{padding-top:14px}
+.pt{margin:38px 0 0;padding:34px 26px 30px;background:#fff}
+.pt ul{display:grid;margin:0;padding:0;list-style:none;align-items:center;justify-items:center}
+.pt .p1{grid-template-columns:repeat(2,1fr);gap:8px 30px;padding:0 34px 26px;border-bottom:1px solid rgba(11,12,60,.14)}
+.pt .p1 img{width:100%;height:74px;object-fit:contain}
+.pt .p2{grid-template-columns:repeat(4,1fr);gap:26px 18px;padding-top:28px}
+.pt .p2 img{width:100%;height:44px;object-fit:contain}
