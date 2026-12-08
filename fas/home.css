@@ -1804,3 +1804,4 @@ body[data-page=story] .tk{padding:0}
 .art.st figcaption{margin-top:8px;font-size:14.5px;line-height:1.4;color:var(--muted)}
 .art.st .prose figure img{border-radius:6px}
 .art.st .prose p{white-space:pre-line}
+.tk-m.np{grid-template-columns:minmax(0,1fr)}

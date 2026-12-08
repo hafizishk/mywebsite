@@ -36,6 +36,14 @@
   function now() { return pin ? new Date(pin.getTime() + Date.now() - t0) : stale ? new Date(asOf.getTime() + Date.now() - t0) : new Date(); }
   function at(d, t) { return new Date(d + 'T' + (t || '12:00') + ':00+08:00'); }
   TOP.stories = TOP.stories.filter(function (s) { return (!s.from || now() >= at(s.from, '00:00')) && (!s.to || now() < at(s.to, '00:00')); });
+  // the dashboard's Homepage page (fas-home {order: [panel titles], hide: {title: 1}, off: {section: 1}}): the order of the
+  // top panels, which ones show, and which sections of the home page are switched off
+  var HM = (function () { try { var h = JSON.parse(localStorage.getItem('fas-home')); return h && typeof h === 'object' ? h : {}; } catch (e) { return {}; } })();
+  (function () { var O = Array.isArray(HM.order) ? HM.order : [], H = HM.hide || {}, pos = function (s) { var i = O.indexOf(s.title); return i < 0 ? 999 : i; };
+    var L = TOP.stories.map(function (s, i) { return [s, i]; }).sort(function (a, b) { return pos(a[0]) - pos(b[0]) || a[1] - b[1]; }).map(function (x) { return x[0]; }), shown = L.filter(function (s) { return !H[s.title]; });
+    TOP.stories = shown.length ? shown : L.slice(0, 1);
+    var SEL = { matchday: '#matchday', riyadh: '#riyadh', watch: '#watch', shop: '#shop', history: '#history', app: '#app', film: '.film' }, off = Object.keys(HM.off || {}).filter(function (k) { return HM.off[k] && SEL[k]; });
+    if (off.length) { var st = document.createElement('style'); st.textContent = off.map(function (k) { return SEL[k]; }).join(',') + '{display:none!important}'; document.head.appendChild(st); } })();
   TOP.news = TOP.news.filter(function (n) { return now() >= at(n.date, '00:00'); });
   // What the office posts from the dashboard (fas-posts, newest first): a picture and caption, or a written story with its
   // photographs in place (blocks). Each joins the news here and opens on story.html.
@@ -333,7 +341,7 @@
       var tiles = L.slice(0, 4), rest = L.slice(4, 9);
       g.innerHTML = '<div class="newsgrid"><div class="mosaic n' + tiles.length + '">' + tiles.map(function (s) {
         return A(s, 'tile', img(s.img, s.pos) + '<span class="tx"><span class="cat">' + esc(TOP.cats[s.cat]) + '</span><b>' + esc(s.t) + '</b><span class="meta">' + dshort(s.date) + (s.min ? ' · ' + s.min + ' min read' : '') + '</span></span>');
-      }).join('') + '</div><aside class="wire"><h3>Newswire</h3>' + rest.map(function (s) {
+      }).join('') + '</div><aside class="wire">' + (rest.length ? '<h3>Newswire</h3>' : '') + rest.map(function (s) {
         return A(s, 'wi', '<span><small><b>' + dshort(s.date) + '</b> ' + esc(TOP.cats[s.cat]) + '</small>' + esc(s.t) + '</span>' + img(s.img, s.pos));
       }).join('') + '<div class="slot"><small>Partner slot</small><img src="assets/partners/' + slot[1] + '" alt="' + esc(slot[0]) + '" loading="lazy"><span>A named place for one partner beside the news, sold by the season.</span></div></aside></div>';
     }
@@ -353,7 +361,7 @@
     var lrow = function (x) { var u = x.tickets || x.url; return '<a href="' + esc(u) + '"' + (/^http/.test(u) ? ' target="_blank" rel="noopener"' : '') + '><span class="d">' + dm(x) + '</span><span class="w"><span class="vs3">' + pic(x.h) + esc(x.h[1]) + (x.score ? ' <b>' + x.score[0] + '–' + x.score[1] + '</b> ' : ' <em>v</em> ') + esc(x.a[1]) + pic(x.a) + '</span><small>' + esc(x.label) + (x.venue ? ' · ' + esc(x.venue) : '') + (x.score ? '' : ' · ' + time(ko(x))) + '</small></span></a>'; };
     var RR = results().filter(nat).slice(-3).map(lrow), UU = upcoming().filter(nat).filter(function (x) { return x !== m; }).slice(0, 2).map(lrow).concat(TOP.ahead.map(function (x) { return '<a href="#" data-new="Tournament hub: ' + esc(x[1]) + '"><span class="d">' + x[0] + '</span><span class="w"><span class="vs3">' + esc(x[1]) + '</span><small>' + x[2] + ' · fixtures to follow</small></span></a>'; }));
     var all = '<a class="all" href="#" data-new="Fixtures and results for every national team">All national team fixtures and results</a>';
-    var head = '<p class="eyebrow">Next home match' + (mine(m) ? ' · your team' : '') + ' · ' + esc(m.label) + ' · ' + esc(m.comp) + '</p><h2>' + side(m.h) + '<em>v</em>' + side(m.a) + '</h2><p class="md-w"><b>' + day(k) + ', ' + time(k) + '</b> · ' + esc(M.ground) + '</p><div class="cta"><a class="btn red" href="tickets.html">Buy tickets ' + I.arrow + '</a><a class="btn ghost" href="#" data-new="Matchday guide">Matchday guide</a></div>';
+    var head = '<p class="eyebrow">Next home match' + (mine(m) ? ' · your team' : '') + ' · ' + esc(m.label) + ' · ' + esc(m.comp) + '</p><h2>' + side(m.h) + '<em>v</em>' + side(m.a) + '</h2><p class="md-w"><b>' + day(k) + ', ' + time(k) + '</b> · ' + esc(m.venue || M.ground) + '</p><div class="cta"><a class="btn red" href="tickets.html">Buy tickets ' + I.arrow + '</a><a class="btn ghost" href="#" data-new="Matchday guide">Matchday guide</a></div>';
     var ck = '<div class="clock" id="mdClock" aria-label="Time to kick-off"></div>';
     var facts = '<div class="mb-facts slim"><div>' + mrt + '<span>' + esc(M.address) + '</span></div><a class="tlink" href="tickets.html">Prices, gates and ground rules</a></div>';
     var body = bv === 'b' ? '<div class="mb-top"><div>' + head + '</div>' + ck + '</div><div class="mb-line">' + RR.concat(UU).join('') + '</div><p class="mb-all">' + all + '</p>'
@@ -554,12 +562,13 @@
   function tickets() {
     var m = upcoming().filter(function (x) { return x.tickets; })[0], M = TOP.matchday, k = m && ko(m), el = $('#tk');
     var mrt = M.mrt.map(function (s) { return '<span><i style="background:' + s[2] + '">' + s[1] + '</i>' + esc(s[0]) + '</span>'; }).join('');
+    var poster = m && m.team === 'lionesses' && m.a[0] === 'BAN';
     var later = TOP.ahead.map(function (x) { return '<li><span class="d">' + x[0] + '</span><span class="w"><b>' + esc(x[1]) + '</b><small>' + x[2] + ' · fixtures and tickets to follow</small></span><button class="btn line sm" data-alert>Tell me when tickets go on sale</button></li>'; }).join('');
     el.innerHTML = '<div class="wrap"><p class="crumb"><a href="home.html">Home</a> / Tickets</p><h1>Tickets</h1>' +
-      (m ? '<section class="tk-on"><h2>On sale now</h2><div class="tk-m"><a class="tk-p" href="' + esc(m.tickets) + '" target="_blank" rel="noopener"><img src="assets/img/lionesses-bangladesh.jpg" alt="Women’s ‘A’ International: Singapore v Bangladesh, Saturday 5 December, 7.30pm, Jalan Besar Stadium"></a>' +
-        '<div class="tk-i"><p class="tk-c">' + esc(m.label) + ' · ' + esc(m.comp) + (rel(k) ? ' · ' + rel(k) : '') + '</p><h3>' + pic(m.h) + esc(m.h[1]) + ' <em>v</em> ' + esc(m.a[1]) + pic(m.a) + '</h3><p class="tk-w"><b>' + day(k) + ', ' + time(k) + '</b><br>' + esc(M.ground) + '</p>' +
-        '<dl class="tk-pr"><div><dt>Adult</dt><dd>$15</dd></div><div><dt>Concession</dt><dd>$7.50</dd></div></dl>' +
-        '<a class="btn red" href="' + esc(m.tickets) + '" target="_blank" rel="noopener">Buy tickets on Ticketek ' + I.ext + '</a>' +
+      (m ? '<section class="tk-on"><h2>On sale now</h2><div class="tk-m' + (poster ? '' : ' np') + '">' + (poster ? '<a class="tk-p" href="' + esc(m.tickets) + '" target="_blank" rel="noopener"><img src="assets/img/lionesses-bangladesh.jpg" alt="Women’s ‘A’ International: Singapore v Bangladesh, Saturday 5 December, 7.30pm, Jalan Besar Stadium"></a>' : '') +
+        '<div class="tk-i"><p class="tk-c">' + esc(m.label) + ' · ' + esc(m.comp) + (rel(k) ? ' · ' + rel(k) : '') + '</p><h3>' + pic(m.h) + esc(m.h[1]) + ' <em>v</em> ' + esc(m.a[1]) + pic(m.a) + '</h3><p class="tk-w"><b>' + day(k) + ', ' + time(k) + '</b><br>' + esc(m.venue || M.ground) + '</p>' +
+        (m.set ? (m.adult || m.conc ? '<dl class="tk-pr">' + (m.adult ? '<div><dt>Adult</dt><dd>' + esc(m.adult) + '</dd></div>' : '') + (m.conc ? '<div><dt>Concession</dt><dd>' + esc(m.conc) + '</dd></div>' : '') + '</dl>' : '') : '<dl class="tk-pr"><div><dt>Adult</dt><dd>$15</dd></div><div><dt>Concession</dt><dd>$7.50</dd></div></dl>') +
+        '<a class="btn red" href="' + esc(m.tickets) + '" target="_blank" rel="noopener">Buy tickets' + (/ticketek/i.test(m.tickets) ? ' on Ticketek ' : ' ') + I.ext + '</a>' +
         '<p class="tk-n">Tickets are sold online only. There is no box office and no sales at the ground on matchday.</p></div></div></section>' +
         '<section class="tk-go"><h2>Before you go</h2><div class="tk-f"><div><h3>Getting there</h3><p class="mrt">' + mrt + '</p><p>' + esc(M.ground) + '<br>' + esc(M.address) + '</p></div>' + M.facts.slice(1).map(function (f) { return '<div><h3>' + esc(f[0]) + '</h3><p>' + (f[2] ? link(f[1], f[2]) : esc(f[1])) + '</p></div>'; }).join('') + '<div><h3>The ground</h3><p>' + link(M.video[0], M.video[1]) + '</p></div></div></section>' : '') +
       '<section class="tk-next"><h2>Coming up</h2><ul>' + later + '<li><span class="d">22 Jan</span><span class="w"><b>AIA Singapore Premier League restarts</b><small>League tickets are sold by the league</small></span><a class="btn line sm" href="https://spl.sg/" target="_blank" rel="noopener">Go to spl.sg ' + I.ext + '</a></li></ul></section>' +

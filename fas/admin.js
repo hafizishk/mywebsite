@@ -198,7 +198,7 @@
   // instagram.com/fasingapore).
   var handle = function (n) { var s = TOP.social.filter(function (x) { return x[0] === n; })[0]; return s ? s[1].replace(/\/+$/, '').replace(/^.*\//, '') : ''; }, FBP = handle('Facebook'), IGA = handle('Instagram'), CAPMAX = 2200;
   var DEST = [['web', 'Website', 'Latest news', 'website'], ['app', 'App', 'Latest news row, at once', 'app'], ['fb', 'Facebook', 'Page: ' + FBP, 'Facebook'], ['ig', 'Instagram', 'Account: ' + IGA, 'Instagram']];
-  var PCATS = ['lions', 'lionesses', 'youth', 'fas'], MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var PCATS = ['lions', 'lionesses', 'youth', 'referees', 'fas'], MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   var blank = function () { return { img: '', name: '', w: 0, h: 0, t: '', cat: 'fas', dest: { web: 1, app: 1, fb: 0, ig: 0 }, note: false, done: '' }; };
   A.np = blank();
   var demo = function () { return !!get('fas-meta-demo', 0); }, avail = function (k) { return k === 'web' || k === 'app' || demo(); };
@@ -436,6 +436,59 @@
   document.addEventListener('input', function (e) { var t = e.target, N = A.al; if (t.id === 'alT') { N.title = t.value; N.done = ''; $('#lkT').textContent = N.title || 'Title'; $('#alSend').innerHTML = alSend(); } else if (t.id === 'alB') { N.body = t.value; $('#lkB').textContent = N.body || 'Message'; } else if (t.id === 'alAt') N.at = t.value; });
   document.addEventListener('change', function (e) { var t = e.target; if (t.id === 'mxT') { A.mxT = t.value; render(); } else if (t.id === 'alA') { A.al.aud = t.value; A.al.done = ''; $('#alSend').innerHTML = alSend(); } else if (t.id === 'alW') { A.al.when = t.value; render(); } });
 
+  // ---- Homepage and Tickets (Hafiz, 8 Dec). Homepage: the order of the top panels, which show, and which sections of the
+  // home page are on (fas-home; home.js reads it). Tickets: which matches are on sale, where Buy goes and the prices
+  // (fas-tix; home-data.js reads it, so the website and the app take the same answer). ----
+  var hmGet = function () { var h = get('fas-home', {}); if (!h || typeof h !== 'object') h = {}; h.order = Array.isArray(h.order) ? h.order : []; h.hide = h.hide || {}; h.off = h.off || {}; return h; };
+  var hmStories = function () { var d = sgDay(Date.now()), h = hmGet(), pos = function (x) { var i = h.order.indexOf(x.title); return i < 0 ? 999 : i; };
+    return TOP.stories.filter(function (x) { return (!x.from || d >= x.from) && (!x.to || d < x.to); }).map(function (x, i) { return [x, i]; }).sort(function (a, b) { return pos(a[0]) - pos(b[0]) || a[1] - b[1]; }).map(function (x) { return x[0]; }); };
+  var HSEC = [['matchday', 'Match-week band', 'Shows by itself when a home match is on sale: kick-off, the countdown and how to get there.'], ['riyadh', 'Road to Riyadh', 'The Asian Cup banner under National teams.'], ['watch', 'FAS TV', 'Highlights and the Unrestricted series.'],
+    ['shop', 'Shop', 'The kit banner.'], ['history', 'History', 'The timeline since 1892.'], ['app', 'The app', 'The section that introduces the supporters’ app.'], ['film', 'Partner film', 'MSIG’s film above the partners.']];
+  function homePage() {
+    var h = hmGet(), L = hmStories(), shown = L.filter(function (x) { return !h.hide[x.title]; }).length;
+    var panels = '<section class="g pad">' + head('Top panels', 'The stories across the top of the home page, in this order. ' + shown + ' of ' + L.length + ' showing.') + '<div class="hm-l">' +
+      L.map(function (x, i) { var on = !h.hide[x.title]; return '<div class="hm-r' + (on ? '' : ' off') + '"><i>' + (on ? L.slice(0, i + 1).filter(function (y) { return !h.hide[y.title]; }).length : '–') + '</i><img src="assets/top/' + E(x.img) + '" alt=""><span><b>' + E(x.title) + '</b><small>' + E(x.kicker) + '</small></span>' +
+        '<button class="btn line sm" data-hm="up:' + i + '"' + (i ? '' : ' disabled') + ' aria-label="Move up">Up</button><button class="btn line sm" data-hm="dn:' + i + '"' + (i < L.length - 1 ? '' : ' disabled') + ' aria-label="Move down">Down</button>' +
+        '<button class="sw' + (on ? ' on' : '') + '" data-hm="show:' + i + '" aria-pressed="' + on + '" aria-label="Show this panel"' + (on && shown < 2 ? ' disabled' : '') + '></button></div>'; }).join('') + '</div>' +
+      '<p class="al-n">A panel written for a date range joins and leaves this list by itself. Writing a new panel here comes with the database; today they come from the News desk.</p></section>';
+    var secs = '<section class="g pad">' + head('Sections', 'Switch a part of the home page off for a while, and back on.') + '<div class="dest">' + HSEC.map(function (x) { var on = !h.off[x[0]];
+      return '<div class="dr"><span><b>' + x[1] + '</b><small>' + x[2] + '</small></span><button class="sw' + (on ? ' on' : '') + '" data-hm="sec:' + x[0] + '" aria-pressed="' + on + '" aria-label="' + x[1] + '"></button></div>'; }).join('') + '</div>' +
+      '<p class="al-n"><button class="btn line sm" data-hm="reset">Put everything back as FAS set it</button></p></section>';
+    var pv = '<section class="g pad">' + head('The home page now', 'As a supporter sees it on a laptop. It follows every change you make here.', '<a class="btn line sm" href="home.html" target="_blank" rel="noopener">Open it</a>') + '<div class="hm-pv"><iframe src="home.html?embed&_=' + Date.now() + '" title="The home page" loading="lazy"></iframe></div></section>';
+    return '<div class="hm">' + '<div>' + panels + secs + '</div>' + pv + '</div>';
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-hm]'); if (!t || t.disabled) return; var a = t.dataset.hm.split(':'), k = a[0], v = a[1], h = hmGet(), L = hmStories().map(function (x) { return x.title; }), i = +v;
+    if (k === 'up' || k === 'dn') { var j = k === 'up' ? i - 1 : i + 1; if (j < 0 || j >= L.length) return; var x = L[i]; L[i] = L[j]; L[j] = x; h.order = L; }
+    else if (k === 'show') { if (h.hide[L[i]]) delete h.hide[L[i]]; else h.hide[L[i]] = 1; }
+    else if (k === 'sec') { if (h.off[v]) delete h.off[v]; else h.off[v] = 1; }
+    else if (k === 'reset') { try { localStorage.removeItem('fas-home'); } catch (er) {} render(); toast('The home page is back as FAS set it.'); return; }
+    set('fas-home', h); render();
+  });
+  var tixGet = function () { var x = get('fas-tix', {}); return x && typeof x === 'object' ? x : {}; };
+  function ticketsPage() {
+    var X = tixGet(), now = Date.now(), U = TOP.matches.filter(function (m) { return !m.score && koMs(m) > now; }).sort(function (a, b) { return koMs(a) - koMs(b); });
+    var pic = function (x) { return x[2] ? '<img src="assets/' + E(x[2]) + '" alt="">' : ''; }, n = 0;
+    var rows = U.map(function (m) { var k = TOP.tixKey(m), x = X[k] || {}, league = m.team === 'spl', on = !league && (x.on === true || (x.on == null && !!m.tickets && !m.set)), url = x.url != null ? x.url : (m.set ? '' : m.tickets || ''); if (on) n++;
+      return '<div class="tx-r' + (on ? ' on' : '') + '"><div class="tx-m"><span class="fx-d">' + dWords(m.date) + ', ' + koWords(m) + '</span><b>' + pic(m.h) + E(m.h[1]) + ' <em>v</em> ' + E(m.a[1]) + pic(m.a) + '</b><small>' + E(m.label) + ' · ' + E(m.comp) + ' · ' + (m.venue ? E(m.venue) : 'Venue to follow') + '</small></div>' +
+        (league ? '<p class="tx-n">League tickets are sold by the league. The Buy button goes to spl.sg.</p>'
+          : '<div class="tx-f"><label><span>Where Buy tickets goes</span><input class="in" data-tx="url:' + E(k) + '" placeholder="https://" value="' + E(url) + '" inputmode="url"></label><label><span>Adult</span><input class="in" data-tx="adult:' + E(k) + '" placeholder="$" maxlength="12" value="' + E(x.adult || '') + '"></label><label><span>Concession</span><input class="in" data-tx="conc:' + E(k) + '" placeholder="$" maxlength="12" value="' + E(x.conc || '') + '"></label>' +
+            '<span class="tx-s"><span class="tag' + (on ? ' offer">On sale' : '">Not on sale') + '</span><button class="sw' + (on ? ' on' : '') + '" data-txs="' + E(k) + '" aria-pressed="' + on + '" aria-label="On sale"></button></span></div>') + '</div>'; }).join('');
+    var last = TOP.matches.filter(function (m) { return m.score && m.tickets; }).sort(function (a, b) { return koMs(b) - koMs(a); })[0];
+    return '<section class="g pad">' + head('Matches', n ? n + (n === 1 ? ' match is' : ' matches are') + ' on sale. The Buy tickets buttons on the website and in the app go where you set here.' : 'No match is on sale now. Switch one on and its Buy tickets buttons appear on the website and in the app.') +
+      (rows || '<p class="ns-e">No upcoming match is listed.</p>') +
+      '<h3 class="fx-m">To come</h3>' + TOP.ahead.map(function (a) { return '<div class="fx-row"><span class="fx-d">' + E(a[0]) + '</span><span class="fx-v w"><b>' + E(a[2]) + '</b>' + E(a[1]) + ' · fixtures and tickets to follow. Supporters can ask to be told when sales open.</span></div>'; }).join('') + '</section>' +
+      '<div class="tx-2"><section class="g pad">' + head('Where the buttons show', 'One setting, every place.') + '<ul class="steps"><li><span>Website, home page</span><b>The match-week band and the match strip.</b></li><li><span>Website, Tickets page</span><b>On sale now, with the prices.</b></li><li><span>App</span><b>The Tickets screen and the match cards.</b></li><li><span>Alerts</span><b>Send “On sale now” from the Alerts page when you switch a match on.</b></li></ul></section>' +
+      '<section class="g pad">' + head('Sales', 'Figures come from the ticketing partner.') + '<ul class="steps">' + (last ? '<li><span>Last match on sale</span><b>' + E(last.h[1]) + ' v ' + E(last.a[1]) + ', ' + dWords(last.date) + ', ' + E(last.venue) + '.</b></li>' : '') +
+        '<li><span>Tickets sold</span><b>[FROM THE TICKETING PARTNER]</b></li><li><span>Sold by day</span><b>[FROM THE TICKETING PARTNER]</b></li><li><span>How it arrives</span><b>[FAS AND THE PARTNER TO CONFIRM: A REPORT OR A LIVE FEED]</b></li></ul></section></div>';
+  }
+  document.addEventListener('change', function (e) { var t = e.target, d = t.dataset && t.dataset.tx; if (!d) return; var i = d.indexOf(':'), f = d.slice(0, i), k = d.slice(i + 1), X = tixGet(), x = X[k] || {}, v = t.value.trim();
+    if (f === 'url' && v && !/^https:\/\/\S+$/.test(v)) { toast('The link must start with https://'); t.focus(); return; }
+    x[f] = v; if (f === 'url' && !v && x.on) x.on = false; X[k] = x; set('fas-tix', X); render(); toast('Saved.'); });
+  document.addEventListener('click', function (e) { var t = e.target.closest('[data-txs]'); if (!t) return; var k = t.dataset.txs, X = tixGet(), x = X[k] || {}, m = TOP.matches.filter(function (y) { return TOP.tixKey(y) === k; })[0], on = t.classList.contains('on');
+    if (!on) { if (x.url == null && m && m.tickets && !m.set) x.url = m.tickets; if (!/^https:\/\/\S+$/.test(x.url || '')) { toast('Add where Buy tickets goes first: the match’s page on the ticketing partner’s site.'); return; } }
+    x.on = !on; X[k] = x; set('fas-tix', X); render(); toast(x.on ? 'On sale. The Buy tickets buttons are showing.' : 'Off sale. The Buy tickets buttons are gone.'); });
+
   // ---- Rewards (option A, picked 7 Dec): one page. The coupon is written on the left with the phone beside it; what has
   // been issued, then points and levels, sit below. Coupons go to fas-coupons (newest first; the app's rewards screen reads
   // them), points and levels to fas-levels. The app writes fas-coupons-demo {coupon id: time used} when Use now is pressed.
@@ -591,7 +644,7 @@
   function mlInput(e) { var k = e.target.dataset && e.target.dataset.mlf; if (!k) return; ML[k] = e.target.value; if (k === 'team') { render(); return; } var p = $('#mlPv'); if (p) p.innerHTML = mlPv(); }
   document.addEventListener('input', mlInput); document.addEventListener('change', function (e) { if (e.target.dataset && e.target.dataset.mlf === 'team') mlInput(e); });
 
-  var PAGES = { overview: ['Overview', overview], home: ['Homepage'], news: ['News', news], matches: ['Matches', function () { return matchesPage(); }], docs: ['Documents', docs], partners: ['Partners', partners], coaching: ['Coaching', function () { return people('coach'); }], referees: ['Referees', function () { return people('ref'); }], squads: ['Squads', squads], comps: ['Competitions'], clubs: ['Clubs and academies'], post: ['Post', post], rewards: ['Rewards', rewards], fans: ['Supporters', fans], tickets: ['Tickets'], alerts: ['Alerts', function () { return alertsPage(); }], settings: ['Settings'] };
+  var PAGES = { overview: ['Overview', overview], home: ['Homepage', function () { return homePage(); }], news: ['News', news], matches: ['Matches', function () { return matchesPage(); }], docs: ['Documents', docs], partners: ['Partners', partners], coaching: ['Coaching', function () { return people('coach'); }], referees: ['Referees', function () { return people('ref'); }], squads: ['Squads', squads], comps: ['Competitions'], clubs: ['Clubs and academies'], post: ['Post', post], rewards: ['Rewards', rewards], fans: ['Supporters', fans], tickets: ['Tickets', function () { return ticketsPage(); }], alerts: ['Alerts', function () { return alertsPage(); }], settings: ['Settings'] };
 
   function render() {
     if (!PAGES[A.page]) A.page = 'overview';
@@ -628,6 +681,6 @@
   document.addEventListener('change', function (e) { if (e.target.id === 'fCourse') { A.course = e.target.value; A.sel = null; render(); } if (e.target.id === 'appNote') saveApp(A.sel, function (a) { a.note = e.target.value; }); });
   document.addEventListener('input', function (e) { if (e.target.id === 'srch') { A.q = e.target.value.trim().toLowerCase(); if (A.page !== 'coaching') A.page = 'coaching'; A.tab = 'apps'; render(); var s = $('#srch'); s.focus(); s.setSelectionRange(s.value.length, s.value.length); } });
   document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.matches && e.target.matches('tr.row')) { A.sel = e.target.dataset.app; render(); } });
-  addEventListener('storage', render); addEventListener('hashchange', function () { A.page = location.hash.slice(1); render(); });
+  addEventListener('storage', function (e) { if (A.page === 'home' && e.key !== 'fas-home') return; render(); });   // the Homepage page frames the website, which keeps its own notes: those must not redraw it addEventListener('hashchange', function () { A.page = location.hash.slice(1); render(); });
   render();
 })();

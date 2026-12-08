@@ -114,7 +114,7 @@ var TOP = {
 
 /* ================= the rest of the homepage ================= */
 // ---- news: fas.org.sg/news and spl.sg, newest first. min = reading time from the article's own length ----------
-TOP.cats = { lions: 'Lions', lionesses: 'Lionesses', youth: 'Age-group', spl: 'AIA SPL', coach: 'Coaching', fas: 'FAS' };
+TOP.cats = { lions: 'Lions', lionesses: 'Lionesses', youth: 'Age-group', spl: 'AIA SPL', coach: 'Coaching', referees: 'Referees', fas: 'FAS' };
 TOP.news = [
   { cat: 'lionesses', date: '2026-12-06', min: 3, img: 'home/lionesses-draw.jpg', pos: '50% 55%', hero: 1, t: 'Lionesses fight back to hold Bangladesh in spirited performance', h: 'https://fas.org.sg/lionesses-fight-back-to-hold-bangladesh-in-spirited-performance/' },
   { cat: 'lions', date: '2026-12-06', min: 3, img: 'home/lions-dec-squad.jpg', pos: '50% 50%', hero: 1, t: 'Gavin Lee names 31-man squad for December centralised training camp', h: 'https://fas.org.sg/gavin-lee-names-31-man-squad-for-december-centralised-training-camp/' },
@@ -134,7 +134,9 @@ TOP.news = [
   { cat: 'lions', date: '2026-11-16', min: 2, img: 'home/lions-training.jpg', pos: '45% 40%', t: 'Lions aim to build on Paraguay lessons against Brazil', h: 'https://fas.org.sg/lions-aim-to-build-on-paraguay-lessons-against-brazil/' },
   { cat: 'lions', date: '2026-11-14', min: 3, img: 'home/paraguay.jpg', pos: '50% 45%', t: 'Lions take valuable lessons from Paraguay test despite defeat', h: 'https://fas.org.sg/lions-take-valuable-lessons-from-paraguay-test-despite-defeat/' },
   { cat: 'lionesses', date: '2026-11-12', min: 2, img: 'home/sgpvban.jpg', pos: '50% 40%', t: 'Lionesses to host Bangladesh in two international ‘A’ friendlies at home', h: 'https://fas.org.sg/lionesses-to-host-bangladesh-in-two-international-a-friendlies-at-home/' },
-  { cat: 'lions', date: '2026-11-12', min: 2, img: 'home/lions-pre.jpg', pos: '55% 45%', t: 'Lions relish Paraguay test as Mizuho Blue Challenge kicks off at National Stadium', h: 'https://fas.org.sg/lions-relish-paraguay-test-as-mizuho-blue-challenge-kicks-off-at-national-stadium/' }
+  { cat: 'lions', date: '2026-11-12', min: 2, img: 'home/lions-pre.jpg', pos: '55% 45%', t: 'Lions relish Paraguay test as Mizuho Blue Challenge kicks off at National Stadium', h: 'https://fas.org.sg/lions-relish-paraguay-test-as-mizuho-blue-challenge-kicks-off-at-national-stadium/' },
+  { cat: 'referees', date: '2026-01-30', img: 'img/referees-run.jpg', pos: '50% 40%', t: 'Referee Coach Seminar 2026: Building consistency, capacity and a stronger refereeing fraternity', h: 'https://fas.org.sg/referee-coach-seminar-2026-building-consistency-capacity-and-a-stronger-refereeing-fraternity/' },
+  { cat: 'referees', date: '2026-01-16', img: 'img/referees-connect.jpg', pos: '50% 40%', t: 'Referees Connect 2026: strengthening community, professionalism and officiating standards in the Singapore refereeing fraternity', h: 'https://fas.org.sg/referees-connect-2026-strengthening-community-professionalism-and-officiating-standards-in-the-singapore-refereeing-fraternity/' }
 ];
 
 // ---- the next home match and its ground ------------------------------------------------------------------------
@@ -353,3 +355,11 @@ TOP.posts = [
   { net: 'Facebook', cat: 'lionesses', at: '2026-12-04T15:00', img: 'social/sold-out.jpg', t: 'Both the home and away sections at Jalan Besar Stadium are officially sold out for the Lionesses’ match against Bangladesh tomorrow…', h: 'https://www.facebook.com/singaporefootball' },
   { net: 'Facebook', cat: 'lionesses', at: '2026-12-04T12:00', img: 'social/fan-advisory.jpg', t: 'Heading to Jalan Besar Stadium tomorrow to catch the Lionesses in action?', h: 'https://www.facebook.com/singaporefootball' }
 ];
+
+// ---- tickets set in the dashboard (fas-tix {match key: {on, url, adult, conc}}): which matches are on sale, where Buy goes
+// and the prices. Read here so the website and the app take the same answer. Key: date|home code|away code. ----
+TOP.tixKey = function (m) { return m.date + '|' + m.h[0] + '|' + m.a[0]; };
+(function () { try { var X = JSON.parse(localStorage.getItem('fas-tix')) || {}; TOP.matches.forEach(function (m) { var x = X[TOP.tixKey(m)]; if (!x || typeof x !== 'object') return;
+  if (x.on && /^https:\/\/\S+$/.test(x.url || '')) { var n = [x.conc, x.adult].map(function (v) { return parseFloat(String(v || '').replace(/[^0-9.]/g, '')); }).filter(function (v) { return v > 0; }).sort(function (a, b) { return a - b; })[0];
+    m.tickets = x.url; m.adult = String(x.adult || ''); m.conc = String(x.conc || ''); m.price = n ? 'From $' + (n % 1 ? n.toFixed(2) : n) : ''; m.set = 1; }
+  else if (x.on === false) { m.tickets = null; m.price = ''; } }); } catch (e) {} })();
