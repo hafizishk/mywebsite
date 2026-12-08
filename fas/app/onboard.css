@@ -116,3 +116,16 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke
   .s1 h1{font-size:30px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* the last step, 8 December: the two example supporters to open the app as (who.js), and the way to install */
+.pf{margin-top:auto;padding-top:22px}
+.pf h2{font:700 21px/1.1 var(--head);letter-spacing:-.02em;margin-bottom:12px}
+.pf button[data-profile]{display:flex;align-items:center;gap:14px;width:100%;margin-top:10px;padding:12px 16px 12px 12px;border-radius:20px;text-align:left;color:#fff;
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);cursor:pointer}
+.pf button i{flex:none;display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:#B8D8E8;color:#0A0C4A;font:700 21px/1 var(--head);font-style:normal}
+.pf button span{flex:1;min-width:0}
+.pf button b{display:block;font:700 18.5px/1.15 var(--head);letter-spacing:-.015em}
+.pf button small{display:block;margin-top:3px;font-size:14.5px;color:rgba(255,255,255,.74)}
+.pf button svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transform:scaleX(-1);opacity:.7}
+.pf .inst{display:none;margin:16px auto 0;padding:6px 0}
+.can-install .pf .inst{display:block}

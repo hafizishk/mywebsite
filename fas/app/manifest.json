@@ -1,0 +1,15 @@
+{
+  "name": "FAS supporters' app",
+  "short_name": "FAS",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#06072E",
+  "theme_color": "#06072E",
+  "icons": [
+    { "src": "../assets/app/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "../assets/app/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "../assets/app/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

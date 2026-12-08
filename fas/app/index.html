@@ -8,6 +8,19 @@
 <link rel="icon" href="../assets/fas-crest.png">
 <link rel="preload" href="../assets/fonts/libre-franklin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+/* On a laptop the app opens inside a phone (Hafiz, 8 December, as the SPL mock does): desktop.html frames this page.
+   Phones, anything already in a frame, and ?full or ?embed open as before.
+   In a browser (the website, or the phone on the laptop page) every open starts at the onboarding, where a profile is chosen;
+   the installed app does not. A pinned clock (?at=) is a capture and is left alone. */
+(function () {
+  var q = location.search, wide = matchMedia('(min-width:900px) and (hover:hover) and (pointer:fine)').matches;
+  if (wide && window.top === window && !/[?&](embed|full)\b/.test(q)) { location.replace('desktop.html' + q + location.hash); return; }
+  var installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true, seen = false;
+  try { seen = !!sessionStorage.getItem('fas-onb'); } catch (e) { seen = true; }
+  if (!installed && !seen && !/[?&](at|embed)=/.test(q)) location.replace('onboard.html' + q);
+})();
+</script>
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="reel.css">
 <link rel="stylesheet" href="cards.css">

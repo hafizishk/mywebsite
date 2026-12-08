@@ -84,21 +84,15 @@
     app.innerHTML = '<section class="scr s2"><img class="ph" src="' + A + esc(t.img) + '" style="object-position:' + esc(t.pos) + '" alt="">' + top(2) +
       '<div class="body"><h1>Your alerts</h1><p class="for">' + (names() ? 'For ' + esc(names()) + '.' : 'For the teams you follow.') + '</p>' +
       '<div class="togs">' + TOP.alerts.map(function (a) { return '<button class="tog" data-alert="' + esc(a[0]) + '" aria-pressed="' + !!acct.alerts[a[0]] + '"><span><b>' + esc(a[1]) + '</b><small>' + esc(a[2]) + '</small></span><span class="sw"></span></button>'; }).join('') + '</div>' +
-      '<form class="acct" id="f" novalidate><label for="email">An account keeps your teams and alerts on this app and the FAS website.</label>' +
-      '<input id="email" type="email" inputmode="email" autocomplete="off" placeholder="Your email" value="' + esc(email) + '">' +
-      '<button class="pill" type="submit">Create an account</button><button class="txt" type="button" id="skip">Continue without an account</button>' +
-      '<p class="fine">This is a mock. Nothing you type is sent or saved.</p></form></div></section>';
-    var f = document.getElementById('f'), e = document.getElementById('email');
-    e.addEventListener('input', function () { email = e.value; e.classList.remove('bad'); });
-    f.addEventListener('submit', function (ev) {
-      ev.preventDefault(); var v = e.value.trim();
-      if (!/\S+@\S+/.test(v)) { e.classList.add('bad'); e.placeholder = 'Enter your email'; e.focus(); return; }
-      acct.in = true; acct.initial = (v.match(/[a-z]/i) || ['S'])[0]; done();
-    });
-    document.getElementById('skip').addEventListener('click', function () { acct.in = false; done(); });
+      '<div class="pf"><h2>Choose a profile</h2>' + [FASwho.id === 'hafiz' ? FASwho : FASwho.other, FASwho.id === 'navin' ? FASwho : FASwho.other].map(function (p) {
+        return '<button type="button" data-profile="' + p.id + '"><i>' + esc(p.initial) + '</i><span><b>' + esc(p.name) + '</b><small>' + esc(TOP.fanMember.tiers[p.tier][0]) + '</small></span>' + I.back + '</button>'; }).join('') +
+      '<button type="button" class="txt inst" id="inst">Install the app</button></div></div></section>';
+    document.getElementById('inst').addEventListener('click', function () { FASwho.install(); });
   }
-  function done() {
-    save(); var k = new URLSearchParams();
+  function done(who) {
+    save(); if (who) FASwho.set(who);   // who.js keeps which of the two example supporters is in use
+    try { sessionStorage.setItem('fas-onb', '1'); } catch (e) {}
+    var k = new URLSearchParams();
     ['at', 'look'].forEach(function (p) { if (q.get(p)) k.set(p, q.get(p)); });
     location.href = 'index.html' + (String(k) ? '?' + k : '');
   }
@@ -114,6 +108,7 @@
   app.addEventListener('click', function (e) {
     var t = e.target, b;
     if ((b = t.closest('[data-skip]'))) { go(1); return; }
+    if ((b = t.closest('[data-profile]'))) { acct.in = true; acct.initial = b.querySelector('i').textContent; done(b.dataset.profile); return; }
     if ((b = t.closest('[data-follow]'))) { follow(b.dataset.follow, b.getAttribute('aria-pressed') !== 'true'); foot(); return; }
     if ((b = t.closest('[data-alert]'))) { var id = b.dataset.alert; acct.alerts[id] = !acct.alerts[id]; b.setAttribute('aria-pressed', acct.alerts[id]); return; }
     if ((b = t.closest('[data-go]'))) { go(+b.dataset.go); return; }

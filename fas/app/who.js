@@ -13,6 +13,18 @@ window.FASwho = (function () {
   if (a.who !== id || a.initial !== P[id].initial) keep(id);
   var w = P[id]; w.other = P[id === 'navin' ? 'hafiz' : 'navin'];
   w.swap = function () { keep(w.other.id); var u = new URL(location.href); u.searchParams.delete('who'); location.replace(u.href); };
+  w.set = function (id) { if (P[id]) keep(id); };
+  // installing: the manifest and the (empty) service worker a phone needs before it offers the app; FASwho.install() asks, where the phone allows
+  w.app = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  (function () {
+    var l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.json'; document.head.appendChild(l);
+    var i = document.createElement('link'); i.rel = 'apple-touch-icon'; i.href = '../assets/app/icon-192.png'; document.head.appendChild(i);
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function () {});
+    var ask = null;
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ask = e; document.documentElement.classList.add('can-install'); });
+    window.addEventListener('appinstalled', function () { ask = null; document.documentElement.classList.remove('can-install'); });
+    w.install = function () { if (!ask) return false; ask.prompt(); ask = null; document.documentElement.classList.remove('can-install'); return true; };
+  })();
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-who-switch]')) { e.preventDefault(); w.swap(); } });
   document.addEventListener('DOMContentLoaded', function () {
     [].forEach.call(document.querySelectorAll('[data-who-email]'), function (el) { el.textContent = w.email; });
