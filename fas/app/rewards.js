@@ -67,15 +67,15 @@
   // Done or to do is the example supporter's, as "What earned your Points" on the card (level.js).
   // href: where the app already does it. Without one the app cannot do it yet, and the row says Soon.
   var QUESTS = [
-    { t: 'Play the half-time quiz', d: 'At half time on matchday', pts: 30, w: 'home' },
-    { t: 'Vote for player of the match', d: 'From the 75th minute', pts: 50, w: 'home' },
-    { t: 'Read the match report', d: 'After the final whistle', pts: 10, w: 'home' },
-    { t: 'Predict the score', d: 'Before kick-off', pts: 25, w: 'home', done: 1, href: 'index.html', at: '#predict' },
-    { t: 'Get the score right', d: 'Added at full time', pts: 100, w: 'home', done: 1, href: 'index.html', at: '#predict' },
-    { t: 'Open the app', d: 'Once a day', pts: 10, w: 'home', done: 1, href: 'index.html' },
-    { t: 'Follow a team', d: 'Five teams at most', pts: 20, w: 'home', done: 1, href: 'settings.html', at: '#st-teams' },
-    { t: 'Turn match alerts on', d: 'For a team you follow', pts: 15, w: 'home', done: 1, href: 'settings.html' },
-    { t: 'Check in at the ground', d: 'Home matches, from two hours before kick-off', pts: 100, w: 'ground', done: 1, cap: 1, href: 'tickets.html' }
+    { t: 'Play the half-time quiz', r: 'match', d: 'At half time on matchday', pts: 30, w: 'home' },
+    { t: 'Vote for player of the match', r: 'match', d: 'From the 75th minute', pts: 50, w: 'home' },
+    { t: 'Read the match report', r: 'match', d: 'After the final whistle', pts: 10, w: 'home' },
+    { t: 'Predict the score', r: 'match', d: 'Before kick-off', pts: 25, w: 'home', done: 1, href: 'index.html', at: '#predict' },
+    { t: 'Get the score right', r: 'match', d: 'Added at full time', pts: 100, w: 'home', done: 1, href: 'index.html', at: '#predict' },
+    { t: 'Open the app', r: 'day', d: 'Once a day', pts: 10, w: 'home', done: 1, href: 'index.html' },
+    { t: 'Follow a team', r: 'once', d: 'Each team, five at most', pts: 20, w: 'home', done: 1, href: 'settings.html', at: '#st-teams' },
+    { t: 'Turn match alerts on', r: 'once', d: 'Each team you follow', pts: 15, w: 'home', done: 1, href: 'settings.html' },
+    { t: 'Check in at the ground', r: 'match', d: 'Two hours before kick-off', pts: 100, w: 'ground', done: 1, cap: 1, href: 'tickets.html' }
   ];
   if (window.FASwho && !FASwho.pts) QUESTS.forEach(function (x) { x.done = 0; });
   var NUM = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
@@ -123,10 +123,10 @@
         '<em>' + (x.pts == null ? '<span class="fill">[POINTS]</span>' : '+' + x.pts) + (x.cap ? '<u>and a cap</u>' : '') + (soon ? '<s>Soon</s>' : '') + '</em>' + (soon ? '' : I.go);
       return '<li class="' + (x.done ? 'done' : 'todo') + (soon ? ' soon' : '') + '">' + (soon ? '<div>' + inner + '</div>' : '<a href="' + x.href + L.keep() + (x.at || '') + '">' + inner + '</a>') + '</li>';
     };
-    var todo = QUESTS.filter(function (x) { return !x.done; }), done = QUESTS.filter(function (x) { return x.done; }), home = QUESTS.filter(function (x) { return x.w === 'home'; }).length;
-    return '<section class="aq"><p class="aq-i">Quests earn Points, and Points raise your level. ' + NUM[home] + ' of the ' + NUM[QUESTS.length].toLowerCase() + ' can be done from home; checking in at the ground also earns a cap.</p>' +
-      '<h2 class="ag">To do<span>' + todo.length + '</span></h2><ul>' + todo.map(row).join('') + '</ul>' +
-      '<h2 class="ag">Done<span>' + done.length + '</span></h2><ul>' + done.map(row).join('') + '</ul>' +
+    // most quests repeat (Hafiz, 8 December): grouped by how often, and a tick means done for this match or for today
+    var G = [['match', 'Every match', 'Ticks clear for the next match'], ['day', 'Every day', 'Ticks clear tomorrow'], ['once', 'Once', '']];
+    return '<section class="aq"><p class="aq-i">Quests earn Points, and Points raise your level. Most can be done again, at every match or every day. Checking in at the ground also earns a cap.</p>' +
+      G.map(function (g) { var L2 = QUESTS.filter(function (x) { return x.r === g[0]; }); return '<h2 class="ag">' + g[1] + '<span>' + g[2] + '</span></h2><ul>' + L2.map(row).join('') + '</ul>'; }).join('') +
       '<p class="aq-n">Points shown as figures are proposed values.</p></section>';
   }
   // the one quiet line; once a coupon has been used on this phone, the way to put the demonstration back
