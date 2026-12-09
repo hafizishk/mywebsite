@@ -119,7 +119,7 @@
   // Trainees: fas-reftrain [{id, name, ex, course, law, fit, ment (mentored matches, 0 to 3), done}]
   if (!get('fas-reftrain-seeded', 0)) { set('fas-reftrain', [{ id: 't1', name: '[TRAINEE 1]', ex: 1, course: 1, law: 1, fit: 1, ment: 2 }, { id: 't2', name: '[TRAINEE 2]', ex: 1, course: 1, law: 1, fit: 0, ment: 0 }, { id: 't3', name: '[TRAINEE 3]', ex: 1, course: 0, law: 0, fit: 0, ment: 0 }]); set('fas-reftrain-seeded', 1); }
   // no example account in the register (Hafiz, 9 Dec): the portal shows whichever referee the office picks, fas-refview = their id
-  var rfMe = function () { return get('fas-refview', '') || '~'; };
+  var rfMe = function () { return get('fas-refview', '') || TOP.refDemo || '~'; };
   A.rf = { win: '14', lg: '', sel: '', q: '', cls: '' };
   // FAS's own classifications and pathway (fas.org.sg/referees/referee-progression-pathway): Grassroots, Class 3, Class 2, Class 1, FIFA. The level each
   // match needs is our reading of the pathway's "Opportunities" lines, for FAS to confirm: SFL and FA Cup referee Class 2, other leagues Class 3, requests Grassroots; the other three places one step lower.
