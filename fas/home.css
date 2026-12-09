@@ -1836,3 +1836,10 @@ html:not([data-all]) #strip~#app{display:block}
 
 /* scorers under a result the office entered */
 .gsc{display:block;margin-top:3px;font-size:13px;color:var(--muted,#5B5E7A)}.gsc i{font-style:normal;opacity:.6;font-size:11px;letter-spacing:.04em}
+
+/* Referees page: the pathway and the registered list (Hafiz, 9 Dec) */
+.rpw{list-style:none;margin:18px 0 0;padding:0}.rpw li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:18px;padding:22px 0;border-top:1px solid var(--line)}.rpw .n{font:800 italic 34px/1 var(--head);color:var(--red)}.rpw b{display:block;font:700 20px/1.25 var(--text)}.rpw p{margin:6px 0 0;color:var(--muted)}
+.rpw dl{margin:12px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 28px}.rpw dt{font:700 12px/1.2 var(--text);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.rpw dd{margin:4px 0 0;font-size:15px;line-height:1.45}
+.rreg{margin-top:18px;border-bottom:1px solid var(--line)}.rreg details{border-top:1px solid var(--line)}.rreg summary{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 0;cursor:pointer;list-style:none}.rreg summary::-webkit-details-marker{display:none}.rreg summary b{font:700 18px/1.3 var(--text)}.rreg summary span{min-width:34px;padding:4px 10px;border-radius:999px;background:var(--navy);color:#fff;font:700 13px/1.2 var(--text);text-align:center}
+.rreg ul{list-style:none;margin:0;padding:0 0 18px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 28px}.rreg li span{display:block;font-size:15px;line-height:1.35}.rreg li small{display:block;font-size:12.5px;color:var(--muted)}
+@media (max-width:900px){.rreg ul{grid-template-columns:repeat(2,minmax(0,1fr))}.rpw dl{grid-template-columns:minmax(0,1fr)}}@media (max-width:560px){.rreg ul{grid-template-columns:minmax(0,1fr)}.rpw li{grid-template-columns:30px minmax(0,1fr);gap:12px}}

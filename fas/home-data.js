@@ -40,7 +40,7 @@ var TOP = {
     { t: 'Get Involved', groups: [
       ['Play', [['Find a club or academy', null], ['Women’s and girls’ football', 'https://fas.org.sg/women/'], ['Youth and the pathway', 'https://fas.org.sg/youth/'], ['Unleash The Roar!', 'https://www.unleashtheroar.com.sg/'], ['More ways to play', null]]],
       ['Coach', [['Coach education', 'coaching.html'], ['Courses and dates', 'courses.html'], ['Coaching resources', 'https://fas.org.sg/coach-education/coaching-resources/'], ['Academy accreditation', 'https://fas.org.sg/academy-accreditation/']]],
-      ['Referee', [['Referees', 'referees.html'], ['Refereeing Basic Course', 'https://fas.org.sg/referees/referees-basic-course/'], ['Get a referee', 'https://fas.org.sg/referees/get-a-referee/'], ['Registered referees', 'https://fas.org.sg/referees/our-registered-referees/']]],
+      ['Referee', [['Referees', 'referees.html'], ['Refereeing Basic Course', 'course.html?id=rbc'], ['Get a referee', 'getref.html'], ['Registered referees', 'referees.html#registered-referees']]],
       ['Supporters', [['Volunteer', 'https://fas.org.sg/about-fas/volunteers/'], ['Your FAS account', null], ['Fan zone', null], ['Membership', 'members.html'], ['Matchday quiz', 'quiz.html']]]
     ] }
   ],
@@ -199,7 +199,7 @@ TOP.videos = [
 TOP.involve = [
   ['Play', 'Amateur leagues for men and women, and how to enter a team.', 'https://fas.org.sg/singapore-football-league-1-2026-27/', 'play'],
   ['Coach', 'Start with the Introductory Coaching Course, then the ‘C’ Diploma.', 'coaching.html', 'coach'],
-  ['Referee', 'The Refereeing Basic Course is the first step. Clubs can also book a referee.', 'https://fas.org.sg/referees/', 'ref'],
+  ['Referee', 'The Refereeing Basic Course is the first step. Clubs can also book a referee.', 'referees.html', 'ref'],
   ['Volunteer', 'Matchdays, events and the national teams.', 'https://fas.org.sg/about-fas/volunteers/', 'vol']
 ];
 TOP.doors = [
@@ -210,7 +210,7 @@ TOP.courses = [
   { date: '2026-12-14', what: 'Registration closes', t: 'Introductory Coaching Course', s: 'January intake, online and at Kallang Football Hub. $400. The women’s intake is free.', h: 'https://fas.org.sg/explainer-fas-introductory-coaching-course/' },
   { date: '2026-12-21', what: 'Pre-course briefing', t: 'Goalkeeping ‘C’ Certificate', s: 'Block 1 runs 15 to 18 February 2027.', h: 'https://fas.org.sg/registration-open-for-2025-fas-goalkeeping-c-certificate-course/' },
   { date: '2026-12-31', what: 'Registration of interest closes', t: 'FAS/AFC ‘C’ Diploma', s: 'Block 1 runs 29 March to 1 April 2027. $1,600.', h: 'https://fas.org.sg/explainer-fas-afc-c-diploma-coaching-course/' },
-  { date: null, what: 'Next intake', t: 'Refereeing Basic Course', s: 'Eight sessions. $350, or $250 for under-21s. [NEXT INTAKE DATE]', h: 'https://fas.org.sg/referees/referees-basic-course/' }
+  { date: null, what: 'Next intake', t: 'Refereeing Basic Course', s: 'Eight sessions. $350, or $250 for under-21s. [NEXT INTAKE DATE]', h: 'course.html?id=rbc' }
 ];
 
 // ---- shop: FAS's official store on Shopee, as listed on 9 November 2026 ------------------------------------------
