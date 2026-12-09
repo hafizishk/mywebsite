@@ -33,10 +33,14 @@
 .tp .pills{padding-top:14px}
 .pt{margin:38px 0 0;padding:30px 22px 28px;background:#fff}
 .pt h2{margin:0 0 18px;text-align:center;font:600 13px/1 'Source Sans 3',sans-serif;letter-spacing:.01em;color:rgba(11,12,60,.62)}
-.pt ul{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 14px;margin:0;padding:0;list-style:none}
-.pt li{display:flex;align-items:center;justify-content:center;height:76px}
+.pt ul{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;margin:0;padding:0;list-style:none}
+.pt li{display:flex;align-items:center;justify-content:center}
 .pt img{width:100%;height:100%;object-fit:contain}
-.pt .playback img,.pt .westpoint img{width:92%}
-.pt .adidas img{height:80%}
+.pt .p1{gap:0 34px;padding-bottom:20px;border-bottom:1px solid rgba(11,12,60,.12)}
+.pt .p1 li{width:132px;height:96px}
+.pt .p1 .adidas img{height:76%}
+.pt .p2{gap:6px 12px;padding-top:20px}
+.pt .p2 li{width:calc((100% - 36px)/4);height:60px}
+.pt .p2 .playback img,.pt .p2 .westpoint img{width:94%}
 .rl-top:not(.solid) .rl-rb.me{box-shadow:0 0 0 2px #0A0C4A}
 .hc>svg,.hc>svg *{stroke:none}
