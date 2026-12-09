@@ -1103,10 +1103,10 @@
     // the sign-in in front of the portal (Hafiz, 9 Dec). A mock: any email and password open it; fas-ref-in remembers it on this browser.
     var signIn = function () {
       el.innerHTML = '<div class="wrap rp">' + pgHead('Get Involved / <a href="referees.html">Referees</a>', 'Referee portal', 'For referees registered with FAS.') +
-        '<div class="rp-in"><form id="rpIn" novalidate><h2>Sign in</h2><label><span>Email</span><input type="email" id="rpEm" autocomplete="username" placeholder="The email on your registration"></label><label><span>Password</span><input type="password" id="rpPw" autocomplete="current-password"></label>' +
-        '<p class="ap-err" id="rpIe" role="alert" hidden>Enter your email and your password.</p><button class="btn red">Sign in ' + I.arrow + '</button>' +
+        '<div class="rp-in"><form id="rpIn" novalidate><h2>Sign in</h2><label><span>Email</span><input type="email" id="rpEm" autocomplete="username"></label><label><span>Password</span><input type="password" id="rpPw" autocomplete="current-password"></label>' +
+        '<p class="ap-err" id="rpIe" role="alert" hidden>That email and password do not match. Use the mock sign-in below.</p><button class="btn red">Sign in ' + I.arrow + '</button>' +
         '<p class="rp-in-n">First time, or forgot your password? Email <a href="mailto:referees@fas.org.sg">referees@fas.org.sg</a> from the address on your registration and the Referees Department will send you a link.</p>' +
-        '<p class="rp-in-m">This is a mock: any email and password open the example account. In the live site each registered referee has their own.</p></form>' +
+        '<p class="rp-in-m">Mock sign-in: <b>referee@fas.org.sg</b>, password <b>referee2026</b>. In the live site each registered referee has their own.</p></form>' +
         '<div class="rp-in-s"><h3>Inside</h3><ul class="ticks"><li>Your appointments, to accept or decline</li><li>The days you cannot take a match</li><li>The match report, sent from the ground</li><li>Your fees and your registration</li></ul><h3>Not a referee yet?</h3><p>Everyone starts with the Refereeing Basic Course. <a class="tlink" href="course.html?id=rbc">See the course</a></p><h3>Need a referee for your match?</h3><p><a class="tlink" href="getref.html">Get a referee</a></p></div></div></div>';
     };
     var draw = function () {
@@ -1127,7 +1127,7 @@
       if (e.target.id === 'rpOut') { SV('fas-ref-in', 0); draw(); scrollTo(0, 0); }
     });
     el.addEventListener('submit', function (e) {
-      if (e.target.id === 'rpIn') { e.preventDefault(); if (!/\S+@\S+/.test($('#rpEm').value) || !$('#rpPw').value) { $('#rpIe').hidden = false; return; } SV('fas-ref-in', 1); draw(); scrollTo(0, 0); return; }
+      if (e.target.id === 'rpIn') { e.preventDefault(); if ($('#rpEm').value.trim().toLowerCase() !== 'referee@fas.org.sg' || $('#rpPw').value !== 'referee2026') { $('#rpIe').hidden = false; return; } SV('fas-ref-in', 1); draw(); scrollTo(0, 0); return; }
       if (e.target.id !== 'rpF') return; e.preventDefault();
       if (+$('#rpR').value > 0 && !$('#rpT').value.trim()) { $('#rpE').hidden = false; $('#rpT').focus(); return; }
       var k = $('#rpM').value, m = up.filter(function (x) { return key(x) === k; })[0];

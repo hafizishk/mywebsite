@@ -1851,3 +1851,5 @@ html:not([data-all]) #strip~#app{display:block}
 .rp-in form .btn{align-self:flex-start}.rp-in-n{margin:4px 0 0;font-size:15px;line-height:1.5;color:var(--muted)}.rp-in-n a{color:var(--ink)}.rp-in-m{margin:0;padding-top:14px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.5;color:var(--muted)}
 .rp-in-s h3{margin:0 0 10px;font:800 20px/1.2 var(--head)}.rp-in-s h3:not(:first-child){margin-top:30px}.rp-in-s p{margin:0}.rp-me #rpOut{flex:none}
 @media (max-width:860px){.rp-in{grid-template-columns:minmax(0,1fr);gap:36px}.rp-in form{padding:22px}}
+
+.rp-in-m b{color:var(--ink);font-weight:700}
