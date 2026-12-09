@@ -21,14 +21,14 @@
       v: '<div class="gd-card' + (mem ? ' mem' : '') + '"><p class="gd-t"><img src="../assets/fas-crest.png" alt="" width="30" height="30">' + esc(M.tiers[mem ? 1 : 0][0]) + '</p><p class="gd-n">' + esc(W.name) + '</p>' +
            '<div class="gd-2"><span><b>' + caps + '</b>caps</span><span class="gd-r">' + ring(into / PER) + '<b>' + lv + '</b></span></div></div>' +
          '<dl class="gd-dl"><div><dt>Tier</dt><dd>' + (mem ? 'Member, ' + esc(price) + ' a year' : 'Supporter, at no charge') + '</dd></div>' +
-           '<div><dt>Caps</dt><dd>One for every home match you attend</dd></div><div><dt>Level</dt><dd>For taking part in the app</dd></div></dl>' },
+           '<div><dt>Caps</dt><dd>One for every match you attend, home or away</dd></div><div><dt>Level</dt><dd>For taking part in the app</dd></div></dl>' },
     { h: 'Earn Points', p: 'Taking part earns Points, from home or at the ground. Every ' + PER + ' Points is a level.',
       v: '<ul class="gd-q"><li><span><b>Predict the score</b><small>Before kick-off</small></span><em>+25</em></li>' +
            '<li><span><b>Get the score right</b><small>Added at full time</small></span><em>+100</em></li>' +
            '<li><span><b>Follow a team</b><small>Five teams at most</small></span><em>+20</em></li>' +
            '<li><span><b>Turn match alerts on</b><small>For a team you follow</small></span><em>+15</em></li></ul>' +
          '<a class="gd-a" href="rewards.html' + and('tab=quests') + '">All nine ways' + I.go + '</a>' },
-    { h: 'Earn caps', p: 'Check in at the ground on matchday. Every home match you attend is a cap.',
+    { h: 'Earn caps', p: 'Check in at the ground on matchday. Every match you attend, home or away, is a cap.',
       v: '<ul class="gd-q"><li><span><b>Check in at the ground</b><small>From two hours before kick-off</small></span><em>+100<u>and a cap</u></em></li></ul>' +
          (mem ? '<ul class="gd-caps">' + M.caps.map(function (x) { return '<li><span><img src="../assets/app/cap-' + x[0] + '.png" alt="The ' + x[0] + '-cap edition"></span><b>' + x[0] + ' caps</b></li>'; }).join('') + '</ul><p class="gd-s">A cap to wear at ' + M.caps.map(function (x) { return x[0]; }).join(', ').replace(/, (\d+)$/, ' and $1') + ' caps.</p>'
            : '<div class="gd-ten" role="img" aria-label="' + caps + ' of 10 caps">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (k) { return '<i' + (k <= caps ? ' class="on"' : '') + '></i>'; }).join('') + '</div><p class="gd-s">Reach 10 caps in a year and the next 12 months as a Member are at no charge. Members also get a cap to wear at 5, 25 and 50 caps.</p>') },
