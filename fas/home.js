@@ -1100,9 +1100,19 @@
       return '<div class="tbl rp-t"><table><thead><tr><th class="l">Match</th><th class="l">Role</th><th>Fee</th><th class="l">Status</th></tr></thead><tbody>' + up.map(function (m, i) { var k = key(m), got = sent.some(function (r) { return r.k === k; });
         return '<tr><td class="l">' + esc(m.h[0] || m.h[1]) + ' v ' + esc(m.a[0] || m.a[1]) + ' · ' + day(m) + '</td><td class="l" style="font:500 16px/1 var(--text)">' + esc(m.role || roles[i]) + '</td><td>[FEE]</td><td class="l" style="font:500 16px/1 var(--text)">' + (got ? 'Report in: paid by [DATE]' : ans[k] === 'no' ? 'Declined' : 'After the match report') + '</td></tr>'; }).join('') + '</tbody></table></div>';
     };
+    // the sign-in in front of the portal (Hafiz, 9 Dec). A mock: any email and password open it; fas-ref-in remembers it on this browser.
+    var signIn = function () {
+      el.innerHTML = '<div class="wrap rp">' + pgHead('Get Involved / <a href="referees.html">Referees</a>', 'Referee portal', 'For referees registered with FAS.') +
+        '<div class="rp-in"><form id="rpIn" novalidate><h2>Sign in</h2><label><span>Email</span><input type="email" id="rpEm" autocomplete="username" placeholder="The email on your registration"></label><label><span>Password</span><input type="password" id="rpPw" autocomplete="current-password"></label>' +
+        '<p class="ap-err" id="rpIe" role="alert" hidden>Enter your email and your password.</p><button class="btn red">Sign in ' + I.arrow + '</button>' +
+        '<p class="rp-in-n">First time, or forgot your password? Email <a href="mailto:referees@fas.org.sg">referees@fas.org.sg</a> from the address on your registration and the Referees Department will send you a link.</p>' +
+        '<p class="rp-in-m">This is a mock: any email and password open the example account. In the live site each registered referee has their own.</p></form>' +
+        '<div class="rp-in-s"><h3>Inside</h3><ul class="ticks"><li>Your appointments, to accept or decline</li><li>The days you cannot take a match</li><li>The match report, sent from the ground</li><li>Your fees and your registration</li></ul><h3>Not a referee yet?</h3><p>Everyone starts with the Refereeing Basic Course. <a class="tlink" href="course.html?id=rbc">See the course</a></p><h3>Need a referee for your match?</h3><p><a class="tlink" href="getref.html">Get a referee</a></p></div></div></div>';
+    };
     var draw = function () {
+      if (!LS('fas-ref-in', 0)) return signIn();
       el.innerHTML = '<div class="wrap rp">' + pgHead('Get Involved / <a href="referees.html">Referees</a>', 'Referee portal', 'For referees registered with FAS. Shown as a referee who has signed in.', ['Appointments', 'Availability', 'Match report', 'Fees', 'Registration']) +
-        '<div class="rp-me"><span class="av">R</span><div><b>' + (vr ? esc(vr.name) : '[REFEREE NAME]') + '</b><span>' + (vr ? esc(vr.g || '') : '[GRADE]') + ' · Registered for 2026</span></div><em>' + (vr ? 'As the office chose to view' : 'Example account') + '</em></div>' +
+        '<div class="rp-me"><span class="av">R</span><div><b>' + (vr ? esc(vr.name) : '[REFEREE NAME]') + '</b><span>' + (vr ? esc(vr.g || '') : '[GRADE]') + ' · Registered for 2026</span></div><em>' + (vr ? 'As the office chose to view' : 'Example account') + '</em><button class="btn line sm" id="rpOut">Sign out</button></div>' +
         '<section id="appointments"><h2>Appointments</h2>' + appts() + '<p class="pg-note">' + (real ? 'Sent to this account by the Referees Department from the dashboard. Your answer shows there straight away.' : 'The fixtures are real. The appointments on them are examples: the Referees Department makes the real ones from the dashboard.') + ' An appointment is offered here and by alert; accept or decline within [HOURS].</p></section>' +
         '<section id="availability"><h2>Availability</h2><p class="lead">Tap the days you cannot take a match. The appointments team sees this before they assign.</p><div class="rp-cs">' + cal(2026, 11) + cal(2027, 0) + '</div><p class="rp-k"><i class="a"></i>Appointment<i class="o"></i>Not available</p></section>' +
         '<section id="match-report"><h2>Match report</h2><p class="lead">Sent from your phone at the ground, in place of the paper form.</p>' + form() + '</section>' +
@@ -1114,8 +1124,10 @@
       if (a) { if (a.dataset.v) ans[a.dataset.rpa] = a.dataset.v; else delete ans[a.dataset.rpa]; SV('fas-refappt', ans); draw(); }
       if (d) { if (off[d.dataset.rpd]) delete off[d.dataset.rpd]; else off[d.dataset.rpd] = 1; SV('fas-refoff', off); d.setAttribute('aria-pressed', !!off[d.dataset.rpd]); }
       if (e.target.id === 'rpNew') { rep = null; draw(); }
+      if (e.target.id === 'rpOut') { SV('fas-ref-in', 0); draw(); scrollTo(0, 0); }
     });
     el.addEventListener('submit', function (e) {
+      if (e.target.id === 'rpIn') { e.preventDefault(); if (!/\S+@\S+/.test($('#rpEm').value) || !$('#rpPw').value) { $('#rpIe').hidden = false; return; } SV('fas-ref-in', 1); draw(); scrollTo(0, 0); return; }
       if (e.target.id !== 'rpF') return; e.preventDefault();
       if (+$('#rpR').value > 0 && !$('#rpT').value.trim()) { $('#rpE').hidden = false; $('#rpT').focus(); return; }
       var k = $('#rpM').value, m = up.filter(function (x) { return key(x) === k; })[0];

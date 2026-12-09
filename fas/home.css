@@ -1843,3 +1843,11 @@ html:not([data-all]) #strip~#app{display:block}
 .rreg{margin-top:18px;border-bottom:1px solid var(--line)}.rreg details{border-top:1px solid var(--line)}.rreg summary{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 0;cursor:pointer;list-style:none}.rreg summary::-webkit-details-marker{display:none}.rreg summary b{font:700 18px/1.3 var(--text)}.rreg summary span{min-width:34px;padding:4px 10px;border-radius:999px;background:var(--navy);color:#fff;font:700 13px/1.2 var(--text);text-align:center}
 .rreg ul{list-style:none;margin:0;padding:0 0 18px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 28px}.rreg li span{display:block;font-size:15px;line-height:1.35}.rreg li small{display:block;font-size:12.5px;color:var(--muted)}
 @media (max-width:900px){.rreg ul{grid-template-columns:repeat(2,minmax(0,1fr))}.rpw dl{grid-template-columns:minmax(0,1fr)}}@media (max-width:560px){.rreg ul{grid-template-columns:minmax(0,1fr)}.rpw li{grid-template-columns:30px minmax(0,1fr);gap:12px}}
+
+/* Referee portal: the sign-in (Hafiz, 9 Dec) */
+.rp-in{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:72px;margin-top:34px;align-items:start}
+.rp-in form{display:flex;flex-direction:column;gap:16px;padding:30px;border:1px solid var(--line);border-radius:18px;background:var(--white)}.rp-in h2{margin:0 0 4px;border:0;padding:0}
+.rp-in label{display:flex;flex-direction:column;gap:6px}.rp-in label span{font:600 14px/1.2 var(--text)}.rp-in input{height:52px;padding:0 14px;border:1px solid rgba(11,12,60,.28);border-radius:10px;font:500 17px/1 var(--text);color:var(--ink);background:var(--white)}.rp-in input:focus-visible{outline:2px solid var(--navy-2);outline-offset:2px}
+.rp-in form .btn{align-self:flex-start}.rp-in-n{margin:4px 0 0;font-size:15px;line-height:1.5;color:var(--muted)}.rp-in-n a{color:var(--ink)}.rp-in-m{margin:0;padding-top:14px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.5;color:var(--muted)}
+.rp-in-s h3{margin:0 0 10px;font:800 20px/1.2 var(--head)}.rp-in-s h3:not(:first-child){margin-top:30px}.rp-in-s p{margin:0}.rp-me #rpOut{flex:none}
+@media (max-width:860px){.rp-in{grid-template-columns:minmax(0,1fr);gap:36px}.rp-in form{padding:22px}}
