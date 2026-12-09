@@ -276,7 +276,7 @@ html.lock{overflow:hidden}
 .s-h{flex:1;min-width:0;font:700 25px/1 var(--head);letter-spacing:-.028em}
 
 /* pill filters: one row that scrolls inside itself */
-.fp{display:flex;gap:8px;padding:14px var(--pad) 2px;overflow-x:auto;scrollbar-width:none}
+.fp{display:flex;gap:8px;padding:16px var(--pad) 16px;overflow-x:auto;scrollbar-width:none}
 .fp::-webkit-scrollbar{display:none}
 .fp button{flex:none;height:40px;padding:0 17px;border-radius:20px;font:600 15.5px/1 'Source Sans 3',system-ui,sans-serif;color:var(--soft);box-shadow:inset 0 0 0 1.5px var(--edge);white-space:nowrap}
 .fp [aria-pressed=true]{background:#fff;color:var(--navy);box-shadow:none;font-weight:700}
