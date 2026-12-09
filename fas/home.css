@@ -1853,3 +1853,5 @@ html:not([data-all]) #strip~#app{display:block}
 @media (max-width:860px){.rp-in{grid-template-columns:minmax(0,1fr);gap:36px}.rp-in form{padding:22px}}
 
 .rp-in-m b{color:var(--ink);font-weight:700}
+
+.rp-aw{margin:0 0 14px;padding:12px 14px;border-left:3px solid var(--red,#D8232A);background:rgba(216,35,42,.06);font-size:14.5px;line-height:1.45}
