@@ -1086,15 +1086,25 @@
         h += ap ? '<span class="rp-ap" title="Appointment">' + d + '</span>' : '<button type="button" data-rpd="' + iso + '" aria-pressed="' + !!off[iso] + '" aria-label="' + d + (off[iso] ? ', not available' : ', available') + '">' + d + '</button>'; }
       return h + '</div></div>';
     };
+    // the report being written: RF. Who enters a competition's result is the office's choice (fas-resmode: {league: 'office'}); a friendly has no table to update
+    var RF = { k: '', hs: 0, as: 0, ev: [], text: '', inj: '' }, RT = { goal: 'Goal', og: 'Own goal', yellow: 'Caution', red: 'Send-off' };
+    var rmode = function (m) { var lg = String(m.k || '').split('|')[0]; if (!m.k || !TOP.lgs || !TOP.lgs[lg]) return 'own'; return LS('fas-resmode', {})[lg] === 'office' ? 'office' : 'ref'; };
+    var rkeep = function () { var g = function (id) { var x = $(id); return x ? x.value : null; }; if (g('#rpH') != null) { RF.hs = +g('#rpH') || 0; RF.as = +g('#rpA') || 0; } if (g('#rpT') != null) { RF.text = g('#rpT'); RF.inj = g('#rpI'); } $$('[data-rpe]', el).forEach(function (i) { var d = i.dataset.rpe.split(':'), e = RF.ev[+d[1]]; if (e) e[d[0]] = i.value.trim().slice(0, 40); }); };
     var form = function () {
       if (rep) return '<div class="ap-done"><p class="big">Report sent. Reference ' + esc(rep.ref) + '.</p><p class="lead">The Referees Department reads it with the match commissioner’s report. Your fee for this match is released once it is in.</p><p style="margin-top:22px"><button class="btn navy" id="rpNew">Write another</button></p></div>';
-      var num = function (id, l) { return '<label class="fl" for="' + id + '"><span>' + l + '</span><input id="' + id + '" type="number" inputmode="numeric" min="0" max="30" value="0"></label>'; };
-      return '<form class="rp-f" id="rpF" novalidate><label class="fl wide" for="rpM"><span>Match</span><select id="rpM">' + up.map(function (m) { return '<option value="' + key(m) + '">' + esc(m.h[1]) + ' v ' + esc(m.a[1]) + ' · ' + day(m) + '</option>'; }).join('') + '</select></label>' +
-        '<div class="rp-4">' + num('rpH', 'Home goals') + num('rpA', 'Away goals') + num('rpY', 'Cautions') + num('rpR', 'Send-offs') + '</div>' +
-        '<label class="fl wide" for="rpT"><span>Send-offs and serious incidents <i>who, which minute, what happened</i></span><textarea id="rpT" rows="4" maxlength="1200"></textarea></label>' +
-        '<label class="fl wide" for="rpI"><span>Injuries and stoppages <i>optional</i></span><textarea id="rpI" rows="2" maxlength="600"></textarea></label>' +
+      if (!up.length) return '<p class="pg-note t0">No appointment to report on yet.</p>';
+      var m = up.filter(function (x) { return key(x) === RF.k; })[0] || up[0], md = rmode(m); RF.k = key(m);
+      var num = function (id, l, v) { return '<label class="fl" for="' + id + '"><span>' + l + '</span><input id="' + id + '" type="number" inputmode="numeric" min="0" max="30" value="' + (+v || 0) + '"></label>'; };
+      var rows = RF.ev.map(function (e, i) { return '<div class="rp-ev"><b class="rp-k ' + e.t + '">' + RT[e.t] + '</b><select data-rpe="side:' + i + '" aria-label="Team"><option value="home"' + (e.side === 'home' ? ' selected' : '') + '>' + esc(m.h[1]) + '</option><option value="away"' + (e.side === 'away' ? ' selected' : '') + '>' + esc(m.a[1]) + '</option></select><input data-rpe="n:' + i + '" maxlength="40" placeholder="Shirt number or name" value="' + esc(e.n) + '" aria-label="Player"><input data-rpe="m:' + i + '" inputmode="numeric" maxlength="5" placeholder="Min" value="' + esc(e.m) + '" aria-label="Minute"><button type="button" class="lk" data-rpx="' + i + '" aria-label="Remove">×</button></div>'; }).join('');
+      return '<form class="rp-f" id="rpF" novalidate><label class="fl wide" for="rpM"><span>Match</span><select id="rpM">' + up.map(function (x) { return '<option value="' + key(x) + '"' + (key(x) === RF.k ? ' selected' : '') + '>' + esc(x.h[1]) + ' v ' + esc(x.a[1]) + ' · ' + day(x) + '</option>'; }).join('') + '</select></label>' +
+        (md === 'office' ? '<p class="rp-md">For this competition the match commissioner enters the result. Give them your report at the ground as usual; record only send-offs and incidents here.</p>' :
+          '<div class="rp-4">' + num('rpH', esc(m.h[1]) + ' goals', RF.hs) + num('rpA', esc(m.a[1]) + ' goals', RF.as) + '</div>' +
+          '<div class="rp-evs"><span class="rp-evh">Goals, cautions and send-offs <i>a shirt number is enough</i></span>' + (rows || '<p class="rp-none">Nothing added yet.</p>') + '<div class="rp-add"><button type="button" data-rpn="goal">+ Goal</button><button type="button" data-rpn="og">+ Own goal</button><button type="button" data-rpn="yellow">+ Caution</button><button type="button" data-rpn="red">+ Send-off</button></div></div>' +
+          (md === 'ref' ? '<p class="rp-md">The office checks your report against both squad lists and approves it. The result then shows on the website and in the table.</p>' : '')) +
+        '<label class="fl wide" for="rpT"><span>Send-offs and serious incidents <i>who, which minute, what happened</i></span><textarea id="rpT" rows="4" maxlength="1200">' + esc(RF.text) + '</textarea></label>' +
+        '<label class="fl wide" for="rpI"><span>Injuries and stoppages <i>optional</i></span><textarea id="rpI" rows="2" maxlength="600">' + esc(RF.inj) + '</textarea></label>' +
         '<label class="fl wide" for="rpP"><span>Pitch and facilities</span><select id="rpP"><option>Good</option><option>Fair</option><option>Poor</option></select></label>' +
-        '<p class="ap-err" id="rpE" hidden>A send-off needs a line on what happened.</p><div class="ap-nav"><span></span><button class="btn navy">Send the report</button></div><p class="fine"><b>This is a mock.</b> The report stays on this device and shows in the admin’s Needs attention list.</p></form>';
+        '<p class="ap-err" id="rpE" hidden></p><div class="ap-nav"><span></span><button class="btn navy">Send the report</button></div><p class="fine"><b>This is a mock.</b> The report stays on this device and shows in the admin’s Needs attention list.</p></form>';
     };
     var fees = function () {
       return '<div class="tbl rp-t"><table><thead><tr><th class="l">Match</th><th class="l">Role</th><th>Fee</th><th class="l">Status</th></tr></thead><tbody>' + up.map(function (m, i) { var k = key(m), got = sent.some(function (r) { return r.k === k; });
@@ -1123,15 +1133,21 @@
       var a = e.target.closest('[data-rpa]'), d = e.target.closest('[data-rpd]');
       if (a) { if (a.dataset.v) ans[a.dataset.rpa] = a.dataset.v; else delete ans[a.dataset.rpa]; SV('fas-refappt', ans); draw(); }
       if (d) { if (off[d.dataset.rpd]) delete off[d.dataset.rpd]; else off[d.dataset.rpd] = 1; SV('fas-refoff', off); d.setAttribute('aria-pressed', !!off[d.dataset.rpd]); }
-      if (e.target.id === 'rpNew') { rep = null; draw(); }
+      if (e.target.id === 'rpNew') { rep = null; RF = { k: '', hs: 0, as: 0, ev: [], text: '', inj: '' }; draw(); }
+      var nw = e.target.closest('[data-rpn]'), rx = e.target.closest('[data-rpx]');
+      if (nw || rx) { rkeep(); if (nw && RF.ev.length < 30) RF.ev.push({ t: nw.dataset.rpn, side: 'home', n: '', m: '' }); if (rx) RF.ev.splice(+rx.dataset.rpx, 1); draw(); var fs = $('#match-report'); if (fs) fs.scrollIntoView(); if (nw) { var ins = $$('[data-rpe^="n:"]', el), li = ins[ins.length - 1]; if (li) li.focus(); } }
       if (e.target.id === 'rpOut') { SV('fas-ref-in', 0); draw(); scrollTo(0, 0); }
     });
+    el.addEventListener('change', function (e) { if (e.target.id === 'rpM') { rkeep(); RF.k = e.target.value; RF.ev = []; draw(); var fs = $('#match-report'); if (fs) fs.scrollIntoView(); } });
     el.addEventListener('submit', function (e) {
       if (e.target.id === 'rpIn') { e.preventDefault(); if ($('#rpEm').value.trim().toLowerCase() !== 'referee@fas.org.sg' || $('#rpPw').value !== 'referee2026') { $('#rpIe').hidden = false; return; } SV('fas-ref-in', 1); draw(); scrollTo(0, 0); return; }
       if (e.target.id !== 'rpF') return; e.preventDefault();
-      if (+$('#rpR').value > 0 && !$('#rpT').value.trim()) { $('#rpE').hidden = false; $('#rpT').focus(); return; }
-      var k = $('#rpM').value, m = up.filter(function (x) { return key(x) === k; })[0];
-      rep = { ref: 'RR-' + m.date.slice(0, 4) + '-' + String(Date.now()).slice(-4), k: k, match: m.h[1] + ' v ' + m.a[1], score: [+$('#rpH').value || 0, +$('#rpA').value || 0], y: +$('#rpY').value || 0, r: +$('#rpR').value || 0, text: $('#rpT').value.trim().slice(0, 1200), at: Date.now(), status: 'new' };
+      rkeep(); var k = RF.k, m = up.filter(function (x) { return key(x) === k; })[0], md = rmode(m), er = $('#rpE'), fail = function (t) { er.textContent = t; er.hidden = false; er.scrollIntoView({ block: 'center' }); };
+      var ev = md === 'office' ? [] : RF.ev.filter(function (x) { return x.n; }), cnt = function (side) { return ev.filter(function (x) { return (x.t === 'goal' && x.side === side) || (x.t === 'og' && x.side !== side); }).length; }, reds = ev.filter(function (x) { return x.t === 'red'; }).length;
+      if (md !== 'office' && RF.ev.some(function (x) { return !x.n; })) return fail('Each line needs a shirt number or a name. Remove the empty ones.');
+      if (md === 'ref' && (cnt('home') !== RF.hs || cnt('away') !== RF.as)) return fail('The score says ' + RF.hs + '–' + RF.as + ' but the goals listed make it ' + cnt('home') + '–' + cnt('away') + '. Add each goal, or correct the score.');
+      if (reds && !RF.text.trim()) return fail('A send-off needs a line on what happened.');
+      rep = { ref: 'RR-' + m.date.slice(0, 4) + '-' + String(Date.now()).slice(-4), k: k, mode: md, match: m.h[1] + ' v ' + m.a[1], score: md === 'office' ? null : [RF.hs, RF.as], ev: ev.map(function (x) { return [x.t === 'og' ? 'goal' : x.t, x.side, x.n, x.m.replace(/[^0-9+]/g, ''), x.t === 'og' ? 1 : 0]; }), y: ev.filter(function (x) { return x.t === 'yellow'; }).length, r: reds, text: RF.text.trim().slice(0, 1200), inj: RF.inj.trim().slice(0, 600), by: vr ? vr.name : '', at: Date.now(), status: 'new' };
       sent.unshift(rep); SV('fas-refrep', sent); draw(); var s = $('#match-report'); if (s) s.scrollIntoView();
     });
     draw();

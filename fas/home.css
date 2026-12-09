@@ -1855,3 +1855,10 @@ html:not([data-all]) #strip~#app{display:block}
 .rp-in-m b{color:var(--ink);font-weight:700}
 
 .rp-aw{margin:0 0 14px;padding:12px 14px;border-left:3px solid var(--red,#D8232A);background:rgba(216,35,42,.06);font-size:14.5px;line-height:1.45}
+
+.rp-md{margin:0;padding:12px 14px;border-left:3px solid var(--navy,#0A0C4A);background:rgba(10,12,74,.05);font-size:14.5px;line-height:1.45}
+.rp-evs{display:grid;gap:8px}.rp-evh{font-weight:700;font-size:15px}.rp-evh i{font-style:normal;font-weight:400;color:var(--muted)}.rp-none{margin:0;color:var(--muted);font-size:14.5px}
+.rp-ev{display:grid;grid-template-columns:86px minmax(0,1.1fr) minmax(0,1.3fr) 64px 28px;gap:8px;align-items:center}.rp-ev select,.rp-ev input{width:100%;min-width:0;height:46px;padding:0 10px;border:1.5px solid var(--line2,#c9ccd6);border-radius:10px;font:inherit;background:#fff}
+.rp-k{font-size:13px;font-weight:700;padding:5px 8px;border-radius:6px;text-align:center;background:#eef0f5}.rp-k.yellow{background:#F6D34A}.rp-k.red{background:#D8232A;color:#fff}.rp-k.goal,.rp-k.og{background:#0A0C4A;color:#fff}
+.rp-add{display:flex;flex-wrap:wrap;gap:8px}.rp-add button{height:42px;padding:0 14px;border:1.5px solid var(--navy,#0A0C4A);border-radius:999px;background:none;font:600 14.5px/1 inherit;color:inherit;cursor:pointer}.rp-ev .lk{font-size:20px;text-decoration:none}
+@media (max-width:600px){.rp-ev{grid-template-columns:minmax(0,1fr) 64px 28px;padding:10px;border:1px solid var(--line2,#c9ccd6);border-radius:12px}.rp-ev .rp-k{grid-column:1/-1;justify-self:start}.rp-ev select{grid-column:1/-1}}
