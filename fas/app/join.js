@@ -46,7 +46,7 @@
     return '<div class="jn-hd"><h2>Choose your membership</h2><p>You can change it later.</p></div><form class="jn-f t" novalidate><div class="jn-ts" role="radiogroup" aria-label="Membership">' +
       OPT.filter(function (o) { return !(inn && W.tier > 0 && o.ti === 0); }).map(function (o) { var on = o.k === S.k, mine = inn && o.k !== 'f' && o.ti === W.tier, c = cost(o);
         return '<button type="button" role="radio" aria-checked="' + on + '" data-tier="' + o.k + '"><i>' + I.tick + '</i><span><b>' + esc(o.t[0]) + (mine ? '<em>Your tier</em>' : '') + '</b><small>' + esc(c ? o.t[2] : M.rows[0][0]) + '</small></span><strong>' + (c ? esc(c) + '<small>a year</small>' : 'No charge') + '</strong>' +
-          '<ul class="jn-gv">' + M.rows.filter(function (r) { return r[1].charAt(o.ti) === '1'; }).map(function (r) { return '<li>' + I.tick + '<span>' + esc(r[0]) + (r[2] ? ' <small>' + esc(r[2]) + '</small>' : '') + '</span></li>'; }).join('') + '</ul></button>'; }).join('') + '</div>' +
+          '<ul class="jn-gv">' + M.rows.filter(function (r) { return r[1].charAt(o.ti) === '1'; }).map(function (r) { return '<li>' + I.tick + '<span>' + esc(r[0]) + (r[2] ? ' <small>' + esc(r[2]) + '</small>' : '') + '</span></li>'; }).join('') + (o.ti === 0 ? '<li>' + I.tick + '<span>A year as a Member for 10 caps <small>Attend 10 home matches in a year and the next 12 months are at no charge</small></span></li>' : '') + '</ul></button>'; }).join('') + '</div>' +
       (junior ? '<h2 class="jn-h">The junior</h2>' + fd('jdob', 'Their date of birth', 'date') + '<p class="jn-n">You hold their card on your account.</p>' : '') +
       '<button class="jn-btn" type="submit"' + (S.busy ? ' disabled' : '') + '>' + (paid ? 'Continue to payment' : inn && ti === W.tier ? 'Done' : 'Join') + '</button></form>';
   }
@@ -68,7 +68,7 @@
       '<p>' + esc(S.f.name) + (paid ? ' · to ' + day(until) : '') + '</p></div>' +
       '<dl class="jn-rc">' + (paid ? '<div><dt>Paid</dt><dd>' + esc(price) + ' by ' + (S.how === 'card' ? 'card' : 'PayNow') + '</dd></div>' : '') +
         '<div><dt>' + (paid ? 'Receipt' : 'Confirmation') + '</dt><dd>' + esc(S.f.email) + '</dd></div>' +
-        (paid ? '<div><dt>Next payment</dt><dd>' + day(until) + '</dd></div>' : '') + '</dl>' +
+        (paid ? '<div><dt>Next payment</dt><dd>' + day(until) + '</dd></div>' : !inn ? '<div><dt>10 caps in a year</dt><dd>A year as a Member</dd></div>' : '') + '</dl>' +
       (renew ? '<a class="jn-btn" href="card.html' + esc(keep) + '">See your card</a>' : junior && inn ? '<a class="jn-btn" href="tickets.html' + esc(keep) + '">See your cards</a>' : '<a class="jn-btn" href="guide.html' + esc(keep) + '">Next</a>');
   }
   function draw() {

@@ -19,6 +19,8 @@ window.FASwho = (function () {
   // a membership bought in the join flow (join.js) lasts for this visit only, so the demonstration starts again next time
   function held() { try { var t = JSON.parse(sessionStorage.getItem('fas-tier')); return t && typeof t === 'object' ? t : {}; } catch (e) { return {}; } }
   w.base = w.tier; if (held()[id] != null) w.tier = +held()[id];
+  // a Supporter's screens carry no gold except on the ways to join: app.css reads this class
+  document.documentElement.classList.toggle('t-sup', !w.tier);
   w.join = function (t, pid) { pid = pid || id; if (pid === 'me') { var x = read(); if (x.me) { x.me.tier = t; try { localStorage.setItem('fas-acct', JSON.stringify(x)); } catch (e) {} } w.tier = t; return; } var h = held(); h[pid] = t; try { sessionStorage.setItem('fas-tier', JSON.stringify(h)); } catch (e) {} w.tier = t; };
   // the other cards bought in the join flow (a Junior Member, or a Family's second adult and two juniors): this visit only, as the tier
   function fams() { try { var t = JSON.parse(sessionStorage.getItem('fas-fam')); return t && typeof t === 'object' ? t : {}; } catch (e) { return {}; } }

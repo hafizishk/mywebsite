@@ -398,3 +398,6 @@ html.lock{overflow:hidden}
   :root .s-h{font-size:26px}:root .st-slim h1{font-size:25px}
 }
 @media (max-height:700px){:root .gd-p h1{font-size:39px}}
+
+/* Gold is the paying Member's colour. A Supporter's Points figures and level take the text colour instead. */
+.t-sup .aq em,.t-sup .gd-q em,.t-sup .cm-3 .lv b,.t-sup .cm-l span:first-child{color:inherit!important}
