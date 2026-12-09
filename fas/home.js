@@ -208,7 +208,7 @@
     }
     box.innerHTML = left + right;
     var keepF = function () { var e = $('#email'), n = $('#siName'); if (e) acct.email = e.value.trim(); if (n) acct.name = n.value.trim(); };
-    var enter = function () { try { sessionStorage.setItem('fas-email', acct.email || ''); sessionStorage.setItem('fas-name', acct.name || ''); } catch (x) {} acct.initial = ((acct.name || acct.email || 'S').match(/[a-z]/i) || ['S'])[0]; };
+    var enter = function () { try { sessionStorage.setItem('fas-email', acct.email || ''); sessionStorage.setItem('fas-name', acct.name || ''); var W0 = JSON.parse(localStorage.getItem('fas-acct-who') || 'null') || {}; localStorage.setItem('fas-acct-who', JSON.stringify({ name: String(acct.name || W0.name || '').slice(0, 60), email: String(acct.email || W0.email || '').slice(0, 120), at: W0.at || new Date().toISOString() })); } catch (x) {} acct.initial = ((acct.name || acct.email || 'S').match(/[a-z]/i) || ['S'])[0]; };
     $$('[data-seg]', box).forEach(function (b) { b.addEventListener('click', function () { keepF(); acct.mode = b.dataset.seg; acctView(); }); });
     var f1 = $('#f1'); if (f1) f1.addEventListener('submit', function (e) { e.preventDefault(); keepF(); var cr = acct.mode !== 'in', E = $('#siE'), bad = function (m, i) { E.textContent = m; E.hidden = false; if (i) i.focus(); };
       if (cr && !acct.name) return bad('Enter your name', $('#siName')); if (!/^\S+@\S+\.\S+$/.test(acct.email)) return bad('Enter your email', $('#email')); if (!$('#siPass').value) return bad(cr ? 'Choose a password' : 'Enter your password', $('#siPass')); if (cr && !$('#siTerms').checked) return bad('Tick the box to carry on', $('#siTerms'));
@@ -1281,7 +1281,7 @@
       $('#myPass').addEventListener('click', function () { toast('In the live site: type your current password, then the new one.'); });
       $('#myData').addEventListener('click', function () { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ name: acct.name || null, email: acct.email || null, follows: acct.teams, alerts: acct.alerts }, null, 2)], { type: 'application/json' })); a.download = 'my-fas-data.json'; a.click(); toast('Saved: everything this account holds, in one file.'); });
       $('#myOut').addEventListener('click', function () { acct.in = false; acct.step = 1; save(); location.href = 'home.html'; });
-      $('#myDel').addEventListener('click', function () { if (!sure) { sure = true; draw(); return; } try { localStorage.removeItem('fas-acct'); localStorage.removeItem('fas-mem'); sessionStorage.removeItem('fas-email'); sessionStorage.removeItem('fas-name'); } catch (e) {} location.href = 'home.html'; });
+      $('#myDel').addEventListener('click', function () { if (!sure) { sure = true; draw(); return; } try { localStorage.removeItem('fas-acct'); localStorage.removeItem('fas-mem'); localStorage.removeItem('fas-acct-who'); sessionStorage.removeItem('fas-email'); sessionStorage.removeItem('fas-name'); } catch (e) {} location.href = 'home.html'; });
     };
     draw();
     if (!myPage.live) { myPage.live = 1; addEventListener('storage', function (e) { if ((e.key === 'fas-coupons' || e.key === 'fas-coupons-demo') && myPage.re) myPage.re(); }); }
