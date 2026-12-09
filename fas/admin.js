@@ -598,7 +598,7 @@
     return base.concat(TOP.addedPanels(h, base)).map(function (x, i) { return [x, i]; }).sort(function (a, b) { return pos(a[0]) - pos(b[0]) || a[1] - b[1]; }).map(function (x) { return x[0]; }); };
   // One list for the top of the website and the app's story cards (Hafiz, 8 Dec): the same order, a Website switch and an App switch each.
   // A row is a top panel (p) and, where there is one, its story in the news (n); only a story with a news item can be an app card.
-  var hmRows = function (h) { var all = hmNews(), L = hmStories().map(function (x) { return { p: x, n: (x.added && all.filter(function (n) { return n.h === x.added; })[0]) || all.filter(function (n) { return n.t === x.title && n.img; })[0] || null }; }), AP = hmApp(h), have = {}, on = {};
+  var hmRows = function (h) { var all = hmNews(), L = hmStories().map(function (x) { return { p: x, n: (x.added && all.filter(function (n) { return n.h === x.added; })[0]) || all.filter(function (n) { return n.img && (n.t === x.title || (x.full && n.full === x.full)); })[0] || null }; }), AP = hmApp(h), have = {}, on = {};
     L.forEach(function (r) { if (r.n) have[r.n.h] = 1; }); AP.forEach(function (n) { on[n.h] = 1; if (!have[n.h]) L.push({ p: TOP.panelOf(n), n: n, virt: 1 }); });
     L.forEach(function (r) { r.web = !r.virt && !h.hide[r.p.title]; r.app = !!(r.n && on[r.n.h]); }); return L; };
   var hmCommit = function (h, L) { L.forEach(function (r) { if (r.virt) { h.add.push(r.n.h); r.virt = 0; } if (r.web) delete h.hide[r.p.title]; else h.hide[r.p.title] = 1; });
