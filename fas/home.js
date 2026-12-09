@@ -1272,15 +1272,27 @@
       };
       bind2(); myPage.re = function () { if ($('#myRw')) reR(); };
     };
+    // Messages: the emails the office sends from the dashboard (fas-mails) that this account asked for. Opening one and pressing its
+    // button are noted in fas-mailstat {id: {open, click}}, which the dashboard's Sent table reads.
+    var mkey = function () { var a = LS('fas-acct', {}), w = LS('fas-acct-who', {}), D = { hafiz: 'hafiz@example.com', navin: 'navin.nambiar@example.com' }; return D[a.who] || (a.who === 'me' && a.me && a.me.email ? String(a.me.email).toLowerCase() : /^\S+@\S+\.\S+$/.test(w.email || acct.email || '') ? String(w.email || acct.email).toLowerCase() : 'acct'); };
+    var mine = function () { var L = LS('fas-mails', []), k = mkey(); return (Array.isArray(L) ? L : []).filter(function (m) { if (!m || !m.id || !acct.alerts.email) return false; if (String(m.team).slice(0, 2) === 'g:') return Array.isArray(m.keys) && m.keys.indexOf(k) >= 0; return acct.alerts[m.topic] && (m.team === 'all' || acct.teams.indexOf(m.team) >= 0); }); };
+    var murl = function (u) { u = String(u || ''); return /^https:\/\/[^\s"'<>]+$/i.test(u) || /^[a-z0-9-]+\.html(#[\w-]*)?$/i.test(u) ? u : ''; };
+    var msgs = function () { var L = mine(), ST = LS('fas-mailstat', {}); if (!L.length) return '<p class="pg-note t0">' + (acct.alerts.email ? 'No messages yet. News, ticket reminders and match alerts you asked for by email show here too.' : 'Email is switched off in your alerts, so FAS sends you nothing.') + '</p>';
+      return L.map(function (m) { var st = ST[m.id] || {}; return '<details class="my-msg' + (st.open ? '' : ' new') + '" data-mid="' + esc(m.id) + '"><summary><b>' + esc(m.subj) + '</b><span>' + esc(m.day || '') + (st.open ? '' : ' · New') + '</span></summary><div><p>' + esc(m.body).replace(/\n/g, '<br>') + '</p>' + (m.btn && murl(m.url) ? '<p><a class="btn navy sm" data-mclick="' + esc(m.id) + '" href="' + esc(murl(m.url)) + '"' + (/^https:/i.test(m.url) ? ' target="_blank" rel="noopener"' : '') + '>' + esc(m.btn) + '</a></p>' : '') + '<small>Sent to your email as well. You get this because of the alerts you chose.</small></div></details>'; }).join(''); };
+    var mnote = function (id, k) { var ST = LS('fas-mailstat', {}); if (!ST[id]) ST[id] = {}; if (!ST[id].open) ST[id].open = Date.now(); if (k === 'click' && !ST[id].click) ST[id].click = Date.now(); SV('fas-mailstat', ST); };
+    el.addEventListener('toggle', function (e) { var d = e.target; if (d.classList && d.classList.contains('my-msg') && d.open) { mnote(d.dataset.mid, 'open'); d.classList.remove('new'); var sp = $('summary span', d); if (sp) sp.textContent = sp.textContent.replace(' · New', ''); } }, true);
+    el.addEventListener('click', function (e) { var a = e.target.closest('[data-mclick]'); if (a) mnote(a.dataset.mclick, 'click'); });
+    addEventListener('storage', function (e) { if (e.key === 'fas-mails' && $('#myMsg')) $('#myMsg').innerHTML = msgs(); });
     var draw = function () {
       if (!acct.in) {
         el.innerHTML = '<div class="wrap rp my">' + pgHead('My FAS', 'Your account', 'Your card, your rewards, your teams and your alerts, in one place.') + '<div class="ap-done" style="margin-top:28px"><p class="big">Sign in to see your card, your caps and your level.</p><p style="margin-top:22px"><button class="btn navy" id="myNew">Create account</button><button class="btn line" id="myIn">Sign in</button></p></div></div>';
         $('#myIn').addEventListener('click', function () { acct.step = 1; acct.mode = 'in'; sheet('sheetAcct'); }); $('#myNew').addEventListener('click', function () { acct.step = 1; acct.mode = 'create'; sheet('sheetAcct'); }); return;
       }
       var A = LS('fas-apps', []);
-      el.innerHTML = '<div class="wrap rp my">' + pgHead('My FAS', 'Your account', acct.teams.length ? 'Following ' + esc(listNames()) + '.' : 'No team followed yet. Choose yours below.', ['Your card', 'Rewards', 'Teams', 'Alerts', 'Predictions', 'More', 'Details']) +
+      el.innerHTML = '<div class="wrap rp my">' + pgHead('My FAS', 'Your account', acct.teams.length ? 'Following ' + esc(listNames()) + '.' : 'No team followed yet. Choose yours below.', ['Your card', 'Messages', 'Rewards', 'Teams', 'Alerts', 'Predictions', 'More', 'Details']) +
         '<div class="rp-me"><span class="av">' + esc(acct.initial.toUpperCase()) + '</span><div><b>' + (acct.name ? esc(acct.name) : '[NAME]') + '</b><span>' + esc(acct.email || '[EMAIL]') + '</span></div><em>Signed in</em></div>' +
         '<section id="your-card"><h2>Your card</h2><div id="myCard">' + card() + '</div></section>' +
+        '<section id="messages"><h2>Messages</h2><div id="myMsg">' + msgs() + '</div></section>' +
         '<section id="rewards"><h2>Rewards</h2><div id="myRw">' + rewards() + '</div><dialog id="cpD" class="my-d"></dialog></section>' +
         '<section id="teams"><h2>Teams you follow</h2><div class="my-tm">' + teamChips() + '</div></section>' +
         '<section id="alerts"><h2>Alerts</h2><p class="lead">' + (acct.teams.length ? 'For ' + esc(listNames()) + '.' : 'For the teams you follow.') + '</p><div class="my-al1">' + alertTogs() + chanTogs() + '</div></section>' +
