@@ -64,13 +64,12 @@
       '<p class="jn-n c">' + (renew ? 'Your membership runs on from the day it ends.' : 'Your membership starts today.') + '</p></form>';
   }
   function done() {
-    return '<div class="jn-done"><span class="jn-ok">' + I.tick + '</span><h2>' + (renew ? 'Renewed' : !paid && !inn ? 'You are in' : junior ? 'Junior Member added' : fam ? 'Your family is in' : 'You are ' + (/^[aeiou]/i.test(T[0]) ? 'an ' : 'a ') + esc(T[0])) + '</h2>' +
+    return '<div class="jn-done"><span class="jn-ok' + (paid || renew ? ' gold' : '') + '">' + I.tick + '</span><h2>' + (renew ? 'Renewed' : !paid && !inn ? 'You are in' : junior ? 'Junior Member added' : fam ? 'Your family is in' : 'You are ' + (/^[aeiou]/i.test(T[0]) ? 'an ' : 'a ') + esc(T[0])) + '</h2>' +
       '<p>' + esc(S.f.name) + (paid ? ' · to ' + day(until) : '') + '</p></div>' +
       '<dl class="jn-rc">' + (paid ? '<div><dt>Paid</dt><dd>' + esc(price) + ' by ' + (S.how === 'card' ? 'card' : 'PayNow') + '</dd></div>' : '') +
         '<div><dt>' + (paid ? 'Receipt' : 'Confirmation') + '</dt><dd>' + esc(S.f.email) + '</dd></div>' +
         (paid ? '<div><dt>Next payment</dt><dd>' + day(until) + '</dd></div>' : '') + '</dl>' +
-      (junior || fam ? '<a class="jn-btn" href="tickets.html' + esc(keep) + '">See your cards</a>' : renew ? '<a class="jn-btn" href="card.html' + esc(keep) + '">See your card</a>' : '<a class="jn-btn" href="guide.html' + esc(keep) + '">How it works</a>') +
-      '<a class="jn-btn two" href="index.html' + esc(keep) + '">Go to Home</a>';
+      (renew ? '<a class="jn-btn" href="card.html' + esc(keep) + '">See your card</a>' : junior && inn ? '<a class="jn-btn" href="tickets.html' + esc(keep) + '">See your cards</a>' : '<a class="jn-btn" href="guide.html' + esc(keep) + '">Next</a>');
   }
   function draw() {
     var s = STEPS[S.at];

@@ -65,6 +65,7 @@ a.jn-bk{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16)}
 #app[data-look=light] .jn-tot,#app[data-look=light] .jn-rc,#app[data-look=light] .jn-qr{background:#fff;border-color:rgba(11,12,60,.06);box-shadow:0 1px 2px rgba(11,12,60,.05),0 12px 30px rgba(11,12,60,.07)}
 .jn-done{display:flex;flex-direction:column;align-items:center;padding:34px 10px 24px;text-align:center}
 .jn-ok{display:flex;align-items:center;justify-content:center;width:76px;height:76px;border-radius:50%;background:var(--sky);color:var(--navy)}
+.jn-ok.gold{box-shadow:0 0 0 4px #E2BD63}
 .jn-ok svg{width:40px;height:40px}
 .jn-done h2{margin-top:20px;font:700 30px/1.06 var(--head);letter-spacing:-.032em}
 .jn-done p{margin-top:8px;font-size:16.5px;line-height:1.35;color:var(--soft)}
