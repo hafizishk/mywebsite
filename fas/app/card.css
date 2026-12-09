@@ -40,7 +40,7 @@
 .lv-r{position:relative;flex:none;width:104px;height:104px}
 .ring{width:104px;height:104px;stroke-width:8}
 .ring circle{stroke:rgba(255,255,255,.14)}
-.ring .on{stroke:var(--gold)}
+.ring .on{stroke:url(#lv-g)}
 .lv-r b{position:absolute;inset:0;display:grid;place-items:center;font:700 46px/1 var(--head);letter-spacing:-.04em}
 .lv p{min-width:0;font-size:15px;color:rgba(255,255,255,.76)}
 .lv strong{display:block;font:700 19px/1.2 var(--head);letter-spacing:-.018em;color:#fff;margin-bottom:2px}
@@ -96,3 +96,39 @@
 .tc-j svg{width:15px;height:15px;stroke-width:2.4}
 #app[data-look=light] .tc.sup{box-shadow:0 0 0 1.5px #AEB6C8,0 18px 34px rgba(11,12,60,.22)}
 #app[data-look=light] .tc.sup .tc-s+.tc-s::before,#app[data-look=light] .tc.sup .tc-s+.tc-s::after{box-shadow:0 0 0 1.5px #AEB6C8}
+
+/* Show pass: the top of the card turns over to a code for the FAS desk and FAS's shop (Hafiz, 9 December) */
+.pv{position:absolute;right:16px;top:16px;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border:0;border-radius:999px;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);font:700 14px/1 var(--head);color:#fff;cursor:pointer}
+.pv svg{width:16px;height:16px}
+.tc-s[hidden]{display:none}
+.tc-s.turn{animation:tc-turn .38s cubic-bezier(.2,.7,.2,1)}
+@keyframes tc-turn{from{transform:perspective(900px) rotateY(-80deg);opacity:.2}to{transform:none;opacity:1}}
+.pass{cursor:pointer}
+.ps{display:grid;grid-template-columns:132px minmax(0,1fr);gap:16px;align-items:center}
+.ps-q{padding:10px;border-radius:14px;background:#fff}
+.ps-q img{display:block;width:100%;height:auto}
+.ps .tc-k{color:var(--sky)}
+.ps-n{margin-top:8px;font:700 21px/1.05 var(--head);letter-spacing:-.02em}
+.ps-no{margin-top:5px;font-size:14px;color:rgba(255,255,255,.62)}
+.ps-w{display:flex;align-items:center;justify-content:center;width:100%;margin-top:14px;height:42px;border:0;border-radius:999px;background:#000;color:#fff;font:700 14.5px/1 var(--head);cursor:pointer}
+.ps-w.done{background:rgba(255,255,255,.14)}
+.ps-f{margin-top:14px;font-size:13px;line-height:1.4;text-align:center;color:rgba(255,255,255,.55)}
+@media (prefers-reduced-motion:reduce){.tc-s.turn{animation:none}}
+
+/* a Supporter's caps: ten in a year, home and away, earn a year as a Member */
+.rd-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.rd-top .tc-k{color:var(--sky)}
+.rd-tag{flex:none;height:26px;padding:0 10px;border-radius:999px;display:inline-flex;align-items:center;font:700 12.5px/1 'Source Sans 3',sans-serif;color:var(--sky);background:rgba(184,216,232,.12);box-shadow:inset 0 0 0 1px rgba(184,216,232,.28)}
+.rd-h{margin-top:12px;font:700 30px/1 var(--head);letter-spacing:-.03em;color:#fff}
+.rd-s{margin-top:6px;font-size:15px;line-height:1.34;color:rgba(255,255,255,.72)}
+.caps .rd-g{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:16px}
+.caps .rd-g::before{display:none}
+.caps .rd-g li{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;aspect-ratio:1/1.02;border-radius:12px;font:700 13px/1 var(--head);color:rgba(255,255,255,.4);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.16)}
+.caps .rd-g li:first-child,.caps .rd-g li:last-child{align-items:center}
+.caps .rd-g li svg{width:24px;height:24px;stroke-width:1.6;opacity:.5;stroke-dasharray:2.4 2.2}
+.caps .rd-g li.on{color:var(--sky);background:rgba(184,216,232,.13);box-shadow:inset 0 0 0 1.5px rgba(184,216,232,.42)}
+.caps .rd-g li.on svg{opacity:1;stroke-dasharray:none;stroke-width:2;fill:rgba(184,216,232,.22)}
+.rd-f{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.12);font-size:14.5px;color:rgba(255,255,255,.6)}
+.rd-f a{display:inline-flex;align-items:center;gap:3px;font:700 15.5px/1 var(--head);color:#E2BD63;text-decoration:none}
+.rd-f a svg{width:15px;height:15px;stroke-width:2.4}
+.tc-s.pass{border-top:0}.tc-s.pass::before,.tc-s.pass::after{display:none}
