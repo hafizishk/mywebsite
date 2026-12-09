@@ -7,6 +7,17 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var root = document.documentElement, q = new URLSearchParams(location.search);
+  // ---- what people do, counted (Hafiz, 9 Dec): fas-log = [[time, kind, what]], the newest 3,000. No name, email or device goes in:
+  // the dashboard's Insights pages show counts only. Kinds: view (page), story (headline), pview and ptap (partner), alert,
+  // mopen and mclick (email), tix (what sent them to buy), coupon, survey, incident, signup. ----
+  var LOG = window.FASLOG = function (k, d) { try { var L = JSON.parse(localStorage.getItem('fas-log') || '[]'); if (!Array.isArray(L)) L = []; L.push([Date.now(), String(k), String(d == null ? '' : d).replace(/\s+/g, ' ').trim().slice(0, 90)]); if (L.length > 3000) L = L.slice(-3000); localStorage.setItem('fas-log', JSON.stringify(L)); } catch (e) {} };
+  var SRC = function (v) { try { if (v) sessionStorage.setItem('fas-src', v); return sessionStorage.getItem('fas-src') || ''; } catch (e) { return ''; } };
+  (function () { var pg = (location.pathname.split('/').pop() || 'home.html').replace(/\.html$/, '') || 'home'; if (pg === 'index') pg = 'home'; if (q.has('embed') || q.has('inframe')) return; LOG('view', pg);
+    addEventListener('load', function () { setTimeout(function () { if (/^(article|story)$/.test(pg)) { var t = $('#pg h1') || $('h1'); if (t && t.textContent.trim()) LOG('story', t.textContent); }
+      var seen = {}; $$('.slot img[alt], .film').forEach(function (x) { var n = x.classList.contains('film') ? 'MSIG' : x.alt; if (n && !seen[n]) { seen[n] = 1; LOG('pview', n); } }); if ($('#partners') && TOP.partners) TOP.partners.forEach(function (p) { if (!seen[p[0]]) { seen[p[0]] = 1; LOG('pview', p[0]); } }); }, 1200); });
+    document.addEventListener('click', function (e) { var a = e.target.closest('a[href]'), s = e.target.closest('.slot, .film, #partners span, #partners a');
+      if (s) { var im = s.matches('.film') || s.closest('.film') ? null : $('img[alt]', s) || (e.target.alt ? e.target : null); LOG('ptap', im ? im.alt : 'MSIG'); }
+      if (a && (/^\s*Buy tickets/i.test(a.textContent) || /ticketek/i.test(a.href))) LOG('tix', SRC() || 'Website: ' + pg + ' page'); }, true); })();
   var tvx = 'a';
   var bv = 'b';
   // ---- the MSIG partner film (on fas.org.sg's homepage today): three places to put it ----
@@ -208,7 +219,7 @@
     }
     box.innerHTML = left + right;
     var keepF = function () { var e = $('#email'), n = $('#siName'); if (e) acct.email = e.value.trim(); if (n) acct.name = n.value.trim(); };
-    var enter = function () { try { sessionStorage.setItem('fas-email', acct.email || ''); sessionStorage.setItem('fas-name', acct.name || ''); var W0 = JSON.parse(localStorage.getItem('fas-acct-who') || 'null') || {}; localStorage.setItem('fas-acct-who', JSON.stringify({ name: String(acct.name || W0.name || '').slice(0, 60), email: String(acct.email || W0.email || '').slice(0, 120), at: W0.at || new Date().toISOString() })); } catch (x) {} acct.initial = ((acct.name || acct.email || 'S').match(/[a-z]/i) || ['S'])[0]; };
+    var enter = function () { try { sessionStorage.setItem('fas-email', acct.email || ''); sessionStorage.setItem('fas-name', acct.name || ''); var W0 = JSON.parse(localStorage.getItem('fas-acct-who') || 'null') || {}; if (!W0.at) LOG('signup', ''); localStorage.setItem('fas-acct-who', JSON.stringify({ name: String(acct.name || W0.name || '').slice(0, 60), email: String(acct.email || W0.email || '').slice(0, 120), at: W0.at || new Date().toISOString() })); } catch (x) {} acct.initial = ((acct.name || acct.email || 'S').match(/[a-z]/i) || ['S'])[0]; };
     $$('[data-seg]', box).forEach(function (b) { b.addEventListener('click', function () { keepF(); acct.mode = b.dataset.seg; acctView(); }); });
     var f1 = $('#f1'); if (f1) f1.addEventListener('submit', function (e) { e.preventDefault(); keepF(); var cr = acct.mode !== 'in', E = $('#siE'), bad = function (m, i) { E.textContent = m; E.hidden = false; if (i) i.focus(); };
       if (cr && !acct.name) return bad('Enter your name', $('#siName')); if (!/^\S+@\S+\.\S+$/.test(acct.email)) return bad('Enter your email', $('#email')); if (!$('#siPass').value) return bad(cr ? 'Choose a password' : 'Enter your password', $('#siPass')); if (cr && !$('#siTerms').checked) return bad('Tick the box to carry on', $('#siTerms'));
@@ -655,9 +666,9 @@
       el.innerHTML = '<div class="wrap sv">' + head + '<form class="sv-f" id="svF" novalidate><p class="lead">Five questions. Under a minute. 1 is poor, 5 is excellent.</p>' + Qs.map(function (x) { return '<div class="sv-q"><b>' + x[1] + '</b>' + stars(x[0]) + '</div>'; }).join('') +
         '<div class="sv-q"><b>Would you come again?</b><div class="sv-s yn">' + ['Yes', 'Maybe', 'No'].map(function (v) { return '<button type="button" data-k="again" data-n="' + v + '" class="' + (A.again === v ? 'on' : '') + '">' + v + '</button>'; }).join('') + '</div></div>' +
         '<label class="fl wide" for="svT"><span>One thing we should fix <i>optional</i></span><textarea id="svT" rows="3" maxlength="400">' + esc(A.text || '') + '</textarea></label>' +
-        '<p class="ap-err" id="svE" hidden>Please answer the first question.</p><div class="ap-nav"><span></span><button class="btn navy">Send</button></div><p class="fine"><b>This is a mock.</b> Nothing you choose is sent or saved.</p></form></div>';
+        '<p class="ap-err" id="svE" hidden>Please answer the first question.</p><div class="ap-nav"><span></span><button class="btn navy">Send</button></div><p class="fine"><b>This is a mock.</b> Your scores are kept in this browser, without your name, so the dashboard can count them. What you type is not kept.</p></form></div>';
       $$('.sv-s button', el).forEach(function (b) { b.addEventListener('click', function () { A.text = $('#svT').value; A[b.dataset.k] = isNaN(+b.dataset.n) ? b.dataset.n : +b.dataset.n; draw(); }); });
-      $('#svF').addEventListener('submit', function (e) { e.preventDefault(); if (!A.overall) { $('#svE').hidden = false; return; } done = true; draw(); scrollTo(0, 0); });
+      $('#svF').addEventListener('submit', function (e) { e.preventDefault(); if (!A.overall) { $('#svE').hidden = false; return; } try { var SL = JSON.parse(localStorage.getItem('fas-surveys') || '[]'); if (!Array.isArray(SL)) SL = []; SL.push({ at: Date.now(), match: m ? m.h[1] + ' v ' + m.a[1] : '', overall: A.overall, entry: A.entry || 0, food: A.food || 0, mood: A.mood || 0, again: A.again || '' }); localStorage.setItem('fas-surveys', JSON.stringify(SL.slice(-500))); } catch (x) {} LOG('survey', m ? m.h[1] + ' v ' + m.a[1] : ''); done = true; draw(); scrollTo(0, 0); });
     };
     draw();
   }
@@ -674,8 +685,8 @@
         '<label class="fl wide" for="rpD"><span>What did you see?</span><textarea id="rpD" rows="4" maxlength="600" required></textarea></label>' +
         '<label class="fl wide" for="rpP"><span>A photo <i>optional</i></span><input id="rpP" type="file" accept="image/*"></label>' +
         '<label class="fl wide" for="rpC"><span>Your mobile number <i>optional</i></span><input id="rpC" type="tel" inputmode="tel" autocomplete="off" maxlength="20"><small>Only so a steward can find you. Leave it empty to report without your name.</small></label></div>' +
-        '<p class="ap-err" id="rpE" hidden>Please say what is happening and what you saw.</p><div class="ap-nav"><span></span><button class="btn red">Send report</button></div><p class="fine"><b>This is a mock.</b> Nothing you type is sent or saved.</p></form></div>';
-      $('#rpF').addEventListener('submit', function (e) { e.preventDefault(); F = { type: $('#rpT').value, ground: $('#rpG').value, where: $('#rpW').value.trim() }; if (!F.type || !$('#rpD').value.trim()) { $('#rpE').hidden = false; return; } ref = 'FAS-' + String(Date.now()).slice(-6); draw(); scrollTo(0, 0); });
+        '<p class="ap-err" id="rpE" hidden>Please say what is happening and what you saw.</p><div class="ap-nav"><span></span><button class="btn red">Send report</button></div><p class="fine"><b>This is a mock.</b> Only the kind of incident and the ground are kept, in this browser, so the dashboard can count them. Nothing else you type is sent or saved.</p></form></div>';
+      $('#rpF').addEventListener('submit', function (e) { e.preventDefault(); F = { type: $('#rpT').value, ground: $('#rpG').value, where: $('#rpW').value.trim() }; if (!F.type || !$('#rpD').value.trim()) { $('#rpE').hidden = false; return; } ref = 'FAS-' + String(Date.now()).slice(-6); try { var IL = JSON.parse(localStorage.getItem('fas-incidents') || '[]'); if (!Array.isArray(IL)) IL = []; IL.push({ at: Date.now(), ref: ref, type: F.type, ground: F.ground }); localStorage.setItem('fas-incidents', JSON.stringify(IL.slice(-500))); } catch (x) {} LOG('incident', F.type); draw(); scrollTo(0, 0); });
     };
     var F = {}; draw();
   }
@@ -1268,7 +1279,7 @@
         $$('[data-bt]', el).forEach(function (b) { b.onclick = function () { bt = +b.dataset.bt; reC(); }; });
         $$('#myRw [data-tab]').forEach(function (b) { b.onclick = function () { tab = b.dataset.tab; reR(); }; });
         $$('#myRw [data-c]').forEach(function (b) { b.onclick = function () { var c = all().filter(function (x) { return x.id === b.dataset.c; })[0], d = $('#cpD'); if (!c) return; d.innerHTML = panel(c); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
-          $('[data-shut]', d).onclick = function () { d.close(); }; var u = $('[data-use]', d); if (u) u.onclick = function () { var U = LS('fas-coupons-demo', {}); U[c.id] = Date.now(); SV('fas-coupons-demo', U); d.close(); reR(); toast('Used. A coupon is used once.'); }; }; });
+          $('[data-shut]', d).onclick = function () { d.close(); }; var u = $('[data-use]', d); if (u) u.onclick = function () { var U = LS('fas-coupons-demo', {}); U[c.id] = Date.now(); SV('fas-coupons-demo', U); LOG('coupon', c.title || c.t || c.id); d.close(); reR(); toast('Used. A coupon is used once.'); }; }; });
       };
       bind2(); myPage.re = function () { if ($('#myRw')) reR(); };
     };
@@ -1279,7 +1290,7 @@
     var murl = function (u) { u = String(u || ''); return /^https:\/\/[^\s"'<>]+$/i.test(u) || /^[a-z0-9-]+\.html(#[\w-]*)?$/i.test(u) ? u : ''; };
     var msgs = function () { var L = mine(), ST = LS('fas-mailstat', {}); if (!L.length) return '<p class="pg-note t0">' + (acct.alerts.email ? 'No messages yet. News, ticket reminders and match alerts you asked for by email show here too.' : 'Email is switched off in your alerts, so FAS sends you nothing.') + '</p>';
       return L.map(function (m) { var st = ST[m.id] || {}; return '<details class="my-msg' + (st.open ? '' : ' new') + '" data-mid="' + esc(m.id) + '"><summary><b>' + esc(m.subj) + '</b><span>' + esc(m.day || '') + (st.open ? '' : ' · New') + '</span></summary><div><p>' + esc(m.body).replace(/\n/g, '<br>') + '</p>' + (m.btn && murl(m.url) ? '<p><a class="btn navy sm" data-mclick="' + esc(m.id) + '" href="' + esc(murl(m.url)) + '"' + (/^https:/i.test(m.url) ? ' target="_blank" rel="noopener"' : '') + '>' + esc(m.btn) + '</a></p>' : '') + '<small>Sent to your email as well. You get this because of the alerts you chose.</small></div></details>'; }).join(''); };
-    var mnote = function (id, k) { var ST = LS('fas-mailstat', {}); if (!ST[id]) ST[id] = {}; if (!ST[id].open) ST[id].open = Date.now(); if (k === 'click' && !ST[id].click) ST[id].click = Date.now(); SV('fas-mailstat', ST); };
+    var mnote = function (id, k) { var ST = LS('fas-mailstat', {}), mm = mine().filter(function (x) { return x.id === id; })[0], sj = mm ? mm.subj : ''; if (!ST[id]) ST[id] = {}; if (!ST[id].open) LOG('mopen', sj); if (k === 'click' && !ST[id].click) { LOG('mclick', sj); SRC('Email: ' + sj); } if (!ST[id].open) ST[id].open = Date.now(); if (k === 'click' && !ST[id].click) ST[id].click = Date.now(); SV('fas-mailstat', ST); };
     el.addEventListener('toggle', function (e) { var d = e.target; if (d.classList && d.classList.contains('my-msg') && d.open) { mnote(d.dataset.mid, 'open'); d.classList.remove('new'); var sp = $('summary span', d); if (sp) sp.textContent = sp.textContent.replace(' · New', ''); } }, true);
     el.addEventListener('click', function (e) { var a = e.target.closest('[data-mclick]'); if (a) mnote(a.dataset.mclick, 'click'); });
     addEventListener('storage', function (e) { if (e.key === 'fas-mails' && $('#myMsg')) $('#myMsg').innerHTML = msgs(); });
@@ -1319,7 +1330,7 @@
   // A team's alert shows only to a supporter who follows that team; scheduled ones wait for their time. ----
   function ownAlert() { try { var L = JSON.parse(localStorage.getItem('fas-alerts')) || [], seen = +localStorage.getItem('fas-alerts-web') || 0, n = Date.now();
     var a = (Array.isArray(L) ? L : []).filter(function (x) { return x && x.title && +x.at <= n && +x.at > seen && n - x.at < 864e5 && (x.aud === 'all' || !x.aud || (acct.in && acct.teams.indexOf(x.aud) >= 0)); }).sort(function (x, y) { return y.at - x.at; })[0];
-    if (a) { localStorage.setItem('fas-alerts-web', a.at); toast(a.title + (a.body ? ' · ' + a.body : '')); } } catch (e) {} }
+    if (a) { LOG('alert', a.title); SRC('Alert: ' + a.title); localStorage.setItem('fas-alerts-web', a.at); toast(a.title + (a.body ? ' · ' + a.body : '')); } } catch (e) {} }
   setTimeout(ownAlert, 1200); addEventListener('storage', function (e) { if (e.key === 'fas-alerts') ownAlert(); });
   // ---- a story or post from the dashboard: the headline, then its words and photographs in the order the office set ----
   function storyPage() {
