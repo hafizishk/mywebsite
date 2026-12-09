@@ -439,6 +439,9 @@ TOP.refFixtures = function () { var today = new Date(Date.now() + 8 * 36e5).toIS
     L.push({ k: TOP.resKey(lg, g), lg: lg, comp: C.name, date: g.d, time: g.t || '', h: [g.h, C.clubs[g.h] || g.h], a: [g.a, C.clubs[g.a] || g.a], venue: g.v || '' }); }); });
   try { RQ = JSON.parse(localStorage.getItem('fas-refreq')) || []; } catch (e) {}
   (Array.isArray(RQ) ? RQ : []).forEach(function (r) { if (!r || r.status !== 'ok' || !r.date || r.date < today) return; L.push({ k: 'rq|' + r.ref, lg: 'rq', comp: 'Get a referee request', date: r.date, time: r.time || '', h: ['', String(r.teamA || '')], a: ['', String(r.teamB || '')], venue: String(r.venue || ''), n: +r.officials || 1 }); });
+  // matches the office adds by hand (fas-refext): FIFA, AFC and AFF appointments, international friendlies, SPL clubs' friendlies, schools
+  var EX = []; try { EX = JSON.parse(localStorage.getItem('fas-refext')) || []; } catch (e) {}
+  (Array.isArray(EX) ? EX : []).forEach(function (r) { if (!r || !r.id || !r.date || r.date < today) return; L.push({ k: 'ex|' + r.id, lg: 'ext', src: String(r.src || ''), comp: String(r.comp || r.src || 'Added by the office'), date: r.date, time: String(r.time || ''), h: ['', String(r.teamA || '')], a: ['', String(r.teamB || '')], venue: String(r.venue || ''), n: Math.max(1, Math.min(4, +r.n || 4)), need: Math.max(1, Math.min(5, +r.need || 1)) }); });
   return L.sort(function (x, y) { return x.date < y.date ? -1 : x.date > y.date ? 1 : x.time < y.time ? -1 : x.time > y.time ? 1 : 0; }); };
 // Stories the office wrote in the dashboard (fas-posts, newest first), shaped like Latest news items. The home page adds them to its news;
 // the dashboard reads them here so they can be put on the top panels too.

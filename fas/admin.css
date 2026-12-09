@@ -434,3 +434,5 @@ button.cu-h,button.cu-a{min-height:38px;padding:6px 12px;border:1px solid var(--
 @media (max-width:1300px){.rf-p{grid-template-columns:minmax(0,1fr)}}
 
 .rf-n{display:flex;flex-direction:column;gap:5px;margin-top:10px;max-width:260px}.rf-n small{font-size:12px;color:var(--muted)}
+
+.rf-mh .rf-x{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}.rf-mh .rf-x span{display:inline-block;margin-top:0;font-size:12px}.rf-x .lk{margin-left:4px}.rf-xf textarea.in{width:100%;min-height:120px}
