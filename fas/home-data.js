@@ -40,7 +40,7 @@ var TOP = {
     { t: 'Get Involved', groups: [
       ['Play', [['Find a club or academy', null], ['Women’s and girls’ football', 'https://fas.org.sg/women/'], ['Youth and the pathway', 'https://fas.org.sg/youth/'], ['Unleash The Roar!', 'https://www.unleashtheroar.com.sg/'], ['More ways to play', null]]],
       ['Coach', [['Coach education', 'coaching.html'], ['Courses and dates', 'courses.html'], ['Coaching resources', 'https://fas.org.sg/coach-education/coaching-resources/'], ['Academy accreditation', 'https://fas.org.sg/academy-accreditation/']]],
-      ['Referee', [['Referees', 'referees.html'], ['Refereeing Basic Course', 'course.html?id=rbc'], ['Get a referee', 'getref.html'], ['Registered referees', 'referees.html#registered-referees']]],
+      ['Referee', [['Referees', 'referees.html'], ['Refereeing Basic Course', 'course.html?id=rbc'], ['Get a referee', 'getref.html'], ['Registered referees', 'referees.html#registered-referees'], ['Referee portal', 'refportal.html']]],
       ['Supporters', [['Volunteer', 'https://fas.org.sg/about-fas/volunteers/'], ['Your FAS account', null], ['Fan zone', null], ['Membership', 'members.html'], ['Matchday quiz', 'quiz.html']]]
     ] }
   ],
