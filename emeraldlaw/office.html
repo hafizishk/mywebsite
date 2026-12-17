@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Emerald Law demo: office</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cardo:wght@700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="em.css">
+<style>
+body{font-family:Inter,system-ui,sans-serif;background:#fff;font-size:14px;display:flex;flex-direction:column}
+.wrap{flex:1;display:grid;grid-template-columns:210px 1fr;min-height:0}
+nav{background:var(--g);color:#DCEBE7;padding:24px 20px}
+nav .wm{font-weight:800;font-size:17px;color:#fff;letter-spacing:.02em;line-height:1.1;margin-bottom:28px}
+nav button{display:block;padding:9px 0;font-weight:500;font-size:14.5px}
+nav button.on{color:#fff;font-weight:700;border-bottom:2px solid #fff}
+nav a{display:block;margin-top:28px;color:#fff;font-size:13px}
+main{padding:26px 32px 40px;overflow:auto}
+.hd{display:flex;justify-content:space-between;align-items:baseline}
+h1{font-size:25px;font-weight:700;letter-spacing:-.01em}
+.ex{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber)}
+.lead{color:var(--soft);margin-top:6px;max-width:640px;line-height:1.5}
+.cols{display:grid;grid-template-columns:1fr 290px;gap:32px;margin-top:18px;align-items:start}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{text-align:left;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#6b7572;padding:8px 8px 8px 0;border-bottom:1px solid var(--ink);font-weight:600}
+td{padding:12px 8px 12px 0;border-bottom:1px solid #E7E3D8;vertical-align:top}
+tr.r{cursor:pointer}tr.r:hover td{background:#FAF8F2}tr.sel td{background:#F4F0E4}
+td b{font-weight:600}
+.s{font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:#6b7572}
+.s.new{color:var(--red)}.s.ok{color:var(--g)}
+h4{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#6b7572;padding-bottom:8px;border-bottom:1px solid var(--ink);font-weight:600}
+.br{padding:9px 0;border-bottom:1px solid #E7E3D8}
+.br i{display:block;height:8px;background:var(--g);margin-top:5px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #E7E3D8}
+.kv span:first-child{color:var(--soft)}.kv span:last-child{font-weight:600;text-align:right;max-width:60%;overflow-wrap:anywhere}
+.act{margin-top:14px;display:flex;gap:8px}
+.btn{height:40px;padding:0 16px;border-radius:7px;font-weight:700;font-size:13.5px;background:var(--g);color:#fff}
+.btn.b2{background:#fff;color:var(--g);border:1.5px solid var(--g)}
+.fact{display:grid;grid-template-columns:170px 1fr;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid #E7E3D8}
+.fact label{color:var(--soft)}
+.fact input{border:1.5px solid var(--line);border-radius:7px;padding:9px 10px;font-weight:600;width:100%;outline:none}
+.fact input:focus{border-color:var(--g)}
+.sites{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.site{border:1px solid var(--line);background:var(--cream);padding:14px}
+.site h5{font-family:Cardo,Georgia,serif;font-size:17px;color:var(--g);line-height:1.15}
+.site p{font-size:12px;color:var(--soft);margin-top:7px;line-height:1.5}
+.site p b{color:var(--ink);font-weight:600}
+.ev{display:grid;grid-template-columns:22px 1fr auto;gap:10px;padding:11px 0;border-bottom:1px solid #E7E3D8;align-items:center}
+.ev .d{width:12px;height:12px;border-radius:50%;background:var(--g)}
+.ev.next .d{background:transparent;border:2px solid var(--g)}.ev.later{color:var(--soft)}.ev.later .d{background:var(--line)}
+.empty{color:var(--soft);padding:14px 0}
+@media (max-width:900px){.wrap{grid-template-columns:1fr}nav{padding:14px 18px}nav .wm{margin-bottom:10px}nav button{display:inline-block;margin-right:16px}nav a{display:inline-block;margin-top:8px}main{padding:18px}.cols{grid-template-columns:1fr}.sites{grid-template-columns:1fr 1fr}th:nth-child(4),td:nth-child(4),th:nth-child(5),td:nth-child(5){display:none}}
+.feed{margin-top:18px;max-width:860px;border-top:1px solid var(--ink)}
+.it{display:grid;grid-template-columns:150px 1fr auto;gap:18px;padding:16px 0;border-bottom:1px solid #E7E3D8;align-items:start}
+.it .who{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#6b7572;font-weight:600;padding-top:3px}
+.it h3{font-size:15px;font-weight:700}
+.it .meta{font-size:12.5px;color:var(--soft);margin-top:2px}
+.it .dr{margin-top:9px;background:var(--cream);border:1px solid var(--line);padding:11px 13px;font-size:13.5px;line-height:1.5;max-width:520px;overflow-wrap:anywhere}
+.it .bt{display:flex;gap:6px}
+.it .bt button{height:34px;padding:0 12px;border-radius:7px;font-weight:700;font-size:12.5px;border:1.5px solid var(--g);color:var(--g)}
+.it .bt button.go{background:var(--g);color:#fff}
+.it .bt button.x{border-color:var(--line);color:var(--soft)}
+.it.done{opacity:.55}
+.urgent{color:var(--red);font-weight:700}
+</style></head><body>
+<div class="demo"><span>Design demo by Stackform Studios. Example data only. Not the firm's live system.</span><button data-act="reset">Start over</button></div>
+<div class="wrap">
+<nav><div class="wm">EMERALD<br>LAW LLC</div>
+<button data-tab="enq">Enquiries</button><button data-tab="asst">Assistant</button><button data-tab="facts">Fact sheet</button><button data-tab="cases">Cases</button>
+<a href="index.html" target="_blank" rel="noopener">Open the client side</a></nav>
+<main id="main"></main>
+</div>
+<script src="em.js"></script>
+<script>
+(function(){
+var S=EM.load(),esc=EM.esc,M=document.getElementById('main'),tab='enq',sel=0;
+var SEED=[
+ ['Today','Family Lawyer Singapore','Divorce','WhatsApp','Family','New'],
+ ['Today','Emerald Law LLC','Debt recovery','Form','Civil','Replied'],
+ ['Yesterday','Syariah Lawyer SG','Child custody','Call','Family','Consultation booked'],
+ ['Yesterday','Corporate Lawyer Singapore','Shareholder dispute','Form','Corporate','Replied'],
+ ['Monday','Muslim Law Singapore','Faraid','WhatsApp','Family','Consultation booked'],
+ ['Monday','Civil Lawyer SG','Tenancy dispute','Form','Civil','New'],
+ ['Monday','Emerald Law LLC','Drink driving','Call','Criminal','Replied']];
+function rows(){var live=S.enq.map(function(e){return {when:'Just now',site:e.site,about:e.about,how:e.how,team:e.team,status:e.status,name:e.name,slot:e.slot,answers:e.answers||{},live:true}});
+ return live.concat(SEED.map(function(r){return {when:r[0],site:r[1],about:r[2],how:r[3],team:r[4],status:r[5],answers:{}}}))}
+function sc(s){return s==='New'?'s new':(s==='Consultation booked'?'s ok':'s')}
+var TAB={
+enq:function(){var R=rows();if(sel>=R.length)sel=0;var r=R[sel],by={};
+ R.forEach(function(x){by[x.site]=(by[x.site]||0)+1});var mx=Math.max.apply(null,EM.SITES.map(function(s){return by[s]||0}))||1;
+ var ks=Object.keys(r.answers);
+ return '<div class="hd"><h1>Enquiries</h1><span class="ex">Example data</span></div><p class="lead">Every form, call and WhatsApp tap from all six sites. A booking made on the client side shows at the top.</p><div class="cols"><table><tr><th>When</th><th>Came from</th><th>About</th><th>How</th><th>Team</th><th>Status</th></tr>'+
+ R.map(function(x,i){return '<tr class="r'+(i===sel?' sel':'')+'" data-row="'+i+'"><td>'+esc(x.when)+'</td><td><b>'+esc(x.site)+'</b></td><td>'+esc(x.about)+'</td><td>'+esc(x.how)+'</td><td>'+esc(x.team)+'</td><td class="'+sc(x.status)+'">'+esc(x.status)+'</td></tr>'}).join('')+
+ '</table><div><h4>This enquiry</h4><div class="kv"><span>From</span><span>'+esc(r.site)+'</span></div><div class="kv"><span>About</span><span>'+esc(r.about)+'</span></div><div class="kv"><span>Team</span><span>'+esc(r.team)+'</span></div>'+
+ (r.live?'<div class="kv"><span>Name</span><span>'+esc(r.name)+'</span></div><div class="kv"><span>Consultation</span><span>'+esc(r.slot)+'</span></div>'+
+  '<h4 style="margin-top:20px">Before the meeting</h4>'+(ks.length?ks.map(function(k){return '<div class="kv"><span>'+esc(k)+'</span><span>'+esc(r.answers[k])+'</span></div>'}).join(''):'<p class="empty">Questionnaire not sent in yet.</p>')
+  :'<p class="empty">An example row. Book a consultation on the client side to see a real one, with its answers.</p>')+
+ '<h4 style="margin-top:20px">By site</h4>'+EM.SITES.map(function(s){return '<div class="br">'+esc(s)+'<i style="width:'+Math.round((by[s]||0)/mx*100)+'%"></i></div>'}).join('')+'</div></div>'},
+asst:function(){var items=[],b=S.book,n=S.step;
+ if(b){items.push({id:'reply',who:'Intake',h:'First reply drafted',m:'To '+b.name+' · '+b.about,d:'Thank you, '+b.name+'. Your consultation on '+b.slot+' ('+b.mode.toLowerCase()+') is confirmed. Please bring any papers you have on this matter. If the time no longer works, reply here and we will move it.',go:'Approve and send'});
+  var ks=Object.keys(b.answers||{});
+  if(ks.length)items.push({id:'brief',who:'Meeting brief',h:'One-page brief ready for the lawyer',m:b.name+' · '+b.slot,d:ks.map(function(k){return k.replace(/\?$/,'')+': '+b.answers[k]}).join('\n'),urgent:b.answers['Is anything urgent?']==='Yes'||b.answers['Is there a deadline or a court date?']==='Yes',go:'Send to lawyer'})}
+ if(n>0&&n<EM.CASE.length)items.push({id:'update',who:'Case update',h:'Client update drafted',m:'Example case · Divorce',d:'An update on your case: "'+EM.CASE[n-1].toLowerCase()+'" is now done. The next step is '+EM.CASE[n].toLowerCase()+'. You do not need to do anything for now. We will tell you when a date is fixed.',go:'Approve and send'});
+ if(!S.docs.cpf)items.push({id:'chase',who:'Chaser',h:'Reminder drafted: CPF statement',m:'Example case · asked [DATE]',d:'A gentle reminder that we still need your CPF statement for the next step. You can upload it from your phone in the client portal.',go:'Approve and send'});
+ if(!S.paid)items.push({id:'bill',who:'Billing',h:'Payment reminder drafted',m:'Example case · Invoice [NO.]',d:'Invoice [NO.] for [AMOUNT] is still open. You can pay by PayNow in the client portal. Tell us if you would like to talk about it.',go:'Approve and send'});
+ items.push({id:'conflict',who:'Conflict pre-check',h:'Possible match found',m:'New enquiry · Shareholder dispute',d:'The other party named in this enquiry may match a party in an earlier matter. [EXAMPLE] A lawyer should check before anyone replies.',go:'Mark checked'});
+ items.push({id:'article',who:'Articles',h:'Article draft ready',m:'From a lawyer\'s notes · [TITLE]',d:'A first draft for the lawyer to edit. Once approved it goes to the right practice site, with the author and the date.',go:'Open draft'});
+ return '<div class="hd"><h1>Assistant</h1><span class="ex">Example data</span></div><p class="lead">The routine work, drafted and waiting. Nothing goes to a client until a person approves it.</p><div class="feed">'+
+ items.map(function(x){var st=S.asst[x.id];
+  return '<div class="it'+(st?' done':'')+'"><div class="who">'+esc(x.who)+'</div><div><h3>'+esc(x.h)+(x.urgent?' <span class="urgent">· URGENT</span>':'')+'</h3><p class="meta">'+esc(x.m)+'</p><div class="dr">'+esc(x.d).replace(/\n/g,'<br>')+'</div></div>'+
+  (st?'<span class="s'+(st==='ok'?' ok':'')+'">'+(st==='ok'?'Approved':'Discarded')+'</span>':'<div class="bt"><button class="go" data-as="'+x.id+'" data-v="ok">'+esc(x.go)+'</button><button data-act="edit">Edit</button><button class="x" data-as="'+x.id+'" data-v="no">Discard</button></div>')+'</div>'}).join('')+'</div>'},
+facts:function(){var f=EM.facts(S),L={est:'Established',award:'Latest award',reviews:'Google reviews',consult:'First consultation fee',office:'Office number',civil:'Civil and corporate',family:'Family, Syariah, criminal'};
+ return '<div class="hd"><h1>Fact sheet</h1><span class="ex">Example data</span></div><p class="lead">Change a fact once. All six sites, and the client side of this demo, change with it.</p><div class="cols" style="grid-template-columns:420px 1fr"><div>'+
+ Object.keys(L).map(function(k){return '<div class="fact"><label for="f-'+k+'">'+L[k]+'</label><input id="f-'+k+'" data-fact="'+k+'" maxlength="80" value="'+esc(f[k])+'"></div>'}).join('')+
+ '</div><div><h4>On the six sites</h4><div class="sites" id="sites">'+sites(f)+'</div></div></div>'},
+cases:function(){var n=S.step;
+ return '<div class="hd"><h1>Cases</h1><span class="ex">Example case</span></div><p class="lead">The lawyer\'s team marks a step done. The client sees it in the portal at once, with no call to the office.</p><div class="cols" style="grid-template-columns:520px 1fr"><div><h4>Divorce · example client</h4>'+
+ EM.CASE.map(function(c,i){return '<div class="ev'+(i<n?'':(i===n?' next':' later'))+'"><div class="d"></div><div><b>'+esc(c)+'</b></div><span class="s'+(i<n?' ok':'')+'">'+(i<n?'Done':(i===n?'Next':'To come'))+'</span></div>'}).join('')+
+ '<div class="act"><button class="btn" data-act="adv"'+(n>=EM.CASE.length?' disabled style="opacity:.4"':'')+'>Mark "'+esc(EM.CASE[Math.min(n,EM.CASE.length-1)])+'" done</button><button class="btn b2" data-act="undo">Undo</button></div></div>'+
+ '<div><h4>From the client</h4><div class="kv"><span>CPF statement</span><span>'+(S.docs.cpf?'Received':'Waiting')+'</span></div><div class="kv"><span>Payslips, last 3 months</span><span>'+(S.docs.pay?'Received':'Waiting')+'</span></div><div class="kv"><span>Invoice [NO.]</span><span>'+(S.paid?'Paid':'Not paid')+'</span></div></div></div>'}
+};
+function sites(f){return EM.SITES.map(function(s){return '<div class="site"><h5>'+esc(s)+'</h5><p>Established <b>'+esc(f.est)+'</b><br><b>'+esc(f.award)+'</b><br><b>'+esc(f.reviews)+' reviews</b> on Google<br>First consultation: <b>'+esc(f.consult)+'</b><br>Call <b>'+esc(f.office)+'</b></p></div>'}).join('')}
+function draw(){try{M.innerHTML=TAB[tab]()}catch(e){M.innerHTML='<h1>Something went wrong.</h1>'}
+ document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===tab)})}
+document.addEventListener('click',function(e){var t=e.target.closest('[data-tab],[data-row],[data-act],[data-as]');if(!t)return;var d=t.dataset;
+ if(d.as){S=EM.load();S.asst[d.as]=d.v;EM.save(S);return draw()}
+ if(d.act==='edit'){t.textContent='Editing opens here';return}
+ if(d.tab){tab=d.tab;return draw()}
+ if(d.row!==undefined){sel=+d.row;return draw()}
+ if(d.act==='adv'&&S.step<EM.CASE.length){S=EM.load();S.step++;EM.save(S);draw()}
+ if(d.act==='undo'&&S.step>0){S=EM.load();S.step--;EM.save(S);draw()}
+ if(d.act==='reset'){EM.reset();S=EM.load();sel=0;draw()}});
+document.addEventListener('input',function(e){var k=e.target.dataset.fact;if(!k)return;S=EM.load();S.facts[k]=e.target.value.slice(0,80);EM.save(S);var el=document.getElementById('sites');if(el)el.innerHTML=sites(EM.facts(S))});
+window.addEventListener('storage',function(){S=EM.load();if(tab!=='facts'||!document.activeElement||!document.activeElement.dataset.fact)draw()});
+draw();
+})();
+</script>
+</body></html>

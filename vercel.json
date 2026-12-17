@@ -92,6 +92,19 @@
           "value": "public, max-age=0, must-revalidate"
         }
       ]
+    },
+    {
+      "source": "/emeraldlaw(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
     }
   ],
   "redirects": [
@@ -133,6 +146,21 @@
     {
       "source": "/fas/",
       "destination": "/fas/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/emeraldlaw",
+      "destination": "/emeraldlaw/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/emeraldlaw/",
+      "destination": "/emeraldlaw/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/emeraldlaw/office",
+      "destination": "/emeraldlaw/office.html",
       "permanent": false
     }
   ],
