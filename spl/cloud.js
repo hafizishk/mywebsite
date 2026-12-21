@@ -138,10 +138,30 @@ var SPLCLOUD = (function () {
   }
 
   // staff sign-in (admin only): an email and password made in Supabase > Authentication, listed in spl_admins
+  // is this login on the staff list? spl_is_staff (migration 0015) answers before the two-step code; until 0015 runs, spl_is_admin does
+  async function isStaff() { const r = await sb.rpc('spl_is_staff'); return r.error && /spl_is_staff|PGRST202|Could not find/i.test(r.error.message + (r.error.code || '')) ? sb.rpc('spl_is_admin') : r; }
+  // two-step sign-in (Hafiz, 21 Dec, option B): a code from an authenticator app after the password
+  async function mfaState() {
+    if (!on) return { need: null };
+    try { const { data: lv } = await sb.auth.mfa.getAuthenticatorAssuranceLevel(); if (lv && lv.currentLevel === 'aal2') return { need: null };
+      const { data, error } = await sb.auth.mfa.listFactors(); if (error) return { need: null, err: error.message };
+      const ok = (data.totp || []).filter(f => f.status === 'verified'); return ok.length ? { need: 'code', factorId: ok[0].id } : { need: 'setup' }; }
+    catch (e) { return { need: null, err: e.message }; }
+  }
+  async function mfaEnroll() {
+    try { const { data: l } = await sb.auth.mfa.listFactors(); for (const f of ((l && l.all) || []).filter(f => f.factor_type === 'totp' && f.status !== 'verified')) await sb.auth.mfa.unenroll({ factorId: f.id });
+      const { data, error } = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'SPL Admin ' + new Date().toISOString().slice(0, 10) });
+      if (error) return { error: error.message }; return { factorId: data.id, qr: data.totp.qr_code, secret: data.totp.secret }; }
+    catch (e) { return { error: e.message }; }
+  }
+  async function mfaVerify(factorId, code) {
+    const { error } = await sb.auth.mfa.challengeAndVerify({ factorId, code: String(code).replace(/\D/g, '').slice(0, 6) });
+    return error ? { ok: false, msg: /invalid|expired/i.test(error.message) ? 'That code didn\'t match. Codes change every 30 seconds: type the one showing now.' : error.message } : { ok: true };
+  }
   async function checkAdmin() {
     if (!on) return false; const { data: ss } = await sb.auth.getSession(), u = { user: ss && ss.session ? ss.session.user : null }; ST.email = u.user ? u.user.email : '';
     if (!ST.email) { ST.admin = false; emit(); return false; }
-    let r0 = await sb.rpc('spl_is_admin'); if (r0.error) { await new Promise(res => setTimeout(res, 1500)); r0 = await sb.rpc('spl_is_admin'); } const { data, error } = r0; ST.admin = !error && data === true;
+    let r0 = await isStaff(); if (r0.error) { await new Promise(res => setTimeout(res, 1500)); r0 = await isStaff(); } const { data, error } = r0; ST.admin = !error && data === true;
     if (ST.admin) { const r = await sb.from('spl_admins').select('name').eq('user_id', u.user.id).maybeSingle(); ST.name = r.data && r.data.name ? r.data.name : ''; }
     emit(); return ST.admin;
   }
@@ -155,5 +175,5 @@ var SPLCLOUD = (function () {
   async function signOut() { if (on) await sb.auth.signOut(); ST.admin = false; ST.email = ''; emit(); }
 
   if (on) { pull(); subscribe(); checkAdmin(); window.addEventListener('online', pull); document.addEventListener('visibilitychange', () => { if (!document.hidden) pull(); }); }
-  return { on, state: ST, onChange: f => listeners.push(f), pull, save, log, flush, pullEvents, pullAudit, device, vote, voteCounts, guess, crowdCount, crowdWinner, crowdMine, writeReport, readSheet, reels, sendPush, signIn, signOut, checkAdmin };
+  return { on, state: ST, onChange: f => listeners.push(f), pull, save, log, flush, pullEvents, pullAudit, device, vote, voteCounts, guess, crowdCount, crowdWinner, crowdMine, writeReport, readSheet, reels, mfaState, mfaEnroll, mfaVerify, sendPush, signIn, signOut, checkAdmin };
 })();

@@ -990,6 +990,39 @@
   // ---------- staff sign-in (backend.js set): only logins on the FAS staff list get past this ----------
   const CL = window.SPLCLOUD || { on: false, state: { status: 'demo' } };
   A.authed = !CL.on; A.checking = CL.on;
+  // two-step sign-in (Hafiz, 21 Dec, option B): set up once with an authenticator app (steps beside the QR code), then a code at every sign-in
+  function mfaPage() {
+    const M = A.mfa, head = `<div class="sihead"><span class="spl-h" role="img" aria-label="Singapore Premier League"></span><span class="lbl">Admin</span></div>`;
+    const field = `<label class="lbl" for="mfaC">6-digit code</label><input id="mfaC" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123 456" class="mfac">
+      ${A.siErr ? `<p class="err">${E(A.siErr)}</p>` : ''}`;
+    const foot = `<p class="sinote">Lost your phone? Ask whoever manages staff logins to reset your two-step sign-in. <button class="lnk" type="button" data-signout="1">Sign out</button></p>`;
+    if (M.step === 'code') return `<div class="sibg"><span></span><span></span><span></span><span></span></div><form class="signin" id="mfaForm" novalidate>${head}<h1>Enter your code</h1>
+      <p class="sinote" style="margin:0 0 6px">Open your authenticator app and type the 6-digit code for SPL Admin.</p>${field}
+      <button class="btn" type="submit" ${A.siBusy ? 'disabled' : ''}>${A.siBusy ? 'Checking…' : 'Sign in'}</button>${foot}</form>`;
+    if (M.step === 'off') return `<div class="sibg"><span></span><span></span><span></span><span></span></div><div class="signin">${head}<h1>Two-step sign-in</h1>
+      <p class="sinote">It couldn't be set up: ${E(M.msg || '')}. Two-step sign-in may not be switched on in Supabase yet (Authentication, Multi-factor).</p>
+      <button class="btn" type="button" data-mfaskip="1">Continue for now</button>${foot}</div>`;
+    const key = String(M.secret || '').replace(/(.{4})/g, '$1 ').trim();
+    return `<div class="sibg"><span></span><span></span><span></span><span></span></div><form class="signin wide" id="mfaForm" novalidate>${head}<h1>Two-step sign-in</h1>
+      <div class="mfagrid"><ol><li>Install Google Authenticator or Microsoft Authenticator on your phone.</li><li>In the app, add an account and scan the code on the right.</li><li>Type the 6-digit code it shows below.</li></ol>
+      <span class="mfaqr">${/^data:image\/svg\+xml/.test(M.qr || '') ? `<img src="${E(M.qr)}" alt="QR code to scan with your authenticator app">` : ''}</span></div>
+      <p class="sinote" style="margin:0">Can't scan? Type this key: <b class="mfakey">${E(key)}</b></p>${field}
+      <button class="btn" type="submit" ${A.siBusy ? 'disabled' : ''}>${A.siBusy ? 'Checking…' : 'Turn on'}</button>
+      <p class="sinote">After this, every sign-in asks for a code from the app. <button class="lnk" type="button" data-signout="1">Sign out</button></p></form>`;
+  }
+  // after the password (or on opening with a saved login): ask for the code, or set it up
+  async function afterStaff() {
+    const m = await CL.mfaState();
+    if (m.need === 'code') { A.mfa = { step: 'code', factorId: m.factorId }; return false; }
+    if (m.need === 'setup') { const e = await CL.mfaEnroll(); A.mfa = e.error ? { step: 'off', msg: e.error } : { step: 'setup', factorId: e.factorId, qr: e.qr, secret: e.secret }; return false; }
+    A.mfa = null; return true;
+  }
+  async function doMfa() {
+    const code = val('mfaC'); if (!/^\d{6}$/.test(code.replace(/\D/g, ''))) { A.siErr = 'Type the 6 digits from your authenticator app.'; render(); return; }
+    A.siBusy = true; A.siErr = ''; render(); const r = await CL.mfaVerify(A.mfa.factorId, code); A.siBusy = false;
+    if (!r.ok) { A.siErr = r.msg; render(); return; }
+    A.mfa = null; A.authed = true; await CL.checkAdmin(); await CL.pull(); await CL.pullEvents(); await loadAudit(); D = SPLSTORE.read(); render();
+  }
   function signinPage() {
     return `<div class="sibg"><span></span><span></span><span></span><span></span></div>
       <form class="signin" id="siForm" novalidate><div class="sihead"><span class="spl-h" role="img" aria-label="Singapore Premier League"></span><span class="lbl">Admin</span></div>
@@ -1032,6 +1065,7 @@
     try { const u = new URL(location.href); if (u.searchParams.get('page') !== A.page) { u.searchParams.set('page', A.page); history.replaceState(null, '', u); } } catch (e) {}
     document.body.dataset.look = A.look;
     root.classList.toggle('si', !!(CL.on && (A.checking || !A.authed)));
+    if (CL.on && !A.checking && !A.authed && A.mfa) { root.innerHTML = mfaPage(); const c = document.getElementById('mfaC'); if (c) c.focus(); return; }
     if (CL.on && (A.checking || !A.authed)) { root.innerHTML = A.checking ? '<div class="sibg"><span></span><span></span><span></span><span></span></div><div class="signin"><p class="sinote">Checking your sign-in…</p></div>' : signinPage(); return; }
     const liveNow = ROUND.some(i => { if (stale(i)) return false; const p = (D.live[i] || {}).phase; return p === '1H' || p === '2H' || p === 'HT'; });
     const keep = document.scrollingElement.scrollTop, focusQ = document.activeElement && document.activeElement.id === 'gq', caret = focusQ ? document.activeElement.selectionStart : 0;
@@ -1067,13 +1101,14 @@
     A.siBusy = true; A.siErr = ''; render();
     const r = await CL.signIn(A.siEmail, pw); A.siBusy = false;
     if (!r.ok) { A.siErr = r.msg; render(); return; }
+    A.siErr = ''; if (!(await afterStaff())) { render(); return; }
     A.authed = true; await CL.pull(); await CL.pullEvents(); await loadAudit(); D = SPLSTORE.read(); render();
   }
   document.addEventListener('keydown', e => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { const el = document.getElementById('gq'); if (el) { e.preventDefault(); el.focus(); el.select(); } }
     if (e.target.id === 'gq' && e.key === 'Escape') { A.q = ''; render(); }
     if (e.target.id === 'gq' && e.key === 'Enter') { const b = document.querySelector('.sdrop button'); if (b) b.click(); } });
-  root.addEventListener('submit', e => { if (e.target.id === 'siForm') { e.preventDefault(); if (!A.siBusy) doSignIn(); } });
+  root.addEventListener('submit', e => { if (e.target.id === 'siForm') { e.preventDefault(); if (!A.siBusy) doSignIn(); } if (e.target.id === 'mfaForm') { e.preventDefault(); if (!A.siBusy) doMfa(); } });
   root.addEventListener('click', e => {
     { const gi = e.target.closest('[data-gi]'); if (gi && +gi.dataset.gi !== A.live) { A.live = +gi.dataset.gi; } }
     { const st = e.target.closest('[data-starter]'); if (st) { const p = PUSH_STARTERS[+st.dataset.starter]; A.pushPre = { title: p[0], body: p[1] }; A.pushAud = val('pAud') || A.pushAud; render(); return; } }
@@ -1087,7 +1122,8 @@
         const s = [0, 0]; L.ev.forEach(x => { if (x[3] === 'G') s[x[4] === m[2] ? 0 : 1]++; });
         livePush(D2, i, `NO GOAL ❌ ${short(m[2])} ${s[0]}–${s[1]} ${short(m[3])}`, `VAR rules out ${pname(ev[8] || ev[4], ev[5])}'s goal for ${why}.`); });
       A.varEv = null; flash('Goal ruled out. The score is corrected and fans are told.'); render(); return; } }
-    if (e.target.closest('[data-signout]')) { CL.signOut().then(() => { A.authed = false; render(); }); return; }
+    if (e.target.closest('[data-signout]')) { CL.signOut().then(() => { A.authed = false; A.mfa = null; A.siErr = ''; render(); }); return; }
+    if (e.target.closest('[data-mfaskip]')) { A.mfa = null; A.authed = true; CL.pull().then(() => { D = SPLSTORE.read(); render(); }); return; }
 
     const t = e.target.closest('[data-lupub],[data-luclear],[data-mtab],[data-mtone],[data-mshare],[data-mstate],[data-mmute],[data-mwadd],[data-mwdel],[data-mpdf],[data-mvopen],[data-mvclose],[data-mvsave],[data-fxf],[data-fxmw],[data-realload],[data-cleartest],[data-demoset],[data-democlear],[data-jump],[data-ntedit],[data-ntdel],[data-ntpick],[data-mwprev],[data-roundup],[data-airound],[data-pmai],[data-noteadd],[data-notedel],[data-pmopen],[data-pmre],[data-pmadd],[data-pmpub],[data-pmsend],[data-storydraft],[data-nwhen],[data-calwk],[data-picdel],[data-picmv],[data-picframe],[data-page],[data-console],[data-live],[data-phase],[data-nudge],[data-resetmatch],[data-evtype],[data-evteam],[data-addev],[data-delev],[data-reloadphone],[data-newnews],[data-editnews],[data-savenews],[data-lead],[data-delnews],[data-notifynews],[data-sendpush],[data-gotm],[data-savegotm],[data-addgoal],[data-delgoal],[data-savesp],[data-savept],[data-ptclear],[data-clearstats],[data-resetall],[data-ptlook],[data-audwho],[data-audsec],[data-audreload],[data-undo],[data-setlook],[data-back],[data-crowdpub],[data-crowdedit],[data-mocknum],[data-multi],[data-mpick],[data-qadd],[data-qclose],[data-newmenu],[data-qnews],[data-dial],[data-gonews],[data-awm],[data-awback],[data-awall],[data-awnew],[data-awdel],[data-awp],[data-awg],[data-awopen],[data-awclose],[data-awstory],[data-potmok],[data-shopnew],[data-shopedit],[data-shopfil],[data-shopmore],[data-shopstoreopen],[data-shopsave],[data-shopclose],[data-shopdel],[data-shopmv],[data-spicdel],[data-spicmv],[data-shopstore]');
     if (!t && A.newOpen && !e.target.closest('.nmenu')) { A.newOpen = false; render(); return; }
@@ -1462,7 +1498,7 @@
   const q = new URLSearchParams(location.search); if (q.get('game') && SPL.matches[+q.get('game')]) { A.page = 'matchday'; A.live = +q.get('game'); A.multi = null; } else if (q.get('multi')) { A.page = 'matchday'; A.multi = q.get('multi').split(',').map(Number); A.live = A.multi[0]; } if (q.get('page') && PAGES[q.get('page')]) A.page = q.get('page');
    if (!CL.on) loadAudit().then(render);
   if (CL.on) {
-    CL.checkAdmin().then(ok => { A.checking = false; A.authed = ok; if (ok) { CL.pullEvents().then(() => { if (A.page === 'analytics' || A.page === 'overview') render(); }); loadAudit().then(render); } D = SPLSTORE.read(); render(); });
+    CL.checkAdmin().then(async ok => { if (ok) ok = await afterStaff(); A.checking = false; A.authed = ok; if (ok) { CL.pullEvents().then(() => { if (A.page === 'analytics' || A.page === 'overview') render(); }); loadAudit().then(render); } D = SPLSTORE.read(); render(); });
     CL.onChange(() => { const el = root.querySelector('.who .cs'); if (el) el.outerHTML = statusLine(); });
     setInterval(() => { if (A.authed && A.page === 'votes' && !document.activeElement.matches('input,textarea,select')) { Object.keys(AWV).forEach(k => { delete AWV[k]; }); render(); } if (A.authed && ['overview', 'activity'].includes(A.page)) loadAudit(); if (A.authed && ['analytics', 'overview'].includes(A.page)) CL.pullEvents().then(ok => { if (ok && !document.activeElement.matches('input,textarea,select')) render(); }); }, 30000);
   }

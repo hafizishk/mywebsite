@@ -444,3 +444,12 @@ body.adm:not([data-look=light]) .frm-box{background:#14163C}
 .main.bare{padding:10px;gap:12px}
 .main.bare>.ph,.main.bare>.panel.demo,.main.bare>.panel.lr~.tabs,.main.bare>.tabs,.main.bare .phone-cap,.main.bare .phone{display:none}
 #adm.bare{display:block;padding:0;min-height:0}
+
+/* two-step sign-in (Hafiz, 21 Dec, option B) */
+.signin.wide{width:560px}
+.mfagrid{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:start}
+.mfagrid ol{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:10px;font:500 14px/1.45 'Inter',sans-serif;color:#DCDAF0}
+.mfaqr{width:150px;height:150px;background:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden}.mfaqr img{width:138px;height:138px}
+.mfakey{font-family:ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#fff;word-break:break-all}
+.signin .mfac{letter-spacing:.25em;font-size:20px}
+.signin .lnk{background:none;border:0;padding:0;color:#fff;text-decoration:underline;font:inherit;cursor:pointer}
