@@ -141,6 +141,23 @@
   ];
   // the SPL channel's highlights (youtube.com/@sgpremierleague), sent by Hafiz; one per match, keyed by match index
   const SPLVID = [
+    // Matchweeks 7 and 8 (Hafiz, 21 Dec: "add the highlights when i click onto the results"), from the SPL channel
+    { id: 'dr5QdmONbbQ', k: 'SPL', title: 'Relentless defending on display! | Young Lions vs Lion City Sailors', date: '29 Nov', mi: 31, len: '6:23' },
+    { id: '_x3n88ucQis', k: 'SPL', title: 'Shah Shahiran seals the win for Stags! | Tampines Rovers vs FC Jurong', date: '29 Nov', mi: 30, len: '4:54' },
+    { id: 'rHatnXZ0vR8', k: 'SPL', title: 'Defences come out on top! | Balestier Khalsa vs Hougang United', date: '28 Nov', mi: 29, len: '6:08' },
+    { id: 'IA-ciWyIxLQ', k: 'SPL', title: 'Eagles dominated the Jaguars! | Geylang International vs Tanjong Pagar United', date: '27 Nov', mi: 28, len: '7:43' },
+    { id: '2jwDrwxJ_vg', k: 'SPL', title: 'Sailors spark a second-half riot! | Lion City Sailors vs Geylang International', date: '22 Nov', mi: 27, len: '6:20' },
+    { id: 'eW2CQKHAAs0', k: 'SPL', title: 'Unstoppable Stags on fire! | Hougang United vs Tampines Rovers', date: '22 Nov', mi: 26, len: '5:30' },
+    { id: 'M-evG2KENFM', k: 'SPL', title: 'Jaguars overpower Young Lions in a thriller! | Young Lions vs Tanjong Pagar United', date: '21 Nov', mi: 25, len: '5:13' },
+    { id: 's7TfKG_7aPE', k: 'SPL', title: 'Daniel Goh brace in vain as FC Jurong edge thriller! | FC Jurong vs Balestier Khalsa', date: '20 Nov', mi: 24, len: '5:33' },
+    { id: '8A2sbOxC90s', k: 'SPL', kind: 'Post-match', title: 'Post-Match: Young Lions vs Lion City Sailors', date: '29 Nov', mi: 31 },
+    { id: '8_eK1tUqTZs', k: 'SPL', kind: 'Post-match', title: 'Post-Match: Tampines Rovers vs FC Jurong', date: '29 Nov', mi: 30 },
+    { id: '2-xPZF9GRL0', k: 'SPL', kind: 'Post-match', title: 'Post-Match: Balestier Khalsa vs Hougang United', date: '28 Nov', mi: 29 },
+    { id: 'N-Do9Ig_oZ4', k: 'SPL', kind: 'Post-match', title: 'Post-Match: Geylang International vs Tanjong Pagar United', date: '27 Nov', mi: 28 },
+    { id: 'Eu_I1qFrVZ0', k: 'SPL', kind: 'Post-match', title: 'Post-Match: Lion City Sailors vs Geylang International', date: '22 Nov', mi: 27 },
+    { id: 'SLvF35tkc9M', k: 'SPL', kind: 'Post-match', title: 'Post-Match: Hougang United vs Tampines Rovers', date: '22 Nov', mi: 26 },
+    { id: 'e2Ixnh7q-64', k: 'SPL', kind: 'Post-match', title: 'Post-Match: Young Lions vs Tanjong Pagar United', date: '21 Nov', mi: 25 },
+    { id: 'QaKUmjAuSF4', k: 'SPL', kind: 'Post-match', title: 'Post-Match: FC Jurong vs Balestier Khalsa', date: '20 Nov', mi: 24 },
     { id: 'q5OX72Mnf58', k: 'SPL', title: 'Sailors run riot with a four goal clean sheet! | Balestier Khalsa vs Lion City Sailors', date: '1 Nov', mi: 22 },
     { id: 'x53eqDIec5o', k: 'SPL', title: 'An eastern derby draw to remember! | Tampines Rovers vs Geylang International', date: '1 Nov', mi: 23 },
     { id: 'A32RF61a_5E', k: 'SPL', title: 'Hisatoshi brace seals first win of the season! | Hougang United vs Young Lions', date: '31 Oct', mi: 21, len: '8:53' },
@@ -240,7 +257,7 @@
         <span style="font-size:11px;color:var(--muted)">Every SPL match streams live on meWATCH.</span></div>
       ${igRow()}
       ${moments()}
-      <div style="display:flex;flex-direction:column;gap:12px">${sec('SPL channel', '', '<span class="lbl">Matchweeks 5–6</span>')}${SPLVID.map(hlCardV).join('')}${VIDEOS.filter(v => !hlFor(v.mi)).map(v => videoCard(v, 0, 196)).join('')}<a class="btn2" href="https://www.youtube.com/@sgpremierleague/videos" target="_blank" rel="noopener" style="width:100%;box-sizing:border-box">All videos on the SPL channel ↗</a></div>`;
+      <div style="display:flex;flex-direction:column;gap:12px">${sec('SPL channel', '', '<span class="lbl">Matchweeks 5–8</span>')}${SPLVID.map(hlCardV).join('')}${VIDEOS.filter(v => !hlFor(v.mi)).map(v => videoCard(v, 0, 196)).join('')}<a class="btn2" href="https://www.youtube.com/@sgpremierleague/videos" target="_blank" rel="noopener" style="width:100%;box-sizing:border-box">All videos on the SPL channel ↗</a></div>`;
   }
   // what FAS's office sets in the admin (store.js): news, lead story, votes, sponsors, partners, live console, pushes
   let STORE = SPLSTORE.read();
@@ -250,7 +267,7 @@
   // listed beside the office's; a story the office already carries (same title) is shown once, the office's copy
   const FEED = (() => { try { return JSON.parse(localStorage.getItem('spl-feeds') || '{}') || {}; } catch (e) { return {}; } })();
   const feedNews = st => (Array.isArray(st) ? st : []).filter(x => x && /^[a-z0-9-]{8,120}$/.test(x.slug || '') && /^\d{4}-\d\d-\d\d$/.test(x.date || '') && typeof x.title === 'string' && x.title && typeof x.body === 'string')
-    .slice(0, 20).map(x => ({ id: 'sg:' + x.slug, tag: ['Roundup', 'Preview', 'Review', 'News'].includes(x.tag) ? x.tag : 'News', date: x.date, title: x.title.slice(0, 160), dek: String(x.dek || '').slice(0, 220),
+    .slice(0, 20).map(x => ({ id: 'sg:' + x.slug, tag: ['Roundup', 'Preview', 'Review', 'News'].includes(x.tag) ? x.tag : 'News', date: x.date, title: x.title.slice(0, 160), dek: (d => d.length >= 200 ? d.slice(0, 200).replace(/\s+\S*$/, '') + '…' : d)(String(x.dek || '')), // cut at a word, not mid-word
       body: x.body.slice(0, 20000), img: x.img === `assets/news/sg/${x.slug}.jpg` ? x.img : '', src: `https://spl.sg/news/${x.slug}/`, status: 'live' }));
   const feedPosts = ps => (Array.isArray(ps) ? ps : []).filter(x => x && /^[A-Za-z0-9_-]{5,40}$/.test(x.code || '')).slice(0, 12)
     .map(x => ({ code: x.code, kind: ['post', 'carousel', 'reel'].includes(x.kind) ? x.kind : 'post', cap: String(x.cap || '').slice(0, 140), img: `assets/instagram/${x.code}.jpg` }));
@@ -296,6 +313,16 @@
     <div style="display:flex;flex-direction:column;align-items:center"><span class="d mono" style="font-size:${r.sc === 'VS' ? 14 : 20}px;line-height:1">${r.sc}</span><span class="lbl" style="font-size:9px;text-align:center;line-height:1.3;${r.live ? 'color:#FF6B71' : ''}">${r.live ? `<span data-clock="${r.id}">${r.L.clock}</span>` : r.status}</span></div>
     <div style="display:flex;align-items:center;gap:8px;justify-content:flex-end"><span style="font-size:13px;font-weight:600;text-align:right">${r.aname}</span>${crest(r.away, 26)}</div>
   </button>`;
+  // results as FC menu cards (Hafiz, 21 Dec, "do the same fc cards in the app", as on the site, option D with scorers): the two
+  // clubs' colours as a wash with light streaks, clubs and score top left, both crests split by a thin rule, scorers per side,
+  // then date and ground. The newest card wears the white border. SPL 2's cards have no scorers (FAS publishes none).
+  const FDC = { TAM: '#C9A400', TPU: '#4A1822', HGU: '#E0831A', JUR: '#E0601A' }, fdc = k => FDC[k] || C[k].c;
+  const fdBy = (m, goals, k) => { const by = {}; goals.map(g => ogMark(m, g)).filter(g => g.team === k).forEach(g => { const n = backName(g.name.replace(/ \((og|pen)\)/, '')) + (/\(og\)/.test(g.name) ? ' (og)' : /\(pen\)/.test(g.name) ? ' (pen)' : ''); (by[n] = by[n] || []).push(g.min); });
+    return Object.keys(by).map(n => `${E(n)} ${by[n].join(', ')}`).join(', '); };
+  const fdCard = c => `<${c.id != null ? `button data-match="${c.id}"` : 'div'} class="fdc" style="--h:${fdc(c.h)};--a:${fdc(c.a)}"><span class="fdc-h">${short(c.h)} /<br>${short(c.a)}</span><span class="fdc-l">${c.st}</span><span class="fdc-v">${c.sc}</span>
+    <span class="fdc-m">${crest(c.h, 62)}<s></s>${crest(c.a, 62)}</span>${c.by && (c.by[0] || c.by[1]) ? `<span class="fdc-g"><span>${c.by[0] || '–'}</span><span>${c.by[1] || '–'}</span></span>` : ''}<span class="fdc-f"><span>Date</span><span>Ground</span><b>${c.date}</b><b>${E(c.ground.replace(/ Stadium$/, ''))}</b></span></${c.id != null ? 'button' : 'div'}>`;
+  const fdOf = r => { const m = SPL.matches[r.id], gl = r.L && r.L.started ? simGoals(r.id, r.L) : realGoals(m);
+    return fdCard({ id: r.id, h: r.home, a: r.away, st: r.status, sc: r.sc.replace('–', ' – '), date: r.when, ground: r.venue, by: [fdBy(m, gl, r.home), fdBy(m, gl, r.away)] }); };
   const scorersLine = (r, side) => { if (!r.L || !r.L.started) return ''; const k = side ? r.away : r.home; const g = r.L.fired.filter(e => e[3] === 'G' && e[4] === k).map(e => `${backName(sname(e[8] || k, e[5]))}${e[7] === 'og' ? ' (og)' : ''} ${minLabel(e[1], e[2])}`); return g.length ? `<span style="font-size:11px;color:var(--muted);text-align:center;line-height:1.4">${g.join(', ')}</span>` : ''; };
   // Home's match card (Hafiz, 8 Nov, option A): the two clubs' colours split on the diagonal, the kick-off time (or the
   // score once it starts) between the crests, and each club's last five league results under the positions.
@@ -452,7 +479,7 @@
 
   // ---------- screens ----------
   const pmonthCard = () => { const M = PMONTH, mine = P.votes[M.key];
-    return `<button class="card" data-go="pmonth" style="position:relative;overflow:hidden;padding:16px;display:flex;flex-direction:column;gap:8px;cursor:pointer;text-align:left;color:var(--ink);width:100%;min-height:150px"><span style="position:absolute;right:-6px;bottom:0;display:flex;gap:0">${M.list.slice(0, 3).map(x => photoOf(x.team, x.n) ? `<img src="${photoOf(x.team, x.n)}" alt="" style="height:112px;width:auto;margin-left:-30px">` : '').join('')}</span><div class="lbl" style="position:relative;color:#C9A227">Player of the Month · ${M.month}</div><span class="d" style="position:relative;font-size:20px;line-height:1;max-width:44%">${mine ? 'See how the vote stands' : 'Five players. One vote.'}</span><span class="lbl" style="position:relative">${mine ? 'Voted' : 'Closes ' + fmtDate(M.closes)}</span></button>`; };
+    return `<button class="card" data-go="pmonth" style="position:relative;overflow:hidden;padding:16px;display:flex;flex-direction:column;gap:8px;cursor:pointer;text-align:left;color:var(--ink);width:100%;min-height:150px"><span style="position:absolute;right:-6px;bottom:0;display:flex;gap:0">${M.list.slice(0, 3).map(x => photoOf(x.team, x.n) ? `<img src="${photoOf(x.team, x.n)}" alt="" style="height:112px;width:auto;margin-left:-30px">` : '').join('')}</span><div class="lbl" style="position:relative;color:#C9A227">Player of the Month · ${E(M.month)}</div><span class="d" style="position:relative;font-size:20px;line-height:1;max-width:44%">${mine ? 'See how the vote stands' : 'Five players. One vote.'}</span><span class="lbl" style="position:relative">${mine ? 'Voted' : 'Closes ' + fmtDate(M.closes)}</span></button>`; };
   // Me (Hafiz, 5 Nov): your initial on your club's colour, ringed in its second colour. Opens your profile and settings.
   // Me with an XP ring (Hafiz, 9 Nov, option A): XP from what the fan really does in the app, a level every 200 XP.
   // Days opened 10 · a vote 50 · a club followed 20 · a game's alerts or calendar 15 · a ticket 100.
@@ -493,10 +520,10 @@
     return head + favStrip + moments() + igRow() +
       (demo ? heroCard(tonight[1], 'First against second. Geylang unbeaten; Tampines a perfect four from four. Winner sleeps top.') +
         heroCard(tonight[0], 'Champions on three straight league wins; the Tigers are unbeaten in three.')
-      : tonight.map(r => heroCard(r, (storyFor(r.id, 'Preview') || {}).dek ? E(storyFor(r.id, 'Preview').dek) : 'The first of four this weekend. On Sunday the Sailors host leaders Geylang at Jalan Besar.')).join('') + weekendCard(weekend)) + `<button class="rowlink" data-go="awards" style="display:flex;flex-direction:column;gap:8px;text-align:left;color:var(--ink)"><span style="display:flex;justify-content:space-between;align-items:baseline"><span class="d" style="font-size:20px">${PMONTH.month} awards</span><span class="lbl">Vote now →</span></span>${awardsGraphic()}</button>` +
+      : tonight.map(r => heroCard(r, (storyFor(r.id, 'Preview') || {}).dek ? E(storyFor(r.id, 'Preview').dek) : 'The first of four this weekend. On Sunday the Sailors host leaders Geylang at Jalan Besar.')).join('') + weekendCard(weekend)) + `<button class="rowlink" data-go="awards" style="display:flex;flex-direction:column;gap:8px;text-align:left;color:var(--ink)"><span style="display:flex;justify-content:space-between;align-items:baseline"><span class="d" style="font-size:20px">${E(PMONTH.month)} awards</span><span class="lbl">Vote now →</span></span>${awardsGraphic()}</button>` +
       `<div style="display:flex;flex-direction:column;gap:10px">
         <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="d" style="font-size:20px">Latest results</span><button class="rowlink" data-mw="${latest.length ? latest[0].mw : 6}" data-go="matches" style="color:var(--muted);font:600 12px 'Inter',sans-serif;width:auto">Matchweek ${latest.length ? latest[0].mw : 6} →</button></div>
-        <div class="scroll" style="display:flex;gap:10px;overflow-x:auto;margin:0 -20px;padding:0 20px">${latest.map(m => `<button class="card" data-match="${m.id}" style="flex:none;width:150px;padding:14px;display:flex;flex-direction:column;gap:10px;cursor:pointer;color:var(--ink);text-align:left"><span class="lbl">${m.when}</span><div style="display:flex;align-items:center;justify-content:space-between">${crest(m.home, 26)}<span class="d mono" style="font-size:26px">${m.sc}</span>${crest(m.away, 26)}</div><span style="font-size:11px;color:var(--muted)">${m.venue}</span></button>`).join('')}</div>
+        <div class="scroll fdcs">${latest.map(fdOf).join('')}</div>
       </div>
       <div class="card" style="padding:16px 16px 6px 16px;display:flex;flex-direction:column">
         <div style="display:flex;justify-content:space-between;align-items:baseline;padding-bottom:6px"><span class="d" style="font-size:20px">Table</span><button class="rowlink" data-go="table" style="color:var(--muted);font:600 12px 'Inter',sans-serif;width:auto">Full table →</button></div>
@@ -510,11 +537,37 @@
       </div>`;
   }
 
+  // SPL 2 (Hafiz, 21 Dec: "keep updating the details on that for both site and app"): the reserve league's games and table from
+  // FAS's competition page (mock/spl2.js, written by tools/pull-spl2.py). The Season tab's SPL2 tab shows them: games by month
+  // (FAS numbers no rounds), the table counted from the results. Scores only: FAS publishes no scorers or line-ups for SPL 2.
+  const compTabs = () => `<div class="tabs"><button class="stab ${S.comp !== 'spl2' ? 'on' : ''}" data-comp="spl">SPL</button><button class="stab ${S.comp === 'spl2' ? 'on' : ''}" data-comp="spl2">SPL2</button></div>`;
+  function spl2Table() {
+    const t = {}; Object.keys(SPL.clubs).forEach(k => t[k] = { code: k, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, form: [] });
+    SPL2.matches.filter(m => m[3]).forEach(m => [[m[1], m[3][0], m[3][1]], [m[2], m[3][1], m[3][0]]].forEach(([k, f, a]) => { const r = t[k]; r.p++; r.gf += f; r.ga += a; if (f > a) r.w++; else if (f < a) r.l++; else r.d++; r.form.push(f > a ? '#3DD68C' : f < a ? '#FF6B71' : '#8A8FA8'); }));
+    return Object.values(t).map(r => Object.assign(r, { gd: r.gf - r.ga, pts: r.w * 3 + r.d, form: r.form.slice(-5) })).sort((a, b) => b.pts - a.pts || b.gd - a.gd || b.gf - a.gf).map((r, i) => Object.assign(r, { pos: i + 1, gd: (r.gd > 0 ? '+' : '') + r.gd }));
+  }
+  function spl2Matches() {
+    const months = [...new Set(SPL2.matches.map(m => m[0].slice(0, 7)))], now = TODAY.slice(0, 7);
+    if (!months.includes(S.m2)) S.m2 = months.includes(now) ? now : months.filter(x => x <= now).pop() || months[0];
+    const list = SPL2.matches.filter(m => m[0].slice(0, 7) === S.m2), days = [...new Set(list.map(m => m[0]))];
+    const mon = k => new Date(k + '-15T12:00:00').toLocaleDateString('en-GB', { month: 'short' });
+    const row = m => `<div class="fix" style="cursor:default;box-sizing:border-box">
+      <div style="display:flex;align-items:center;gap:8px">${crest(m[1], 26)}<span style="font-size:13px;font-weight:600">${SPL.clubs[m[1]].short}</span></div>
+      <div style="display:flex;flex-direction:column;align-items:center"><span class="d mono" style="font-size:${m[3] ? 20 : 14}px;line-height:1">${m[3] ? m[3][0] + '–' + m[3][1] : 'VS'}</span><span class="lbl" style="font-size:9px;text-align:center;line-height:1.3">${m[3] ? 'FT' : m[4].replace(':', '.')}</span></div>
+      <div style="display:flex;align-items:center;gap:8px;justify-content:flex-end"><span style="font-size:13px;font-weight:600;text-align:right">${SPL.clubs[m[2]].short}</span>${crest(m[2], 26)}</div>
+      <span class="lbl" style="grid-column:1/-1;text-align:center;font-size:9px;margin-top:-4px">${m[5]}</span></div>`;
+    const done = SPL2.matches.filter(m => m[3]).slice(-6).reverse();
+    return (done.length ? `<div style="display:flex;flex-direction:column;gap:10px"><span class="d" style="font-size:20px">Latest results</span><div class="scroll fdcs">${done.map(m => fdCard({ h: m[1], a: m[2], st: 'Full time', sc: m[3][0] + ' – ' + m[3][1], date: fmtDate(m[0]), ground: m[5] })).join('')}</div></div>` : '') +
+      `<div class="scroll" style="display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:0 20px">${months.map(k => `<button class="mw ${S.m2 === k ? 'on' : ''}" data-m2="${k}">${mon(k)}</button>`).join('')}</div>
+      ${days.map(d => `<div style="display:flex;flex-direction:column;gap:8px"><span class="lbl">${fmtDate(d)}</span><div class="card" style="padding:0 4px">${list.filter(m => m[0] === d).map(row).join('')}</div></div>`).join('')}
+      <div style="font-size:11px;color:var(--muted)">Singapore Premier League 2 · scores from fas.org.sg, read ${fmtDate(SPL2.read)}.</div>`;
+  }
+
   function matches() {
     const all = rows().filter(r => r.mw === S.mw), groups = {};
     all.forEach(r => (groups[r.date] = groups[r.date] || []).push(r));
-    return seasonHead('matches') + `
-      <div class="tabs"><button class="stab on">SPL</button><button class="stab">SPL2</button></div>
+    if (S.comp === 'spl2' && window.SPL2) return seasonHead('matches') + compTabs() + spl2Matches();
+    return seasonHead('matches') + compTabs() + `
       <div class="scroll" style="display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:0 20px">${[...new Set(SPL.matches.map(x => x[0]))].sort((a, b) => a - b).map(n => `<button class="mw ${S.mw === n ? 'on' : ''}" data-mw="${n}">MW ${n}</button>`).join('')}</div>
       ${Object.keys(groups).sort().map(d => `<div style="display:flex;flex-direction:column;gap:8px"><span class="lbl">${fmtDate(d)}</span><div class="card" style="padding:0 4px">${groups[d].map(fixRow).join('')}</div></div>`).join('')}`;
   }
@@ -719,7 +772,7 @@
   }
   // Season: Matches and Table under one tab (Hafiz, 4 Nov: MLS-style bar)
   const liveLine = () => anyLive() ? '<span class="lbl" style="color:#FF6B71"><span class="dot pulse" style="background:#E8363D;margin-right:6px"></span>Live table · as it stands</span>' : S.sim && S.sim.T >= 0 ? '<span class="lbl">After Matchweek 6</span>' : (S.sim ? '<span class="lbl">Before the replayed games</span>' : `<span class="lbl">After Matchweek ${lastMw()} · spl.sg</span>`);
-  const seasonHead = on => `<div style="display:flex;flex-direction:column;gap:2px"><span class="d" style="font-size:26px;line-height:1">Season</span>${on === 'table' ? liveLine() : '<span class="lbl">AIA Singapore Premier League · 2026/27</span>'}</div>
+  const seasonHead = on => `<div style="display:flex;flex-direction:column;gap:2px"><span class="d" style="font-size:26px;line-height:1">Season</span>${on === 'table' && S.comp !== 'spl2' ? liveLine() : `<span class="lbl">${S.comp === 'spl2' ? 'Singapore Premier League 2' : 'AIA Singapore Premier League'} · 2026/27</span>`}</div>
       <div class="tabs">${[['matches', 'Matches'], ['table', 'Table']].map(([k, l]) => `<button class="stab ${on === k ? 'on' : ''}" data-go="${k}">${l}</button>`).join('')}</div>`;
   // Short / Full / Form (Premier League app reference), as underlined tabs
   const TV = { short: [['P', 'p'], ['W', 'w'], ['GD', 'gd'], ['Pts', 'pts']], full: [['P', 'p'], ['W', 'w'], ['D', 'd'], ['L', 'l'], ['GF', 'gf'], ['GA', 'ga'], ['GD', 'gd'], ['Pts', 'pts']], form: [['Pts', 'pts']] };
@@ -733,9 +786,10 @@
       // over the club's name on a narrow screen). 66px and the 6px gap are the 72px five squares take: where they were at 390.
       : `20px minmax(0,1fr) ${tv === 'form' ? 'var(--tsq,66px) var(--tfp,80px)' : cols.map(() => 'var(--tcw,32px)').join(' ')}`;
     const cell = (v, k) => `<span style="text-align:right;${k === 'pts' ? 'font-weight:700' : 'color:var(--muted)'}">${v}</span>`;
-    const rowsH = table().map(r => `<button class="trow mono" data-club="${r.code}" style="grid-template-columns:${grid};${full ? 'font-size:12px;gap:var(--tgap,4px)' : ''}"><span style="color:${r.move > 0 ? '#3DD68C' : r.move < 0 ? '#FF6B71' : 'var(--muted)'}">${r.pos}</span><span style="display:flex;align-items:center;gap:${full ? 'var(--tcg,8px)' : '8px'};font-weight:500;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${crest(r.code, 22)}<span class="tname">${full ? r.code : r.name}</span>${r.live ? '<span class="dot pulse" style="width:6px;height:6px;background:#E8363D" aria-label="playing now"></span>' : ''}</span>${tv === 'form' ? `<span style="display:flex;gap:3px;justify-content:flex-end">${r.form.map(c => `<span style="flex:none;width:12px;height:12px;background:${c}"></span>`).join('')}</span>` : ''}${cols.map(([, k]) => cell(r[k], k)).join('')}</button>`).join('');
-    return seasonHead('table') + `<div class="tabs" style="gap:26px">${[['short', 'Short'], ['full', 'Full'], ['form', 'Form']].map(([k, l]) => `<button class="stab ${tv === k ? 'on' : ''}" data-tv="${k}" style="font-size:14px">${l}</button>`).join('')}</div>
-      <div class="card" style="padding:10px 14px 4px 14px"><div class="lbl" style="display:grid;grid-template-columns:${grid};gap:${full ? 'var(--tgap,4px)' : 'var(--trg,6px)'};padding:4px 0 6px 0"><span>#</span><span>Club</span>${tv === 'form' ? '<span style="white-space:nowrap;padding-left:calc(100% - var(--tcw,32px))">Last 5</span>' : ''}${cols.map(([h]) => `<span style="text-align:right">${h}</span>`).join('')}</div>${rowsH}<div style="padding:10px 0 8px 0;font-size:11px;color:var(--muted)">Top 2 qualify for AFC competitions (Young Lions ineligible). 21 rounds, each club plays the others three times.</div></div>`;
+    const two = S.comp === 'spl2' && window.SPL2;
+    const rowsH = (two ? spl2Table() : table()).map(r => `<button class="trow mono" data-club="${r.code}" style="grid-template-columns:${grid};${full ? 'font-size:12px;gap:var(--tgap,4px)' : ''}"><span style="color:${r.move > 0 ? '#3DD68C' : r.move < 0 ? '#FF6B71' : 'var(--muted)'}">${r.pos}</span><span style="display:flex;align-items:center;gap:${full ? 'var(--tcg,8px)' : '8px'};font-weight:500;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${crest(r.code, 22)}<span class="tname">${full ? r.code : r.name || SPL.clubs[r.code].short}</span>${r.live ? '<span class="dot pulse" style="width:6px;height:6px;background:#E8363D" aria-label="playing now"></span>' : ''}</span>${tv === 'form' ? `<span style="display:flex;gap:3px;justify-content:flex-end">${r.form.map(c => `<span style="flex:none;width:12px;height:12px;background:${c}"></span>`).join('')}</span>` : ''}${cols.map(([, k]) => cell(r[k], k)).join('')}</button>`).join('');
+    return seasonHead('table') + compTabs() + `<div class="tabs" style="gap:26px">${[['short', 'Short'], ['full', 'Full'], ['form', 'Form']].map(([k, l]) => `<button class="stab ${tv === k ? 'on' : ''}" data-tv="${k}" style="font-size:14px">${l}</button>`).join('')}</div>
+      <div class="card" style="padding:10px 14px 4px 14px"><div class="lbl" style="display:grid;grid-template-columns:${grid};gap:${full ? 'var(--tgap,4px)' : 'var(--trg,6px)'};padding:4px 0 6px 0"><span>#</span><span>Club</span>${tv === 'form' ? '<span style="white-space:nowrap;padding-left:calc(100% - var(--tcw,32px))">Last 5</span>' : ''}${cols.map(([h]) => `<span style="text-align:right">${h}</span>`).join('')}</div>${rowsH}<div style="padding:10px 0 8px 0;font-size:11px;color:var(--muted)">${two ? 'Singapore Premier League 2 · counted from the results on fas.org.sg, read ' + fmtDate(SPL2.read) + '. Each club plays the others three times.' : 'Top 2 qualify for AFC competitions (Young Lions ineligible). 21 rounds, each club plays the others three times.'}</div></div>`;
   }
   // Stats: its own tab, Players and Clubs (MLS)
   function stats() {
@@ -1117,9 +1171,9 @@
   const nice = n => n.replace('Phaeton', 'Phaëton');
   // the shortlist graphic: title across the top, partner, five cards with head and shoulders
   const shortCard = (k, no, name) => { const ph = no ? photoOf(k, no) : '', sur = surname(nice(name)), first = nice(name).split(' ').filter(p => p !== sur).join(' ');
-    return `<span class="swc" style="background:linear-gradient(165deg,${C[k].c} 0%,${C[k].c} 45%,#0B0F2E 130%)">${ph ? `<img src="${ph}" alt="">` : `<span class="swn">${no || ''}</span>`}${crest(k, 15)}<span class="swl"><span>${first}</span><b style="font-size:${sur.length > 9 ? 6.6 : sur.length > 7 ? 7.6 : 8.5}px">${sur}</b></span></span>`; };
+    return `<span class="swc" style="background:linear-gradient(165deg,${C[k].c} 0%,${C[k].c} 45%,#0B0F2E 130%)">${ph ? `<img src="${ph}" alt="">` : `<span class="swn">${no || ''}</span>`}${crest(k, 15)}<span class="swl"><span>${E(first)}</span><b style="font-size:${sur.length > 9 ? 6.6 : sur.length > 7 ? 7.6 : 8.5}px">${E(sur)}</b></span></span>`; };
   const shortPanel = (key, title, color, list) => `<div class="swp"><span class="swg"></span><span class="swb" style="background:${color}"></span>
-      <div class="swh"><span class="d" style="color:${color}">${title}</span><span class="swm" style="background:${color}">${PMONTH.month}</span></div>
+      <div class="swh"><span class="d" style="color:${color}">${title}</span><span class="swm" style="background:${color}">${E(PMONTH.month)}</span></div>
       <div class="swh" style="margin-top:-4px">${presented(key)}</div>
       <div class="swr">${list.map(([k, no, n]) => shortCard(k, no, n)).join('')}</div></div>`;
   const awardsGraphic = () => shortPanel('pmonth', 'Player of the Month', '#E8363D', PMONTH.list.map(x => [x.team, x.n, x.name])) +
@@ -1127,9 +1181,9 @@
   function awards() {
     const G = GOTM_(), card = (go, t, sub, which) => `<button class="card rowlink awc" data-go="${go}"><span style="flex:1;display:flex;flex-direction:column;gap:4px"><span style="font:700 17px/1.25 Inter">${t}</span><span class="lbl">${sub}</span></span><span style="width:110px;height:52px;flex:none;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;padding:6px;box-sizing:border-box">${which}</span></button>`;
     return `<div style="display:flex;align-items:center;gap:6px"><button class="back" data-go="home" aria-label="Back">${ICON.back}</button><span class="lbl">Awards</span></div>
-      <span class="d" style="font-size:34px;line-height:.92">Vote for ${PMONTH.month}'s SPL award winners</span>
+      <span class="d" style="font-size:34px;line-height:.92">Vote for ${E(PMONTH.month)}'s SPL award winners</span>
       ${awardsGraphic()}
-      <span style="font-size:15px;line-height:1.5;color:#DCDAF0">The shortlists for ${PMONTH.month}'s Dongfeng Player of the Month and MSIG Goal of the Month are out. Your votes decide who wins. Voting closes ${fmtDate(PMONTH.closes)}.</span>
+      <span style="font-size:15px;line-height:1.5;color:#DCDAF0">The shortlists for ${E(PMONTH.month)}'s Dongfeng Player of the Month and MSIG Goal of the Month are out. Your votes decide who wins. Voting closes ${fmtDate(PMONTH.closes)}.</span>
       ${card('pmonth', 'Pick your Dongfeng Player of the Month', P.votes[PMONTH.key] ? 'Awards · you voted' : 'Awards · 5 nominees', `<img src="${AWARD_PARTNER.pmonth[1]}" alt="Dongfeng" style="max-width:96px;max-height:36px">`)}
       ${card('gotm', 'Choose your MSIG Goal of the Month', P.votes[G.month] ? 'Awards · you voted' : `Awards · ${G.goals.length} goals`, `<img src="${AWARD_PARTNER.gotm[1]}" alt="MSIG" style="height:38px">`)}
       <span style="font-size:11px;color:var(--muted)">One vote per award, per signed-in fan. The winners are announced in the app the week after.</span>`;
@@ -1143,11 +1197,11 @@
     return `<div style="display:flex;align-items:center;gap:6px"><button class="back" data-go="awards" aria-label="Back">${ICON.back}</button><span class="d" style="font-size:22px">Player of the Month</span></div>
       <div style="display:flex;justify-content:space-between;align-items:center" class="lbl">${presented('pmonth')}<span>${win ? 'Result' : 'Voting closes ' + fmtDate(M.closes)}</span></div>
       ${simBar('pmonth')}
-      ${win ? `<div class="card" style="position:relative;overflow:hidden;min-height:300px;padding:20px;border-top:3px solid #C9A227;display:flex;flex-direction:column;justify-content:flex-end;gap:6px"><span style="position:absolute;right:-20px;bottom:0">${pic(win, 290)}</span><span style="position:relative;z-index:1;display:flex;flex-direction:column;gap:6px;max-width:58%;text-shadow:0 2px 10px rgba(0,0,0,.5)"><span class="lbl" style="color:#C9A227">Player of the Month · ${M.month}</span><span class="d" style="font-size:20px;line-height:1">${win.name.split(' ')[0]}</span><span class="d" style="font-size:40px;line-height:.9">${win.name.split(' ').slice(1).join(' ')}</span><span class="lbl" style="display:flex;align-items:center;gap:6px">${crest(win.team, 16)}${C[win.team].short} · ${win.line}</span><span class="d mono" style="font-size:30px;color:#C9A227">${Math.round(100 * tally[win.id] / total)}%<span class="lbl" style="margin-left:8px;font-style:normal">of the vote</span></span></span></div>` : ''}
+      ${win ? `<div class="card" style="position:relative;overflow:hidden;min-height:300px;padding:20px;border-top:3px solid #C9A227;display:flex;flex-direction:column;justify-content:flex-end;gap:6px"><span style="position:absolute;right:-20px;bottom:0">${pic(win, 290)}</span><span style="position:relative;z-index:1;display:flex;flex-direction:column;gap:6px;max-width:58%;text-shadow:0 2px 10px rgba(0,0,0,.5)"><span class="lbl" style="color:#C9A227">Player of the Month · ${E(M.month)}</span><span class="d" style="font-size:20px;line-height:1">${E(win.name.split(' ')[0])}</span><span class="d" style="font-size:40px;line-height:.9">${E(win.name.split(' ').slice(1).join(' '))}</span><span class="lbl" style="display:flex;align-items:center;gap:6px">${crest(win.team, 16)}${C[win.team].short} · ${E(win.line)}</span><span class="d mono" style="font-size:30px;color:#C9A227">${Math.round(100 * tally[win.id] / total)}%<span class="lbl" style="margin-left:8px;font-style:normal">of the vote</span></span></span></div>` : ''}
       ${order.map((x, i) => { const pct = Math.round(100 * tally[x.id] / total), top = show && i === 0, me = mine === x.id, o = monthOf(x.name, x.team, M.mkey || '2026-10'), sh = C[x.team].short, ph = photoOf(x.team, x.n), pos = ((SPL.squads[x.team].find(p => p[0] === x.n) || [])[2]) || 'FW';
-        return `<button class="card vcd" data-pvote="${x.id}" style="border-top:3px solid ${top ? '#C9A227' : me ? 'rgba(255,255,255,.5)' : 'transparent'}" ${show ? 'disabled' : ''}>
-          <span class="vph" style="background:linear-gradient(170deg,${C[x.team].c} -20%,rgba(13,16,48,.2) 80%)">${crest(x.team, 26)}<span class="vpos">${{ FW: 'ST', DF: 'CB', MF: 'CM', GK: 'GK' }[pos] || pos}</span>${ph ? `<img src="${ph}" alt="">` : `<span class="swn" style="font-size:72px;top:30px">${x.n || ''}</span>`}<span class="vnm">${nice(x.name)}<small>${C[x.team].name}</small></span></span>
-          <span class="vst">${[['Goals in ' + PMONTH.month, o.g], ['Season goals', o.season], [sh + ' record', `${o.r.w}-${o.r.d}-${o.r.l}`], [sh + ' goals for', o.r.f], ['Clean sheets', o.r.cs]].map(([l, v]) => `<span><span>${l}</span><b>${v}</b></span>`).join('')}
+        return `<button class="card vcd" data-pvote="${E(x.id)}" style="border-top:3px solid ${top ? '#C9A227' : me ? 'rgba(255,255,255,.5)' : 'transparent'}" ${show ? 'disabled' : ''}>
+          <span class="vph" style="background:linear-gradient(170deg,${C[x.team].c} -20%,rgba(13,16,48,.2) 80%)">${crest(x.team, 26)}<span class="vpos">${{ FW: 'ST', DF: 'CB', MF: 'CM', GK: 'GK' }[pos] || pos}</span>${ph ? `<img src="${ph}" alt="">` : `<span class="swn" style="font-size:72px;top:30px">${x.n || ''}</span>`}<span class="vnm">${E(nice(x.name))}<small>${C[x.team].name}</small></span></span>
+          <span class="vst">${[['Goals in ' + PMONTH.month, o.g], ['Season goals', o.season], [sh + ' record', `${o.r.w}-${o.r.d}-${o.r.l}`], [sh + ' goals for', o.r.f], ['Clean sheets', o.r.cs]].map(([l, v]) => `<span><span>${E(l)}</span><b>${v}</b></span>`).join('')}
             ${show ? `<span class="vbar"><span style="width:${pct}%;background:${top ? '#C9A227' : 'rgba(255,255,255,.55)'}"></span></span><span class="lbl" style="text-align:right;color:${top ? '#C9A227' : 'var(--ink)'}">${pct}%${me ? ' · your vote' : ''}</span>` : '<span class="vgo">Vote now</span>'}</span></button>`; }).join('')}
       <span style="font-size:11px;color:var(--muted)">One vote per signed-in fan. Shortlist: October's top scorers from the results. Percentages in this demo are placeholders.</span>`;
   }
@@ -1337,7 +1391,7 @@
   app.addEventListener('input', e => { if (e.target.id === 'crG') S.crIn = Object.assign(S.crIn || {}, { g: e.target.value }); });
   app.addEventListener('change', e => { if (e.target.id === 'crShow') S.crIn = Object.assign(S.crIn || {}, { show: e.target.checked }); });
   app.addEventListener('click', e => {
-    const t = e.target.closest('[data-share],[data-remindtest],[data-shopk],[data-shopf],[data-shopp],[data-shopx],[data-ftab],[data-vsim],[data-pvote],[data-short],[data-shclose],[data-shnav],[data-tv],[data-bell],[data-trip],[data-go],[data-match],[data-club],[data-player],[data-mw],[data-htab],[data-mtab],[data-ttab],[data-ctab],[data-follow],[data-gclip],[data-crguess],[data-ob],[data-pick],[data-sq],[data-toggle],[data-lang],[data-signout],[data-vote],[data-remind],[data-cal],[data-sim],[data-toast],[data-potm],[data-tickets],[data-qty],[data-tkstep],[data-tkpay],[data-tkback],[data-wallet],[data-mytk],[data-more],[data-story],[data-snav],[data-sclose],[data-video],[data-pnav],[data-colours],[data-article],[data-auth],[data-appearance]'); if (!t) return;
+    const t = e.target.closest('[data-share],[data-remindtest],[data-shopk],[data-shopf],[data-shopp],[data-shopx],[data-ftab],[data-vsim],[data-pvote],[data-short],[data-shclose],[data-shnav],[data-tv],[data-comp],[data-m2],[data-bell],[data-trip],[data-go],[data-match],[data-club],[data-player],[data-mw],[data-htab],[data-mtab],[data-ttab],[data-ctab],[data-follow],[data-gclip],[data-crguess],[data-ob],[data-pick],[data-sq],[data-toggle],[data-lang],[data-signout],[data-vote],[data-remind],[data-cal],[data-sim],[data-toast],[data-potm],[data-tickets],[data-qty],[data-tkstep],[data-tkpay],[data-tkback],[data-wallet],[data-mytk],[data-more],[data-story],[data-snav],[data-sclose],[data-video],[data-pnav],[data-colours],[data-article],[data-auth],[data-appearance]'); if (!t) return;
     if (t === app || e.target.closest('input,label,select,textarea')) return; // #app carries data-club (the theme): never a link
     const d = t.dataset;
     if (!EMBED) { const k = Object.keys(d)[0]; SPLSTORE.track('tap', k + (d[k] && d[k].length < 24 ? ':' + d[k] : '')); }
@@ -1414,6 +1468,8 @@
     else if (d.shclose) { S.short = null; S.keepScroll = true; }
     else if (d.shnav) { const t = S.short + +d.shnav; if (t < 0 || t >= REEL.length) { if (t >= REEL.length) S.short = null; } else { S.shDir = +d.shnav; S.short = t; } S.keepScroll = true; }
     else if (d.tv) { S.tv = d.tv; S.keepScroll = true; }
+    else if (d.comp) { S.comp = d.comp; S.keepScroll = true; }
+    else if (d.m2) { S.m2 = d.m2; S.keepScroll = true; }
     else if (d.bell) { P.mute = P.mute || {}; P.mute[d.bell] = !P.mute[d.bell]; save(); reschedule(); S.keepScroll = true; }
     else if (d.follow) { P.follows[d.follow] = !P.follows[d.follow]; save(); S.keepScroll = true; }
     render();
@@ -1429,7 +1485,7 @@
       send({ event: 'listening' }); send({ event: 'command', func: 'addEventListener', args: ['onStateChange'] }); }, 250);
   }
   window.addEventListener('message', e => {
-    if (S.short == null || !/youtube/.test(e.origin)) return; let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (x) { return; }
+    if (S.short == null || !/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin)) return; let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (x) { return; }
     if (!d || ytFor !== S.short) return; ytHeard = true;
     const info = d.info || {}, state = d.event === 'onStateChange' ? d.info : info.playerState;
     if (info.duration > 0 && info.currentTime >= 0) { const i = app.querySelector('.sh-segs .on i'); if (i) i.style.width = Math.min(100, 100 * info.currentTime / info.duration) + '%'; }

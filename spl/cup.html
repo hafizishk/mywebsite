@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Security (21 Dec): the browser loads scripts only from this site (no inline script), talks only to this site and the Supabase
+     backend, and frames only YouTube. A new outside service must be added here or the browser blocks it. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2A2570">
+<title>Singapore Cup</title>
+<link rel="icon" href="assets/league/fas.png">
+<!-- The Singapore Cup's site (Hafiz, 9 Dec): spl.sg/sgcup's job, in a hybrid of the FAS site (its header with the mark in a
+     notch, its hero of story panels) and the SPL site (Daylight cards, ticker results, tables). Data: cup-data.js. -->
+<link rel="preload" href="fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="cup.css?v=8e96182">
+</head>
+<body>
+<div id="cup"></div>
+<script src="data.js?v=8e96182"></script>
+<script src="cup-data.js?v=8e96182"></script>
+<script src="cup.js?v=8e96182"></script>
+</body>
+</html>

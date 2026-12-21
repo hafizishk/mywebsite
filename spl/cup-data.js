@@ -1,0 +1,221 @@
+// The Singapore Cup 2025/26, for the cup's site (cup.html). Every game, goal, card and line-up from spl.sg/sgcup (fixtures,
+// news, 9 Dec 2026) and the competition's Wikipedia page, which carries the group stage's dates, scorers and referees that
+// spl.sg's own fixtures page leaves out. Where the two give a different minute, spl.sg wins. Sources: ../data/notes.md.
+// Match: [id, round, date, home, away, [hg, ag], ground, goals [[player, minute, side 0|1, note]], reds [[player, minute, side]], extra]
+var CUP = {
+  season: '2025/26',
+  next: '2026/27',
+  clubs: {
+    LCS: { name: 'Lion City Sailors', short: 'Sailors', nick: 'The Sailors', crest: 'assets/crests/LCS.png', c: '#0A2E7A' },
+    TAM: { name: 'BG Tampines Rovers', short: 'BG Tampines', nick: 'The Stags', crest: 'assets/crests/TAM.png', c: '#C9A400' },
+    ALB: { name: 'Albirex Niigata (S)', short: 'Albirex', nick: 'The White Swans', crest: 'assets/cup/brand/ALB.png', c: '#F26F21', now: 'FC Jurong since 2026' },
+    BKF: { name: 'Balestier Khalsa', short: 'Balestier', nick: 'The Tigers', crest: 'assets/crests/BKF.png', c: '#D71920' },
+    HGU: { name: 'Hougang United', short: 'Hougang', nick: 'The Cheetahs', crest: 'assets/crests/HGU.png', c: '#F28C00' },
+    GEY: { name: 'Geylang International', short: 'Geylang', nick: 'The Eagles', crest: 'assets/crests/GEY.png', c: '#008542' },
+    TPU: { name: 'Tanjong Pagar United', short: 'Tanjong Pagar', nick: 'The Jaguars', crest: 'assets/crests/TPU.png', c: '#C8102E' }
+  },
+  rounds: { G: 'Group stage', S1: 'Semi-finals · Leg 1', S2: 'Semi-finals · Leg 2', F: 'Final' },
+  grounds: { OTH: 'Our Tampines Hub', BIS: 'Bishan Stadium', JES: 'Jurong East Stadium', JBS: 'Jalan Besar Stadium' },
+  matches: [
+    ['G1', 'G', '2025-11-01', 'GEY', 'ALB', [0, 3], 'OTH', [['Shingo Nakano', "26' pen", 1], ['Shingo Nakano', "83'", 1], ['Shingo Nakano', "90+9'", 1]], [['Shakir Hamzah', "23'", 0]], { ref: 'Jansen Foo', motm: 'Shingo Nakano' }],
+    ['G2', 'G', '2025-11-02', 'BKF', 'TPU', [3, 0], 'BIS', [['Tin Matic', "37'", 0], ['Jakov Katusa', "77'", 0], ['Daniel Goh', "82'", 0]], [['Harith Kanadi', "45+4'", 0], ['Sahil Suhaimi', "62'", 1]], { ref: 'Andrea Verolino', motm: 'Jakov Katusa' }],
+    ['G3', 'G', '2025-11-06', 'ALB', 'BKF', [3, 2], 'JES', [['Takumi Yokohata', "22'", 0], ['Tin Matic', "59' pen", 1], ['Jakov Katusa', "74'", 1], ['Kim Taeuk', "90+4'", 0], ['Nicky Melvin Singh', "90+8'", 0]], [], { ref: 'Syarqawi Buhari', motm: 'Nicky Melvin Singh' }],
+    ['G4', 'G', '2025-11-07', 'TPU', 'HGU', [2, 3], 'JES', [['Farhan Zulkifli', "10'", 1], ['Settawut Wongsai', "19'", 1], ['Settawut Wongsai', "64'", 1], ['Youssef Ezzejjari', "83' pen", 0], ['Bruno Dybal', "89'", 0]], [['Yuma Suwa', "51'", 1]], { ref: 'Mazlan Pagira', motm: 'Farhan Zulkifli' }],
+    ['G5', 'G', '2025-11-22', 'HGU', 'GEY', [3, 0], 'OTH', [['Nabilai Kibunguchy', "69'", 0], ['Farhan Zulkifli', "73'", 0], ['Chonlawit Kanuengkid', "77'", 0]], [], { ref: 'Taufik Thana', motm: 'Farhan Zulkifli' }],
+    ['G6', 'G', '2025-11-23', 'ALB', 'TPU', [1, 0], 'JES', [['Katsuyuki Ishibashi', "55'", 0]], [], { ref: 'Zulfiqar Mustaffa', motm: 'Katsuyuki Ishibashi' }],
+    ['G7', 'G', '2025-11-29', 'HGU', 'ALB', [1, 1], 'OTH', [['Parinya Nusong', "20'", 0], ['Shingo Nakano', "64'", 1]], [], { ref: 'Farhan Mohd' }],
+    ['G8', 'G', '2025-11-30', 'GEY', 'BKF', [3, 3], 'OTH', [['Tin Matic', "14'", 1], ['Tin Matic', "22'", 1], ['Riku Fukashiro', "83'", 0], ['Vincent Bezecourt', "88'", 0], ['Lazar Vujanic', "90+2'", 1], ['Ryoya Taniguchi', "90+5'", 0]], [['Nizwan Izzairie', "20'", 0]], { ref: "Ahmad A'Qashah" }],
+    ['G9', 'G', '2025-12-06', 'TPU', 'GEY', [1, 4], 'JES', [['Shuhei Hoshino', "5'", 1], ['Riku Fukashiro', "15'", 1], ['Vincent Bezecourt', "38'", 1], ['Shuhei Hoshino', "58'", 1], ['Youssef Ezzejjari', "70' pen", 0]], [['Faizal Roslan', "26'", 0]], { ref: 'Clarence Leow' }],
+    ['G10', 'G', '2025-12-07', 'BKF', 'HGU', [2, 1], 'BIS', [['Tin Matic', "45+1'", 0], ['Ignatius Ang', "54'", 0], ['Farhan Zulkifli', "62'", 1]], [['Farhan Zulkifli', "90+9'", 1]], { ref: 'Thaufeek Ahmad' }],
+    ['S1a', 'S1', '2025-12-14', 'BKF', 'LCS', [1, 4], 'BIS', [['Bogdan Mandic', "12'", 0], ['Bailey Wright', "26'", 1], ['Lennart Thy', "34'", 1], ['Shawal Anuar', "48'", 1], ['Anderson Lopes', "57'", 1]], [], { ref: 'Andrea Verolino', tie: 'A', report: 'sf1',
+      xi: [['Mario Mustapic', 'Darren Teh', 'Tajeli Salamat', 'Madhu Mohana (C)', 'Mario Subaric', "Harith Kanadi (Ifat Sha'aban 85')", 'Masahiro Sugita', "Ignatius Ang (Fudhil I'Yadh 75')", 'Tin Matic', 'Elijah Lim', "Bogdan Mandic (Daniel Goh 78')"],
+           ['Izwan Mahbud', 'Toni Datkovic', 'Shawal Anuar', 'Rui Pires', 'Lennart Thy', "Song Uiyoung (Abdul Rasaq Akeem 75')", "Hami Syahin (Christopher van Huizen 46')", "Maxime Lestienne (Tsiy William Ndenge 67')", 'Anderson Lopes', "Bailey Wright (C) (Lionel Tan 86')", "Diogo Costa (Nur Adam Abdullah 83')"]],
+      subs: [['Martyn Mun', 'Hafiz Ahmad', 'Syabil Hisham', 'Tiago Barbosa Martins', 'Lin Ze Hao', 'Karthigaya Varmaan'], ['Ivan Susak', 'Hafiz Nor', 'Zulqarnaen Suzliman', 'Akram Azman']] }],
+    ['S1b', 'S1', '2025-12-14', 'ALB', 'TAM', [0, 4], 'JES', [['Hide Higashikawa', "56'", 1], ['Joel Chew', "76'", 1], ['Trent Buhagiar', "86'", 1], ['Tara Ndao', "90+3'", 1]], [], { ref: 'Farhan Mohd', tie: 'B', report: 'sf1',
+      xi: [['Hassan Sunny', 'Kim Taeuk', "Nozomi Ozawa (Komei Iida 77')", "Jared Gallagher (Jaden Heng 77')", 'Naoki Yoshioka', 'Takumi Yokohata', "Katsuyuki Ishibashi (Ren Nishimura 70')", 'Cho Eunsu', "Nicky Melvin Singh (Danish Qayyum 70')", "Haziq Kamarudin (Syed Firdaus Hassan 64')", 'Shingo Nakano (C)'],
+           ['Syazwan Buhari (C)', 'Shuya Yamashita', 'Amirul Adli', 'Seiga Sumi', "Glenn Kweh (Tara Ndao 77')", "Trent Anthony Buhagiar (Taufik Suparno 90+1')", "Joel Chew (Kegan Phang 90+1')", 'Irfan Najeeb', 'Hide Higashikawa', 'Takeshi Yoshimoto', "Kohya Kazama (Faris Ramli 70')"]],
+      subs: [['Takahiro Koga', 'Dylan Pereira', 'Amy Recha', 'Helmi Shahrol', 'Syukri Bashir', 'Delwinder Singh'], ['Nalawich Intacharoen', 'Dylan James Fox', 'Amirul Haikal', 'Zikos Chua', 'Iman Hakim', 'Witthawat Phraothaisong', 'Naufal Mohammad']] }],
+    ['S2a', 'S2', '2025-12-20', 'LCS', 'BKF', [1, 0], 'JBS', [['Shawal Anuar', "8'", 0]], [], { ref: 'Muhammad Taqi', tie: 'A', agg: [5, 1], report: 'sf2' }],
+    ['S2b', 'S2', '2025-12-20', 'TAM', 'ALB', [1, 3], 'OTH', [['Nozomi Ozawa', "20'", 1], ['Shingo Nakano', "44'", 1], ['Seiga Sumi', "55'", 0], ['Katsuyuki Ishibashi', "72'", 1]], [], { ref: 'Clarence Leow', tie: 'B', agg: [5, 3], report: 'sf2',
+      xi: [['Syazwan Buhari (C)', 'Irfan Najeeb', 'Shuya Yamashita', 'Amirul Adli', 'Takeshi Yoshimoto', 'Seiga Sumi', "Kohya Kazama (Glenn Kweh 66')", "Faris Ramli (Taufik Suparno 73')", 'Joel Chew', 'Trent Anthony Buhagiar', "Hide Higashikawa (Tara Ndao 90+3')"],
+           ['Hassan Sunny', 'Kim Taeuk', 'Komei Iida', 'Nozomi Ozawa', "Haziq Kamarudin (Ren Nishimura 73')", "Naoki Yoshioka (Jared Gallagher 86')", 'Syed Firdaus Hassan', "Nicky Melvin Singh (Jaden Heng 65')", "Katsuyuki Ishibashi (Danish Qayyum 73')", 'Shingo Nakano (C)', "Takumi Yokohata (Cho Eunsu 86')"]],
+      subs: [['Nalawich Intacharoen', 'Dylan James Fox', 'Amirul Haikal', 'Iman Hakim', 'Kegan Phang', 'Buckley Liam James', 'Witthawat Phraothaisong', 'Naufal Mohammad'], ['Takahiro Koga', 'Dylan Pereira', 'Amy Recha', 'Helmi Shahrol', 'Syukri Bashir', 'Delwinder Singh', 'Soshi Kadowaki']] }],
+    ['F', 'F', '2026-01-10', 'LCS', 'TAM', [3, 0], 'JBS', [['Hami Syahin', "114'", 0], ['Anderson Lopes', "120+1'", 0]], [], { ref: 'Adam Kersey (Australia)', motm: 'Bailey Wright', att: 3767, ko: '7.30pm', pitch: [2, 0], aet: true, awarded: true, report: 'final',
+      note: 'Lion City Sailors won 2–0 after extra time. On 15 January the FAS declared the match lost by forfeit by BG Tampines Rovers, 3–0, for fielding fewer than four Singaporean players from the 81st minute (articles 19.2, 4.2.4 and 4.3 of the competition regulations).' }]
+  ],
+  // the format, from spl.sg and the competition's Wikipedia page
+  format: 'Seven clubs. Lion City Sailors and BG Tampines Rovers, last season\'s finalists, went straight to the semi-finals; the other five played one round-robin group, four games each, and the top two went through. Two-legged semi-finals, a one-off final. Every side kept at least four Singaporean players on the pitch at all times.',
+  // the cup's finals in the last three editions, from the stories on spl.sg (2023 and 2024/25 as quoted in the 2025/26 preview)
+  finals: [['2025/26', 'LCS', 'TAM', '3–0', 'Awarded; 2–0 after extra time on the pitch'], ['2024/25', 'LCS', 'TAM', '1–0', ''], ['2023', 'LCS', 'HGU', '3–1', '']],
+  // the cup's channel on YouTube (spl.sg/sgcup's highlights row), titles as published
+  videos: [['j110tNKxZ5M', 'Post-Match – BG Tampines vs Lion City Sailors', '3:07'], ['w22fAduNLGI', 'Double delight for Sailors! | 2024/25 Singapore Cup Final: BG Tampines Rovers vs Lion City Sailors', '5:37'], ['zeMxY559quc', 'LIVE - 2024/25 Singapore Cup Final: BG Tampines Rovers vs Lion City Sailors', '3:15:06'], ['IR5L7KsNjg8', 'All Roads End Here | Singapore Cup Final 🏆', '1:19']],
+  broadcast: [['Singtel TV', 'assets/cup/brand/singtel-tv.png'], ['StarHub TV', 'assets/cup/brand/StarHub.png'], ['meWATCH', 'assets/cup/brand/mewatch.png'], ['SPL on YouTube', 'assets/cup/brand/Youtube.png']],
+  partners: [['Singapore Pools', 'assets/cup/brand/Asset201-1.webp'], ['SELECT', 'assets/cup/brand/SELECT.svg'], ['Sport Singapore', 'assets/cup/brand/SportSingapore.svg'], ['Polar Natural Mineral Water', 'assets/cup/brand/Polar-Natural-Mineral-Water.svg'], ['Sportradar', 'assets/cup/brand/SportRadar.svg']],
+  tickets: { url: 'https://www.trip.com', adult: 20, concession: 10, fee: 1 },
+  news: [
+   {
+    "id": "forfeit",
+    "date": "2026-01-15",
+    "tag": "Final",
+    "img": "assets/cup/news/c4.jpg",
+    "match": "F",
+    "title": "Lion City Sailors awarded 3-0 win following regulatory breach by BG Tampines Rovers",
+    "body": [
+     "Lion City Sailors beat BG Tampines Rovers 2-0 after extra-time in the 2025/26 Singapore Cup Final on Saturday, 10 January, with goals coming from Hami Syahin and Anderson Lopes.",
+     "That result was ultimately declared lost by forfeit by BG Tampines Rovers by the score of 3-0 instead.",
+     "This was after BG Tampines Rovers was found responsible for breaching article 19.2 of the Singapore Cup 2025/26 Regulations by failing to maintain a minimum of four Singaporean players on the pitch at all times.",
+     "This took place in the 81st minute when Japanese national Yuki Kobayashi came on for Singaporean Joel Chew.",
+     "By doing so, the club also breached article 4.2.4 of the same Regulations, therefore triggering article 4.3, which states that the match will be declared lost by forfeit by BG Tampines Rovers by a score of 3-0.",
+     "This decision – on an infringement of competition rules – was taken after the match had been allowed to run its natural course on the sporting front before the incident was reviewed and addressed in accordance with competition regulations.",
+     "The Football Association of Singapore reiterates its commitment to upholding the integrity of its competitions and ensuring strict adherence to all competition regulations."
+    ]
+   },
+   {
+    "id": "final",
+    "date": "2026-01-11",
+    "tag": "Report",
+    "img": "assets/cup/news/c1.jpg",
+    "match": "F",
+    "title": "Supersubs drive Sailors to third Singapore Cup title on the trot",
+    "body": [
+     "SINGAPORE, 10 JANUARY 2026 – The Lion City Sailors clinched a third consecutive Singapore Cup title, beating rivals BG Tampines Rovers 2–0 after extra time on Saturday, 10 January, in what was a rematch of the 2024/25 Final.",
+     "After a goalless 90 minutes, the Sailors struck twice in extra time through substitutes Hami Syahin and Anderson Lopes to settle a tense contest at the Jalan Besar Stadium.",
+     "The Sailors’ breakthrough arrived in the 114th minute following a slick move down the left. Luka Adzic released Diogo Costa with a perfectly weighted pass, and the Portuguese winger’s cut-back found Hami, who smashed a left-footed finish past Syazwan Buhari.",
+     "Seven minutes later, Lopes outmuscled Dylan Fox to latch onto Ivan Susak’s long ball before finding the net with a cool finish.",
+     "The win was perhaps a fair reflection of the Sailors’ dominance from the first whistle.",
+     "They carved out four big chances in the first 10 minutes and restricted the Stags to zero shots on target throughout the match.",
+     "The closest Tampines came to finding the back of the net was in the 16th minute when Takeshi Yoshimoto nearly caught Susak off his line with an audacious effort from inside his own half.",
+     "“I’m really emotionally attached to this trophy. This is the first one I won in my career, and it brought some sparkle and momentum for the club in the last two-and-a-half years,” said Sailors’ Head Coach Aleksandar Rankovic.",
+     "“To win it three times in a row, not in my wildest dreams.”",
+     "Centre back Bailey Wright, an ever-present at the heart of the Sailors’ defence, said: “This was a trophy we wanted to win from the start of the season. We wanted to prove that their (4-1) win over us in the Community Shield was a one-off. So for many reasons, it was important for us, as a team, to win this trophy.”",
+     "The Australian added: “I believe the team will grow stronger and stronger and the win will give us confidence and belief for the second half of the season.”"
+    ]
+   },
+   {
+    "id": "preview",
+    "date": "2026-01-09",
+    "tag": "Preview",
+    "img": "assets/cup/news/c5.jpg",
+    "match": "F",
+    "title": "Stags and Sailors brace for interesting Singapore Cup Final",
+    "body": [
+     "December 9, 2023, is a date that holds special significance for Lion City Sailors’ Aleksandar Rankovic.",
+     "On that day, the Serbian clinched his first-ever trophy as a head coach, guiding his side to a commanding 3–1 victory over Hougang United in the 2023 Singapore Cup Final.",
+     "Just over two years on, the Sailors have the chance to make history by lifting the Singapore Cup for a third consecutive time when they face BG Tampines Rovers in Saturday’s Final (10 January) at the Jalan Besar Stadium.",
+     "“I’m emotionally attached to this trophy because it was not just my first trophy in Singapore, but also my first as a head coach. It holds a lot of value for me,” said Rankovic.",
+     "“One of our goals at the start of the season was to reach the Final. No matter the competition, it’s never easy to play in three finals in a row. But it’s just another game for us, and the mood in the camp is great.”",
+     "His opposite number, BG Tampines Head Coach Noh Rahman, is all too familiar with the Sailors. Having previously served as an assistant coach to the reigning champions, the 45-year-old was in the Stags’ dugout in last year’s Final when they suffered a narrow 1–0 defeat.",
+     "As the head coach of the club now following Gavin Lee’s departure, Noh is determined to right the wrongs from last year’s clash.",
+     "“Losing the Final was a big disappointment for all of us, and I’m sure the boys who played in that final will be more motivated to win it,” he said. “It’s a big first game of the year, and we want to get a good result.”",
+     "His side has punched above their weight this season on the continental stage, catching the eye with a perfect group-stage record to qualify for the knockout rounds of the Asian Champions League (ACL) Two, defeating the likes of Korea’s Pohang Steelers and BG Pathum United along the way. They also sit at the top of their group in the ASEAN Club Championship (ACC) Shopee Cup.",
+     "BG Tampines have already laid down a marker this season, romping to a 4–1 win over the Sailors to claim the Community Shield in August.",
+     "However, Noh insisted that on Saturday, the Stags’ full focus is on clinching their first Singapore Cup title since 2019.",
+     "“We are quite calm heading into this game,” he said. “The squad has plenty of experienced players, and everyone is clear about their roles and responsibilities on the pitch.”",
+     "“It will be about finding the right solutions during the game. We are relishing the chance to be here, and none of us will take this Final for granted.”",
+     "Both sides will be strengthened by key new additions. The Stags have secured former Japan international midfielder Yuki Kobayashi, while the Sailors have brought in winger Luka Adzic and midfielder Kyoga Nakamura from Bangkok United to replace the departed Maxime Lestienne.",
+     "As Rankovic bids for his fifth piece of silverware with the Sailors, he is also under no illusions about the task that awaits his side in what is set to be a closely-contested Final.",
+     "“It’s a very different BG Tampines side from last season, and they are performing really well in the ACL Two,” he said.",
+     "“We’re expecting a challenging encounter, but we are used to playing such matches. Our meetings have always been competitive, so it will be an exciting game to watch.”"
+    ]
+   },
+   {
+    "id": "tickets",
+    "date": "2025-12-22",
+    "tag": "Tickets",
+    "img": "assets/cup/news/c10.jpg",
+    "match": null,
+    "title": "2025/26 Singapore Cup Final tickets sales commence on 23 Dec",
+    "body": [
+     "SINGAPORE, 22 DECEMBER 2025 – Lion City Sailors and BG Tampines Rovers will battle for the Singapore Cup on Saturday, 10 January 2026 at the Jalan Besar Stadium, with tickets to the blockbuster clash going on sale tomorrow, 23 December, at 12pm.",
+     "The match – a repeat of the 2024 Singapore Cup Final that was edged by the Sailors 1-0 – is scheduled to kick off at 7.30pm. Fans can purchase tickets via Trip.com.",
+     "Tickets are priced at $20 for adults while concession tickets – applicable to individuals aged 3 to 12 and those aged 60 and above – are $10, with a $1 booking fee per ticket.",
+     "Each transaction will be limited to a maximum purchase of 10 tickets.",
+     "BG Tampines Rovers will be chasing a fifth Singapore Cup title, their first since 2019, while the Sailors are aiming for a third consecutive triumph.",
+     "The Sailors have been designated as the Home team, and their fans will enter via Jalan Besar’s North Gate, while the Stags have been designated as the Away team, with their fans entering via the South Gate.",
+     "Fans are encouraged to arrive early to soak in the matchday atmosphere at the Singapore Cup Final Fanzone and Carnival at the North Gate section, which will feature a range of activities including gaming stations and club merchandise booths. A variety of food and beverage options will also be available from food trucks at the venue, with refreshments permitted inside the stadium.",
+     "The 2025/26 Singapore Cup Final will be broadcast live on Singtel TV and StarHub TV, and will also be streamed online via Mediacorp’s meWATCH platform and the SPL YouTube channel."
+    ]
+   },
+   {
+    "id": "sf2",
+    "date": "2025-12-22",
+    "tag": "Semi-finals",
+    "img": "assets/cup/news/c8.jpg",
+    "match": "S2b",
+    "title": "Stags and Sailors set up blockbuster Final showdown",
+    "body": [
+     "For the second year running, BG Tampines Rovers and Lion City Sailors are set to do battle in the Singapore Cup Final, with the Stags looking to avenge last season’s defeat.",
+     "BG Tampines saw off a spirited Albirex Niigata (S) side 5-3 on aggregate despite a White Swans fightback in the second leg, while the Sailors secured a 1-0 win over Balestier Khalsa to seal their place in the Final.",
+     "BG Tampines survive White Swans’ fightback to book spot in Cup Final",
+     "BG Tampines Rovers 1-3 Albirex Niigata (S) | Our Tampines Hub | 20 December",
+     "(Seiga Sumi 55’ | Nozomi Ozawa 20’, Shingo Nakano 44’, Katsuyuki Ishibashi 72’)",
+     "Albirex Niigata (S) produced a spirited display against BG Tampines Rovers, knowing that only a miraculous comeback would help them overcome a 4-0 first-leg semi-final deficit and reach the Singapore Cup Final. The",
+     "White Swans threw everything at the Stags but ultimately came up just a tad short, battling to a 3-1 win at Our Tampines Hub.",
+     "The White Swans took the game to the Stags right from the start. After Stags’ goalkeeper Syazwan Buhari repelled Haziq Kamaruidin’s fierce effort in the 16th minute, Albirex grew in confidence.",
+     "Nozomi Ozawa’s deflected effort looped over Syazwan in the 20th minute to hand Albirex a 1-0 lead – and renewed hope – before Nicky Melvin Singh’s effort flashed narrowly past the post two minutes later.",
+     "That sparked the Stags into life, as Seiga Sumi’s effort was denied by a superb one-handed save from Hassan Sunny in the 31st minute. But Albirex’s top scorer, Shingo Nakano, burst clear in the 44th minute before sliding the ball into the net to put his side within touching distance of that improbable comeback.",
+     "BG Tampines emerged for the second half as the stronger side, and just nine minutes after the restart, Seiga Sumi towered above the Albirex defence to head home from a corner.",
+     "Still, the away side refused to back down, with Katsuyuki Ishibashi rekindling Albirex’s hopes with a brilliantly taken free kick in the 72nd minute.",
+     "But despite their best efforts, BG Tampines shut the door and held out for a 5-3 aggregate win, setting up a rematch of last year’s final against the Lion City Sailors.",
+     "BG Tampines Rovers: Syazwan Buhari (C), Irfan Najeeb, Shuya Yamashita, Amirul Adli, Takeshi Yoshimoto, Seiga Sumi, Kohya Kazama (Glenn Kweh 66’), Faris Ramli (Taufik Suparno 73’), Joel Chew, Trent Anthony Buhagiar, Hide Higashikawa (Tara Ndao 90+3’)",
+     "Unused subs: Nalawich Intacharoen, Dylan James Fox, Amirul Haikal, Iman Hakim, Kegan Phang, Buckley Liam James, Witthawat Phraothaisong, Naufal Mohammad",
+     "Albirex Niigata (S): Hassan Sunny, Kim Taeuk, Komei Iida, Nozomi Ozawa, Haziq Kamarudin (Ren Nishimura 73’), Naoki Yoshioka (Jared Gallagher 86’), Syed Firdaus Hassan, Nicky Melvin Singh (Jaden Heng 65’), Katsuyuki Ishibashi (Danish Qayyum 73’), Shingo Nakano (C), Takumi Yokohata (Cho Eunsu 86’)",
+     "Unused subs: Takahiro Koga, Dylan Pereira, Amy Recha, Helmi Shahrol, Syukri Bashir, Delwinder Singh, Soshi Kadowaki"
+    ]
+   },
+   {
+    "id": "sf2p",
+    "date": "2025-12-17",
+    "tag": "Preview",
+    "img": "assets/cup/news/c11.jpg",
+    "match": null,
+    "title": "Tigers and White Swans hold on to comeback dreams",
+    "body": [
+     "The Singapore Cup enters its final stretch with one more match for each semi-finalist to book their ticket to the 10 January 2026 Final, and while the Lion City Sailors and BG Tampines Rovers go into this Saturday’s (20 December) semi-final second leg fixtures with commanding leads, Balestier Khalsa and Albirex Niigata (S) could well spring surprises at the Jalan Besar Stadium and Our Tampines Hub.",
+     "Balestier aim to defy the odds",
+     "Lion City Sailors v Balestier Khalsa | Jalan Besar Stadium | 20 December",
+     "Balestier Khalsa will travel to the Jalan Besar Stadium knowing they have it all to do as they look to overturn a three-goal deficit against defending champions Lion City Sailors. An upset briefly appeared to be on the cards when Bogdan Mandic steered the ball past Izwan Mahbud in the 11th minute at the Bishan Stadium on 14 December, but the Sailors responded in emphatic fashion, storming to a 4–1 victory in the first leg semi-final clash.",
+     "While an uphill battle awaits Balestier, they have shown throughout the season that they cannot be written off. The Tigers have already come from behind to secure points on four occasions during this Singapore Premier League campaign, and there is little doubt that when the Tigers dig deep, they often find that fiery fighting spirit. Once again, they will rely on Tin Matic to spearhead the attack, while Lazar Vujanic’s return from suspension is set to provide a timely boost.",
+     "Although history may not be on the Tigers’ side – they have just one win over the Sailors in their last 12 meetings – they will head into the contest determined to spring an upset.",
+     "White Swans primed to take the fight to the Stags",
+     "BG Tampines Rovers v Albirex Niigata (S) | Our Tampines Hub | 20 December",
+     "Albirex Niigata (S) succumbed to a heavy 4-0 defeat against BG Tampines Rovers in their Singapore Cup first-leg semi-final encounter on 14 December, but the White Swans are looking to defy expectations when the sides clash in the second leg on Saturday (20 Dec).",
+     "The Stags dominated the first leg from start to finish, scoring four second-half goals without reply to put them on course to reach their second consecutive Cup Final, but Albirex are certain not to go down without a fight.",
+     "The White Swans will need one of the greatest comebacks in Singapore Cup history to overturn the four-goal deficit and book their ticket in the Final, and they will draw inspiration from their dramatic turnaround against Balestier Khalsa earlier in the Singapore Cup group stage, where they scored two stoppage-time goals to secure a crucial 3–2 victory at the Jurong East Stadium.",
+     "Standing in their way, however, is one of the most in-form teams in the league. The Stags come into the tie on the back of an unbeaten AFC Asian Champions League Two group stage campaign and have looked unstoppable in recent weeks.",
+     "With their attacking trident of Katsuyuki Ishibashi, Shingo Nakano, and Takumi Yokohata at their disposal, expect the White Swans to throw caution to the wind and go for the jugular from the first whistle."
+    ]
+   },
+   {
+    "id": "sf1",
+    "date": "2025-12-15",
+    "tag": "Semi-finals",
+    "img": "assets/cup/news/c14.jpg",
+    "match": "S1a",
+    "title": "2025/26 Singapore Cup Semi-Final Leg 1: Roundup",
+    "body": [
+     "The first leg of the Singapore Cup 2025/26 semi-finals saw big wins in both ties as the battle for a place in the final began to take shape. Lion City Sailors came out 4-1 winners over group-stage qualifiers Balestier Khalsa at Bishan Stadium, while Singapore Cup group winners Albirex Niigata (S) fell 4-0 to 2024/25 runners-up BG Tampines Rovers at the Jurong East Stadium.",
+     "Sailors set the tone with 4-1 win over Balestier",
+     "Balestier Khalsa 1-4 Lion City Sailors | Bishan Stadium | 14 December",
+     "(Bogdan Mandic 12’ | Bailey Wright 26′, Lennart Thy 34′, Shawal Anuar 48’, Anderson Lopes 57’)",
+     "Defending Singapore Cup champions Lion City Sailors laid down an early marker in their title defence, producing a composed and clinical performance to seize control of their semi-final tie against Balestier Khalsa.",
+     "Despite the Tigers striking first in the 12th minute, the Sailors responded with composure and asserted themselves through in the final third – with their attacking unit moving the ball sharply and punishing gaps in the Tigers’ defence. The Sailors’ control of possession allowed them to dictate the tempo, while decisive finishing ensured Balestier were kept at arm’s length.",
+     "Balestier’s group-stage run was mostly dependent on Tin Matic’s goals but chances were harder to come by on Sunday against a well-organised Sailors backline. While the Tigers continued to show fight, they now head into the second leg knowing they must produce a near-perfect performance to overturn the deficit and keep their Cup dream alive.",
+     "Balestier Khalsa: Mario Mustapic, Darren Teh, Tajeli Salamat, Madhu Mohana (C), Mario Subaric, Harith Kanadi (Ifat Sha’aban 85’), Masahiro Sugita, Ignatius Ang (Fudhil I’Yadh 75’), Tin Matic, Elijah Lim, Bogdan Mandic (Daniel Goh 78’)",
+     "Unused subs: Martyn Mun, Hafiz Ahmad, Syabil Hisham, Tiago Barbosa Martins, Lin Ze Hao, Karthigaya Varmaan",
+     "Lion City Sailors: Izwan Mahbud, Toni Datkovic, Shawal Anuar, Rui Pires, Lennart Thy, Song Uiyoung (Abdul Rasaq Akeem 75’), Hami Syahin (Christopher van Huizen 46’), Maxime Lestienne (Tsiy William Ndenge 67’), Anderson Lopes, Bailey Wright (C) (Lionel Tan 86’), Diogo Costa (Nur Adam Abdullah 83’)",
+     "Unused subs: Ivan Susak, Hafiz Nor, Zulqarnaen Suzliman, Akram Azman",
+     "Stags storm ahead with 4-0 demolition of Albirex",
+     "Albirex Niigata (S) 0-4 BG Tampines Rovers | Jurong East Stadium | 14 December",
+     "(Hide Higashikawa 56′, Joel Chew 76′, Trent Buhagiar 86’, Tara Ndao 90+3’)",
+     "BG Tampines Rovers stunned Albirex Niigata (S) with a merciless second-half performance at the Jurong East Stadium to take a dominating 4-0 first-leg lead in the Singapore Cup semi-final.",
+     "The Stags threatened throughout the first half, creating a host of chances but lacking the final touch to turn dominance into goals. The White Swans resistance finally broke in the second period, and once Tampines found the breakthrough – through Hide Higashikawa in the 56th minute – the goals seemed to flow freely, with Joel Chew, Trent Buhagiar and Tara Ndao giving the Stags a big 4-0 win.",
+     "Albirex, who had cruised through the group stage on the back of Shingo Nakano’s goals and their trademark control, were unable to impose their rhythm, as Tampines dictated proceedings and punished every lapse with clinical finishing, leaving the White Swans to face a daunting task heading into the second leg.",
+     "Albirex Niigata (S): Hassan Sunny, Kim Taeuk, Nozomi Ozawa (Komei Iida 77’), Jared Gallagher (Jaden Heng 77’), Naoki Yoshioka, Takumi Yokohata, Katsuyuki Ishibashi (Ren Nishimura 70’), Cho Eunsu, Nicky Melvin Singh (Danish Qayyum 70’), Haziq Kamarudin (Syed Firdaus Hassan 64’), Shingo Nakano (C)",
+     "Unused subs: Takahiro Koga, Dylan Pereira, Amy Recha, Helmi Shahrol, Syukri Bashir, Delwinder Singh",
+     "BG Tampines Rovers: Syazwan Buhari (C), Shuya Yamashita, Amirul Adli, Seiga Sumi, Glenn Kweh (Tara Ndao 77’), Trent Anthony Buhagiar (Taufik Suparno 90+1’), Joel Chew (Kegan Phang 90+1’), Irfan Najeeb, Hide Higashikawa, Takeshi Yoshimoto, Kohya Kazama (Faris Ramli 70’)",
+     "Unused subs: Nalawich Intacharoen, Dylan James Fox, Amirul Haikal, Zikos Chua, Iman Hakim, Witthawat Phraothaisong, Naufal Mohammad"
+    ]
+   }
+  ]
+};

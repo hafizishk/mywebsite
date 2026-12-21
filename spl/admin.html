@@ -2,22 +2,25 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- Security (21 Dec): the browser loads scripts only from this site (no inline script), talks only to this site and the Supabase
+     backend, and frames only YouTube. A new outside service must be added here or the browser blocks it. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0B0F2E">
 <title>SPL Admin</title>
 <link rel="icon" href="assets/league/spl-lion.png">
-<link rel="stylesheet" href="spl.css?v=80f1a8b">
-<link rel="stylesheet" href="admin.css?v=80f1a8b">
+<link rel="stylesheet" href="spl.css?v=8e96182">
+<link rel="stylesheet" href="admin.css?v=8e96182">
 </head>
 <body class="adm">
 <div id="adm"></div>
-<script src="data.js?v=80f1a8b"></script>
-<script src="store.js?v=80f1a8b"></script>
-<script src="newsroom.js?v=80f1a8b"></script>
-<script src="vendor/supabase.js?v=80f1a8b"></script>
-<script src="backend.js?v=80f1a8b"></script>
-<script>window.SPL_ADMIN = true;</script>
-<script src="cloud.js?v=80f1a8b"></script>
-<script src="admin.js?v=80f1a8b"></script>
+<script src="data.js?v=8e96182"></script>
+<script src="store.js?v=8e96182"></script>
+<script src="newsroom.js?v=8e96182"></script>
+<script src="vendor/supabase.js?v=8e96182"></script>
+<script src="backend.js?v=8e96182"></script>
+<script src="admin-on.js?v=8e96182"></script>
+<script src="cloud.js?v=8e96182"></script>
+<script src="admin.js?v=8e96182"></script>
 </body>
 </html>

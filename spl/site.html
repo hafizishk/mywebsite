@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Security (21 Dec): the browser loads scripts only from this site (no inline script), talks only to this site and the Supabase
+     backend, and frames only YouTube. A new outside service must be added here or the browser blocks it. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#070A1F">
+<title>Singapore Premier League</title>
+<link rel="icon" href="assets/league/spl-lion.png">
+<!-- The league's site in the app's Glass look (Hafiz, 12 Nov, option B: editorial). Home (?), a story (?article=id)
+     and all news (?news), rendered from data.js and the office's store like the app: the lead story and news,
+     the awards, a console game's score. Follows the admin live when the backend is on (cloud.js). -->
+<link rel="stylesheet" href="spl.css?v=8e96182">
+<link rel="stylesheet" href="site.css?v=8e96182">
+</head>
+<body>
+<div id="site"></div>
+<script src="data.js?v=8e96182"></script>
+<script src="spl2.js?v=8e96182"></script>
+<script src="store.js?v=8e96182"></script>
+<script src="vendor/supabase.js?v=8e96182"></script>
+<script src="backend.js?v=8e96182"></script>
+<script src="cloud.js?v=8e96182"></script>
+<script src="site.js?v=8e96182"></script>
+</body>
+</html>

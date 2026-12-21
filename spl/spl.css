@@ -582,3 +582,20 @@ button:disabled{cursor:default}
 /* On Instagram (Hafiz, 21 Dec): the league's latest posts as tall tiles, a label for carousels and reels */
 .igt{flex:none;width:150px;height:200px;border-radius:20px;overflow:hidden;position:relative;background:#1C1A4A center/cover no-repeat}
 .igk{position:absolute;top:10px;left:10px;padding:4px 8px;border-radius:8px;background:rgba(5,7,24,.72);color:#fff;font:700 10px 'Inter',sans-serif;letter-spacing:.14em;text-transform:uppercase}
+/* results as FC menu cards (Hafiz, 21 Dec, as on the site, option D with scorers): Home's Latest results, SPL 2's latest */
+.fdcs{display:flex;gap:12px;overflow-x:auto;margin:0 -20px;padding:2px 20px 4px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.fdc{flex:none;width:236px;min-height:318px;position:relative;display:flex;flex-direction:column;padding:16px 16px 14px;border:0;border-radius:12px;overflow:hidden;color:#fff;text-align:left;cursor:pointer;scroll-snap-align:start;font-family:'Inter',sans-serif;
+  background:radial-gradient(120% 80% at 50% 55%,rgba(255,255,255,.16),transparent 60%),linear-gradient(150deg,var(--h) 0%,color-mix(in srgb,var(--h) 45%,#0B0F2E) 48%,color-mix(in srgb,var(--a) 70%,#0B0F2E) 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+div.fdc{cursor:default}
+.fdc::before{content:'';position:absolute;inset:-40% -20%;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.1) 47%,transparent 53%,transparent 60%,rgba(255,255,255,.06) 63%,transparent 67%);pointer-events:none}
+.fdc:first-child{box-shadow:inset 0 0 0 2px #fff,0 8px 24px rgba(0,0,0,.3)}
+.fdc>*{position:relative}
+.fdc-h{font-weight:700;font-size:17px;line-height:1.2;letter-spacing:-.01em}
+.fdc-l{font-size:11px;font-weight:500;color:rgba(255,255,255,.7);margin-top:8px}
+.fdc-v{font-weight:800;font-size:21px;margin-top:2px;font-variant-numeric:tabular-nums}
+.fdc-m{flex:1;display:flex;align-items:center;justify-content:center;gap:16px;padding:12px 0}
+.fdc-m s{display:block;width:1px;height:40px;background:rgba(255,255,255,.45)}.fdc-m .crest{filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
+.fdc-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:11px;line-height:1.4;color:rgba(255,255,255,.88);border-top:1px solid rgba(255,255,255,.2);padding-top:8px;margin-bottom:10px}.fdc-g span+span{text-align:right}
+.fdc-f{display:grid;grid-template-columns:auto 1fr;gap:1px 16px;font-size:10.5px;color:rgba(255,255,255,.68)}
+.fdc-f b{font-size:11.5px;font-weight:700;color:#fff;line-height:1.35}

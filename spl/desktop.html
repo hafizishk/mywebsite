@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- Security (21 Dec): the browser loads scripts only from this site (no inline script), talks only to this site and the Supabase
+     backend, and frames only YouTube. A new outside service must be added here or the browser blocks it. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0B0F2E">
 <title>SPL — Singapore Premier League</title>
@@ -46,22 +49,6 @@ body{font-family:Inter,Arial,sans-serif;color:#F3F2FA;background:radial-gradient
   <button class="tap" id="tap"><img src="assets/league/spl-lion.png" alt=""><b>Tap to open the app</b><span>Sound on for the roar</span></button>
   <div class="di"></div>
 </div></div></div>
-<script>
-// the app, with whatever the link carried (?match=…, ?live, #…), marked as framed so it doesn't send itself here again
-(function () {
-  var q = location.search.replace(/^\?/, ''), f = document.getElementById('app');
-  var src = 'index.html?inframe' + (q ? '&' + q : '') + location.hash, t = document.getElementById('tap');
-  // the app starts on a click, so the browser lets the splash roar (sound needs a click on the page first)
-  t.onclick = function () { f.src = src; t.remove(); };
-  // the phone shrinks to fit a short window
-  var w = document.getElementById('wrap');
-  function fit() { var k = Math.min(1, (innerHeight - 48) / 868); w.style.transform = 'scale(' + k + ')'; w.style.margin = (868 * (k - 1) / 2) + 'px ' + (414 * (k - 1) / 2) + 'px'; }
-  fit(); addEventListener('resize', fit);
-  function tick() { var d = new Date(); document.getElementById('clock').textContent = d.getHours() % 12 || 12; document.getElementById('clock').textContent += ':' + String(d.getMinutes()).padStart(2, '0'); }
-  tick(); setInterval(tick, 15000);
-  // the Android download shows only where the site hosts the APK
-  fetch('spl.apk', { method: 'HEAD' }).then(function (r) { if (r.ok) document.getElementById('apk').hidden = false; }).catch(function () {});
-})();
-</script>
+<script src="desktop.js?v=8e96182"></script>
 </body>
 </html>
