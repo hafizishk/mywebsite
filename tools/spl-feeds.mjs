@@ -13,7 +13,9 @@ const ROOT = process.env.SPL_ROOT || path.resolve(path.dirname(new URL(import.me
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36';
 const log = (...a) => console.log(...a);
 const readJson = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } };
-const writeIfChanged = (f, data) => { const s = JSON.stringify(data, null, 1) + '\n'; if (fs.existsSync(f) && fs.readFileSync(f, 'utf8') === s) return false; fs.writeFileSync(f, s); return true; };
+// writes only when the posts or stories changed (the time stamp alone is not a change, so no empty publishes)
+const writeIfChanged = (f, data) => { const old = readJson(f), strip = o => JSON.stringify(Object.assign({}, o, { at: '' }));
+  if (old && strip(old) === strip(data)) return false; fs.writeFileSync(f, JSON.stringify(data, null, 1) + '\n'); return true; };
 async function download(url, file) {
   const r = await fetch(url, { headers: { 'User-Agent': UA } }); if (!r.ok) throw new Error(`${r.status} ${url}`);
   const buf = Buffer.from(await r.arrayBuffer()); if (buf.length < 2000 || buf.length > 3_000_000) throw new Error(`odd size ${buf.length} ${url}`);
