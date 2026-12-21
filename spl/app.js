@@ -196,13 +196,22 @@
   const igCap = t => E(t.length > 90 ? t.slice(0, 88).replace(/\s+\S*$/, '') + '…' : t);
   const shortCh = x => x.ch === 'SPL' ? '<span style="width:16px;height:16px;flex:none;background:url(assets/league/spl-lion.png) center/contain no-repeat"></span>Singapore Premier League' : crest(x.ch, 16) + C[x.ch].name;
   const IG_ACCOUNT = 'sgpremierleague'; // the league's own Instagram (Hafiz, 21 Dec)
-  // Must-see moments is Instagram's (Hafiz, 21 Dec): the reels from the server when FAS connects the account; until then
-  // Instagram's own embed of the account, its latest posts, which needs no login and updates by itself
-  const mustSee = () => { setReel(); const head = `<div style="display:flex;align-items:center;gap:14px"><span class="d" style="font-size:20px">Must-see moments</span><span style="flex:1;height:1px;background:var(--line)"></span><span class="lbl">Instagram</span></div>`;
-    const body = IG.length ? `<div class="scroll" style="display:flex;gap:10px;overflow-x:auto;margin:0 -20px;padding:0 20px">${IG.map((x, j) => `<button data-short="${j}" class="rowlink mstile" style="flex:none;width:148px;height:262px;position:relative;overflow:hidden;background:#1C1A4A ${P.settings.data || !x.thumb ? '' : `url(${x.thumb}) center/cover no-repeat`};color:#fff;text-align:left"><span style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(5,7,24,.92) 100%)"></span><span aria-hidden="true" style="position:absolute;top:8px;right:8px;width:24px;height:24px;background:#fff;color:#0B0F2E;display:flex;align-items:center;justify-content:center">${ICON.play}</span><span style="position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${igCap(x.title) || 'Watch the reel'}</span><span class="lbl" style="font-size:9px;color:rgba(255,255,255,.75)">Instagram</span></span></button>`).join('')}</div>`
-      : P.settings.data ? `<a class="btn2" href="https://www.instagram.com/${IG_ACCOUNT}/" target="_blank" rel="noopener">Open @${IG_ACCOUNT} on Instagram ↗</a>`
-      : `<div class="igwrap"><iframe class="igemb" src="https://www.instagram.com/${IG_ACCOUNT}/embed/" title="@${IG_ACCOUNT} on Instagram" loading="lazy" scrolling="no"></iframe></div>`;
-    return `<div style="display:flex;flex-direction:column;gap:12px">${head}${body}<span style="font-size:11px;color:var(--muted)">From @${IG.length && IG[0].user ? E(IG[0].user) : IG_ACCOUNT} on Instagram.</span></div>`; };
+  // On Instagram (Hafiz, 21 Dec, replacing Must-see moments): the league's latest posts as tall tiles, a tap opens the post in
+  // Instagram. The six below are the account's latest as Instagram's public embed listed them on 21 Dec (covers saved in
+  // assets/instagram); the server's list (spl_instagram) takes over once FAS connects the account.
+  const IG_SNAP = [
+    { code: "DhMl0a0R160", kind: 'post', cap: "Leading the charts! 🎯" },
+    { code: "DhCRTBZEdgG", kind: 'carousel', cap: "𝐓𝐇𝐑𝐎𝐖𝐁𝐀𝐂𝐊 𝐓𝐇𝐔𝐑𝐒𝐃𝐀𝐘! 📸⏪" },
+    { code: "Dg_sy1fEe8A", kind: 'carousel', cap: "Which home kit stands out the most this season? 👕🔥" },
+    { code: "Dg9xSvIx4k1", kind: 'post', cap: "Balestier Khalsa lead the SPL in passes completed so far this season! 📊⚽" },
+    { code: "Dg6oWRjxuxi", kind: 'post', cap: "Winning the battles! 💪🦅" },
+    { code: "Dgy7UmWxSaW", kind: 'reel', cap: "We’re back with Off-Pitch Cuts. In this episode, Hougang United’s Oakley Cannonier drops by The Cut Collective (@the.cutcollective ) for a fresh trim and opens up about his family’s love for football and how it ignited his passion for the game." }
+  ];
+  const igRow = () => { setReel();
+    const list = IG.length ? IG.map(x => ({ code: x.code, kind: 'reel', img: x.thumb, cap: x.title })) : IG_SNAP.map(x => Object.assign({ img: `assets/instagram/${x.code}.jpg` }, x));
+    const tag = k => k === 'carousel' ? 'Carousel' : k === 'reel' ? 'Reel' : '';
+    return `<div style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;align-items:center;gap:14px"><span class="d" style="font-size:20px">On Instagram</span><span style="flex:1;height:1px;background:var(--line)"></span><a class="lbl" href="https://www.instagram.com/${IG_ACCOUNT}/" target="_blank" rel="noopener" style="color:var(--ink);text-transform:none;letter-spacing:.02em">@${IG_ACCOUNT} →</a></div>
+    <div class="scroll" style="display:flex;gap:10px;overflow-x:auto;margin:0 -20px;padding:0 20px">${list.map(x => `<a class="igt" href="https://www.instagram.com/p/${x.code}/" target="_blank" rel="noopener" aria-label="${E(x.cap || 'Instagram post')}" style="${P.settings.data || !x.img ? '' : `background-image:url(${x.img})`}">${tag(x.kind) ? `<span class="igk">${tag(x.kind)}</span>` : ''}</a>`).join('')}</div></div>`; };
   let REEL = IG.length ? IG : SHORTS;
   const setReel = () => { if (S.short == null) REEL = IG.length ? IG : SHORTS; }; // never swapped while the viewer is open
   const reelOf = j => j;
@@ -229,7 +238,7 @@
         ${tonight.map(r => `<div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px"><span style="display:flex;align-items:center;justify-content:flex-end;gap:10px;font-size:14px;font-weight:600">${r.hname}${crest(r.home, 26)}</span><span class="d mono" style="font-size:16px;color:var(--muted)">${r.sc}</span><span style="display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600">${crest(r.away, 26)}${r.aname}</span></div>`).join('')}
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><a class="btn" href="https://www.mewatch.sg/" target="_blank" rel="noopener" data-trip="mewatch" style="flex:1">Watch on meWATCH ↗</a></div>
         <span style="font-size:11px;color:var(--muted)">Every SPL match streams live on meWATCH.</span></div>
-      ${mustSee()}
+      ${igRow()}
       ${moments()}
       <div style="display:flex;flex-direction:column;gap:12px">${sec('SPL channel', '', '<span class="lbl">Matchweeks 5–6</span>')}${SPLVID.map(hlCardV).join('')}${VIDEOS.filter(v => !hlFor(v.mi)).map(v => videoCard(v, 0, 196)).join('')}<a class="btn2" href="https://www.youtube.com/@sgpremierleague/videos" target="_blank" rel="noopener" style="width:100%;box-sizing:border-box">All videos on the SPL channel ↗</a></div>`;
   }
@@ -468,7 +477,7 @@
     const favStrip = fav ? `<div class="card" style="padding:14px 16px;display:flex;align-items:center;gap:12px;border-top:3px solid ${fav.c}">${crest(P.fav, 36)}<div style="flex:1;display:flex;flex-direction:column;gap:2px"><span class="d" style="font-size:15px;line-height:1">${fav.short}</span><span class="lbl">${posText(P.fav)} · ${favFx.length ? 'next ' + favFx[0].when + ' v ' + (favFx[0].home === P.fav ? favFx[0].aname : favFx[0].hname) : 'no fixture scheduled'}</span></div><button class="rowlink" data-club="${P.fav}" style="width:auto;color:var(--muted);font:600 12px 'Inter',sans-serif">My club →</button></div>` : '';
     const G = GOTM_(), voted = P.votes[G.month], win = G.winner && G.goals.find(g => g.id === G.winner);
     const gotmCard = `<button class="card" data-go="gotm" style="padding:16px;display:flex;flex-direction:column;gap:8px;cursor:pointer;text-align:left;color:var(--ink);width:100%"><div style="display:flex;justify-content:space-between" class="lbl"><span style="color:#C9A227">Goal of the Month · ${E(G.month)}</span><span>${win ? 'Result' : voted ? 'Voted' : G.open ? 'Closes ' + fmtDate(G.closes) : 'Voting closed'}</span></div><span class="d" style="font-size:20px;line-height:1">${win ? E(win.player) + ' wins' : voted ? 'See how the vote stands' : G.open ? G.goals.length + ' goals. One vote.' : 'Result coming soon'}</span><span style="font-size:12px;color:var(--muted)">${win ? E(win.match) + ' · ' + E(win.min) : G.goals.map(g => E(backName(g.player))).join(' · ')}</span>${spLine('gotm')}</button>`;
-    return head + favStrip + moments() + mustSee() +
+    return head + favStrip + moments() + igRow() +
       (demo ? heroCard(tonight[1], 'First against second. Geylang unbeaten; Tampines a perfect four from four. Winner sleeps top.') +
         heroCard(tonight[0], 'Champions on three straight league wins; the Tigers are unbeaten in three.')
       : tonight.map(r => heroCard(r, (storyFor(r.id, 'Preview') || {}).dek ? E(storyFor(r.id, 'Preview').dek) : 'The first of four this weekend. On Sunday the Sailors host leaders Geylang at Jalan Besar.')).join('') + weekendCard(weekend)) + `<button class="rowlink" data-go="awards" style="display:flex;flex-direction:column;gap:8px;text-align:left;color:var(--ink)"><span style="display:flex;justify-content:space-between;align-items:baseline"><span class="d" style="font-size:20px">${PMONTH.month} awards</span><span class="lbl">Vote now →</span></span>${awardsGraphic()}</button>` +
