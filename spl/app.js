@@ -556,9 +556,8 @@
       <div style="display:flex;flex-direction:column;align-items:center"><span class="d mono" style="font-size:${m[3] ? 20 : 14}px;line-height:1">${m[3] ? m[3][0] + '–' + m[3][1] : 'VS'}</span><span class="lbl" style="font-size:9px;text-align:center;line-height:1.3">${m[3] ? 'FT' : m[4].replace(':', '.')}</span></div>
       <div style="display:flex;align-items:center;gap:8px;justify-content:flex-end"><span style="font-size:13px;font-weight:600;text-align:right">${SPL.clubs[m[2]].short}</span>${crest(m[2], 26)}</div>
       <span class="lbl" style="grid-column:1/-1;text-align:center;font-size:9px;margin-top:-4px">${m[5]}</span></div>`;
-    const done = SPL2.matches.filter(m => m[3]).slice(-6).reverse();
-    return (done.length ? `<div style="display:flex;flex-direction:column;gap:10px"><span class="d" style="font-size:20px">Latest results</span><div class="scroll fdcs">${done.map(m => fdCard({ h: m[1], a: m[2], st: 'Full time', sc: m[3][0] + ' – ' + m[3][1], date: fmtDate(m[0]), ground: m[5] })).join('')}</div></div>` : '') +
-      `<div class="scroll" style="display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:0 20px">${months.map(k => `<button class="mw ${S.m2 === k ? 'on' : ''}" data-m2="${k}">${mon(k)}</button>`).join('')}</div>
+    // the FC score cards are Home's only (Hafiz, 21 Dec: "only change the home page for that score card"); SPL2 keeps its list
+    return `<div class="scroll" style="display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:0 20px">${months.map(k => `<button class="mw ${S.m2 === k ? 'on' : ''}" data-m2="${k}">${mon(k)}</button>`).join('')}</div>
       ${days.map(d => `<div style="display:flex;flex-direction:column;gap:8px"><span class="lbl">${fmtDate(d)}</span><div class="card" style="padding:0 4px">${list.filter(m => m[0] === d).map(row).join('')}</div></div>`).join('')}
       <div style="font-size:11px;color:var(--muted)">Singapore Premier League 2 · scores from fas.org.sg, read ${fmtDate(SPL2.read)}.</div>`;
   }
