@@ -15,7 +15,9 @@ var SPLSTORE = (function () {
   // a story's photos (Hafiz, 9 Nov): up to 6, each a library key or an uploaded picture (a data URL until the backend's storage is on)
   const plPic = k => { const m = /^pl:(LCS|TAM|GEY|JUR):(\d{1,3})$/.exec(k || ''); return m ? `assets/players/${m[1]}/${m[2]}.png` : ''; };
   const photos = a => Array.isArray(a) ? a.filter(x => typeof x === 'string' && (IMG[x] || plPic(x) || (/^data:image\/(jpeg|png|webp);base64,/.test(x) && x.length < 700000))).slice(0, 12) : [];
-  const picUrl = k => IMG[k] || plPic(k) || (/^data:image\//.test(k || '') ? k : '');
+  // a spl.sg story's photo, saved on the site by tools/spl-feeds.mjs (Hafiz, 21 Dec)
+  const sgPic = k => /^assets\/news\/sg\/[a-z0-9-]{8,120}\.jpg$/.test(k || '') ? k : '';
+  const picUrl = k => IMG[k] || plPic(k) || sgPic(k) || (/^data:image\//.test(k || '') ? k : '');
   // a story is in the app once published, or once its scheduled time has come
   const isOut = (n, now) => n.status === 'live' || (n.status === 'scheduled' && n.at && n.at <= (now || Date.now()));
   const picsOf = n => { const a = (n.imgs || []).filter(picUrl); return a.length ? a : (n.img && picUrl(n.img) ? [n.img] : []); };

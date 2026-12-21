@@ -1,0 +1,34 @@
+# SPL app feeds (Hafiz, 21 Dec): every 12 hours, take the league's latest Instagram posts and spl.sg's latest news
+# (tools/spl-feeds.mjs) and publish them under spl/, which Vercel serves to the app. Also runs on demand (Actions → SPL feeds).
+name: SPL feeds
+on:
+  schedule:
+    - cron: '23 1,13 * * *'   # 9.23am and 9.23pm Singapore time
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: spl-feeds
+  cancel-in-progress: false
+jobs:
+  feeds:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Playwright
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Take the feeds
+        run: node tools/spl-feeds.mjs
+      - name: Publish if anything changed
+        run: |
+          git add spl/instagram.json spl/news-feed.json spl/assets/instagram spl/assets/news/sg
+          if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
+          git -c user.name="SPL feeds" -c user.email="actions@users.noreply.github.com" commit -m "SPL feeds: latest Instagram posts and spl.sg news"
+          git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

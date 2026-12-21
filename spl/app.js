@@ -208,7 +208,7 @@
     { code: "Dgy7UmWxSaW", kind: 'reel', cap: "We’re back with Off-Pitch Cuts. In this episode, Hougang United’s Oakley Cannonier drops by The Cut Collective (@the.cutcollective ) for a fresh trim and opens up about his family’s love for football and how it ignited his passion for the game." }
   ];
   const igRow = () => { setReel();
-    const list = IG.length ? IG.map(x => ({ code: x.code, kind: 'reel', img: x.thumb, cap: x.title })) : IG_SNAP.map(x => Object.assign({ img: `assets/instagram/${x.code}.jpg` }, x));
+    const fp = feedPosts(FEED.ig), list = IG.length ? IG.map(x => ({ code: x.code, kind: 'reel', img: x.thumb, cap: x.title })) : fp.length >= 3 ? fp : IG_SNAP.map(x => Object.assign({ img: `assets/instagram/${x.code}.jpg` }, x));
     const tag = k => k === 'carousel' ? 'Carousel' : k === 'reel' ? 'Reel' : '';
     return `<div style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;align-items:center;gap:14px"><span class="d" style="font-size:20px">On Instagram</span><span style="flex:1;height:1px;background:var(--line)"></span><a class="lbl" href="https://www.instagram.com/${IG_ACCOUNT}/" target="_blank" rel="noopener" style="color:var(--ink);text-transform:none;letter-spacing:.02em">@${IG_ACCOUNT} →</a></div>
     <div class="scroll" style="display:flex;gap:10px;overflow-x:auto;margin:0 -20px;padding:0 20px">${list.map(x => `<a class="igt" href="https://www.instagram.com/p/${x.code}/" target="_blank" rel="noopener" aria-label="${E(x.cap || 'Instagram post')}" style="${P.settings.data || !x.img ? '' : `background-image:url(${x.img})`}">${tag(x.kind) ? `<span class="igk">${tag(x.kind)}</span>` : ''}</a>`).join('')}</div></div>`; };
@@ -246,7 +246,20 @@
   let STORE = SPLSTORE.read();
   const E = SPLSTORE.esc;
   const ndate = iso => iso ? new Date(iso + 'T12:00:00').toLocaleDateString('en-SG', { day: 'numeric', month: 'short' }) : '';
-  const NEWS_ = () => STORE.news.filter(n => SPLSTORE.isOut(n)).sort((a, b) => b.date.localeCompare(a.date));
+  // spl.sg's own stories, brought in every 12 hours by the site's feed job (tools/spl-feeds.mjs in the site repo, Hafiz 21 Dec),
+  // listed beside the office's; a story the office already carries (same title) is shown once, the office's copy
+  const FEED = (() => { try { return JSON.parse(localStorage.getItem('spl-feeds') || '{}') || {}; } catch (e) { return {}; } })();
+  const feedNews = st => (Array.isArray(st) ? st : []).filter(x => x && /^[a-z0-9-]{8,120}$/.test(x.slug || '') && /^\d{4}-\d\d-\d\d$/.test(x.date || '') && typeof x.title === 'string' && x.title && typeof x.body === 'string')
+    .slice(0, 20).map(x => ({ id: 'sg:' + x.slug, tag: ['Roundup', 'Preview', 'Review', 'News'].includes(x.tag) ? x.tag : 'News', date: x.date, title: x.title.slice(0, 160), dek: String(x.dek || '').slice(0, 220),
+      body: x.body.slice(0, 20000), img: x.img === `assets/news/sg/${x.slug}.jpg` ? x.img : '', src: `https://spl.sg/news/${x.slug}/`, status: 'live' }));
+  const feedPosts = ps => (Array.isArray(ps) ? ps : []).filter(x => x && /^[A-Za-z0-9_-]{5,40}$/.test(x.code || '')).slice(0, 12)
+    .map(x => ({ code: x.code, kind: ['post', 'carousel', 'reel'].includes(x.kind) ? x.kind : 'post', cap: String(x.cap || '').slice(0, 140), img: `assets/instagram/${x.code}.jpg` }));
+  const tkey = t => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  // the same story: the same matchweek's roundup or preview, or one title starting the other (the office often re-heads spl.sg's)
+  const mwKey = n => { const t = String(n.title || '').toLowerCase(), m = t.match(/matchweek (\d+)/); return m ? m[1] + (/roundup/.test(t) || n.tag === 'Roundup' ? 'r' : 'p') : ''; };
+  const same = (a, b) => { const ka = mwKey(a), kb = mwKey(b); if (ka && kb) return ka === kb; const x = tkey(a.title), y = tkey(b.title); return !!x && !!y && (x.startsWith(y) || y.startsWith(x)); };
+  const NEWS_ = () => { const own = STORE.news.filter(n => SPLSTORE.isOut(n));
+    return own.concat(feedNews(FEED.news).filter(n => !own.some(o => same(o, n)))).sort((a, b) => b.date.localeCompare(a.date)); };
   const LEAD_ = () => STORE.news.find(n => n.id === STORE.lead && SPLSTORE.isOut(n)) || NEWS_()[0];
   const GOTM_ = () => STORE.gotm;
   const sp = k => (STORE.sponsors[k] && STORE.sponsors[k].partner) ? E(STORE.sponsors[k].partner) : '[PARTNER]';
@@ -412,15 +425,15 @@
   if (DRAFTOK) window.addEventListener('message', e => { if (e.origin === location.origin && e.data === 'spl-preview' && S.view === 'article') { const sc = app.querySelector('.screen'), y = sc ? sc.scrollTop : 0; render(); const s2 = app.querySelector('.screen'); if (s2) s2.scrollTop = y; } });
   function article() {
     let pv = null; if (DRAFTOK) { try { const o = JSON.parse(localStorage.getItem('spl-preview') || 'null'); if (o && o.id === S.article && typeof o.title === 'string') pv = { id: o.id, tag: String(o.tag || ''), title: o.title, dek: String(o.dek || ''), body: String(o.body || ''), date: String(o.date || ''), img: String(o.img || ''), imgs: Array.isArray(o.imgs) ? o.imgs.map(String) : [], pos: Array.isArray(o.pos) ? o.pos.map(x => /^\d{1,3}% \d{1,3}%$/.test(x) ? x : '') : [] }; } catch (e) {} }
-    const n = pv || STORE.news.find(x => x.id === S.article && (SPLSTORE.isOut(x) || DRAFTOK));
+    const n = pv || STORE.news.find(x => x.id === S.article && (SPLSTORE.isOut(x) || DRAFTOK)) || feedNews(FEED.news).find(x => x.id === S.article);
     if (!n) return `<button class="back" data-go="home" aria-label="Back">${ICON.back}</button><span style="font-size:13px;color:var(--muted)">This story has been taken down.</span>`;
     const more = NEWS_().filter(x => x.id !== n.id).slice(0, 3);
     return `<div style="display:flex;align-items:center;gap:6px"><button class="back" data-go="${S.from === 'search' ? 'search' : 'home'}" aria-label="Back">${ICON.back}</button><span class="lbl">News</span></div>
       ${imgBlock(n, 230) ? `<div style="margin:0 -20px">${imgBlock(n, 230)}</div>` : ''}
-      <div style="display:flex;flex-direction:column;gap:10px"><span class="lbl" style="color:var(--accent,#FF9AA0)">${E(n.tag)} · ${ndate(n.date)}</span><span class="d" style="font-size:28px;line-height:1">${E(n.title)}</span><span style="font-size:15px;line-height:1.5;color:#DCDAF0;font-weight:500">${E(n.dek)}</span></div>
+      <div style="display:flex;flex-direction:column;gap:10px"><span class="lbl" style="color:var(--accent,#FF9AA0)">${E(n.tag)} · ${ndate(n.date)}</span><span class="d" style="font-size:28px;line-height:1">${E(n.title)}</span>${n.src ? '' : `<span style="font-size:15px;line-height:1.5;color:#DCDAF0;font-weight:500">${E(n.dek)}</span>`}</div>
       <div style="height:1px;background:var(--line)"></div>
       <div class="body">${(() => { const ph = SPLSTORE.picsOf(n).map(SPLSTORE.picUrl); let k = 0; return E(n.body).split(/\n\s*\n/).map(p => { const t = p.trim(); if (t === '[PHOTO]') { k++; return ph[k] ? `<img class="bimg" src="${ph[k]}" style="${SPLSTORE.posOf(n, k) ? 'object-position:' + SPLSTORE.posOf(n, k) : /assets\/players\/|^data:image/.test(ph[k]) ? 'object-position:50% 12%' : ''}" alt="" loading="lazy">` : ''; } if (/ \| /.test(t) && /\d-\d/.test(t)) return `<p class="lbl" style="margin:-6px 0 0;font-size:12px;color:var(--ink)">${t.replace(/ \| /g, ' · ')}</p>`; if (/’/.test(t) && !/[.!?]$/.test(t)) return `<p style="margin:0;font-style:italic;color:var(--muted);font-size:13px">${t}</p>`; if (t.length < 70 && !/[.!?…]$/.test(t) && !/^SINGAPORE/.test(t)) return `<h3 class="d" style="font-size:20px;margin:22px 0 4px;line-height:1.05">${t}</h3>`; return `<p>${p.replace(/\n/g, '<br>')}</p>`; }).join(''); })()}</div>
-      <span class="lbl">Football Association of Singapore</span>
+      ${n.src ? `<a class="lbl" href="${n.src}" target="_blank" rel="noopener" style="color:var(--ink)">From spl.sg ↗</a>` : '<span class="lbl">Football Association of Singapore</span>'}
       ${more.length ? `<div style="display:flex;flex-direction:column;gap:8px"><span class="d" style="font-size:18px">More news</span><div class="card" style="padding:0 16px">${more.map(x => newsRow(x, false)).join('')}</div></div>` : ''}`;
   }
   // a YouTube link or id from the admin, and a clip time like 1:23 or 83 (seconds)
@@ -1448,6 +1461,10 @@
     if (!['players', 'search', 'onboard', 'tickets'].includes(S.view)) { S.keepScroll = true; render(); } else renderChrome();
   });
   if (!timer) timer = setInterval(tick, 250);
+  // the site's feeds (spl.sg news, the latest Instagram posts), refreshed there every 12 hours; kept for opening offline
+  Promise.all(['news-feed.json', 'instagram.json'].map(f => fetch(f, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null))).then(([nf, ig]) => {
+    const was = JSON.stringify(FEED); if (nf && Array.isArray(nf.stories)) FEED.news = nf.stories; if (ig && Array.isArray(ig.posts)) FEED.ig = ig.posts;
+    if (JSON.stringify(FEED) === was) return; try { localStorage.setItem('spl-feeds', JSON.stringify(FEED)); } catch (e) {} if (S.short == null) render(); });
   // the latest reels, if the account is connected; kept for opening offline
   if (window.SPLCLOUD && SPLCLOUD.on) SPLCLOUD.reels().then(a => { if (!Array.isArray(a)) return; const next = igClean(a), was = JSON.stringify(IG);
     IG = next; try { localStorage.setItem('spl-ig', JSON.stringify(a.slice(0, 12))); } catch (e) {} setReel(); if (JSON.stringify(IG) !== was && S.short == null) render(); });
