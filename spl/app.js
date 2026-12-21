@@ -471,7 +471,7 @@
     const span = S.vclip && S.vclip.id === S.video ? (S.vclip.from ? '&start=' + S.vclip.from : '') + (S.vclip.to ? '&end=' + S.vclip.to : '') : '';
     return `<div style="display:flex;align-items:center;gap:6px"><button class="back" data-go="${S.vclip && S.vclip.id === S.video ? 'gotm' : 'watch'}" aria-label="Back">${ICON.back}</button><span class="d" style="font-size:20px">${S.vclip && S.vclip.id === S.video ? 'Goal of the Month' : 'Watch'}</span></div>
       <div style="margin:0 -20px;aspect-ratio:16/9;background:#000"><iframe src="https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&playsinline=1&rel=0&modestbranding=1${span}" title="${v.title.replace(/"/g, '&quot;')}" style="width:100%;height:100%;border:0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
-      <div style="display:flex;flex-direction:column;gap:6px"><span class="lbl" style="display:flex;align-items:center;gap:6px">${C[v.k] ? crest(v.k, 14) + C[v.k].name : 'SPL channel'} · ${v.date}${v.len ? ' · ' + v.len : ''}</span><span class="d" style="font-size:22px;line-height:1.02">${v.title}</span></div>
+      <div style="display:flex;flex-direction:column;gap:6px"><span class="lbl" style="display:flex;align-items:center;gap:6px">${C[v.k] ? crest(v.k, 14) + C[v.k].name : 'SPL channel'} · ${v.date}${v.len ? ' · ' + v.len : ''}</span><span class="d" style="font-size:22px;line-height:1.02">${E(v.title)}</span></div>
       ${v.mi !== undefined ? `<button class="btn2" data-match="${v.mi}" style="width:100%">Match centre</button>` : ''}
       <div style="display:flex;flex-direction:column;gap:12px"><span class="lbl">Up next</span>${(v.k === 'SPL' ? SPLVID.filter(x => !x.kind).concat(CLUBVID) : CLUBVID.concat(SPLVID.filter(x => !x.kind))).filter(x => x.id !== v.id).slice(0, 4).map(clubVideoCard).join('')}</div>
       <span style="font-size:11px;color:var(--muted)">Plays from the SPL and club YouTube channels.</span>`;
@@ -951,7 +951,7 @@
     setTimeout(() => el.classList.add('ct-done'), 2500); setTimeout(() => el.remove(), 2900);
   }
   // ---------- sign-in, simulated: each provider's step drawn in the app's own style, then the club picker ----------
-  const ME = { name: 'Hafiz Ishak', email: 'hafizishk@gmail.com', mobile: '[MOBILE]' };
+  const ME = { name: '[FAN NAME]', email: '[FAN EMAIL]', mobile: '[MOBILE]' }; // the simulated sign-in shows placeholders, never a real person
   let authTimer = null;
   function authAfter(ms, step) { clearTimeout(authTimer); authTimer = setTimeout(() => { if (!S.auth) return; S.auth.step = step; if (step === 'busy') authAfter(1300, 'done'); else if (step === 'done') { const a = S.auth; setTimeout(() => { if (S.auth !== a) return; P.user = { name: a.via === 'apple' && !a.share ? 'Hafiz' : ME.name, email: a.via === 'apple' && !a.share ? '[RELAY]@privaterelay.appleid.com' : (a.email || ME.email), via: { signpass: 'Singpass', google: 'Google', apple: 'Apple' }[a.via] }; save(); SPLSTORE.track('signin', a.via); S.auth = null; S.ob = 1; S.pick = null; render(); }, 1100); } render(); }, ms); }
   const sheet = (title, body) => `<div class="auth"><div class="auth-sheet"><div style="display:flex;justify-content:space-between;align-items:center"><span class="lbl">Demo · ${title}</span><button class="ic" data-auth="close" aria-label="Cancel" style="margin-right:-12px">✕</button></div>${body}</div></div>`;

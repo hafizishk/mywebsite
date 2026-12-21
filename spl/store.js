@@ -14,15 +14,18 @@ var SPLSTORE = (function () {
   ['ball', 'home', 'away', 'fanjersey', 'asean2004', 'retro94', 'retro94b', 'lions1998', 'asean2012', 'tiger2007', 'tiger2007b', 'teeroar', 'cap', 'capb', 'keychain', 'hgu-home', 'lcs-away', 'lcs-awayb', 'yls-home', 'gey-home', 'lcs-home', 'tam-home'].forEach(k => { IMG['shop:' + k] = 'assets/shop/' + k + '.jpg'; });
   // a story's photos (Hafiz, 9 Nov): up to 6, each a library key or an uploaded picture (a data URL until the backend's storage is on)
   const plPic = k => { const m = /^pl:(LCS|TAM|GEY|JUR):(\d{1,3})$/.exec(k || ''); return m ? `assets/players/${m[1]}/${m[2]}.png` : ''; };
-  const photos = a => Array.isArray(a) ? a.filter(x => typeof x === 'string' && (IMG[x] || plPic(x) || (/^data:image\/(jpeg|png|webp);base64,/.test(x) && x.length < 700000))).slice(0, 12) : [];
+  // an uploaded picture is only ever a whole data URL of a JPEG, PNG or WebP: nothing may follow the base64 (security review, 21 Dec)
+  const dataImg = (x, max) => typeof x === 'string' && x.length < (max || 700000) && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(x);
+  const photos = a => Array.isArray(a) ? a.filter(x => typeof x === 'string' && (IMG[x] || plPic(x) || dataImg(x))).slice(0, 12) : [];
   // a spl.sg story's photo, saved on the site by tools/spl-feeds.mjs (Hafiz, 21 Dec)
   const sgPic = k => /^assets\/news\/sg\/[a-z0-9-]{8,120}\.jpg$/.test(k || '') ? k : '';
-  const picUrl = k => IMG[k] || plPic(k) || sgPic(k) || (/^data:image\//.test(k || '') ? k : '');
+  const picUrl = k => IMG[k] || plPic(k) || sgPic(k) || (dataImg(k) ? k : '');
   // a story is in the app once published, or once its scheduled time has come
   const isOut = (n, now) => n.status === 'live' || (n.status === 'scheduled' && n.at && n.at <= (now || Date.now()));
   const picsOf = n => { const a = (n.imgs || []).filter(picUrl); return a.length ? a : (n.img && picUrl(n.img) ? [n.img] : []); };
   const NEWS_IMG = { n10: 'ph-MW6R', n3: 'ph-MW4R', n4: 'ph-MW4R', n5: 'ph-MW3R', n7: 'ph-SPL', n8: 'ph-MW5P', n9: 'ph-MW4P', n6: 'ph-SPL' };
   const KEY = 'spl-admin', EVK = 'spl-events';
+  const GROUNDS = [...new Set(SPL.matches.map(m => m[5]))]; // a moved game can only go to a ground the league uses
   const C = SPL.clubs, sh = k => C[k].short;
   const sc = m => `${m[4][0]}–${m[4][1]}`;
   const goals = (m, k) => (m[6] || []).filter(g => g[2] === k).map(g => `${g[0]} ${g[1]}'`).join(', ');
@@ -151,7 +154,7 @@ var SPLSTORE = (function () {
   const idc = (x, d) => typeof x === 'string' && x.replace(/[^\w:.-]/g, '') ? x.replace(/[^\w:.-]/g, '').slice(0, 60) : d;
   function clean(d) {
     const def = DEF(), out = {};
-    out.news = Array.isArray(d.news) ? d.news.filter(isObj).map(n => ({ id: idc(n.id, 'n' + Math.random().toString(36).slice(2, 8)), tag: str(n.tag, 'News'), date: str(n.date, ''), title: str(n.title, ''), dek: str(n.dek, ''), body: str(n.body, ''), img: str(n.img, '') || NEWS_IMG[str(n.id, '')] || '', imgs: photos(n.imgs), pos: Array.isArray(n.pos) ? n.pos.slice(0, 12).map(v => typeof v === 'string' && /^\d{1,3}% \d{1,3}%$/.test(v) ? v : '') : [], match: Number.isInteger(n.match) && SPL.matches[n.match] ? n.match : null, at: Number.isFinite(+n.at) ? +n.at : 0, alert: !!n.alert, status: n.status === 'draft' || n.status === 'scheduled' ? n.status : 'live' })) : def.news.map(n => Object.assign({}, n, { img: n.img || NEWS_IMG[n.id] || '' }));
+    out.news = Array.isArray(d.news) ? d.news.filter(isObj).map(n => ({ id: idc(n.id, 'n' + Math.random().toString(36).slice(2, 8)), tag: str(n.tag, 'News'), date: str(n.date, ''), title: str(n.title, ''), dek: str(n.dek, ''), body: str(n.body, ''), img: (picUrl(str(n.img, '')) ? str(n.img, '') : '') || NEWS_IMG[str(n.id, '')] || '', imgs: photos(n.imgs), pos: Array.isArray(n.pos) ? n.pos.slice(0, 12).map(v => typeof v === 'string' && /^\d{1,3}% \d{1,3}%$/.test(v) ? v : '') : [], match: Number.isInteger(n.match) && SPL.matches[n.match] ? n.match : null, at: Number.isFinite(+n.at) ? +n.at : 0, alert: !!n.alert, status: n.status === 'draft' || n.status === 'scheduled' ? n.status : 'live' })) : def.news.map(n => Object.assign({}, n, { img: n.img || NEWS_IMG[n.id] || '' }));
     // the MW6 roundup in spl.sg's format with the round's photos (9 Nov) replaces the first version in saved stores
     { const nw = def.news.find(x => x.id === 'n10'), o = out.news.find(x => x.id === 'n10'); if (nw && o && !/\[PHOTO\]/.test(o.body)) Object.assign(o, { title: nw.title, dek: nw.dek, body: nw.body, img: nw.img, imgs: nw.imgs.slice() }); }
     { const have = new Set(out.news.map(n => n.id)); if (Array.isArray(d.news)) def.news.filter(n => ['n11', 'n12', 'n13', 'n14', 'n15'].includes(n.id) && !have.has(n.id)).forEach(n => out.news.push(Object.assign({}, n))); }
@@ -162,12 +165,18 @@ var SPLSTORE = (function () {
     const lineEnt = x => Number.isInteger(x) && x > 0 && x < 1000 ? x : Array.isArray(x) && typeof x[1] === 'string' && x[1].trim() ? [Number.isInteger(x[0]) && x[0] > 0 && x[0] < 1000 ? x[0] : 0, x[1].trim().slice(0, 40)] : null;
     const sheetOf = (X, m) => { const o = {}; if (isObj(X)) [m[2], m[3]].forEach(k => { const t = X[k]; if (!isObj(t) || !Array.isArray(t.xi)) return;
       const xi = t.xi.map(lineEnt).filter(x => x !== null).slice(0, 11), bench = (Array.isArray(t.bench) ? t.bench : []).map(lineEnt).filter(x => x !== null).slice(0, 14); if (xi.length) o[k] = { xi, bench }; }); return o; };
+    // a console event, field by field (security review, 21 Dec): [half, minute, added, kind, club, player no., assist no., 'pen'|'og', og player's club, VAR reason]
+    const int = (v, lo, hi, d) => Number.isInteger(+v) && +v >= lo && +v <= hi ? +v : d;
+    const evClean = e => { const o = [int(e[0], 1, 2, 1), int(e[1], 0, 130, 0), int(e[2], 0, 30, 0), e[3]]; if (e.length > 4) o.push(SPL.clubs[e[4]] ? e[4] : null);
+      if (e.length > 5) o.push(e[5] == null ? null : int(e[5], 0, 999, 0)); if (e.length > 6) o.push(e[6] == null ? null : int(e[6], 0, 999, 0));
+      if (e.length > 7) o.push(['pen', 'og'].includes(e[7]) ? e[7] : 0); if (e.length > 8) o.push(e[8] != null && SPL.clubs[e[8]] ? e[8] : null);
+      if (e.length > 9) o.push(e[9] == null ? null : String(e[9]).replace(/[<>]/g, '').slice(0, 40)); return o; };
     out.live = {};
     if (isObj(d.live)) Object.keys(d.live).forEach(k => { const L = d.live[k], i = +k; if (!isObj(L) || !SPL.matches[i]) return;
       out.live[i] = { phase: ['pre', '1H', 'HT', '2H', 'FT'].includes(L.phase) ? L.phase : 'pre', t0: +L.t0 || 0, base: +L.base || 0, sheet: !!L.sheet, xi: sheetOf(L.xi, SPL.matches[i]),
         notes: Array.isArray(L.notes) ? L.notes.filter(x => Array.isArray(x) && typeof x[1] === 'string').slice(0, 40).map(x => [String(x[0] || '').slice(0, 8), x[1].slice(0, 240)].concat(Array.isArray(x[2]) ? [x[2].filter(t => typeof t === 'string' && /^(\?[a-z'-]{1,30}(\|[A-Z]{3}:\d{1,3}){2,4}|[A-Z]{3}:\d{1,3})$/.test(t)).slice(0, 8)] : [])) : [],
         potm: Array.isArray(L.potm) ? L.potm.filter(x => Array.isArray(x) && typeof x[0] === 'string' && C[x[1]]).slice(0, 5).map(x => [x[0].slice(0, 60), x[1]]) : [], potmOpen: !!L.potmOpen,
-        ev: Array.isArray(L.ev) ? L.ev.filter(e => Array.isArray(e) && ['G', 'D', 'Y', 'R', 'S', 'HT', 'FT'].includes(e[3])).slice(0, 80).map(e => { e = e.slice(0, 10); if (e[8] != null && !SPL.clubs[e[8]]) e[8] = null; if (e[9] != null) e[9] = String(e[9]).slice(0, 40); return e; }) : [] }; });
+        ev: Array.isArray(L.ev) ? L.ev.filter(e => Array.isArray(e) && ['G', 'D', 'Y', 'R', 'S', 'HT', 'FT'].includes(e[3]) && (['HT', 'FT'].includes(e[3]) || [SPL.matches[i][2], SPL.matches[i][3]].includes(e[4]))).slice(0, 80).map(e => evClean(e)) : [] }; });
     const g = isObj(d.gotm) ? d.gotm : {};
     out.gotm = { month: str(g.month, def.gotm.month), closes: str(g.closes, def.gotm.closes), open: g.open !== false, winner: idc(g.winner, ''),
       goals: Array.isArray(g.goals) && g.goals.length ? g.goals.filter(isObj).slice(0, 8).map((x, j) => ({ id: idc(x.id, 'g' + (j + 1)), player: str(x.player, ''), team: C[x.team] ? x.team : 'TAM', match: str(x.match, ''), min: str(x.min, ''), how: str(x.how, '') , clip: str(x.clip, '').slice(0, 200), from: str(x.from, '').slice(0, 8), to: str(x.to, '').slice(0, 8)})) : def.gotm.goals,
@@ -188,7 +197,7 @@ var SPLSTORE = (function () {
     out.autoPreview = d.autoPreview === true;
     // player photos the office uploads (Hafiz, 10 Nov), by club and shirt number ('TPU:9'): used wherever that player shows
     out.playerPhotos = {}; if (isObj(d.playerPhotos)) Object.keys(d.playerPhotos).slice(0, 400).forEach(k => { const v = d.playerPhotos[k];
-      if (/^[A-Z]{3}:\d{1,3}$/.test(k) && C[k.slice(0, 3)] && typeof v === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(v) && v.length < 200000) out.playerPhotos[k] = v; });
+      if (/^[A-Z]{3}:\d{1,3}$/.test(k) && C[k.slice(0, 3)] && dataImg(v, 200000)) out.playerPhotos[k] = v; });
     out.awards = { months: aw.months.filter(isObj).slice(-24).map(m => ({ key: idc(m.key, ''), month: str(m.month, ''), stage: ['shortlist', 'voting', 'announced'].includes(m.stage) ? m.stage : 'shortlist', opens: str(m.opens, ''), closes: str(m.closes, ''),
       potm: { picks: isObj(m.potm) && Array.isArray(m.potm.picks) ? m.potm.picks.filter(isObj).slice(0, 8).map(pick) : [], winner: isObj(m.potm) ? idc(m.potm.winner, '') : '' },
       gotm: { picks: isObj(m.gotm) && Array.isArray(m.gotm.picks) ? m.gotm.picks.filter(isObj).slice(0, 8).map(pick) : [], winner: isObj(m.gotm) ? idc(m.gotm.winner, '') : '' } })) };
@@ -199,12 +208,12 @@ var SPLSTORE = (function () {
     const pm = isObj(d.potm) ? d.potm : def.potm;
     out.potm = { month: str(pm.month, def.potm.month), mkey: idc(pm.mkey, def.potm.mkey), closes: str(pm.closes, ''), open: pm.open !== false, winner: idc(pm.winner, ''),
       list: Array.isArray(pm.list) ? pm.list.filter(isObj).slice(0, 8).map(x => ({ id: idc(x.id, ''), name: str(x.name, ''), team: C[x.team] ? x.team : 'TAM', n: +x.n || 0, line: str(x.line, ''), how: str(x.how, '') })) : def.potm.list, base: isObj(pm.base) ? pm.base : {} };
-    const shopImg = x => typeof x === 'string' && (IMG[x] || (/^data:image\/(jpeg|png|webp);base64,/.test(x) && x.length < 500000));
+    const shopImg = x => typeof x === 'string' && (IMG[x] || dataImg(x, 500000));
     // moved and postponed games (Hafiz, 11 Nov, option B): { i: { status: 'post'|'moved', date, time, venue, reason, from } }
     out.moves = {}; if (isObj(d.moves)) Object.keys(d.moves).forEach(k => { const x = d.moves[k], i = +k; if (!isObj(x) || !SPL.matches[i] || !['post', 'moved'].includes(x.status)) return;
       const date = /^\d{4}-\d{2}-\d{2}$/.test(x.date) ? x.date : '', time = /^\d{1,2}\.\d{2}(AM|PM)$/.test(x.time) ? x.time : '';
       if (x.status === 'moved' && (!date || !time)) return;
-      out.moves[i] = { status: x.status, date, time, venue: str(x.venue, '').slice(0, 60), reason: str(x.reason, '').slice(0, 140), at: +x.at || 0 }; });
+      out.moves[i] = { status: x.status, date, time, venue: GROUNDS.includes(str(x.venue, '')) ? str(x.venue, '') : '', reason: str(x.reason, '').slice(0, 140), at: +x.at || 0 }; });
     out.demo = isObj(d.demo) && Number.isInteger(d.demo.i) && SPL.matches[d.demo.i] && Number.isFinite(+d.demo.at) && +d.demo.at > 0 ? { i: d.demo.i, at: +d.demo.at } : null;
     out.shop = Array.isArray(d.shop) ? d.shop.filter(isObj).slice(0, 60).map((x, j) => ({ id: idc(x.id, 'p' + j).slice(0, 40), name: str(x.name, '').slice(0, 120),
       tab: ['league', 'lions', 'clubs'].includes(x.tab) ? x.tab : 'lions', club: x.tab === 'clubs' && C[x.club] ? x.club : '', kind: ['jersey', 'retro', 'gear'].includes(x.kind) ? x.kind : 'gear',
