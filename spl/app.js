@@ -318,10 +318,11 @@
   // then date and ground. The newest card wears the white border. SPL 2's cards have no scorers (FAS publishes none).
   const FDC = { TAM: '#C9A400', TPU: '#4A1822', HGU: '#E0831A', JUR: '#E0601A' }, fdc = k => FDC[k] || C[k].c;
   const fdBy = (m, goals, k) => { const by = {}; goals.map(g => ogMark(m, g)).filter(g => g.team === k).forEach(g => { const n = backName(g.name.replace(/ \((og|pen)\)/, '')) + (/\(og\)/.test(g.name) ? ' (og)' : /\(pen\)/.test(g.name) ? ' (pen)' : ''); (by[n] = by[n] || []).push(g.min); });
-    return Object.keys(by).map(n => `${E(n)} ${by[n].join(', ')}`).join(', '); };
+    // one scorer per line, a name never split from its minutes (Hafiz, 21 Dec, option C)
+    return Object.keys(by).map(n => `${E(n)} ${by[n].join(', ')}`.replace(/ /g, '\u00a0')).join('<br>'); };
   // Home's results cards, shorter (Hafiz, 21 Dec, option B): no Full time label, date and ground on one line, crests 60px
   const fdCard = c => `<${c.id != null ? `button data-match="${c.id}"` : 'div'} class="fdc" style="--h:${fdc(c.h)};--a:${fdc(c.a)}"><span class="fdc-h">${short(c.h)} /<br>${short(c.a)}</span><span class="fdc-v">${c.sc}</span>
-    <span class="fdc-m">${crest(c.h, 60)}<s></s>${crest(c.a, 60)}</span>${c.by && (c.by[0] || c.by[1]) ? `<span class="fdc-g"><span>${c.by[0] || '–'}</span><span>${c.by[1] || '–'}</span></span>` : ''}<span class="fdc-f">${c.date} · ${E(c.ground.replace(/ Stadium$/, ''))}</span></${c.id != null ? 'button' : 'div'}>`;
+    <span class="fdc-m">${crest(c.h, 60)}<s></s>${crest(c.a, 60)}</span>${c.by && (c.by[0] || c.by[1]) ? `<span class="fdc-g"><span>${c.by[0] || ''}</span><span>${c.by[1] || ''}</span></span>` : ''}<span class="fdc-f">${c.date} · ${E(c.ground.replace(/ Stadium$/, ''))}</span></${c.id != null ? 'button' : 'div'}>`;
   const fdOf = r => { const m = SPL.matches[r.id], gl = r.L && r.L.started ? simGoals(r.id, r.L) : realGoals(m);
     return fdCard({ id: r.id, h: r.home, a: r.away, st: r.status, sc: r.sc.replace('–', ' – '), date: r.when, ground: r.venue, by: [fdBy(m, gl, r.home), fdBy(m, gl, r.away)] }); };
   const scorersLine = (r, side) => { if (!r.L || !r.L.started) return ''; const k = side ? r.away : r.home; const g = r.L.fired.filter(e => e[3] === 'G' && e[4] === k).map(e => `${backName(sname(e[8] || k, e[5]))}${e[7] === 'og' ? ' (og)' : ''} ${minLabel(e[1], e[2])}`); return g.length ? `<span style="font-size:11px;color:var(--muted);text-align:center;line-height:1.4">${g.join(', ')}</span>` : ''; };

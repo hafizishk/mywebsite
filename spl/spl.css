@@ -596,6 +596,6 @@ div.fdc{cursor:default}
 .fdc-v{font-weight:800;font-size:20px;margin-top:4px;font-variant-numeric:tabular-nums}
 .fdc-m{flex:1;display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 0}
 .fdc-m s{display:block;width:1px;height:40px;background:rgba(255,255,255,.45)}.fdc-m .crest{filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
-.fdc-g{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:10px;line-height:1.4;color:rgba(255,255,255,.88);border-top:1px solid rgba(255,255,255,.2);padding-top:6px;margin-bottom:6px}.fdc-g span+span{text-align:right}
+.fdc-g{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:10px;line-height:1.4;color:rgba(255,255,255,.88);border-top:1px solid rgba(255,255,255,.2);padding-top:6px;margin-bottom:6px}.fdc-g span+span{text-align:right}.fdc-g span:empty{display:none}.fdc-g span:empty+span,.fdc-g span:has(+span:empty){grid-column:1/-1} /* the side that scored takes the width; no dash for the other (21 Dec, option C) */
 .fdc-f{display:block;font-size:10.5px;font-weight:700;line-height:1.35;color:#fff}
 .fdc-f b{font-size:11.5px;font-weight:700;color:#fff;line-height:1.35}
