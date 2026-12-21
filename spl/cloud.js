@@ -125,6 +125,12 @@ var SPLCLOUD = (function () {
       return data || { error: 'No reply.' }; }
     catch (e) { return { error: e.message }; }
   }
+  // Must-see moments from Instagram (supabase/functions/instagram fills spl_instagram every hour); empty until FAS connects the account
+  async function reels() {
+    if (!on) return null;
+    try { const { data, error } = await sb.from('spl_instagram').select('id, code, thumb, caption, username, at').order('at', { ascending: false }).limit(12); return error ? null : data; }
+    catch (e) { return null; }
+  }
   async function sendPush(p) {
     if (!on || !ST.admin) return { ok: false };
     try { const { data, error } = await sb.functions.invoke('push', { body: p }); ST.pushError = error ? (error.message || 'error') : ''; return { ok: !error, data }; }
@@ -149,5 +155,5 @@ var SPLCLOUD = (function () {
   async function signOut() { if (on) await sb.auth.signOut(); ST.admin = false; ST.email = ''; emit(); }
 
   if (on) { pull(); subscribe(); checkAdmin(); window.addEventListener('online', pull); document.addEventListener('visibilitychange', () => { if (!document.hidden) pull(); }); }
-  return { on, state: ST, onChange: f => listeners.push(f), pull, save, log, flush, pullEvents, pullAudit, device, vote, voteCounts, guess, crowdCount, crowdWinner, crowdMine, writeReport, readSheet, sendPush, signIn, signOut, checkAdmin };
+  return { on, state: ST, onChange: f => listeners.push(f), pull, save, log, flush, pullEvents, pullAudit, device, vote, voteCounts, guess, crowdCount, crowdWinner, crowdMine, writeReport, readSheet, reels, sendPush, signIn, signOut, checkAdmin };
 })();

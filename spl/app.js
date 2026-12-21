@@ -185,11 +185,21 @@
     { id: 'FFjB160GcNM', ch: 'SPL', title: 'Outrageous assist from Ryoya.', views: '6.9K' },
     { id: 'D90YnZa_SI8', ch: 'LCS', title: 'What a goal from a lovely assist.', views: '2.4K' }
   ];
+  // Must-see moments from Instagram (Hafiz, 21 Dec, option A): the league's latest reels, brought in every hour on the server
+  // (supabase/functions/instagram). Until FAS connects the account there are none, and the row keeps the Shorts above.
+  // Everything from Instagram is checked here before it is drawn: the reel's code, an https cover from Instagram's own CDN, text.
+  const igClean = a => (Array.isArray(a) ? a : []).filter(x => x && /^[A-Za-z0-9_-]{5,40}$/.test(x.code || '')).slice(0, 12).map(x => ({ ig: true, code: x.code,
+    thumb: /^https:\/\/([a-z0-9-]+\.)*(cdninstagram\.com|fbcdn\.net)\/[^\s"'<>()]+$/.test(x.thumb || '') ? x.thumb : '', title: String(x.caption || '').replace(/\s+/g, ' ').trim().slice(0, 300),
+    user: /^[A-Za-z0-9._]{1,30}$/.test(x.username || '') ? x.username : '' }));
+  let IG = (() => { try { return igClean(JSON.parse(localStorage.getItem('spl-ig') || '[]')); } catch (e) { return []; } })();
+  const igLine = x => `<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>${x.user ? '@' + E(x.user) : 'Instagram'}`;
+  const igCap = t => E(t.length > 90 ? t.slice(0, 88).replace(/\s+\S*$/, '') + '…' : t);
   const shortCh = x => x.ch === 'SPL' ? '<span style="width:16px;height:16px;flex:none;background:url(assets/league/spl-lion.png) center/contain no-repeat"></span>Singapore Premier League' : crest(x.ch, 16) + C[x.ch].name;
-  const mustSee = () => `<div style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;align-items:center;gap:14px"><span class="d" style="font-size:20px">Must-see moments</span><span style="flex:1;height:1px;background:var(--line)"></span><span class="lbl">Shorts</span></div>
-    <div class="scroll" style="display:flex;gap:10px;overflow-x:auto;margin:0 -20px;padding:0 20px">${SHORTS.map((x, j) => `<button data-short="${j}" class="rowlink mstile" style="flex:none;width:148px;height:262px;position:relative;overflow:hidden;background:#1C1A4A ${P.settings.data ? '' : `url(https://i.ytimg.com/vi/${x.id}/oardefault.jpg) center/112% auto no-repeat`};color:#fff;text-align:left"><span style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(5,7,24,.92) 100%)"></span><span aria-hidden="true" style="position:absolute;top:8px;right:8px;width:24px;height:24px;background:#fff;color:#0B0F2E;display:flex;align-items:center;justify-content:center">${ICON.play}</span><span style="position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${x.title}</span><span class="lbl" style="font-size:9px;color:rgba(255,255,255,.75)">${x.views} views</span></span></button>`).join('')}</div>
-    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span style="font-size:11px;color:var(--muted)">From the league's and the Sailors' YouTube Shorts.</span></div></div>`;
-  const REEL = SHORTS;
+  const mustSee = () => (setReel(), `<div style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;align-items:center;gap:14px"><span class="d" style="font-size:20px">Must-see moments</span><span style="flex:1;height:1px;background:var(--line)"></span><span class="lbl">${IG.length ? 'Instagram' : 'Shorts'}</span></div>
+    <div class="scroll" style="display:flex;gap:10px;overflow-x:auto;margin:0 -20px;padding:0 20px">${IG.length ? IG.map((x, j) => `<button data-short="${j}" class="rowlink mstile" style="flex:none;width:148px;height:262px;position:relative;overflow:hidden;background:#1C1A4A ${P.settings.data || !x.thumb ? '' : `url(${x.thumb}) center/cover no-repeat`};color:#fff;text-align:left"><span style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(5,7,24,.92) 100%)"></span><span aria-hidden="true" style="position:absolute;top:8px;right:8px;width:24px;height:24px;background:#fff;color:#0B0F2E;display:flex;align-items:center;justify-content:center">${ICON.play}</span><span style="position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${igCap(x.title) || 'Watch the reel'}</span><span class="lbl" style="font-size:9px;color:rgba(255,255,255,.75)">Instagram</span></span></button>`).join('') : SHORTS.map((x, j) => `<button data-short="${j}" class="rowlink mstile" style="flex:none;width:148px;height:262px;position:relative;overflow:hidden;background:#1C1A4A ${P.settings.data ? '' : `url(https://i.ytimg.com/vi/${x.id}/oardefault.jpg) center/112% auto no-repeat`};color:#fff;text-align:left"><span style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(5,7,24,.92) 100%)"></span><span aria-hidden="true" style="position:absolute;top:8px;right:8px;width:24px;height:24px;background:#fff;color:#0B0F2E;display:flex;align-items:center;justify-content:center">${ICON.play}</span><span style="position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${x.title}</span><span class="lbl" style="font-size:9px;color:rgba(255,255,255,.75)">${x.views} views</span></span></button>`).join('')}</div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span style="font-size:11px;color:var(--muted)">${IG.length ? `From ${IG[0].user ? '@' + E(IG[0].user) : 'the league'} on Instagram.` : 'From the league\'s and the Sailors\' YouTube Shorts.'}</span></div></div>`);
+  let REEL = IG.length ? IG : SHORTS;
+  const setReel = () => { if (S.short == null) REEL = IG.length ? IG : SHORTS; }; // never swapped while the viewer is open
   const reelOf = j => j;
   function shortEl() {
     if (S.short == null) return '';
@@ -197,12 +207,12 @@
     // full-screen, like Reels (Hafiz, 5 Nov): tap right for next, left for previous, swipe up or down; the middle reaches the video
     // the drop plays once, when the viewer opens; moving between clips only slides the clip sideways, like Stories
     const open = S.shOpen; S.shOpen = false;
-    return `<div class="shorts${open ? ' opening' : ''}" role="dialog" aria-label="Must-see moments"><div class="sh-vid ${open ? '' : S.shDir < 0 ? 'in-down' : 'in-up'}" key="${j}" style="${ytThumb(x.id)}"><iframe src="https://www.youtube-nocookie.com/embed/${x.id}?autoplay=1&playsinline=1&rel=0&modestbranding=1&controls=0&enablejsapi=1${/^https?:/.test(location.origin) ? '&origin=' + encodeURIComponent(location.origin) : ''}" title="${x.title.replace(/"/g, '&quot;')}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+    return `<div class="shorts${open ? ' opening' : ''}" role="dialog" aria-label="Must-see moments"><div class="sh-vid ${open ? '' : S.shDir < 0 ? 'in-down' : 'in-up'}" key="${j}" style="${x.ig ? (P.settings.data || !x.thumb ? '' : `background-image:url(${x.thumb})`) : ytThumb(x.id)}">${x.ig ? `<iframe src="https://www.instagram.com/reel/${x.code}/embed/" title="Instagram reel" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>` : `<iframe src="https://www.youtube-nocookie.com/embed/${x.id}?autoplay=1&playsinline=1&rel=0&modestbranding=1&controls=0&enablejsapi=1${/^https?:/.test(location.origin) ? '&origin=' + encodeURIComponent(location.origin) : ''}" title="${x.title.replace(/"/g, '&quot;')}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`}</div>
       <div class="sh-shade"></div>
       <button class="sh-zone left" data-shnav="-1" aria-label="Previous"></button><button class="sh-zone right" data-shnav="1" aria-label="Next"></button>
       <div class="sh-top"><div class="sh-segs">${REEL.map((_, k) => `<span class="${k < j ? 'done' : k === j ? 'on' : ''}">${k === j ? '<i></i>' : ''}</span>`).join('')}</div>
-        <div style="display:flex;justify-content:space-between;align-items:center"><span style="display:flex;align-items:center;gap:8px;font:600 13px 'Inter',sans-serif;color:#fff">${shortCh(x)}</span><button class="ic" data-shclose="1" aria-label="Close">${'<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6L6 18"/></svg>'}</button></div></div>
-      <div class="sh-foot"><span class="d" style="font-size:30px;line-height:1">${x.title}</span><span style="font:600 12px 'Inter',sans-serif;color:rgba(255,255,255,.75)">${x.views} views on YouTube · ${j + 1} of ${n}</span>${j < n - 1 ? `<span class="sh-hint">The next one plays when this ends. Tap right or swipe left to skip.</span>` : ''}</div></div>`;
+        <div style="display:flex;justify-content:space-between;align-items:center"><span style="display:flex;align-items:center;gap:8px;font:600 13px 'Inter',sans-serif;color:#fff">${x.ig ? igLine(x) : shortCh(x)}</span><button class="ic" data-shclose="1" aria-label="Close">${'<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6L6 18"/></svg>'}</button></div></div>
+      <div class="sh-foot"><span class="d" style="font-size:30px;line-height:1">${x.ig ? igCap(x.title) : x.title}</span><span style="font:600 12px 'Inter',sans-serif;color:rgba(255,255,255,.75)">${x.ig ? 'On Instagram' : x.views + ' views on YouTube'} · ${j + 1} of ${n}</span>${j < n - 1 ? `<span class="sh-hint">${x.ig ? 'Tap right or swipe left for the next one.' : 'The next one plays when this ends. Tap right or swipe left to skip.'}</span>` : ''}</div></div>`;
   }
 
   // Watch (the bar's last tab, Hafiz 4 Nov): live on the broadcaster, Must-see moments, last round's Moments, highlights.
@@ -477,7 +487,7 @@
     const all = rows().filter(r => r.mw === S.mw), groups = {};
     all.forEach(r => (groups[r.date] = groups[r.date] || []).push(r));
     return seasonHead('matches') + `
-      <div class="tabs"><button class="stab on">SPL</button><button class="stab">SPL2</button><button class="stab">Singapore Cup</button><button class="stab">ACL Two</button></div>
+      <div class="tabs"><button class="stab on">SPL</button><button class="stab">SPL2</button></div>
       <div class="scroll" style="display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:0 20px">${[...new Set(SPL.matches.map(x => x[0]))].sort((a, b) => a - b).map(n => `<button class="mw ${S.mw === n ? 'on' : ''}" data-mw="${n}">MW ${n}</button>`).join('')}</div>
       ${Object.keys(groups).sort().map(d => `<div style="display:flex;flex-direction:column;gap:8px"><span class="lbl">${fmtDate(d)}</span><div class="card" style="padding:0 4px">${groups[d].map(fixRow).join('')}</div></div>`).join('')}`;
   }
@@ -1291,7 +1301,7 @@
     const newV = app.querySelector('.shorts .sh-vid');
     if (ghost && newV && newV.getAttribute('key') !== oldKey) { ghost.className = 'sh-vid ' + (S.shDir < 0 ? 'out-right' : 'out-left'); ghost.setAttribute('aria-hidden', 'true'); newV.before(ghost); setTimeout(() => ghost.remove(), 360); }
     const shs = app.querySelector('.ssheet'); if (shs) app.appendChild(shs); // the product sheet sits above the tab bar
-    const shf = app.querySelector('.shorts iframe'); if (shf) shf.addEventListener('load', () => { ytListen(shf); setTimeout(() => shf.classList.add('ready'), 350); }); else { clearInterval(ytPing); ytFor = null; }
+    const shf = app.querySelector('.shorts iframe'); if (shf) shf.addEventListener('load', () => { if (!(REEL[S.short] || {}).ig) ytListen(shf); setTimeout(() => shf.classList.add('ready'), 350); }); else { clearInterval(ytPing); ytFor = null; }
     if (S.keepScroll) { app.querySelector('.screen').scrollTop = top; S.keepScroll = false; }
     const vk = S.view + (S.view === 'home' ? ':' + S.htab : S.view === 'match' ? ':' + S.mtab : S.view === 'stats' ? ':' + S.ttab : S.view === 'club' ? ':' + S.club : '');
     if (vk !== lastView) { lastView = vk; if (!EMBED) { SPLSTORE.track('view', vk); app.querySelectorAll('[data-slot]').forEach(x => SPLSTORE.track('imp', x.dataset.slot)); } }
@@ -1424,6 +1434,9 @@
     if (!['players', 'search', 'onboard', 'tickets'].includes(S.view)) { S.keepScroll = true; render(); } else renderChrome();
   });
   if (!timer) timer = setInterval(tick, 250);
+  // the latest reels, if the account is connected; kept for opening offline
+  if (window.SPLCLOUD && SPLCLOUD.on) SPLCLOUD.reels().then(a => { if (!Array.isArray(a)) return; const next = igClean(a), was = JSON.stringify(IG);
+    IG = next; try { localStorage.setItem('spl-ig', JSON.stringify(a.slice(0, 12))); } catch (e) {} setReel(); if (JSON.stringify(IG) !== was && S.short == null) render(); });
   partnersScreen();
   render();
 })();
