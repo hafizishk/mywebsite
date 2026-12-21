@@ -190,7 +190,11 @@ h3{font-weight:600;font-size:clamp(18px,1.6vw,21px);line-height:1.25;letter-spac
 .hero .col{position:relative;z-index:2}
 .hero .meta{font-size:14px;font-weight:500;color:var(--soft)}
 .hero h1{margin:18px auto 0;font-size:clamp(33px,6vw,74px)}.hero h1 span{display:block;white-space:nowrap}.hero h1 em{font-style:normal;color:var(--acc)}
-.hero .chip{display:inline-block;width:1.7em;height:.86em;object-fit:cover;border-radius:.43em;vertical-align:-.1em;margin:0 .06em}
+/* pictures set in the headline; each one cycles, the new picture rising in as the old one leaves */
+.hero .chip{display:inline-block;position:relative;overflow:hidden;width:1.7em;height:.86em;border-radius:.43em;vertical-align:-.1em;margin:0 .06em;background:#e9e6df;isolation:isolate}
+.hero .chip img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:translateY(105%) scale(1.12);transition:transform .8s var(--ease)}
+.hero .chip img.on{transform:none}.hero .chip img.off{transform:translateY(-105%) scale(1.12)}
+.hero .chip img.snap{transition:none}
 .hero .lead{max-width:30em;margin:22px auto 0}
 .hero .cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:30px}
 .btn.big{height:58px;padding:0 30px;font-size:18px;border-radius:14px;background:var(--acc);color:#fff}.btn.big:hover{background:var(--teal)}
@@ -269,7 +273,7 @@ details[open] summary::after{transform:rotate(45deg)}details p{padding:0 0 18px;
 <section class="hero">
  <div class="col">
   <p class="meta">Built for X-League · D2D Sports · Flair Football Academy</p>
-  <h1><span>We <img class="chip" src="assets/work/sq-v-xl-photo.webp" alt="" width="720" height="720">build websites,</span> <span>ship apps <img class="chip" src="assets/work/sq-v-fl-head.webp" alt="" width="720" height="720">and get</span> <span>you <em>found on Google</em></span></h1>
+  <h1><span>We <span class="chip" aria-hidden="true"><img class="on" src="assets/work/sq-v-xl-photo.webp" alt="" width="720" height="720"><img src="assets/work/sq-v-fl-head.webp" alt="" width="720" height="720" loading="lazy"><img src="assets/work/sq-v-d2d-head.webp" alt="" width="720" height="720" loading="lazy"><img src="assets/work/sq-v-kf-work.webp" alt="" width="720" height="720" loading="lazy"></span>build websites,</span> <span>ship apps <span class="chip" aria-hidden="true"><img class="on" src="assets/work/app-granix.webp" alt="" width="360" height="184"><img src="assets/work/app-helpr.webp" alt="" width="360" height="184" loading="lazy"><img src="assets/work/app-flair.webp" alt="" width="360" height="184" loading="lazy"><img src="assets/work/app-xleague.webp" alt="" width="360" height="184" loading="lazy"><img src="assets/work/app-d2d.webp" alt="" width="360" height="184" loading="lazy"></span>and get</span> <span>you <em>found on Google</em></span></h1>
   <p class="lead">Hire Stackform for websites, apps, admin systems or SEO. We build it, launch it and look after it.</p>
   <div class="cta"><a class="btn big" href="#contact">Start a project</a></div>
  </div>
@@ -333,6 +337,15 @@ details[open] summary::after{transform:rotate(45deg)}details p{padding:0 0 18px;
 <script>
 (function(){var els=document.querySelectorAll('[data-r]');if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')});return}
 var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{rootMargin:'0px 0px -8% 0px'});els.forEach(function(e){io.observe(e)})})();
+/* headline pictures: websites on the first, app logos on the second, offset so they never move together */
+(function(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+var chips=[].slice.call(document.querySelectorAll('.hero .chip')),vis=true;
+if('IntersectionObserver' in window)new IntersectionObserver(function(e){vis=e[0].isIntersecting}).observe(document.querySelector('.hero'));
+function step(c){var im=c.querySelectorAll('img'),cur=c.querySelector('img.on'),i=[].indexOf.call(im,cur),nx=im[(i+1)%im.length];
+ if(!nx.complete||!nx.naturalWidth)return;
+ nx.classList.add('snap');nx.classList.remove('off','on');void nx.offsetWidth;nx.classList.remove('snap');
+ cur.classList.remove('on');cur.classList.add('off');nx.classList.add('on')}
+chips.forEach(function(c,k){setTimeout(function(){setInterval(function(){if(vis&&!document.hidden)step(c)},2400)},600+k*1200)})})();
 </script>
 </body>
 </html>
