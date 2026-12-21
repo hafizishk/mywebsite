@@ -194,13 +194,12 @@ h3{font-weight:600;font-size:clamp(18px,1.6vw,21px);line-height:1.25;letter-spac
 .hero .lead{max-width:30em;margin:22px auto 0}
 .hero .cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:30px}
 .btn.big{height:58px;padding:0 30px;font-size:18px;border-radius:14px;background:var(--acc);color:#fff}.btn.big:hover{background:var(--teal)}
-/* the work rises out of the page behind the button, as a skyline would */
-.band{margin-top:clamp(-96px,-6.5vw,-40px);overflow:hidden;padding-bottom:clamp(40px,6vw,80px);position:relative;z-index:1;
- -webkit-mask-image:linear-gradient(to bottom,transparent 4%,rgba(0,0,0,.3) 30%,#000 62%);mask-image:linear-gradient(to bottom,transparent 4%,rgba(0,0,0,.3) 30%,#000 62%)}
-.track{display:flex;gap:clamp(12px,1.6vw,22px);width:max-content;animation:slide 80s linear infinite}
-.track img{width:clamp(300px,44vw,680px);aspect-ratio:16/10;object-fit:cover;border-radius:clamp(12px,1.4vw,20px)}
-@keyframes slide{to{transform:translateX(-50%)}}
-.work{padding:clamp(20px,4vw,50px) 0 clamp(60px,8vw,110px)}
+/* the apps stand at different heights behind the button, as a skyline would (Hafiz's pick, option B) */
+.band{margin-top:clamp(-110px,-7vw,-30px);overflow:hidden;position:relative;z-index:1;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 46%);mask-image:linear-gradient(to bottom,transparent 0,#000 46%)}
+.sky{display:flex;justify-content:center;align-items:flex-end;gap:clamp(8px,1.4vw,20px);padding:0 2vw}
+.sky img{width:clamp(110px,17vw,250px);object-fit:cover;object-position:top;border-radius:clamp(10px,1.4vw,20px) clamp(10px,1.4vw,20px) 0 0}
+.sky img:nth-child(1){height:clamp(150px,24vw,350px)}.sky img:nth-child(2){height:clamp(210px,33vw,480px)}.sky img:nth-child(3){height:clamp(180px,28vw,410px)}.sky img:nth-child(4){height:clamp(230px,36vw,520px)}.sky img:nth-child(5){height:clamp(160px,25vw,370px)}
+.work{padding:clamp(50px,7vw,96px) 0 clamp(60px,8vw,110px)}
 .work .head{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap}
 .work .head p{max-width:24em;color:var(--soft)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(18px,3vw,44px);margin-top:clamp(28px,4vw,52px)}
@@ -251,14 +250,14 @@ details[open] summary::after{transform:rotate(45deg)}details p{padding:0 0 18px;
 .base{display:flex;justify-content:space-between;gap:16px;border-top:1px solid rgba(243,247,245,.16);padding-top:18px;font-size:13px;color:#8FA6A2}
 .js [data-r]{opacity:0;transform:translateY(14px);transition:opacity .7s var(--ease),transform .7s var(--ease)}.js [data-r].in{opacity:1;transform:none}
 @media (max-width:820px){
- .hero h1 span{white-space:normal;display:inline}
+ .hero h1 span{white-space:normal;display:inline}.sky img:nth-child(5){display:none}
  .nav nav a:not(.btn){display:none}
  .grid{grid-template-columns:1fr}.grid a:nth-child(even){margin-top:0}
  .steps,.three{grid-template-columns:1fr}.svc .top,.list,.faq .col,.foot{grid-template-columns:1fr}
  .dev li{grid-template-columns:1fr auto}.dev span{grid-column:1/-1;order:3}
  .card{transform:translateY(-36%);margin-bottom:-40px}.base{flex-direction:column}
 }
-@media (prefers-reduced-motion:reduce){.track{animation:none}.js [data-r]{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+@media (prefers-reduced-motion:reduce){.js [data-r]{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -274,7 +273,7 @@ details[open] summary::after{transform:rotate(45deg)}details p{padding:0 0 18px;
   <p class="lead">Hire Stackform for websites, apps, admin systems or SEO. We build it, launch it and look after it.</p>
   <div class="cta"><a class="btn big" href="#contact">Start a project</a></div>
  </div>
- <div class="band" aria-hidden="true"><div class="track"><img src="assets/work/ls-xl.webp" alt="" width="1600" height="1000" loading="eager"><img src="assets/work/ls-fl.webp" alt="" width="1600" height="1000" loading="eager"><img src="assets/work/ls-d2d.webp" alt="" width="1600" height="1000" loading="eager"><img src="assets/work/ls-kf.webp" alt="" width="1600" height="1000" loading="eager"><img src="assets/work/ls-fl-admin.webp" alt="" width="1600" height="1000" loading="lazy"><img src="assets/work/ls-xl-win.webp" alt="" width="1600" height="1000" loading="lazy"><img src="assets/work/ls-d2d-site.webp" alt="" width="1600" height="1000" loading="lazy"><img src="assets/work/ls-kf-work.webp" alt="" width="1600" height="1000" loading="lazy"><img src="assets/work/ls-xl.webp" alt="" width="1600" height="1000" loading="lazy"><img src="assets/work/ls-fl.webp" alt="" width="1600" height="1000" loading="lazy"><img src="assets/work/ls-d2d.webp" alt="" width="1600" height="1000" loading="lazy"><img src="assets/work/ls-kf.webp" alt="" width="1600" height="1000" loading="lazy"><img src="assets/work/ls-fl-admin.webp" alt="" width="1600" height="1000" loading="lazy"><img src="assets/work/ls-xl-win.webp" alt="" width="1600" height="1000" loading="lazy"><img src="assets/work/ls-d2d-site.webp" alt="" width="1600" height="1000" loading="lazy"><img src="assets/work/ls-kf-work.webp" alt="" width="1600" height="1000" loading="lazy"></div></div>
+ <div class="band"><div class="sky"><img src="assets/work/pt-kf.webp" alt="KlickFrame app"><img src="assets/work/pt-xl.webp" alt="X-League app"><img src="assets/work/pt-d2d.webp" alt="D2D Sports app"><img src="assets/work/pt-fl.webp" alt="Flair Football Academy app"><img src="assets/work/sq-v-helpr.webp" alt="Helpr app"></div></div>
 </section>
 
 <section class="work" id="work"><div class="col">
