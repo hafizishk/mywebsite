@@ -308,7 +308,8 @@ tbody tr:hover td{background:rgba(255,255,255,.55)}
   let missing = [];
   async function loadAll() {
     const names = Object.keys(data);
-    const res = await Promise.all(names.map((n) => sb.from(n).select('*')));
+    // The BD page keeps its list and PDFs in settings under bd:…; they are large, so leave them out here.
+    const res = await Promise.all(names.map((n) => (n === 'settings' ? sb.from(n).select('*').not('key', 'like', 'bd:%') : sb.from(n).select('*'))));
     missing = [];
     res.forEach((r, i) => {
       if (r.error) {
