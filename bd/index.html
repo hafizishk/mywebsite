@@ -92,11 +92,13 @@ input.in{width:100%;min-height:44px;border:1px solid var(--line);border-radius:1
   const STAGES = { todo: 'To send', sent: 'Sent', replied: 'Replied', meeting: 'Meeting', no: 'Not interested' };
   const stOf = (p) => (ST[p.id] && STAGES[ST[p.id].s] ? ST[p.id].s : 'todo');
   const daysSince = (iso) => (iso ? Math.floor((Date.now() - new Date(iso).getTime()) / 864e5) : 0);
+  const shortDate = (iso) => new Date(iso).toLocaleString('en-SG', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
   const followDue = (p) => stOf(p) === 'sent' && daysSince(ST[p.id].t) >= 3;
 
   async function setStage(p, s) {
     const prev = ST[p.id] || {};
     ST[p.id] = { ...prev, s, t: new Date().toISOString() };
+    try { const live = JSON.parse((await getKey('bd:status')) || '{}'); if (live && typeof live === 'object') ST = { ...live, [p.id]: ST[p.id] }; } catch { /* keep what we have */ }
     if (s === 'todo') delete ST[p.id];
     render();
     try { await putKey('bd:status', JSON.stringify(ST)); toast(s === 'todo' ? 'Back to To send' : 'Marked ' + STAGES[s].toLowerCase()); }
@@ -131,7 +133,8 @@ input.in{width:100%;min-height:44px;border:1px solid var(--line);border-radius:1
 
   function row(p) {
     const s = stOf(p), due = followDue(p);
-    const stText = due ? 'Follow up now' : s === 'sent' ? 'Sent ' + (daysSince(ST[p.id].t) === 0 ? 'today' : daysSince(ST[p.id].t) + 'd ago') : STAGES[s];
+    const mailed = p.emailed ? 'Emailed ' + shortDate(p.emailed) : '';
+    const stText = due ? 'Follow up now' : s === 'sent' ? 'Sent ' + (daysSince(ST[p.id].t) === 0 ? 'today' : daysSince(ST[p.id].t) + 'd ago') : s === 'todo' && mailed ? (p.wa ? 'Emailed · WhatsApp to send' : 'Emailed') : STAGES[s];
     const isOpen = open === p.id;
     const meta = [p.type === 'league' ? 'League' : 'Academy', p.area, p.person].filter(Boolean).join(' · ');
     const node = el('div', { class: 'p' },
@@ -144,10 +147,11 @@ input.in{width:100%;min-height:44px;border:1px solid var(--line);border-radius:1
     const acts = el('div', { class: 'acts' });
     const text = due && p.follow ? p.follow : p.waText;
     if (p.wa && /^\d{9,13}$/.test(p.wa)) acts.append(el('a', { class: 'btn main', href: 'https://wa.me/' + p.wa + '?text=' + encodeURIComponent(text || ''), target: '_blank', rel: 'noopener', text: due ? 'WhatsApp follow-up' : 'WhatsApp' }));
-    if (p.email && p.draft && safeUrl(p.draft)) acts.append(el('a', { class: 'btn' + (p.wa ? '' : ' main'), href: p.draft, target: '_blank', rel: 'noopener', text: 'Gmail draft' }));
-    if (p.email && p.subject) acts.append(el('a', { class: 'btn' + (!p.wa && !p.draft ? ' main' : ''), href: 'mailto:' + encodeURIComponent(p.email) + '?subject=' + encodeURIComponent(p.subject) + '&body=' + encodeURIComponent(p.body || ''), text: 'Mail app' }));
+    if (!p.emailed && p.email && p.draft && safeUrl(p.draft)) acts.append(el('a', { class: 'btn' + (p.wa ? '' : ' main'), href: p.draft, target: '_blank', rel: 'noopener', text: 'Gmail draft' }));
+    if (!p.emailed && p.email && p.subject) acts.append(el('a', { class: 'btn' + (!p.wa && !p.draft ? ' main' : ''), href: 'mailto:' + encodeURIComponent(p.email) + '?subject=' + encodeURIComponent(p.subject) + '&body=' + encodeURIComponent(p.body || ''), text: 'Mail app' }));
     if (p.pdf) { const b = el('button', { class: 'btn', type: 'button', text: 'Share PDF' }); b.addEventListener('click', () => sharePdf(p, b)); acts.append(b); }
     body.append(acts);
+    if (mailed) body.append(el('p', { class: 'note', text: mailed + ' from hafiz@stackformstudios.com, with the PDF attached.' }));
     if (p.note) body.append(el('p', { class: 'note', text: p.note }));
     if (p.generic) body.append(el('p', { class: 'note', text: 'Uses the general academy preview. Not yet made in their name.' }));
     if (!p.wa && !p.email) body.append(el('p', { class: 'note', text: 'Copy the message below and send it on their Facebook or Instagram page.' }));
@@ -162,7 +166,7 @@ input.in{width:100%;min-height:44px;border:1px solid var(--line);border-radius:1
 
     if (p.waText) body.append(...block(p.wa ? 'WhatsApp message' : 'Message', p.waText));
     if (p.follow) body.append(...block('Follow-up, 3 days later', p.follow));
-    if (p.body) body.append(...block('Email: ' + (p.subject || ''), p.body, true));
+    if (p.body) body.append(...block((p.emailed ? 'Email sent: ' : 'Email: ') + (p.subject || ''), p.body, true));
 
     body.append(el('div', { class: 'lbl' }, el('span', { text: 'Where it stands' })));
     const marks = el('div', { class: 'marks' });
@@ -188,6 +192,8 @@ input.in{width:100%;min-height:44px;border:1px solid var(--line);border-radius:1
       root.append(wrap); return;
     }
     wrap.append(el('p', { class: 'sum', text: `${all.length} prospects · ${count('todo')} to send · ${count('sent')} sent · ${count('replied')} replied · ${count('meeting')} meetings` + (dueN ? ` · ${dueN} to follow up` : '') }));
+    const mailedN = all.filter((p) => p.emailed).length, waN = all.filter((p) => p.wa && stOf(p) === 'todo').length;
+    if (mailedN) wrap.append(el('p', { class: 'sum', text: `${mailedN} emailed · ${waN} WhatsApp messages still to send` }));
     const tabs = el('div', { class: 'tabs', role: 'tablist' });
     for (const [k, v] of [['todo', 'To send'], ['sent', 'Sent'], ['replied', 'Replied'], ['meeting', 'Meetings'], ['all', 'All']])
       tabs.append(el('button', { class: 'tab', role: 'tab', type: 'button', 'aria-selected': String(tab === k), text: v + (k !== 'all' ? ' ' + count(k) : ''), onclick: () => { tab = k; open = null; render(); } }));
@@ -223,12 +229,23 @@ input.in{width:100%;min-height:44px;border:1px solid var(--line);border-radius:1
       if (!pack || !Array.isArray(pack.prospects)) throw new Error('That is not a BD pack file.');
       const clean = pack.prospects.filter((p) => p && typeof p.id === 'string' && typeof p.name === 'string');
       await putKey('bd:data', JSON.stringify({ v: pack.v, built: pack.built, prospects: clean }));
-      const pdfs = Object.entries(pack.pdfs || {}).filter(([k, v]) => /^[\w.-]+$/.test(k) && typeof v === 'string');
+      // Statuses the pack carries (e.g. emails sent from chat) fill gaps only; what was marked here wins.
+      if (pack.status && typeof pack.status === 'object') {
+        let cur = {};
+        try { cur = JSON.parse((await getKey('bd:status')) || '{}') || {}; } catch { cur = {}; }
+        let changed = false;
+        for (const [id, v] of Object.entries(pack.status)) if (!cur[id] && v && STAGES[v.s]) { cur[id] = { s: v.s, t: String(v.t || new Date().toISOString()) }; changed = true; }
+        if (changed) await putKey('bd:status', JSON.stringify(cur));
+      }
+      let pdfs = Object.entries(pack.pdfs || {}).filter(([k, v]) => /^[\w.-]+$/.test(k) && typeof v === 'string');
+      const have = pack.pdfv && (await getKey('bd:pdfv')) === String(pack.pdfv);
+      if (have) pdfs = [];
       const failed = [];
       for (let i = 0; i < pdfs.length; i++) {
         msg.textContent = `Saving preview ${i + 1} of ${pdfs.length}…`;
         try { await putKey('bd:pdf:' + pdfs[i][0], pdfs[i][1]); } catch (err) { failed.push(pdfs[i][0]); }
       }
+      if (pdfs.length && !failed.length && pack.pdfv) await putKey('bd:pdfv', String(pack.pdfv));
       await load();
       toast(failed.length ? `Loaded. ${failed.length} previews did not save; tell Cass.` : 'Pack loaded');
     } catch (err) {
